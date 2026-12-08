@@ -166,3 +166,7 @@ def test_actor_from_sso_header(client):
     sid = client.post("/api/systems", headers={"X-Remote-User": "jens.hansen"}).json()["system"]["id"]
     ev = client.get(f"/api/systems/{sid}/audit").json()["events"]
     assert ev[0]["actor"] == "jens.hansen"
+
+
+def test_meta_title_from_organisation(client):
+    assert client.get("/api/meta").json()["title"] == "Velliv AI Governance"

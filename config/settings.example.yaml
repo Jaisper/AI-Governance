@@ -2,7 +2,7 @@
 # Hemmeligheder angives ALDRIG her – kun navne på miljøvariabler.
 
 organisation:
-  name: "Eksempel Pension"
+  name: "Velliv"                         # vises som "<navn> AI Governance" i titellinjen
   entity_types: [life_insurance]          # life_insurance (Solvens II) – IORP-pensionskasser understøttes ikke endnu
   products: [pension_savings, death, disability, critical_illness, health]
   competent_authority: Finanstilsynet

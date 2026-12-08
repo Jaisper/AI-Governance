@@ -945,7 +945,8 @@ document.addEventListener("submit", async (ev) => {
 window.addEventListener("hashchange", route);
 (async () => {
   S.meta = await api("/api/meta");
-  const org = document.querySelector("[data-org]");
-  if (org) { org.textContent = S.meta.organisation.name; document.title = `AI Governance · ${S.meta.organisation.name}`; }
+  const title = document.querySelector("[data-app-title]");
+  if (title) title.textContent = S.meta.title;
+  document.title = S.meta.title;
   route();
 })();

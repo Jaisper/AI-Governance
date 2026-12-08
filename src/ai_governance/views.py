@@ -62,7 +62,8 @@ def meta() -> dict[str, Any]:
             {**qq.model_dump(exclude={"sync_to"}), "destinations": dest.get(qq.id, [])} for qq in q.questions
         ],
         "timeline": knowledge.timeline(),
-        "organisation": {"name": config.section("organisation").get("name") or "AI Governance"},
+        "organisation": {"name": config.section("organisation").get("name")},
+        "title": " ".join(filter(None, [config.section("organisation").get("name"), "AI Governance"])),
     }
 
 

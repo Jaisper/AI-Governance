@@ -74,9 +74,6 @@ p { margin: 0; }
 }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
 .brand-mark { color: #3d63f2; display: inline-flex; }
-.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-org { font-weight: 500; font-size: 12px; opacity: .7; }
-.brand-org:empty { display: none; }
 .mainnav { display: flex; gap: 4px; flex: 1; }
 .mainnav a { color: #c9d1e3; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-weight: 550; }
 .mainnav a:hover { background: rgba(255,255,255,.08); color: #fff; }
