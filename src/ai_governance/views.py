@@ -102,6 +102,8 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
             "answers": {k: a.model_dump() for k, a in system.answers.items()},
             "external_refs": system.external_refs,
             "archived": system.archived.model_dump() if system.archived else None,
+            "dpia": {"id": system.dpia.id, "status": system.dpia.status, "review_due": system.dpia.review_due}
+            if system.dpia else None,
         },
         "applicable": app_ids,
         "sections": sections,

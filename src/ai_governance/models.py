@@ -102,6 +102,37 @@ class Obligation(BaseModel):
     status: Literal["open", "in_progress", "implemented", "not_applicable"] = "open"
 
 
+DpiaStatus = Literal["draft", "dpo_review", "approved"]
+
+
+class DpiaRisk(BaseModel):
+    """Risiko for de registreredes rettigheder (art. 35(7)(c)). Skala 1-4."""
+    id: str
+    title: str
+    description: str = ""
+    likelihood: int = Field(2, ge=1, le=4)
+    severity: int = Field(2, ge=1, le=4)
+    measures: str = ""
+    residual_likelihood: int | None = Field(None, ge=1, le=4)
+    residual_severity: int | None = Field(None, ge=1, le=4)
+
+
+class Dpia(BaseModel):
+    """Konsekvensanalyse efter GDPR art. 35 (specs/006-dpia)."""
+    id: str
+    status: DpiaStatus = "draft"
+    sections: dict[str, str] = Field(default_factory=dict)
+    risks: list[DpiaRisk] = Field(default_factory=list)
+    dpo_name: str = ""
+    dpo_advice: str = ""
+    prior_consultation: str = ""      # reference til høring af Datatilsynet (art. 36), hvis restrisikoen er høj
+    screening_at_creation: list[str] = Field(default_factory=list)
+    created_at: str = Field(default_factory=utcnow)
+    approved_by: str | None = None
+    approved_at: str | None = None
+    review_due: str | None = None
+
+
 class Archival(BaseModel):
     """Arkivering i stedet for sletning – data og revisionsspor bevares (specs/005-arkivering)."""
     reason: str
@@ -118,6 +149,7 @@ class AISystem(BaseModel):
     obligations: list[Obligation] = Field(default_factory=list)
     external_refs: dict[str, str] = Field(default_factory=dict)
     archived: Archival | None = None
+    dpia: Dpia | None = None
     created_at: str = Field(default_factory=utcnow)
     updated_at: str = Field(default_factory=utcnow)
 

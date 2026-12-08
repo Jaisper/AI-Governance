@@ -23,6 +23,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/003-pensionsselskab/`](specs/003-pensionsselskab/) – tilpasning til pensionsselskab
 - [`specs/004-pages-demo/`](specs/004-pages-demo/) – browser-demo på GitHub Pages
 - [`specs/005-arkivering/`](specs/005-arkivering/) – slet/arkivér med bevaret revisionsspor
+- [`specs/006-dpia/`](specs/006-dpia/) – DPIA-screening og konsekvensanalyse
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 
@@ -39,6 +40,7 @@ aigov plan <ID>                                # hvad sendes til hvert målsyste
 aigov sync <ID> --target decision_focus --apply
 aigov audit --verify                           # verificér revisionssporet
 aigov archive <ID> --reason "Dublet"           # slet = arkivér (historikken bevares); aigov restore <ID>
+aigov dpia <ID> [--create] [--out dpia.md]       # DPIA-screening, opret udkast, eksportér
 ```
 
 ### Webbrugerflade
@@ -82,6 +84,10 @@ og hver konklusion har hjemmel.
 | Pensionsrådgivning/-chat | Begrænset risiko (art. 50) + IDD (behov/egnethed, POG) |
 | Levetids-/hensættelsesmodel | AI Act minimal – men aktuarfunktion, datakvalitet (Solvens II art. 48/82), ORSA, modelrisiko |
 | Alle AI-systemer | Solvens II-governance (art. 41) og EIOPA's AI-principper |
+
+**DPIA:** Hvert system screenes efter GDPR art. 35(3), EDPB's ni kriterier (to eller flere ⇒ DPIA) og AI Act art. 26(9).
+Er en DPIA påkrævet, kan et udkast oprettes med indholdet fra art. 35(7) – forudfyldt fra registreringen og med
+foreslåede risici – og føres gennem DPO-vurdering til godkendelse (se [`knowledge/gdpr/`](knowledge/gdpr/)).
 
 Uafklarede svar behandles konservativt (fx uoplyste dækninger ⇒ 5(c); uafklaret arvelig information ⇒ kritisk FAL § 3 a-krav).
 Referencescenarierne ligger i [`examples/`](examples/).

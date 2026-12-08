@@ -26,6 +26,8 @@ answers:
   personal_data: true
   special_categories: false
   data_subjects: [customers]
+  data_subject_count: large
+  data_combination: false
   business_service: Kundeportal
   supports_critical_function: "no"
   ict_contract_reference: KONTRAKT-2026-0042

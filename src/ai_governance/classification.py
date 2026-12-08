@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .dpia import screen as dpia_screen
 from .models import Classification, Rationale
 
 ANNEX_III = {
@@ -165,23 +166,22 @@ def classify(answers: dict[str, Any]) -> Classification:
     setf("gdpr.art22", art22, "Fuldt automatiseret afgørelse med betydelig virkning." if art22 else "Ikke en art. 22-afgørelse.", "GDPR art. 22")
     special = bool(pd and answers.get("special_categories"))
     setf("gdpr.special_categories", special, "Behandler følsomme oplysninger (fx helbred)." if special else "Ingen følsomme oplysninger oplyst.", "GDPR art. 9")
-    dpia_triggers = []
-    if pd:
-        if special:
-            dpia_triggers.append("følsomme oplysninger")
-        if use_cases & CLAIMS_USES and answers.get("affects_natural_persons"):
-            dpia_triggers.append("vurdering af erstatningskrav")
-        if art22:
-            dpia_triggers.append("automatiske afgørelser")
-        if answers.get("profiling") and answers.get("legal_or_similar_effect"):
-            dpia_triggers.append("profilering med betydelig virkning")
-        if risk == "high":
-            dpia_triggers.append("højrisiko-AI")
-        if "employee_monitoring" in use_cases:
-            dpia_triggers.append("systematisk overvågning af medarbejdere")
-    setf("gdpr.dpia_required", bool(dpia_triggers),
-         f"DPIA påkrævet pga.: {', '.join(dpia_triggers)}." if dpia_triggers else "Ingen DPIA-udløsende kriterier – screening dokumenteres.",
-         "GDPR art. 35; Datatilsynets liste")
+    # DPIA-screening: regler i knowledge/gdpr/dpia.yaml (art. 35(3), EDPB WP248, AI Act art. 26(9))
+    sc = dpia_screen(facts, answers)
+    facts["gdpr.dpia_criteria"] = sc["met"]
+    facts["gdpr.dpia_mandatory_basis"] = sc["mandatory_basis"]
+    if not pd:
+        reason = "Ingen personoplysninger – DPIA ikke relevant."
+    elif sc["required"]:
+        parts = [m["title"] for m in sc["mandatory"] if m["met"]]
+        if len(sc["met"]) >= sc["threshold"]:
+            parts.append(f"{len(sc['met'])} af EDPB's 9 kriterier opfyldt: " + ", ".join(c["title"].lower() for c in sc["criteria"] if c["met"]))
+        reason = "DPIA påkrævet – " + "; ".join(parts) + "."
+    else:
+        reason = (f"DPIA ikke påkrævet ({len(sc['met'])} af 9 kriterier, tærskel {sc['threshold']}) – screeningen dokumenteres.")
+    setf("gdpr.dpia_required", sc["required"], reason, "GDPR art. 35(1) og (3); EDPB WP248 rev.01")
+    if pd and answers.get("data_subject_count") is None:
+        open_points.append("Antal registrerede er ikke oplyst (data_subject_count) – stort omfang antaget i DPIA-screeningen.")
 
     # ---------------- Pension og forsikring ----------------
     underwriting = "underwriting_life_health" in use_cases

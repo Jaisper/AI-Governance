@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import dpia as dpia_mod
 from . import knowledge
 from .classification import classify
 from .intake.engine import normalise, stale_answers
-from .models import AISystem, Answer, AnswerSource, Archival
+from .models import AISystem, Answer, AnswerSource, Archival, DpiaRisk, utcnow
 from .obligations import derive
 from .store import Store
 
@@ -109,6 +110,83 @@ class GovernanceService:
         previous = system.archived.reason
         system.archived = None
         return self.store.save(system, self.actor, "system.restored", {"note": note, "archived_reason": previous})
+
+    # ------------------------------------------------------------------ DPIA (specs/006-dpia)
+    def _create_dpia(self, system_id: str) -> AISystem:
+        system = _writable(self.store.get(system_id))
+        if system.dpia:
+            raise ValueError("Der er allerede oprettet en DPIA for systemet")
+        if not (system.classification and system.classification.facts.get("gdpr.personal_data")):
+            raise ValueError("Systemet behandler ikke personoplysninger – en DPIA er ikke relevant")
+        system.dpia = dpia_mod.create(system)
+        return self.store.save(system, self.actor, "dpia.created",
+                               {"dpia_id": system.dpia.id, "criteria": system.dpia.screening_at_creation,
+                                "proposed_risks": [r.id for r in system.dpia.risks]})
+
+    def _update_dpia(self, system_id: str, patch: dict[str, Any]) -> AISystem:
+        system = _writable(self.store.get(system_id))
+        d = system.dpia
+        if d is None:
+            raise KeyError("Der er ikke oprettet en DPIA")
+        if d.status == "approved":
+            raise ValueError("DPIA'en er godkendt – genåbn den for at foretage ændringer")
+        changed: list[str] = []
+        known = {s["id"] for s in knowledge.dpia_template()["sections"]}
+        for sid, text in (patch.get("sections") or {}).items():
+            if sid not in known:
+                raise ValueError(f"Ukendt afsnit: {sid}")
+            if d.sections.get(sid) != text:
+                d.sections[sid] = str(text)
+                changed.append(f"sections.{sid}")
+        if "risks" in patch:
+            risks = [DpiaRisk.model_validate(r) for r in patch["risks"]]
+            if [r.model_dump() for r in risks] != [r.model_dump() for r in d.risks]:
+                d.risks = risks
+                changed.append("risks")
+        for key in ("dpo_name", "dpo_advice", "prior_consultation"):
+            if key in patch and getattr(d, key) != str(patch[key] or ""):
+                setattr(d, key, str(patch[key] or ""))
+                changed.append(key)
+        if changed:
+            self.store.save(system, self.actor, "dpia.updated", {"dpia_id": d.id, "fields": changed})
+        return system
+
+    def _set_dpia_status(self, system_id: str, status: str, note: str = "") -> AISystem:
+        system = _writable(self.store.get(system_id))
+        d = system.dpia
+        if d is None:
+            raise KeyError("Der er ikke oprettet en DPIA")
+        if status not in dpia_mod.TRANSITIONS[d.status]:
+            raise ValueError(f"Kan ikke gå fra '{dpia_mod.STATUS_LABEL[d.status]}' til '{dpia_mod.STATUS_LABEL.get(status, status)}'")
+        problems = dpia_mod.problems_for(d, status)
+        if problems:
+            raise ValueError("; ".join(problems))
+        old = d.status
+        d.status = status  # type: ignore[assignment]
+        detail: dict[str, Any] = {"dpia_id": d.id, "old": old, "new": status, "note": note}
+        if status == "approved":
+            months = system.classification.review_interval_months if system.classification else 12
+            d.approved_by, d.approved_at, d.review_due = self.actor, utcnow(), dpia_mod.review_due(months)
+            detail["prior_consultation_required"] = dpia_mod.requires_prior_consultation(d)
+            for ob in system.obligations:
+                if ob.requirement_id == "GDPR-ART35" and ob.status != "implemented":
+                    detail["obligation"] = {"requirement": "GDPR-ART35", "old": ob.status, "new": "implemented"}
+                    ob.status = "implemented"
+        elif old == "approved":
+            d.approved_by = d.approved_at = d.review_due = None
+        return self.store.save(system, self.actor, "dpia.status", detail)
+
+    def create_dpia(self, *a, **kw):
+        with self.store.lock:
+            return self._create_dpia(*a, **kw)
+
+    def update_dpia(self, *a, **kw):
+        with self.store.lock:
+            return self._update_dpia(*a, **kw)
+
+    def set_dpia_status(self, *a, **kw):
+        with self.store.lock:
+            return self._set_dpia_status(*a, **kw)
 
     def archive(self, *a, **kw):
         with self.store.lock:

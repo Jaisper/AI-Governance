@@ -1,0 +1,33 @@
+# Skabelon for DPIA (GDPR art. 35(7)). `prefill` lister svar, der indsættes som udgangspunkt.
+# `required: true` skal være udfyldt, før DPIA'en kan sendes til DPO.
+sections:
+  - id: description
+    title: 1. Systematisk beskrivelse af behandlingen
+    reference: Art. 35(7)(a)
+    required: true
+    guidance: Hvad gør AI-systemet, hvilke personoplysninger behandles (input, træning, output), fra hvilke kilder, hvem modtager dem, hvor afvikles systemet, og hvor længe opbevares data?
+    prefill: [description, techniques, sourcing, vendor, hosting, data_subjects, data_subject_count, special_categories, training_data_sources, data_combination, aris_processes, business_service]
+  - id: purpose
+    title: 2. Formål og behandlingsgrundlag
+    reference: Art. 35(7)(a); art. 6 og 9
+    required: true
+    guidance: Angiv formålet og behandlingsgrundlaget for både drift og træning – og betingelsen i art. 9(2) for helbredsoplysninger. Ved legitim interesse dokumenteres afvejningen.
+    prefill: [purpose, use_cases, ropa_reference]
+  - id: necessity
+    title: 3. Nødvendighed og proportionalitet
+    reference: Art. 35(7)(b); art. 5
+    required: true
+    guidance: Er AI nødvendigt for formålet, eller findes mindre indgribende alternativer? Dataminimering, opbevaringsperioder, datakvalitet, oplysning til de registrerede (art. 13-14), håndtering af rettigheder (indsigt, indsigelse, art. 22(3)) og databehandleraftaler.
+    prefill: []
+  - id: measures
+    title: 5. Foranstaltninger
+    reference: Art. 35(7)(d); art. 25 og 32
+    required: true
+    guidance: Tekniske og organisatoriske foranstaltninger, der håndterer risiciene – menneskeligt tilsyn, adgangsstyring, logning, test for bias, overvågning, nødprocedure.
+    prefill: [human_oversight, monitoring, fallback_procedure]
+  - id: data_subjects_views
+    title: 6. De registreredes synspunkter
+    reference: Art. 35(9)
+    required: false
+    guidance: Er de registrerede eller deres repræsentanter (fx kundepanel, medarbejderrepræsentanter) hørt? Hvis ikke – hvorfor ikke?
+    prefill: []

@@ -28,6 +28,18 @@ def render(system: AISystem) -> str:
     if system.external_refs:
         out.append("- **Målsystemer:** " + ", ".join(f"{SYSTEM_LABEL.get(k, k)}: `{v}`" for k, v in system.external_refs.items()))
 
+    if c and c.facts.get("gdpr.personal_data"):
+        from .dpia import STATUS_LABEL
+        crit = c.facts.get("gdpr.dpia_criteria", [])
+        line = f"- **DPIA:** {'påkrævet' if c.facts.get('gdpr.dpia_required') else 'ikke påkrævet'} ({len(crit)} af 9 EDPB-kriterier)"
+        if system.dpia:
+            line += f" – {system.dpia.id}, {STATUS_LABEL[system.dpia.status].lower()}"
+            if system.dpia.review_due:
+                line += f", revurderes senest {system.dpia.review_due}"
+        elif c.facts.get("gdpr.dpia_required"):
+            line += " – **ikke oprettet**"
+        out.append(line)
+
     missing = missing_required(system)
     if c and (c.open_points or missing):
         out += ["", "## Åbne punkter"]

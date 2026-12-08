@@ -99,6 +99,29 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
     def restore(system_id: str, request: Request, body: dict[str, Any] = Body(default={})) -> dict[str, Any]:
         return call(api.restore, system_id, body, actor(request))
 
+    # ------------------------------------------------------------------ DPIA
+    @app.get("/api/systems/{system_id}/dpia")
+    def get_dpia(system_id: str) -> dict[str, Any]:
+        return call(api.get_dpia, system_id)
+
+    @app.post("/api/systems/{system_id}/dpia")
+    def create_dpia(system_id: str, request: Request) -> dict[str, Any]:
+        return call(api.create_dpia, system_id, actor(request))
+
+    @app.patch("/api/systems/{system_id}/dpia")
+    def update_dpia(system_id: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.update_dpia, system_id, body, actor(request))
+
+    @app.post("/api/systems/{system_id}/dpia/status")
+    def dpia_status(system_id: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.dpia_status, system_id, body, actor(request))
+
+    @app.get("/api/systems/{system_id}/dpia.md")
+    def dpia_md(system_id: str) -> PlainTextResponse:
+        did, md = call(api.dpia_markdown, system_id)
+        return PlainTextResponse(md, media_type="text/markdown; charset=utf-8",
+                                 headers={"Content-Disposition": f'attachment; filename="{did}.md"'})
+
     # ------------------------------------------------------------------ dossier & revisionsspor
     @app.get("/api/systems/{system_id}/audit")
     def audit(system_id: str) -> dict[str, Any]:

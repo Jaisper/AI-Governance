@@ -356,6 +356,28 @@ questions:
       employers: Arbejdsgivere og deres medarbejdere (firmapension)
       third_parties: Tredjeparter (fx læger, behandlere)
 
+  - id: data_subject_count
+    section: data
+    informs: [gdpr]
+    text: Hvor mange registrerede berøres omtrent?
+    help: Behandling i stort omfang er et af EDPB's kriterier for DPIA. 'Ved ikke' behandles som stort omfang.
+    type: choice
+    when: {fact: personal_data, eq: true}
+    required: true
+    options:
+      small: Under 1.000
+      medium: 1.000-50.000
+      large: Over 50.000
+      unknown: Ved ikke
+
+  - id: data_combination
+    section: data
+    informs: [gdpr]
+    text: Kombineres oplysninger fra forskellige kilder eller formål (fx kundedata med eksterne helbreds- eller registeroplysninger)?
+    type: bool
+    when: {fact: personal_data, eq: true}
+    required: true
+
   - id: training_data_sources
     section: data
     informs: [ai_act, gdpr]

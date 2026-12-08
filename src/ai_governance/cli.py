@@ -153,6 +153,27 @@ def cmd_export(args) -> int:
     return 0
 
 
+def cmd_dpia(args) -> int:
+    from .dpia import render as render_dpia, screening_for
+    svc = _svc(args)
+    s = svc.store.get(args.id)
+    if args.create:
+        s = svc.create_dpia(args.id)
+    if not s.dpia:
+        sc = screening_for(s)
+        print(f"DPIA {'PÅKRÆVET' if sc['required'] else 'ikke påkrævet'} – kriterier: {', '.join(sc['met']) or 'ingen'}; "
+              f"obligatorisk: {', '.join(sc['mandatory_basis']) or 'nej'}. Opret med --create.")
+        return 0
+    md = render_dpia(s)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(md, encoding="utf-8")
+        print(args.out)
+    else:
+        print(md)
+    return 0
+
+
 def cmd_report(args) -> int:
     md = render(_svc(args).store.get(args.id))
     if args.out:
@@ -240,6 +261,11 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--target", choices=TARGETS, required=True)
     x.add_argument("--out", default="exports")
     x.set_defaults(fn=cmd_export)
+    x = sub.add_parser("dpia", help="DPIA-screening, opret DPIA (--create) og eksportér")
+    x.add_argument("id")
+    x.add_argument("--create", action="store_true")
+    x.add_argument("--out")
+    x.set_defaults(fn=cmd_dpia)
     x = sub.add_parser("report", help="Markdown-dossier")
     x.add_argument("id")
     x.add_argument("--out")

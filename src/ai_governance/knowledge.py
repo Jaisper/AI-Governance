@@ -50,5 +50,20 @@ def data_ownership() -> dict[str, Any]:
 
 
 @lru_cache
+def dpia_rules() -> dict[str, Any]:
+    return _load(knowledge_dir() / "gdpr" / "dpia.yaml")
+
+
+@lru_cache
+def dpia_template() -> dict[str, Any]:
+    return _load(knowledge_dir() / "gdpr" / "dpia_template.yaml")
+
+
+@lru_cache
+def dpia_risks() -> dict[str, Any]:
+    return _load(knowledge_dir() / "gdpr" / "dpia_risks.yaml")
+
+
+@lru_cache
 def timeline() -> list[dict[str, Any]]:
     return _load(knowledge_dir() / "regulations" / "timeline.yaml")["milestones"]

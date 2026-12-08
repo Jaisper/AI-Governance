@@ -22,6 +22,8 @@ answers:
   personal_data: true
   special_categories: false
   data_subjects: [customers]
+  data_subject_count: large
+  data_combination: false
   training_data_sources: Egne bestandsdata 2000-2025 og Finanstilsynets levetidsmodel (benchmark).
   business_service: Aktuarberegning og regnskab
   supports_critical_function: "no"

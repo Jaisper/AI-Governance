@@ -28,6 +28,8 @@ answers:
   personal_data: true
   special_categories: true
   data_subjects: [customers, third_parties]
+  data_subject_count: medium
+  data_combination: true
   business_service: Skadesbehandling TAE
   supports_critical_function: "yes"
   ict_contract_reference: KONTRAKT-2026-0117

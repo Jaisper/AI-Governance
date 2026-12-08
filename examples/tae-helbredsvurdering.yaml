@@ -27,6 +27,8 @@ answers:
   personal_data: true
   special_categories: true
   data_subjects: [customers, employers]
+  data_subject_count: large
+  data_combination: false
   training_data_sources: Historiske tegningssager 2014-2025 med lægefaglige afgørelser; ingen familiehistorik-felter.
   business_service: Tegning af forsikringsdækninger
   supports_critical_function: "yes"

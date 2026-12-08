@@ -30,6 +30,12 @@ def resolve(expr: str, system: AISystem) -> Any:
         return system.version
     if expr == "record.governance_tier":
         return system.classification.governance_tier if system.classification else None
+    if expr == "record.dpia_status":
+        return system.dpia.status if system.dpia else None
+    if expr == "record.dpia_id":
+        return system.dpia.id if system.dpia else None
+    if expr == "record.dpia_review_due":
+        return system.dpia.review_due if system.dpia else None
     if expr == "obligations":
         return [o.model_dump(mode="json") for o in system.obligations]
     raise ValueError(f"Ukendt kildeudtryk i mapping: {expr}")

@@ -51,6 +51,10 @@ decision_focus:
       ropa_reference: answers.ropa_reference
       key_function: answers.key_function          # Solvens II-nøglefunktion – kontrolejer/2. linje
       insurance_lines: answers.insurance_lines    # dækninger (bilag III 5(c)-vurdering)
+      dpia_required: facts.gdpr.dpia_required
+      dpia_id: record.dpia_id                     # selve DPIA'en ligger i governance-store
+      dpia_status: record.dpia_status             # draft | dpo_review | approved
+      dpia_review_due: record.dpia_review_due     # art. 35(11)
     requirement_assessments: obligations   # én linje pr. gældende krav (krav-id, kontrol, status, evidens)
 
 aris:

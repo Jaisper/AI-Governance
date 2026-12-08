@@ -123,6 +123,7 @@ async function route() {
       if (tab === "vurdering") return viewAssessment();
       if (tab === "integration") return await viewIntegration();
       if (tab === "dossier") return await viewDossier();
+      if (tab === "dpia") return await viewDpia();
     }
     location.hash = "#/";
   } catch (e) {
@@ -216,6 +217,8 @@ function renderPortfolio() {
 
 // ------------------------------------------------------------------ systemramme
 function systemShell(active, body) {
+  const page = active;
+  if (active === "dpia") active = "vurdering";
   const st = S.state;
   const c = st.classification;
   const risk = assessedRisk(st);
@@ -251,7 +254,7 @@ function systemShell(active, body) {
         Systemet er skrivebeskyttet og indgår ikke i inventaret; dossier og revisionsspor er bevaret.</span>
       <button class="btn btn-sm" data-action="restore">Gendan</button></div>` : ""}
     ${risk === "prohibited" ? html`<div class="banner banner-bad" role="alert">⛔ Systemet indeholder forbudt AI-praksis (AI Act art. 5) og må ikke anvendes. Eskalér til AI-komitéen.</div>` : ""}
-    ${st.system.archived && active !== "dossier" ? html`<div class="locked" inert>${body}</div>` : body}`;
+    ${st.system.archived && !["dossier", "dpia"].includes(page) ? html`<div class="locked" inert>${body}</div>` : body}`;
 }
 
 // ------------------------------------------------------------------ 2. registrering
@@ -555,6 +558,7 @@ function viewAssessment() {
         <dt>DPIA</dt><dd>${factValue("gdpr.dpia_required", f)}</dd>
       </dl>
     </div>
+    ${f["gdpr.personal_data"] ? dpiaCard(st, f) : ""}
 
     <div class="areas" role="tablist" aria-label="Regulatoriske områder">
       ${AREA_ORDER.map((a) => html`
@@ -695,6 +699,161 @@ function confirmModal({ title, body, ok, danger = false, input = null }) {
   });
 }
 
+// ------------------------------------------------------------------ DPIA (specs/006-dpia)
+const DPIA_STATUS = { draft: "Udkast", dpo_review: "Til DPO-vurdering", approved: "Godkendt" };
+const DPIA_FIELD = { risks: "risikovurdering", dpo_name: "DPO", dpo_advice: "DPO-rådgivning", prior_consultation: "forudgående høring",
+  "sections.description": "beskrivelse", "sections.purpose": "formål og grundlag", "sections.necessity": "nødvendighed",
+  "sections.measures": "foranstaltninger", "sections.data_subjects_views": "de registreredes synspunkter" };
+const LEVEL = { 1: "Lav", 2: "Middel", 3: "Høj", 4: "Meget høj" };
+
+function dpiaCard(st, f) {
+  const d = st.system.dpia;
+  const req = f["gdpr.dpia_required"];
+  const n = (f["gdpr.dpia_criteria"] || []).length;
+  const mand = (f["gdpr.dpia_mandatory_basis"] || []).length;
+  return html`
+    <div class="card card-pad dpia-card ${req && !d ? "todo" : ""}">
+      <div>
+        <div class="row"><span class="chip area-gdpr">GDPR art. 35</span><h3>Konsekvensanalyse (DPIA)</h3>
+          ${d ? html`<span class="pill dpia-${d.status}">${DPIA_STATUS[d.status]}</span>` : req ? html`<span class="pill pill-bad">Ikke oprettet</span>` : ""}</div>
+        <p class="small" style="margin-top:6px">${req ? html`<b>Påkrævet</b>` : html`<b>Ikke påkrævet</b>`} – ${n} af 9 EDPB-kriterier opfyldt${mand ? " · obligatorisk efter art. 35(3)/AI Act art. 26(9)" : ""}${d?.review_due ? ` · revurderes senest ${d.review_due}` : ""}.</p>
+      </div>
+      <a class="btn ${req && (!d || d.status !== "approved") ? "btn-primary" : ""}" href="#/system/${st.system.id}/dpia">${d ? "Åbn DPIA" : req ? "Opret DPIA" : "Se screening"}</a>
+    </div>`;
+}
+
+async function viewDpia() {
+  S.dpia = await api(`/api/systems/${S.sid}/dpia`);
+  renderDpia();
+}
+
+function scoreChip(l, s, th) {
+  const n = l && s ? l * s : null;
+  return html`<span class="score ${n == null ? "" : n >= th ? "hi" : n >= 5 ? "mid" : "lo"}" title="Sandsynlighed × konsekvens">${n == null ? "–" : n}</span>`;
+}
+function levelSelect(i, key, v, ro, allowEmpty = false) {
+  const lbl = key.endsWith("likelihood") ? "Sandsynlighed" : "Konsekvens";
+  return html`<label class="lv"><span>${lbl}</span><select data-dpia-risk="${i}" data-k="${key}" ${ro ? raw("disabled") : ""}>
+    ${allowEmpty ? html`<option value="" ${v == null ? raw("selected") : ""}>–</option>` : ""}
+    ${[1, 2, 3, 4].map((x) => html`<option value="${x}" ${v === x ? raw("selected") : ""}>${x} · ${LEVEL[x]}</option>`)}</select></label>`;
+}
+
+function renderDpia() {
+  const st = S.state, D = S.dpia, d = D.dpia, sc = D.screening;
+  const ro = !d || d.status === "approved" || D.archived;
+  const tpl = D.template;
+  const steps = ["draft", "dpo_review", "approved"];
+  const label = (t) => t === "dpo_review" ? "Send til DPO-vurdering" : t === "approved" ? "Godkend DPIA" : d.status === "approved" ? "Genåbn DPIA" : "Tilbage til udkast";
+  const forward = d ? Object.keys(D.next).filter((t) => t !== "draft") : [];
+  const blockers = forward.flatMap((t) => D.next[t]);
+  const section = (s) => html`
+    <section class="card card-pad dpia-sec">
+      <div class="row"><h3>${s.title}${s.required ? html`<span class="req" title="Påkrævet"> *</span>` : ""}</h3><span class="spacer"></span><span class="ref">${s.reference}</span></div>
+      <p class="small muted" style="margin:4px 0 10px">${s.guidance}</p>
+      <textarea class="text" rows="7" data-dpia-section="${s.id}" ${ro ? raw("disabled") : ""} aria-label="${s.title}">${d.sections[s.id] || ""}</textarea>
+    </section>`;
+
+  main().innerHTML = systemShell("dpia", html`
+    <div class="row" style="margin-bottom:12px"><a class="linkbtn small" href="#/system/${st.system.id}/vurdering">← Tilbage til vurdering</a></div>
+    <div class="card card-pad dpia-head">
+      <div class="row">
+        <div><h2>Konsekvensanalyse (DPIA)</h2><div class="tiny muted">GDPR art. 35 ${d ? html`· <span class="mono">${d.id}</span>` : ""}</div></div>
+        <span class="spacer"></span>
+        ${d ? html`<button class="btn" data-action="dpia-download">⬇ Download (Markdown)</button>` : ""}
+        ${d && !D.archived ? Object.keys(D.next).map((t) => html`<button class="btn ${t === "draft" ? "" : "btn-primary"}" data-action="dpia-status" data-v="${t}" ${D.next[t].length ? raw("disabled") : ""}>${label(t)}</button>`) : ""}
+      </div>
+      ${d ? html`<ol class="dpia-steps">${steps.map((s, i) => html`<li class="${s === d.status ? "cur" : steps.indexOf(d.status) > i ? "done" : ""}"><span>${i + 1}</span>${DPIA_STATUS[s]}</li>`)}</ol>` : ""}
+      ${d?.approved_at ? html`<p class="small">Godkendt ${fmtTime(d.approved_at)} af <b>${d.approved_by}</b> · revurderes senest <b>${d.review_due}</b> (art. 35(11)). GDPR-ART35 er sat til implementeret.</p>` : ""}
+      ${blockers.length && !D.archived ? html`<div class="banner banner-warn" style="margin:12px 0 0;display:block"><b>Mangler før næste trin:</b>
+        <ul class="rules" style="margin-top:6px">${blockers.map((b) => html`<li>${b}</li>`)}</ul></div>` : ""}
+      ${D.prior_consultation_required ? html`<div class="banner banner-bad" style="margin:12px 0 0">Høj restrisiko: Datatilsynet skal høres, før behandlingen påbegyndes (art. 36).</div>` : ""}
+      ${D.fria_required ? html`<p class="small muted" style="margin-top:10px">Systemet kræver også en FRIA (AI Act art. 27) – den kan udarbejdes sammen med denne DPIA (art. 27(4)).</p>` : ""}
+    </div>
+
+    <section class="card card-pad" style="margin-top:12px">
+      <div class="row"><h3>Screening – er en DPIA påkrævet?</h3><span class="spacer"></span><span class="ref">Art. 35(1) og (3); EDPB WP248 rev.01</span></div>
+      ${!sc.personal_data ? html`<p class="muted" style="margin-top:8px">Systemet behandler ikke personoplysninger – en DPIA er ikke relevant.</p>` : html`
+      <div class="dpia-verdict ${sc.required ? "req" : "ok"}">
+        <b>${sc.required ? "DPIA er påkrævet" : "DPIA er ikke påkrævet"}</b>
+        <span>${sc.met.length} af 9 kriterier opfyldt (tærskel ${sc.threshold})${sc.mandatory_basis.length ? " · obligatorisk: " + sc.mandatory.filter((m) => m.met).map((m) => `${m.title} (${m.reference})`).join("; ") : ""}${sc.required ? "" : ". Screeningen dokumenteres (GDPR-DPIA-SCREEN)."}</span>
+      </div>
+      ${D.screening_changed ? html`<div class="banner banner-warn" style="margin:10px 0 0">Screeningen er ændret, siden DPIA'en blev oprettet – gennemgå beskrivelse og risici.</div>` : ""}
+      <ul class="dpia-crit">${sc.criteria.map((c) => html`<li class="${c.met ? "met" : ""}"><span class="ck" aria-label="${c.met ? "Opfyldt" : "Ikke opfyldt"}">${c.met ? "✓" : "–"}</span>
+        <div><b>${c.title}</b><div class="tiny muted">${c.description}</div><div class="ref">${c.reference}</div></div></li>`)}</ul>`}
+    </section>
+
+    ${!d ? (sc.personal_data && !D.archived ? html`
+      <div class="card card-pad dpia-cta">
+        <div><h3>${sc.required ? "Opret DPIA" : "Opret frivillig DPIA"}</h3>
+          <p class="small muted">Udkastet udfyldes med beskrivelse, formål, datastrømme, tilsyn og overvågning fra registreringen, og der foreslås risici ud fra screeningen. Indholdet følger art. 35(7): beskrivelse, nødvendighed og proportionalitet, risikovurdering og foranstaltninger – plus DPO'ens rådgivning (35(2)).</p></div>
+        <button class="btn btn-primary" data-action="dpia-create">Opret DPIA</button>
+      </div>` : "") : html`
+      ${tpl.slice(0, 3).map(section)}
+      <section class="card card-pad dpia-sec">
+        <div class="row"><h3>4. Risikovurdering<span class="req"> *</span></h3><span class="spacer"></span><span class="ref">Art. 35(7)(c)</span></div>
+        <p class="small muted" style="margin:4px 0 10px">Risici for de registreredes rettigheder og frihedsrettigheder. Score = sandsynlighed × konsekvens (1-16); ${D.high_threshold} eller derover efter foranstaltninger er høj restrisiko.</p>
+        ${d.risks.map((r, i) => html`
+          <div class="risk">
+            <div class="row"><input class="text rtitle" value="${r.title}" data-dpia-risk="${i}" data-k="title" ${ro ? raw("disabled") : ""} aria-label="Risiko">
+              ${ro ? "" : html`<button class="linkbtn tiny" data-action="dpia-risk-del" data-i="${i}">Fjern</button>`}</div>
+            <textarea class="text" rows="2" data-dpia-risk="${i}" data-k="description" ${ro ? raw("disabled") : ""} aria-label="Beskrivelse">${r.description}</textarea>
+            <div class="rgrid">
+              <div><div class="tiny muted"><b>Før</b> foranstaltninger</div><div class="row lvrow">${levelSelect(i, "likelihood", r.likelihood, ro)}${levelSelect(i, "severity", r.severity, ro)}${scoreChip(r.likelihood, r.severity, D.high_threshold)}</div></div>
+              <div><div class="tiny muted"><b>Efter</b> foranstaltninger (restrisiko)</div><div class="row lvrow">${levelSelect(i, "residual_likelihood", r.residual_likelihood, ro, true)}${levelSelect(i, "residual_severity", r.residual_severity, ro, true)}${scoreChip(r.residual_likelihood, r.residual_severity, D.high_threshold)}</div></div>
+            </div>
+            <div class="tiny muted" style="margin-top:8px">Foranstaltninger</div>
+            <textarea class="text" rows="2" data-dpia-risk="${i}" data-k="measures" ${ro ? raw("disabled") : ""} aria-label="Foranstaltninger">${r.measures}</textarea>
+          </div>`)}
+        ${ro ? "" : html`<button class="btn btn-sm" data-action="dpia-risk-add">+ Tilføj risiko</button>`}
+      </section>
+      ${tpl.slice(3).map(section)}
+      <section class="card card-pad dpia-sec">
+        <div class="row"><h3>7. DPO'ens rådgivning<span class="req"> *</span></h3><span class="spacer"></span><span class="ref">Art. 35(2)</span></div>
+        <p class="small muted" style="margin:4px 0 10px">Databeskyttelsesrådgiveren skal rådføres. Notér rådgivningen og om den er fulgt.</p>
+        <input class="text" placeholder="DPO (navn)" value="${d.dpo_name}" data-dpia-field="dpo_name" ${ro ? raw("disabled") : ""} aria-label="DPO">
+        <textarea class="text" rows="4" style="margin-top:8px" data-dpia-field="dpo_advice" ${ro ? raw("disabled") : ""} aria-label="DPO-rådgivning">${d.dpo_advice}</textarea>
+        ${D.prior_consultation_required || d.prior_consultation ? html`
+          <label class="m-label" for="pc">Forudgående høring af Datatilsynet (art. 36) – reference/j.nr.</label>
+          <input id="pc" class="text" value="${d.prior_consultation}" data-dpia-field="prior_consultation" ${ro ? raw("disabled") : ""}>` : ""}
+      </section>`}
+  `).s;
+}
+
+let dpiaQueue = Promise.resolve();
+function patchDpia(body) {
+  dpiaQueue = dpiaQueue.then(async () => {
+    const a = document.activeElement;
+    const key = a && ["dpiaSection", "dpiaField", "dpiaRisk"].find((k) => a.dataset?.[k] !== undefined);
+    const sel = key ? `[data-${key.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase())}="${a.dataset[key]}"]${a.dataset.k ? `[data-k="${a.dataset.k}"]` : ""}` : null;
+    try { S.dpia = await api(`/api/systems/${S.sid}/dpia`, { method: "PATCH", body }); }
+    catch (e) { toast(e.message, true); }
+    renderDpia();
+    if (sel) $(sel)?.focus();
+  });
+  return dpiaQueue;
+}
+
+async function dpiaStatus(target) {
+  const d = S.dpia.dpia;
+  let note = "";
+  if (target === "approved") {
+    const ok = await confirmModal({ title: "Godkend DPIA?", ok: "Godkend",
+      body: html`<p>DPIA'en låses, GDPR-ART35 sættes til implementeret, og der fastsættes en revurderingsdato (art. 35(11)).
+        ${S.dpia.prior_consultation_required ? html`<br><b>Restrisikoen er høj – behandlingen må først påbegyndes efter høring af Datatilsynet.</b>` : ""}</p>` });
+    if (!ok) return;
+  } else if (target === "draft" && d.status === "approved") {
+    note = await confirmModal({ title: "Genåbn DPIA?", ok: "Genåbn", body: html`<p>Godkendelsen bortfalder, og DPIA'en skal godkendes igen.</p>`,
+      input: { label: "Hvorfor genåbnes DPIA'en?", placeholder: "Fx væsentlig ændring af modellen eller datagrundlaget", required: "Angiv en begrundelse" } });
+    if (!note) return;
+  }
+  try {
+    S.dpia = await api(`/api/systems/${S.sid}/dpia/status`, { method: "POST", body: { status: target, note } });
+    S.state = await api(`/api/systems/${S.sid}`);
+    toast(`DPIA: ${DPIA_STATUS[target]}`);
+  } catch (e) { toast(e.message, true); }
+  renderDpia();
+}
+
 async function archiveSystem() {
   const st = S.state;
   const refs = Object.entries(st.system.external_refs || {});
@@ -744,6 +903,7 @@ const ACTION = {
   "system.created": "Oprettet", "answers.recorded": "Svar registreret", "answers.confirmed": "Svar bekræftet",
   "classification.recomputed": "Genklassificeret", "obligation.status": "Kravstatus ændret", "agent.session.ended": "Assistent-session afsluttet",
   "system.archived": "Arkiveret", "system.restored": "Gendannet",
+  "dpia.created": "DPIA oprettet", "dpia.updated": "DPIA opdateret", "dpia.status": "DPIA-status ændret",
 };
 function actionLabel(a) {
   if (ACTION[a]) return ACTION[a];
@@ -754,6 +914,8 @@ function actionLabel(a) {
 }
 function eventDetail(e) {
   const p = e.payload;
+  if (p.dpia_id) return p.new ? `${DPIA_STATUS[p.old]} → ${DPIA_STATUS[p.new]}${p.note ? ` · ${p.note}` : ""}`
+    : p.fields ? `${p.dpia_id}: ${p.fields.map((x) => DPIA_FIELD[x] || x).join(", ")}` : `${p.dpia_id} – ${p.proposed_risks?.length || 0} risici foreslået`;
   if (p.changes) return Object.entries(p.changes).map(([k, ch]) => `${qById(k)?.text || k}: ${ch.cleared ? "ryddet" : Array.isArray(ch.new) ? ch.new.join(", ") : ch.new}`).join(" · ");
   if (p.questions) return p.questions.map((q) => qById(q)?.text || q).join(", ");
   if (p.requirement) return `${p.requirement}: ${STATUS[p.old] || p.old} → ${STATUS[p.new] || p.new}`;
@@ -865,6 +1027,26 @@ document.addEventListener("click", async (ev) => {
   if (a === "sync") return doSync(el.dataset.target);
   if (a === "print") return window.print();
   if (a === "archive") return archiveSystem();
+  if (a === "dpia-create") {
+    try { S.dpia = await api(`/api/systems/${S.sid}/dpia`, { method: "POST" }); S.state = await api(`/api/systems/${S.sid}`); toast("DPIA-udkast oprettet"); }
+    catch (e) { toast(e.message, true); }
+    return renderDpia();
+  }
+  if (a === "dpia-status") return dpiaStatus(el.dataset.v);
+  if (a === "dpia-risk-add" || a === "dpia-risk-del") {
+    const risks = S.dpia.dpia.risks.map((r) => ({ ...r }));
+    if (a === "dpia-risk-add") risks.push({ id: `custom-${Date.now().toString(36)}`, title: "Ny risiko", description: "", likelihood: 2, severity: 2, measures: "" });
+    else risks.splice(Number(el.dataset.i), 1);
+    return patchDpia({ risks });
+  }
+  if (a === "dpia-download") {
+    const md = await api(`/api/systems/${S.sid}/dpia.md`);
+    const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: `${S.dpia.dpia.id}.md` });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return;
+  }
   if (a === "restore") {
     ev.stopPropagation();
     const id = el.dataset.id || S.sid;
@@ -906,6 +1088,15 @@ document.addEventListener("change", async (ev) => {
     if (el.checked && el.dataset.opt === "none") vals = ["none"];
     else if (el.checked) vals = vals.filter((v) => v !== "none");
     return saveAnswers({ [q.id]: vals.length ? vals : null });
+  }
+  if (el.dataset.dpiaSection) return patchDpia({ sections: { [el.dataset.dpiaSection]: el.value } });
+  if (el.dataset.dpiaField) return patchDpia({ [el.dataset.dpiaField]: el.value });
+  if (el.dataset.dpiaRisk !== undefined) {
+    const risks = S.dpia.dpia.risks.map((r) => ({ ...r }));
+    const k = el.dataset.k;
+    risks[Number(el.dataset.dpiaRisk)][k] = ["likelihood", "severity", "residual_likelihood", "residual_severity"].includes(k)
+      ? (el.value === "" ? null : Number(el.value)) : el.value;
+    return patchDpia({ risks });
   }
   if (el.dataset.actionChange === "status") {
     try {

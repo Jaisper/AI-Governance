@@ -1,0 +1,74 @@
+# DPIA-screening (GDPR art. 35). Betingelser evalueres mod klassifikationens fakta og svar
+# (svar tilgås som "answers.<id>"). Se specs/006-dpia.
+#
+# Regel: DPIA påkrævet hvis
+#   - et "mandatory"-tilfælde gælder (art. 35(3), AI Act art. 26(9)), eller
+#   - mindst `threshold` af EDPB-kriterierne er opfyldt (WP248 rev.01, afsnit III.B.a).
+# Verificér: Datatilsynets liste over behandlinger, der altid kræver DPIA, bør gennemgås af DPO
+# og relevante punkter tilføjes under `mandatory`.
+threshold: 2
+
+criteria:
+  - id: evaluation_scoring
+    title: Evaluering eller scoring
+    description: Profilering eller forudsigelse af personlige forhold, fx helbred, økonomisk situation, adfærd eller pålidelighed.
+    reference: WP248 kriterium 1
+    when: {any: [{fact: answers.profiling, eq: true}, {fact: answers.use_cases, contains_any: [underwriting_life_health, fraud_detection, aml_monitoring, marketing]}]}
+  - id: automated_decision
+    title: Automatiske afgørelser med retsvirkning eller tilsvarende betydelig virkning
+    description: Afgørelser uden reel menneskelig vurdering, der påvirker personen betydeligt.
+    reference: WP248 kriterium 2; GDPR art. 22
+    when: {fact: gdpr.art22, eq: true}
+  - id: systematic_monitoring
+    title: Systematisk overvågning
+    description: Systematisk observation eller kontrol af personer, fx medarbejdere.
+    reference: WP248 kriterium 3
+    when: {fact: answers.use_cases, contains_any: [employee_monitoring, remote_biometric_id]}
+  - id: sensitive_data
+    title: Følsomme eller meget personlige oplysninger
+    description: Særlige kategorier (art. 9, fx helbred), strafbare forhold (art. 10) eller andre meget personlige oplysninger.
+    reference: WP248 kriterium 4
+    when: {fact: gdpr.special_categories, eq: true}
+  - id: large_scale
+    title: Behandling i stort omfang
+    description: Mange registrerede, store datamængder, lang varighed eller stor geografisk udstrækning. Uoplyst antal antages stort.
+    reference: WP248 kriterium 5
+    when: {fact: answers.data_subject_count, in: [large, unknown, null]}
+  - id: matching_datasets
+    title: Sammenkøring af datasæt
+    description: Datasæt fra forskellige kilder eller formål kombineres på en måde, de registrerede ikke kan forvente.
+    reference: WP248 kriterium 6
+    when: {fact: answers.data_combination, eq: true}
+  - id: vulnerable_subjects
+    title: Sårbare registrerede
+    description: Fx medarbejdere (ulige magtforhold), syge og personer med nedsat erhvervsevne, ældre eller børn.
+    reference: WP248 kriterium 7
+    when: {any: [{fact: answers.data_subjects, contains: employees}, {fact: answers.use_cases, contains_any: [claims_disability, claims_health]}]}
+  - id: innovative_technology
+    title: Ny teknologi
+    description: Brug af AI/maskinlæring betragtes som innovativ teknologi med potentielt ukendte konsekvenser for de registrerede.
+    reference: WP248 kriterium 8; EDPB-udtalelse 28/2024 om AI-modeller
+    when: {fact: ai_act.in_scope, eq: true}
+  - id: prevents_rights
+    title: Forhindrer udøvelse af rettigheder eller adgang til ydelser
+    description: Behandlingen kan afgøre, om personen får en forsikring, dækning eller udbetaling.
+    reference: WP248 kriterium 9
+    when: {all: [{fact: answers.legal_or_similar_effect, eq: true}, {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health]}]}
+
+mandatory:
+  - id: art35_3a
+    title: Systematisk og omfattende vurdering med betydelig virkning
+    reference: GDPR art. 35(3)(a)
+    when: {all: [{fact: answers.profiling, eq: true}, {fact: answers.legal_or_similar_effect, eq: true}]}
+  - id: art35_3b
+    title: Følsomme oplysninger i stort omfang
+    reference: GDPR art. 35(3)(b)
+    when: {all: [{fact: gdpr.special_categories, eq: true}, {fact: answers.data_subject_count, in: [large, unknown, null]}]}
+  - id: art35_3c
+    title: Systematisk overvågning af offentligt tilgængeligt område i stort omfang
+    reference: GDPR art. 35(3)(c)
+    when: {fact: answers.use_cases, contains: remote_biometric_id}
+  - id: ai_high_risk
+    title: Højrisiko-AI, der behandler personoplysninger
+    reference: AI Act art. 26(9) – idriftsætter bruger udbyderens oplysninger (art. 13) til DPIA
+    when: {fact: ai_act.risk_class, eq: high}

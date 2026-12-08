@@ -1,0 +1,68 @@
+# Risikokatalog til DPIA (art. 35(7)(c)) – foreslås ved oprettelse ud fra screening og svar.
+# Skala: sandsynlighed og konsekvens 1 (lav) – 4 (meget høj). Risikoscore = sandsynlighed × konsekvens.
+# Høj restrisiko (score >= high_threshold) efter foranstaltninger ⇒ forudgående høring (art. 36).
+high_threshold: 9
+risks:
+  - id: discrimination
+    title: Diskrimination og urimelig forskelsbehandling
+    description: Modellen kan give systematisk dårligere udfald for grupper (fx køn, alder, etnicitet via proxyer, helbred), som ikke er risikobegrundet.
+    likelihood: 3
+    severity: 4
+    measures: Test for bias og proxyvariabler før ibrugtagning og løbende; fairness-metrikker i overvågningen; uafhængig validering.
+    when: {any: [{fact: answers.profiling, eq: true}, {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health, recruitment_hr]}]}
+  - id: wrong_decision
+    title: Forkerte eller ubegrundede afgørelser
+    description: Fejl i modellens output kan føre til afslag, forkert pris eller manglende udbetaling, som personen ikke kan gennemskue.
+    likelihood: 3
+    severity: 4
+    measures: Menneskelig vurdering af alle negative afgørelser; begrundelse til kunden; klageadgang; stikprøvekontrol.
+    when: {fact: answers.legal_or_similar_effect, eq: true}
+  - id: automation_bias
+    title: Ukritisk tillid til AI-output (automation bias)
+    description: Sagsbehandlere kan følge modellens forslag uden reel vurdering, så "beslutningsstøtte" reelt bliver en automatisk afgørelse.
+    likelihood: 3
+    severity: 3
+    measures: Træning (AI Act art. 4); krav om selvstændig begrundelse; måling af override-rate.
+    when: {fact: answers.decision_role, eq: decision_support}
+  - id: health_breach
+    title: Brud på sikkerheden for helbredsoplysninger
+    description: Uautoriseret adgang til eller læk af helbredsoplysninger kan have alvorlige konsekvenser for de registrerede.
+    likelihood: 2
+    severity: 4
+    measures: Adgangsstyring efter arbejdsbetinget behov; kryptering; logning og opfølgning på adgang; pseudonymisering i træningsdata.
+    when: {fact: gdpr.special_categories, eq: true}
+  - id: function_creep
+    title: Formålsglidning ved genbrug til træning
+    description: Oplysninger indsamlet til ét formål (fx en skadesag) genbruges til træning af modeller uden foreneligt formål eller grundlag.
+    likelihood: 2
+    severity: 3
+    measures: Formålsforenelighedsvurdering (art. 6(4)); særskilt grundlag for træning; dataminimering og anonymisering.
+    when: {fact: ai_act.in_scope, eq: true}
+  - id: transparency
+    title: Manglende gennemsigtighed
+    description: De registrerede ved ikke, at AI anvendes, eller hvordan det påvirker dem, og kan derfor ikke udøve deres rettigheder.
+    likelihood: 2
+    severity: 3
+    measures: Oplysning i privatlivspolitik og ved kontakt (art. 13-14, AI Act art. 50); forklaring ved afgørelser.
+    when: {fact: ai_act.in_scope, eq: true}
+  - id: hallucination
+    title: Forkert eller vildledende genereret indhold
+    description: Generativ AI kan producere forkerte oplysninger om personens pension, dækninger eller rettigheder.
+    likelihood: 3
+    severity: 3
+    measures: Svar begrænset til godkendte kilder; ansvarsfraskrivelse og henvisning til rådgiver; test og logning af svar.
+    when: {fact: answers.techniques, contains: generative_llm}
+  - id: third_country
+    title: Overførsel til tredjelande eller leverandøradgang
+    description: Data behandles af leverandør eller uden for EU/EØS, så beskyttelsesniveauet kan være lavere.
+    likelihood: 2
+    severity: 3
+    measures: Databehandleraftale; overførselsgrundlag (art. 46) og TIA; EU-hosting; ingen leverandørtræning på data.
+    when: {any: [{fact: dora.third_party, eq: true}, {fact: answers.hosting, in: [non_eu_cloud, mixed]}]}
+  - id: employee_monitoring
+    title: Uforholdsmæssig medarbejderovervågning
+    description: Overvågning eller vurdering af medarbejdere kan være uproportional og påvirke arbejdsmiljø og ansættelse.
+    likelihood: 3
+    severity: 3
+    measures: Information til medarbejdere og samarbejdsudvalg; proportionalitetsvurdering; begrænset adgang.
+    when: {fact: answers.use_cases, contains_any: [employee_monitoring, recruitment_hr]}

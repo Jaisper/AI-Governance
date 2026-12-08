@@ -10,6 +10,7 @@ import re
 from typing import Any, Callable
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from .. import dpia as dpia_mod
 from .. import knowledge, views
 from ..connectors.base import ConnectorError
 from ..connectors.registry import get_connector
@@ -187,6 +188,50 @@ class GovernanceApi:
             raise ApiError(409, str(exc))
         return views.state(self.store, s)
 
+    # ------------------------------------------------------------------ DPIA (specs/006-dpia)
+    def get_dpia(self, system_id: str) -> dict[str, Any]:
+        s = self.load(system_id)
+        d = s.dpia
+        sc = dpia_mod.screening_for(s)
+        return {
+            "screening": sc,
+            "screening_changed": bool(d and set(d.screening_at_creation) != set(sc["met"])),
+            "dpia": d.model_dump() if d else None,
+            "template": knowledge.dpia_template()["sections"],
+            "high_threshold": knowledge.dpia_risks()["high_threshold"],
+            "prior_consultation_required": dpia_mod.requires_prior_consultation(d) if d else False,
+            "next": {t: dpia_mod.problems_for(d, t) for t in dpia_mod.TRANSITIONS[d.status]} if d else {},
+            "fria_required": "AIA-ART27" in {o.requirement_id for o in s.obligations},
+            "archived": bool(s.archived),
+        }
+
+    def _dpia_call(self, fn, *args) -> dict[str, Any]:
+        try:
+            fn(*args)
+        except KeyError as exc:
+            raise ApiError(404, str(exc).strip("'\""))
+        except ValueError as exc:
+            raise ApiError(400, str(exc))
+        return self.get_dpia(args[0])
+
+    def create_dpia(self, system_id: str, actor: str) -> dict[str, Any]:
+        self.writable(system_id)
+        return self._dpia_call(self.svc(actor).create_dpia, system_id)
+
+    def update_dpia(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.writable(system_id)
+        return self._dpia_call(self.svc(actor).update_dpia, system_id, body)
+
+    def dpia_status(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.writable(system_id)
+        return self._dpia_call(self.svc(actor).set_dpia_status, system_id, str(body.get("status") or ""), str(body.get("note") or ""))
+
+    def dpia_markdown(self, system_id: str) -> tuple[str, str]:
+        s = self.load(system_id)
+        if not s.dpia:
+            raise ApiError(404, "Der er ikke oprettet en DPIA")
+        return s.dpia.id, dpia_mod.render(s)
+
     # ------------------------------------------------------------------ dossier & revisionsspor
     def audit(self, system_id: str) -> dict[str, Any]:
         self.load(system_id)
@@ -232,6 +277,11 @@ _route("POST", "/api/systems/{system_id}/sync/{target}")(
     lambda api, system_id, target, body, actor, **_: api.do_sync(system_id, target, body, actor))
 _route("POST", "/api/systems/{system_id}/archive")(lambda api, system_id, body, actor, **_: api.archive(system_id, body, actor))
 _route("POST", "/api/systems/{system_id}/restore")(lambda api, system_id, body, actor, **_: api.restore(system_id, body, actor))
+_route("GET", "/api/systems/{system_id}/dpia")(lambda api, system_id, **_: api.get_dpia(system_id))
+_route("POST", "/api/systems/{system_id}/dpia")(lambda api, system_id, actor, **_: api.create_dpia(system_id, actor))
+_route("PATCH", "/api/systems/{system_id}/dpia")(lambda api, system_id, body, actor, **_: api.update_dpia(system_id, body, actor))
+_route("POST", "/api/systems/{system_id}/dpia/status")(lambda api, system_id, body, actor, **_: api.dpia_status(system_id, body, actor))
+_route("GET", "/api/systems/{system_id}/dpia.md")(lambda api, system_id, **_: api.dpia_markdown(system_id)[1])
 _route("GET", "/api/systems/{system_id}/audit")(lambda api, system_id, **_: api.audit(system_id))
 _route("GET", "/api/systems/{system_id}/report.md")(lambda api, system_id, **_: api.report(system_id)[1])
 _route("GET", "/api/audit/verify")(lambda api, **_: api.verify())
