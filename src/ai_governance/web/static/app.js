@@ -55,7 +55,7 @@ const AREA_DESC = {
   ai_act: "Risikoklasse, rolle og AI-specifikke krav",
   dora: "IKT-risiko, kritiske funktioner og leverandører",
   gdpr: "Personoplysninger, DPIA og automatiske afgørelser",
-  sector: "EBA, CCD2, CRR, MiFID II, AML, forsikring",
+  sector: "Solvens II, EIOPA, IDD, forsikringsaftaleloven, hvidvask",
 };
 const FACTS = {
   ai_act: [["ai_act.risk_class", "Risikoklasse"], ["ai_act.role", "Rolle"], ["ai_act.uses_gpai", "Bygger på GPAI-model"], ["ai_act.transparency_obligation", "Gennemsigtighedspligt"]],
@@ -63,9 +63,11 @@ const FACTS = {
   gdpr: [["gdpr.personal_data", "Personoplysninger"], ["gdpr.art22", "Automatisk afgørelse (art. 22)"], ["gdpr.dpia_required", "DPIA påkrævet"]],
 };
 const SECTOR_FLAGS = [
-  ["use.credit", "Kreditvurdering (EBA LOM)"], ["use.consumer_credit", "Forbrugerkredit (CCD2)"], ["use.capital_model", "Kapitalmodel (CRR)"],
-  ["use.investment", "Investering (MiFID II)"], ["use.aml", "Hvidvask (AMLR)"], ["use.insurance", "Forsikring (Solvens II)"],
-  ["use.hr", "HR/medarbejdere"], ["fin.decision_model", "Beslutningsmodel (modelrisiko)"],
+  ["use.underwriting", "Tegning/prisfastsættelse (fair pricing)"], ["pen.life_health_cover", "Liv-/sundhedsdækning (bilag III 5c)"],
+  ["dk.fal3a_risk", "Arvelige egenskaber (FAL § 3 a)"], ["use.claims", "Skadesbehandling (TAE/sundhed)"],
+  ["use.pension_advice", "Pensionsrådgivning (IDD)"], ["sii.provisions_impact", "Påvirker hensættelser (aktuarfunktion)"],
+  ["use.investment", "Investering (prudent person)"], ["use.aml", "Hvidvask"], ["use.marketing", "Målretning (IDD POG)"],
+  ["use.hr", "HR/medarbejdere"], ["fin.decision_model", "Beslutningsmodel (modelrisiko, ORSA)"],
 ];
 const FACT_LABEL = Object.fromEntries([...Object.values(FACTS).flat(), ...SECTOR_FLAGS,
   ["ai_act.in_scope", "AI-system (art. 3)"], ["ai_act.scope_review_needed", "Scope-afklaring nødvendig"], ["ai_act.is_provider", "Udbyder"],
@@ -536,7 +538,7 @@ function viewAssessment() {
     <div class="section-title"><h2>${area === "all" ? "Konklusioner" : `Konklusioner – ${S.meta.areas[area].label}`}</h2>
       ${area !== "all" ? html`<button class="linkbtn small" data-action="area" data-v="all">Vis alle områder</button>` : ""}</div>
     <div class="card">
-      ${area === "sector" ? html`<ul class="concl">${SECTOR_FLAGS.map(([k, l]) => html`<li><span class="f">${l}</span><span>${f[k] ? "Aktiveret af anvendelsesområde" : "Ikke relevant"}</span><span>${f[k] ? html`<span class="pill pill-ok">Ja</span>` : html`<span class="muted">–</span>`}</span></li>`)}</ul>`
+      ${area === "sector" ? html`<ul class="concl">${SECTOR_FLAGS.map(([k, l]) => html`<li><span class="f">${l}</span><span>${f[k] ? "Aktiveret af anvendelse/svar" : "Ikke relevant"}</span><span>${f[k] ? html`<span class="pill pill-ok">Ja</span>` : html`<span class="muted">–</span>`}</span></li>`)}</ul>`
         : html`<ul class="concl">${rationale.map((r) => html`<li><span class="f">${FACT_LABEL[r.fact] || r.fact}</span>
           <span><b>${factValue(r.fact, f)}</b> – ${r.reason}</span><span class="ref">${r.reference || ""}</span></li>`)}</ul>`}
     </div>
@@ -856,5 +858,7 @@ document.addEventListener("submit", async (ev) => {
 window.addEventListener("hashchange", route);
 (async () => {
   S.meta = await api("/api/meta");
+  const org = document.querySelector("[data-org]");
+  if (org) { org.textContent = S.meta.organisation.name; document.title = `AI Governance · ${S.meta.organisation.name}`; }
   route();
 })();

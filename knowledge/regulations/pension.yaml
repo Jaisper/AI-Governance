@@ -1,0 +1,158 @@
+regulation: Pension og forsikring
+short: PEN
+notes: >
+  Sektorkrav for et dansk pensionsselskab (livsforsikringsselskab under lov om finansiel virksomhed / Solvens II).
+  Aktiveres af anvendelsesområde, dækninger og nøglefunktioner. Referencer markeret "verificér" skal bekræftes af
+  Compliance ved hver opdatering af vidensbasen (se docs/vedligehold.md). IORP II-pensionskasser er ikke dækket.
+
+requirements:
+  # ---------- Gælder alle AI-systemer ----------
+  - id: PEN-SII-GOV
+    reference: Solvens II art. 41; FIL § 71; ledelsesbekendtgørelsen for forsikringsselskaber
+    title: AI i selskabets governance-system
+    summary: AI-systemet indgår i selskabets governance-system med klar ansvarsfordeling, skriftlige politikker (AI-politik) og bestyrelsens fastsatte risikoappetit. Bestyrelse og direktion skal have tilstrækkelig forståelse af væsentlige AI-anvendelser.
+    applies_when: {fact: ai_act.in_scope, eq: true}
+    control: Systemet er omfattet af AI-politikken; ejer og ansvarlig nøglefunktion er udpeget.
+    evidence: [AI-politik, Ansvarsmatrix]
+    system_of_record: decision_focus
+
+  - id: PEN-EIOPA-AI
+    reference: EIOPA Opinion on AI governance and risk management (2025) – verificér
+    title: EIOPA-principper for AI i forsikring
+    summary: Risikobaseret og proportional governance af AI – fairness og etik, datastyring, dokumentation og sporbarhed, forklarlighed, menneskeligt tilsyn samt nøjagtighed, robusthed og cybersikkerhed – også for AI-systemer, der ikke er højrisiko efter AI Act.
+    applies_when: {fact: ai_act.in_scope, eq: true}
+    control: Proportional vurdering mod EIOPA's principper dokumenteret pr. system.
+    evidence: [EIOPA-principvurdering]
+    system_of_record: decision_focus
+
+  - id: PEN-SII-RISK
+    reference: Solvens II art. 44 og art. 45 (ORSA)
+    title: Risikostyring og ORSA
+    summary: Væsentlige AI-risici identificeres, måles, overvåges og rapporteres i risikostyringssystemet og indgår i egenrisikovurderingen (ORSA).
+    applies_when: {any: [{fact: ai_act.risk_class, eq: high}, {fact: dora.supports_cif, eq: true}, {fact: fin.decision_model, eq: true}]}
+    control: AI-risici i risikoregister; væsentlige systemer adresseret i ORSA-rapporten.
+    evidence: [Risikoregisterlinje, ORSA-afsnit]
+    system_of_record: decision_focus
+
+  - id: PEN-MRM
+    reference: Solvens II art. 41 og 44; EIOPA Opinion on AI governance (2025); Finanstilsynets praksis for modelrisiko
+    title: Modelrisikostyring
+    summary: AI-modeller i forretningsbeslutninger indgår i modelinventaret med modelejer, uafhængig validering før ibrugtagning og periodisk, samt ændringsstyring.
+    applies_when: {any: [{fact: ai_act.risk_class, eq: high}, {fact: dora.supports_cif, eq: true}, {fact: fin.decision_model, eq: true}]}
+    control: Model registreret i modelinventar; uafhængig validering før ibrugtagning og periodisk.
+    evidence: [Valideringsrapport, Modelinventarlinje]
+    system_of_record: decision_focus
+
+  - id: PEN-SII-OUTS
+    reference: Solvens II art. 49; Delegeret forordning (EU) 2015/35 art. 274; EIOPA GL om outsourcing til cloud; bek. om outsourcing for forsikringsselskaber
+    title: Outsourcing af kritisk/vigtig funktion
+    summary: Udgør AI-tjenesten outsourcing af en kritisk eller vigtig funktion eller aktivitet, gælder skærpede krav til aftale, tilsyn og exit, og Finanstilsynet skal underrettes forud.
+    applies_when: {all: [{fact: dora.third_party, eq: true}, {fact: dora.supports_cif, eq: true}]}
+    control: Outsourcingvurdering og forudgående underretning af Finanstilsynet.
+    evidence: [Outsourcingvurdering, Underretning til Finanstilsynet]
+    system_of_record: decision_focus
+
+  # ---------- Tegning og prisfastsættelse ----------
+  - id: PEN-FAIR-PRICING
+    reference: EIOPA Supervisory Statement on differential pricing practices (2023); FIL § 43 (god skik); EU-Domstolen C-236/09 (Test-Achats, unisex)
+    title: Fair risikovurdering og prisfastsættelse
+    summary: Risikovurdering og pris må ikke bygge på køn eller proxyer herfor og må ikke føre til urimelig forskelsbehandling (fx prisoptimering ud over risiko). Variabler skal være risikorelevante og begrundede.
+    applies_when: {fact: use.underwriting, eq: true}
+    control: Fairness-/proxyanalyse af variabler; dokumenteret risikorelevans; test for kønsproxy.
+    evidence: [Fairness-analyse, Variabelbegrundelse]
+    system_of_record: decision_focus
+
+  - id: PEN-FAL3A-CHECK
+    reference: Forsikringsaftaleloven § 3 a
+    title: Kontrol af oplysninger om arvelige egenskaber
+    summary: Ved tegning må selskabet ikke anmode om, modtage eller anvende oplysninger om arvelige egenskaber eller slægtninges sygdomme. Kontrol af, at hverken inputdata, træningsdata eller afledte variabler indeholder sådanne oplysninger.
+    applies_when: {fact: use.underwriting, eq: true}
+    control: Dataindholdskontrol af input- og træningsdata, inkl. fritekst fra helbredserklæringer.
+    evidence: [Datakildegennemgang]
+    system_of_record: decision_focus
+
+  - id: PEN-FAL3A
+    reference: Forsikringsaftaleloven § 3 a
+    title: Arvelige egenskaber/slægtninges sygdomme indgår
+    summary: Systemet anvender eller kan anvende oplysninger om arvelige egenskaber eller slægtninges sygdomme ved tegning. Det er som udgangspunkt ikke lovligt – anvendelsen skal stoppes eller oplysningerne fjernes, før systemet tages i brug.
+    applies_when: {fact: dk.fal3a_risk, eq: true}
+    severity: critical
+    control: Juridisk vurdering; oplysningerne fjernes fra data og model, og modellen retrænes.
+    evidence: [Juridisk notat, Ændringslog for data]
+    system_of_record: governance_store
+
+  # ---------- Skadesbehandling ----------
+  - id: PEN-CLAIMS
+    reference: FIL § 43 og god skik-bekendtgørelsen for forsikringsselskaber – verificér; forvaltningsretlige principper anvendt i Ankenævnet for Forsikrings praksis
+    title: AI i skadesbehandling (TAE, kritisk sygdom, sundhed)
+    summary: Afgørelser om erstatning/udbetaling skal være begrundede og forståelige for kunden. Afslag og nedsættelser vurderes af en sagsbehandler med kompetence til at tilsidesætte AI-output, og kunden oplyses om klageadgang (klageansvarlig og Ankenævnet for Forsikring).
+    applies_when: {fact: use.claims, eq: true}
+    control: Menneskelig vurdering af alle afslag; begrundelseskrav i afgørelsesbreve; stikprøvekontrol af AI-understøttede afgørelser.
+    evidence: [Procesmodel for sagsbehandling, Brevskabelon, Stikprøverapport]
+    system_of_record: aris
+
+  - id: PEN-HEALTH-DATA
+    reference: GDPR art. 9(2)(f) og (g); databeskyttelsesloven § 7; forsikringsaftaleloven
+    title: Helbredsoplysninger i tegning og skadesbehandling
+    summary: Behandling af helbredsoplysninger kræver hjemmel i art. 9 (fx retskrav) og må ikke gå videre end nødvendigt; adgang til lægelige oplysninger skal begrænses til relevante medarbejdere, og oplysninger fra én sag må ikke uden grundlag anvendes i andre formål (fx træning).
+    applies_when: {all: [{fact: gdpr.special_categories, eq: true}, {any: [{fact: use.underwriting, eq: true}, {fact: use.claims, eq: true}]}]}
+    control: Art. 9-grundlag for drift og træning; adgangsstyring; vurdering af formålsforenelighed ved genbrug til træning.
+    evidence: [Grundlagsvurdering art. 9, Adgangsrettighedsoversigt]
+    system_of_record: governance_store
+
+  # ---------- Rådgivning og distribution ----------
+  - id: PEN-IDD-ADVICE
+    reference: IDD (direktiv (EU) 2016/97) art. 20 og 30; bek. om god skik for forsikringsdistribution
+    title: AI i pensions- og forsikringsrådgivning
+    summary: Anbefalinger skal bygge på kundens krav og behov (og egnethed ved forsikringsbaserede investeringsprodukter), dokumenteres og leveres i kundens bedste interesse. Kunden skal kunne få rådgivning fra en medarbejder.
+    applies_when: {fact: use.pension_advice, eq: true}
+    control: Test af anbefalinger mod behovs-/egnethedsregler; dokumentation af rådgivning gemmes.
+    evidence: [Testrapport for anbefalinger, Rådgivningsdokumentation]
+    system_of_record: aris
+
+  - id: PEN-IDD-POG
+    reference: IDD art. 25; Delegeret forordning (EU) 2017/2358
+    title: Produktgodkendelse og målgruppe
+    summary: AI, der anvendes til at målrette produkter eller kommunikation, skal respektere den godkendte målgruppe og distributionsstrategi.
+    applies_when: {any: [{fact: use.pension_advice, eq: true}, {fact: use.marketing, eq: true}]}
+    control: Kontrol af, at målretning holder sig inden for godkendt målgruppe.
+    evidence: [POG-vurdering]
+    system_of_record: decision_focus
+
+  # ---------- Aktuar og investering ----------
+  - id: PEN-SII-ACT
+    reference: Solvens II art. 48 og 82; Delegeret forordning (EU) 2015/35 art. 19-21 og 272
+    title: Aktuarfunktion og datakvalitet i hensættelser
+    summary: Modeller, der påvirker forsikringsmæssige hensættelser (fx levetids- eller invaliditetsantagelser), er underlagt aktuarfunktionens vurdering af metoder, antagelser og datakvalitet (fuldstændighed, nøjagtighed, egnethed).
+    applies_when: {any: [{fact: sii.provisions_impact, eq: true}, {fact: use.underwriting, eq: true}]}
+    control: Aktuarfunktionens udtalelse; datakvalitetskontroller; back-testing mod faktiske erfaringer.
+    evidence: [Aktuarfunktionens rapport, Datakvalitetsrapport]
+    system_of_record: decision_focus
+
+  - id: PEN-PRUDENT
+    reference: Solvens II art. 132 (prudent person-princippet)
+    title: AI i investering af pensionsmidler
+    summary: Selskabet må kun investere i aktiver, hvis risici det kan identificere, måle, overvåge og styre; AI-modeller i investeringsprocessen skal være forstået og kontrolleret, og investeringerne skal ske i forsikringstagernes interesse.
+    applies_when: {fact: use.investment, eq: true}
+    control: Modelforståelse og limits i investeringspolitikken; uafhængig risikokontrol.
+    evidence: [Investeringspolitik, Modeldokumentation]
+    system_of_record: decision_focus
+
+  # ---------- Øvrigt ----------
+  - id: PEN-AML
+    reference: Hvidvaskloven (livsforsikring og pensionsopsparing); AMLR (EU) 2024/1624
+    title: AI i hvidvaskovervågning
+    summary: Modeller til overvågning af indbetalinger, tilbagekøb og udbetalinger skal kunne forklares over for tilsynet, valideres for effektivitet (false negatives) og have dokumenteret tuning.
+    applies_when: {fact: use.aml, eq: true}
+    control: Effektivitetstest og tuningdokumentation.
+    evidence: [Effektivitetsanalyse, Tuninglog]
+    system_of_record: decision_focus
+
+  - id: PEN-HR
+    reference: AI Act art. 26(7) og bilag III pkt. 4; samarbejdsaftalen for forsikringsområdet – verificér
+    title: AI i HR og medarbejderovervågning
+    summary: Information og høring af medarbejderrepræsentanter før ibrugtagning samt saglighed og proportionalitet ved kontrolforanstaltninger.
+    applies_when: {fact: use.hr, eq: true}
+    control: Information til samarbejdsudvalg dokumenteret.
+    evidence: [SU-referat]
+    system_of_record: governance_store

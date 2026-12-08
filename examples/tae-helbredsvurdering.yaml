@@ -1,0 +1,36 @@
+# Referencescenarie: helbredsvurdering ved tegning af TAE- og livsdækning
+# (forventet: høj risiko, bilag III 5(c), FRIA, DPIA, fair pricing, FAL § 3 a-kontrol)
+answers:
+  system_name: Helbredsvurdering ved tegning v2
+  description: Maskinlæringsmodel, der læser helbredserklæringen og foreslår accept, accept med forbehold/tillæg eller manuel lægefaglig vurdering.
+  purpose: Ensartet og hurtigere risikovurdering ved tegning af TAE-, kritisk sygdom- og dødsfaldsdækning i privat- og firmapension.
+  business_unit: Forsikring & Tegning
+  system_owner: tegning.chef
+  lifecycle_stage: production
+  techniques: [machine_learning]
+  sourcing: in_house
+  markets_under_own_name: false
+  uses_gpai: false
+  hosting: on_prem
+  prohibited_practices: [none]
+  use_cases: [underwriting_life_health]
+  insurance_lines: [death, disability, critical_illness]
+  genetic_family_history: false
+  key_function: actuarial
+  affects_natural_persons: true
+  decision_role: decision_support
+  legal_or_similar_effect: true
+  profiling: true
+  annex_iii_derogation: [none]
+  interacts_with_persons: false
+  generates_content: false
+  personal_data: true
+  special_categories: true
+  data_subjects: [customers, employers]
+  training_data_sources: Historiske tegningssager 2014-2025 med lægefaglige afgørelser; ingen familiehistorik-felter.
+  business_service: Tegning af forsikringsdækninger
+  supports_critical_function: "yes"
+  monitoring: Månedlig overvågning af accept-/afslagsrater pr. køn og alder; drift-alarmer via ServiceNow.
+  aris_processes: P-TEG-020 Helbredsvurdering
+  human_oversight: Forbehold, tillæg og afslag vurderes altid af tegningskonsulent/lægekonsulent, som kan tilsidesætte forslaget; overrides logges.
+  fallback_procedure: Manuel helbredsvurdering efter tegningsretningslinjerne.

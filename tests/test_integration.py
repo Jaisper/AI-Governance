@@ -10,29 +10,31 @@ from ai_governance.sync import sync
 
 
 def test_servicenow_payload_only_mapped_fields(make_system, load_example):
-    s = make_system(load_example("kreditscoring.yaml"))
+    s = make_system(load_example("tae-helbredsvurdering.yaml"))
     p = build_payload(s, "servicenow")
     allowed = set(knowledge.data_ownership()["servicenow"]["fields"])
     assert set(p["record"]) <= allowed
     blob = json.dumps(p, ensure_ascii=False)
-    for secret in ("RKI-opslag", "Kreditrådgiver gennemgår", "PSI/Gini"):
+    for secret in ("familiehistorik", "lægekonsulent", "afslagsrater"):
         assert secret not in blob  # træningsdata, tilsyn, overvågning bliver i store
     assert p["record"]["u_ai_act_risk_class"] == "high"
-    assert p["relations"] == [{"type": "Depends on::Used by", "to": "Udlån Privat"}]
+    assert p["relations"] == [{"type": "Depends on::Used by", "to": "Tegning af forsikringsdækninger"}]
 
 
 def test_decision_focus_one_assessment_per_obligation(make_system, load_example):
-    s = make_system(load_example("kreditscoring.yaml"))
+    s = make_system(load_example("tae-helbredsvurdering.yaml"))
     p = build_payload(s, "decision_focus")
     assert len(p["requirement_assessments"]) == len(s.obligations)
     assert p["asset"]["external_ref"] == s.id
+    assert p["asset"]["key_function"] == "actuarial"
+    assert p["asset"]["insurance_lines"] == ["death", "disability", "critical_illness"]
 
 
 def test_aris_control_points(make_system, load_example):
-    s = make_system(load_example("kreditscoring.yaml"))
+    s = make_system(load_example("tae-helbredsvurdering.yaml"))
     p = build_payload(s, "aris")
     assert {c["type"] for c in p["required_control_points"]} == {"human_oversight", "manual_fallback"}
-    assert p["process_links"] == ["P-KRE-010 Kreditansøgning privat"]
+    assert p["process_links"] == ["P-TEG-020 Helbredsvurdering"]
 
 
 class FakeConnector(Connector):
@@ -47,7 +49,7 @@ class FakeConnector(Connector):
 
 
 def test_sync_dry_run_then_idempotent(svc, make_system, load_example):
-    s = make_system(load_example("kundeservice-chatbot.yaml"))
+    s = make_system(load_example("pensionsraadgiver-chat.yaml"))
     fake = FakeConnector()
     assert sync(svc.store, s.id, "servicenow", apply=False, connector=fake).action == "dry_run"
     assert fake.calls == 0
@@ -60,7 +62,7 @@ def test_sync_dry_run_then_idempotent(svc, make_system, load_example):
 
 
 def test_file_exports(tmp_path, make_system, load_example):
-    s = make_system(load_example("kreditscoring.yaml"))
+    s = make_system(load_example("tae-helbredsvurdering.yaml"))
     df = DecisionFocusConnector(cfg={"mode": "file"}).export_files(build_payload(s, "decision_focus"), tmp_path)
     ar = ArisConnector(cfg={"mode": "file"}).export_files(build_payload(s, "aris"), tmp_path)
     for f in df + ar:

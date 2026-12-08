@@ -49,6 +49,8 @@ decision_focus:
       vendor: answers.vendor
       ict_contract_reference: answers.ict_contract_reference
       ropa_reference: answers.ropa_reference
+      key_function: answers.key_function          # Solvens II-nøglefunktion – kontrolejer/2. linje
+      insurance_lines: answers.insurance_lines    # dækninger (bilag III 5(c)-vurdering)
     requirement_assessments: obligations   # én linje pr. gældende krav (krav-id, kontrol, status, evidens)
 
 aris:

@@ -23,9 +23,20 @@ def test_normalise_variants():
     q = knowledge.questionnaire().by_id()
     assert normalise(q["uses_gpai"], "Ja") is True
     assert normalise(q["sourcing"], "SaaS/cloudtjeneste") == "saas"
-    assert normalise(q["use_cases"], "credit_scoring, fraud_detection") == ["credit_scoring", "fraud_detection"]
+    assert normalise(q["use_cases"], "claims_disability, fraud_detection") == ["claims_disability", "fraud_detection"]
     with pytest.raises(ValidationError):
         normalise(q["prohibited_practices"], ["none", "social_scoring"])
+
+
+def test_pension_follow_up_questions(svc):
+    s = svc.create()
+    svc.record_answers(s.id, {"use_cases": ["underwriting_life_health"]})
+    open_ids = {q.id for q in open_questions(svc.store.get(s.id))}
+    assert {"insurance_lines", "genetic_family_history"} <= open_ids
+    assert "affects_provisions" not in open_ids
+    svc.record_answers(s.id, {"use_cases": ["actuarial"]})
+    open_ids = {q.id for q in open_questions(svc.store.get(s.id))}
+    assert "affects_provisions" in open_ids and "genetic_family_history" not in open_ids
 
 
 def test_external_answers_unconfirmed_until_confirmed(svc):
@@ -49,7 +60,7 @@ def test_out_of_order_answer_kept_but_excluded(svc):
 
 
 def test_status_preserved_on_reclassify(make_system, svc, load_example):
-    s = make_system(load_example("kreditscoring.yaml"))
+    s = make_system(load_example("tae-helbredsvurdering.yaml"))
     svc.set_obligation_status(s.id, "AIA-ART14", "implemented")
     svc.record_answers(s.id, {"monitoring": "Ugentlig overvågning"})
     obs = {o.requirement_id: o.status for o in svc.store.get(s.id).obligations}
@@ -58,5 +69,5 @@ def test_status_preserved_on_reclassify(make_system, svc, load_example):
 
 def test_complete_example_has_no_missing_required(make_system, load_example):
     from ai_governance.intake.engine import missing_required
-    for ex in ("kreditscoring.yaml", "kundeservice-chatbot.yaml"):
+    for ex in ("tae-helbredsvurdering.yaml", "pensionsraadgiver-chat.yaml", "tae-sagsbehandling.yaml", "levetidsmodel.yaml"):
         assert missing_required(make_system(load_example(ex))) == []

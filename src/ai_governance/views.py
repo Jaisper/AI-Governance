@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import knowledge
+from . import config, knowledge
 from .intake.engine import applicable_questions, missing_required
 from .mapping import TARGETS, build_payload, payload_hash
 from .models import AISystem
@@ -14,7 +14,7 @@ AREAS = {
     "ai_act": {"label": "EU AI Act", "short": "AI Act"},
     "dora": {"label": "DORA", "short": "DORA"},
     "gdpr": {"label": "GDPR", "short": "GDPR"},
-    "sector": {"label": "Finansiel sektorregulering", "short": "Sektor"},
+    "sector": {"label": "Pension & forsikring", "short": "Pension"},
 }
 
 TARGET_INFO = {
@@ -25,7 +25,7 @@ TARGET_INFO = {
 }
 
 # Regulering (fra vidensbasen) -> område
-REGULATION_AREA = {"EU AI Act": "ai_act", "DORA": "dora", "GDPR": "gdpr", "Finansiel sektorregulering": "sector"}
+REGULATION_AREA = {"EU AI Act": "ai_act", "DORA": "dora", "GDPR": "gdpr", "Pension og forsikring": "sector"}
 
 
 def fact_area(fact: str) -> str:
@@ -62,6 +62,7 @@ def meta() -> dict[str, Any]:
             {**qq.model_dump(exclude={"sync_to"}), "destinations": dest.get(qq.id, [])} for qq in q.questions
         ],
         "timeline": knowledge.timeline(),
+        "organisation": {"name": config.section("organisation").get("name") or "AI Governance"},
     }
 
 

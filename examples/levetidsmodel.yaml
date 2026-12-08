@@ -1,0 +1,29 @@
+# Referencescenarie: ML-baseret levetidsmodel til hensættelser
+# (forventet: minimal risiko efter AI Act, men aktuarfunktion, datakvalitet, ORSA og modelrisiko)
+answers:
+  system_name: Levetidsmodel 2026
+  description: Gradient boosting-model, der estimerer dødelighedsintensiteter pr. kundesegment som input til levetidsantagelserne.
+  purpose: Mere præcise levetidsantagelser i de forsikringsmæssige hensættelser.
+  business_unit: Aktuariat
+  system_owner: aktuar.chef
+  lifecycle_stage: development
+  techniques: [machine_learning, statistical]
+  sourcing: in_house
+  markets_under_own_name: false
+  uses_gpai: false
+  hosting: on_prem
+  prohibited_practices: [none]
+  use_cases: [actuarial]
+  affects_provisions: true
+  key_function: actuarial
+  affects_natural_persons: false
+  interacts_with_persons: false
+  generates_content: false
+  personal_data: true
+  special_categories: false
+  data_subjects: [customers]
+  training_data_sources: Egne bestandsdata 2000-2025 og Finanstilsynets levetidsmodel (benchmark).
+  business_service: Aktuarberegning og regnskab
+  supports_critical_function: "no"
+  aris_processes: P-AKT-010 Fastsættelse af hensættelser
+  fallback_procedure: Finanstilsynets benchmark og seneste godkendte antagelser anvendes.

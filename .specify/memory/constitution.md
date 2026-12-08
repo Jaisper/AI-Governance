@@ -36,9 +36,12 @@ nødvendige.
 
 ### VIII. Testdisciplin
 Hver regel i klassifikationen og hvert krav i vidensbasen dækkes af tests. Referencescenarier
-(kreditscoring, chatbot, forbudt praksis, art. 6(3)-undtagelse) skal altid bestå.
+(TAE-helbredsvurdering, TAE-sagsbehandling, pensionsassistent, levetidsmodel, forbudt praksis,
+art. 6(3)-undtagelse) skal altid bestå.
 
 ## Rammer
+- Målgruppe: dansk pensionsselskab (livsforsikringsselskab under Solvens II). Sektorkrav ligger i
+  `knowledge/regulations/pension.yaml`; andre sektorer kræver en ny feature-spec.
 - Sprog: brugerrettet tekst på dansk; kode og identifikatorer på engelsk.
 - Python ≥ 3.10, få afhængigheder (pydantic, PyYAML, requests; `anthropic` valgfri).
 - Lovtekst i bevægelse (fx Digital Omnibus) markeres `verify: true` og må ikke hardkodes.
@@ -47,4 +50,6 @@ Hver regel i klassifikationen og hvert krav i vidensbasen dækkes af tests. Refe
 Constitution går forud for øvrige konventioner. Ændringer kræver begrundelse i PR og
 versionsbump nedenfor.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.1.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+
+- 1.1.0: Målgruppe fastlagt til pensionsselskab; referencescenarier opdateret (feature 003).

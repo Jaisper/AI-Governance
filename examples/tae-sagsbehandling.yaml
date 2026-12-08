@@ -1,0 +1,36 @@
+# Referencescenarie: beslutningsstøtte i TAE-sager
+# (forventet: ikke bilag III; DPIA; krav til begrundelse, menneskelig vurdering og helbredsdata)
+answers:
+  system_name: TAE-sagsassistent
+  description: Opsummerer lægelige akter og kommunale oplysninger i TAE-sager og fremhæver punkter, der er relevante for erhvervsevnevurderingen.
+  purpose: Kortere sagsbehandlingstid og mere ensartede TAE-afgørelser.
+  business_unit: Skadesbehandling
+  system_owner: skade.chef
+  lifecycle_stage: pilot
+  techniques: [generative_llm]
+  sourcing: saas
+  vendor: Eksempel AI-leverandør ApS
+  modifies_purchased_system: false
+  markets_under_own_name: false
+  uses_gpai: true
+  develops_gpai: false
+  hosting: eu_cloud
+  prohibited_practices: [none]
+  use_cases: [claims_disability, document_processing]
+  insurance_lines: [disability, premium_waiver]
+  key_function: compliance
+  affects_natural_persons: true
+  decision_role: decision_support
+  legal_or_similar_effect: true
+  profiling: false
+  interacts_with_persons: false
+  generates_content: false
+  personal_data: true
+  special_categories: true
+  data_subjects: [customers, third_parties]
+  business_service: Skadesbehandling TAE
+  supports_critical_function: "yes"
+  ict_contract_reference: KONTRAKT-2026-0117
+  aris_processes: P-SKA-030 Behandling af TAE-anmeldelse
+  human_oversight: Sagsbehandler læser altid kildeakterne; afslag og nedsættelser godkendes af en anden sagsbehandler.
+  fallback_procedure: Sagsbehandling uden assistent; øget bemanding ved længerevarende nedbrud.

@@ -18,7 +18,7 @@ def _facts_in(cond, acc):
 
 
 def test_requirements_reference_known_facts(load_example):
-    known = set(classify(load_example("kreditscoring.yaml")).facts)
+    known = set(classify(load_example("tae-helbredsvurdering.yaml")).facts)
     for r in knowledge.requirements():
         unknown = _facts_in(r.applies_when, set()) - known
         assert not unknown, f"{r.id} refererer ukendte fakta {unknown}"
@@ -32,7 +32,7 @@ def test_question_conditions_reference_known_questions():
 
 
 def test_mapping_sources_resolve(make_system, load_example):
-    s = make_system(load_example("kreditscoring.yaml"))
+    s = make_system(load_example("tae-helbredsvurdering.yaml"))
     m = knowledge.data_ownership()
     qids = {q.id for q in knowledge.questionnaire().questions}
     exprs = list(m["servicenow"]["fields"].values()) + list(m["decision_focus"]["entities"]["asset"].values()) \

@@ -7,7 +7,7 @@ from ai_governance.report import render
 
 
 def test_audit_chain_detects_tampering(svc, make_system, load_example):
-    make_system(load_example("kreditscoring.yaml"))
+    make_system(load_example("tae-helbredsvurdering.yaml"))
     ok, _ = svc.store.verify_audit_chain()
     assert ok
     with svc.store.conn:
@@ -17,8 +17,8 @@ def test_audit_chain_detects_tampering(svc, make_system, load_example):
 
 
 def test_report_contains_key_sections(make_system, load_example):
-    md = render(make_system(load_example("kreditscoring.yaml")))
-    for part in ("# AI-dossier: Privat kreditscore v3", "## Klassifikation og begrundelse", "AIA-ART27", "5b"):
+    md = render(make_system(load_example("tae-helbredsvurdering.yaml")))
+    for part in ("# AI-dossier: Helbredsvurdering ved tegning v2", "## Klassifikation og begrundelse", "AIA-ART27", "5c", "PEN-FAL3A-CHECK"):
         assert part in md
 
 

@@ -193,30 +193,73 @@ questions:
     type: multichoice
     required: true
     options:
-      credit_scoring: Kreditværdighedsvurdering/kreditscore af fysiske personer
-      insurance_life_health: Risikovurdering og prisfastsættelse i liv- og sundhedsforsikring
-      fraud_detection: Svindelopdagelse
-      aml_monitoring: Hvidvask-/transaktionsovervågning
+      underwriting_life_health: Helbreds-/risikovurdering og prisfastsættelse ved tegning (liv, TAE, kritisk sygdom, sundhed)
+      claims_disability: Sagsbehandling af tab af erhvervsevne (TAE) og præmiefritagelse
+      claims_health: Sagsbehandling i sundhedsordning eller ved kritisk sygdom
+      pension_advice: Pensionsrådgivning/-anbefalinger til kunder (fx opsparing, dækninger, udbetalingsplan)
       customer_chat: Kundeservice-chatbot/assistent
-      investment: Investeringsrådgivning/porteføljestyring/handel
-      capital_model: Kapital-/risikomodel (fx IRB, PD/LGD)
+      investment: Investering af pensionsmidler/porteføljestyring
+      actuarial: Aktuar-/hensættelsesmodel (fx levetid, invaliditet, Solvens II)
+      fraud_detection: Svindelopdagelse (fx i skadesanmeldelser)
+      aml_monitoring: Hvidvaskovervågning (indbetalinger, tilbagekøb, udbetalinger)
+      marketing: Kundefastholdelse, markedsføring eller personalisering
+      document_processing: Dokumentbehandling/udtræk (fx lægeerklæringer, journaler)
       recruitment_hr: Rekruttering, forfremmelse eller opgavefordeling for medarbejdere
       employee_monitoring: Overvågning/evaluering af medarbejderes adfærd eller præstation
       remote_biometric_id: Biometrisk fjernidentifikation
       emotion_recognition: Følelsesgenkendelse (uden for arbejdsplads)
-      marketing: Markedsføring/personalisering
-      pricing_other: Prisfastsættelse (øvrig)
-      document_processing: Dokumentbehandling/udtræk
       internal_productivity: Intern produktivitet (kodning, tekst, søgning)
       other: Andet
 
-  - id: consumer_credit
+  - id: insurance_lines
+    section: anvendelse
+    informs: [ai_act, sector]
+    text: Hvilke dækninger vedrører tegningen eller sagsbehandlingen?
+    help: Risikovurdering og prisfastsættelse af liv- og sundhedsdækninger er højrisiko efter AI Act bilag III pkt. 5(c). Ren opsparing uden risikodækning er ikke omfattet.
+    type: multichoice
+    when: {fact: use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health]}
+    required: true
+    options:
+      pension_savings: Ren pensionsopsparing (ingen risikodækning)
+      death: Dødsfaldsdækning/livsforsikring
+      disability: Tab af erhvervsevne (TAE)
+      critical_illness: Kritisk sygdom
+      health: Sundhedsordning/behandlingsforsikring
+      premium_waiver: Præmiefritagelse
+    sync_to: [decision_focus]
+
+  - id: genetic_family_history
     section: anvendelse
     informs: [sector]
-    text: Anvendes kreditvurderingen ved kredit til forbrugere?
+    text: Indgår oplysninger om arvelige egenskaber eller slægtninges sygdomme – i inputdata, træningsdata eller fritekst fra helbredserklæringer?
+    help: Forsikringsaftaleloven § 3 a forbyder som udgangspunkt at anmode om, modtage eller anvende sådanne oplysninger ved tegning.
     type: bool
-    when: {fact: use_cases, contains: credit_scoring}
+    when: {fact: use_cases, contains: underwriting_life_health}
     required: true
+
+  - id: affects_provisions
+    section: anvendelse
+    informs: [sector]
+    text: Påvirker modellens output de forsikringsmæssige hensættelser eller solvenskapitalkravet?
+    help: Fx levetids-, invaliditets- eller genkøbsantagelser. Så er modellen underlagt aktuarfunktionen og datakvalitetskravene i Solvens II.
+    type: bool
+    when: {fact: use_cases, contains_any: [actuarial, investment]}
+    required: true
+
+  - id: key_function
+    section: anvendelse
+    informs: [sector]
+    text: Hvilken Solvens II-nøglefunktion fører primært tilsyn med systemet?
+    help: Aktuarfunktionen for modeller, der påvirker hensættelser; risikostyringsfunktionen for øvrige væsentlige modeller; compliance for kunderettede systemer.
+    type: choice
+    required: true
+    options:
+      actuarial: Aktuarfunktionen
+      risk_management: Risikostyringsfunktionen
+      compliance: Compliancefunktionen
+      internal_audit: Intern audit
+      none: Ingen særskilt nøglefunktion
+    sync_to: [decision_focus]
 
   - id: affects_natural_persons
     section: anvendelse
@@ -240,7 +283,7 @@ questions:
   - id: legal_or_similar_effect
     section: anvendelse
     informs: [gdpr, ai_act]
-    text: Kan beslutningen have retsvirkning eller tilsvarende betydelig virkning for personen (fx afslag på lån, pris, ansættelse)?
+    text: Kan beslutningen have retsvirkning eller tilsvarende betydelig virkning for personen (fx afslag på dækning, pris, udbetaling, ansættelse)?
     type: bool
     when: {fact: affects_natural_persons, eq: true}
     required: true
@@ -248,7 +291,7 @@ questions:
   - id: profiling
     section: anvendelse
     informs: [ai_act, gdpr]
-    text: Foretager systemet profilering af personer (automatisk vurdering af personlige forhold, fx økonomi, adfærd, pålidelighed)?
+    text: Foretager systemet profilering af personer (automatisk vurdering af personlige forhold, fx helbred, økonomi, adfærd)?
     type: bool
     when: {fact: affects_natural_persons, eq: true}
     required: true
@@ -259,7 +302,7 @@ questions:
     text: Gælder et af følgende for systemets rolle? (AI Act art. 6(3))
     help: Bruges kun til at vurdere om et bilag III-system alligevel ikke er højrisiko. Gælder ikke hvis systemet profilerer.
     type: multichoice
-    when: {fact: use_cases, contains_any: [credit_scoring, insurance_life_health, recruitment_hr, employee_monitoring, remote_biometric_id, emotion_recognition]}
+    when: {fact: use_cases, contains_any: [underwriting_life_health, recruitment_hr, employee_monitoring, remote_biometric_id, emotion_recognition]}
     required: true
     options:
       none: Ingen af disse
@@ -309,7 +352,9 @@ questions:
       customers: Kunder
       prospects: Potentielle kunder
       employees: Medarbejdere
-      third_parties: Tredjeparter (fx kautionister, modparter)
+      beneficiaries: Begunstigede og efterladte
+      employers: Arbejdsgivere og deres medarbejdere (firmapension)
+      third_parties: Tredjeparter (fx læger, behandlere)
 
   - id: training_data_sources
     section: data
@@ -351,6 +396,7 @@ questions:
     section: drift
     informs: [dora, sector]
     text: Understøtter systemet en kritisk eller vigtig funktion (DORA)?
+    help: I et pensionsselskab typisk udbetaling af pensioner, præmieopkrævning, skadesbehandling, investering og kundernes depotoversigt.
     type: choice
     required: true
     prefill: {system: servicenow, field: u_dora_cif}

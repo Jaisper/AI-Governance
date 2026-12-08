@@ -69,7 +69,7 @@ def test_answer_flow_conditional_and_errors(client, load_example):
     assert "vendor" in st["applicable"]
     st = client.patch(f"/api/systems/{sid}/answers", json={"answers": {"sourcing": "forkert"}}).json()
     assert st["errors"] and st["system"]["answers"]["sourcing"]["value"] == "saas"
-    st = client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("kundeservice-chatbot.yaml")}).json()
+    st = client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("pensionsraadgiver-chat.yaml")}).json()
     assert st["next_step"] == "vurdering" and st["completeness"] == 1.0
     assert st["classification"]["facts"]["ai_act.risk_class"] == "limited"
     assert {o["area"] for o in st["obligations"]} >= {"ai_act", "dora", "gdpr"}
@@ -105,7 +105,7 @@ def test_lookup_not_configured_returns_503(tmp_path):
 
 def test_obligation_status_and_library(client, load_example):
     sid = new(client)
-    client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("kreditscoring.yaml")})
+    client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("tae-helbredsvurdering.yaml")})
     st = client.patch(f"/api/systems/{sid}/obligations/AIA-ART14", json={"status": "implemented"}).json()
     assert next(o for o in st["obligations"] if o["requirement_id"] == "AIA-ART14")["status"] == "implemented"
     assert client.patch(f"/api/systems/{sid}/obligations/AIA-ART14", json={"status": "x"}).status_code == 400
@@ -116,7 +116,7 @@ def test_obligation_status_and_library(client, load_example):
 
 
 def test_portfolio_kpis(client, load_example):
-    for ex in ("kreditscoring.yaml", "kundeservice-chatbot.yaml"):
+    for ex in ("tae-helbredsvurdering.yaml", "pensionsraadgiver-chat.yaml"):
         sid = new(client)
         client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example(ex)})
     new(client)
@@ -127,7 +127,7 @@ def test_portfolio_kpis(client, load_example):
 
 def test_integration_and_sync_requires_confirm(client, load_example):
     sid = new(client)
-    client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("kreditscoring.yaml")})
+    client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("tae-helbredsvurdering.yaml")})
     integ = client.get(f"/api/systems/{sid}/integration").json()
     assert integ["targets"]["servicenow"]["status"] == "never"
     assert integ["targets"]["aris"]["control_points"]
@@ -155,7 +155,7 @@ def test_chat_and_unavailable(client, tmp_path):
 
 def test_report_audit_verify_and_404(client, load_example):
     sid = new(client)
-    client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("kreditscoring.yaml")})
+    client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("tae-helbredsvurdering.yaml")})
     rep = client.get(f"/api/systems/{sid}/report.md")
     assert rep.status_code == 200 and "AI-dossier" in rep.text
     assert client.get("/api/audit/verify").json()["ok"] is True

@@ -14,8 +14,7 @@ from .models import Classification, Rationale
 
 ANNEX_III = {
     # anvendelsesområde -> (bilag III-punkt, beskrivelse)
-    "credit_scoring": ("5b", "Kreditværdighedsvurdering af fysiske personer"),
-    "insurance_life_health": ("5c", "Risikovurdering og prisfastsættelse i liv- og sundhedsforsikring"),
+    # "underwriting_life_health" (5c) afledes særskilt ud fra dækninger – se _annex_iii().
     "recruitment_hr": ("4a", "Rekruttering og udvælgelse"),
     "employee_monitoring": ("4b", "Beslutninger om arbejdsforhold, opgavefordeling og overvågning"),
     "remote_biometric_id": ("1a", "Biometrisk fjernidentifikation"),
@@ -23,6 +22,10 @@ ANNEX_III = {
 }
 
 AI_TECHNIQUES = {"machine_learning", "deep_learning", "generative_llm"}
+
+# Dækninger, der er liv- eller sundhedsforsikring i bilag III pkt. 5(c)'s forstand (alt undtagen ren opsparing).
+RISK_COVERS = {"death", "disability", "critical_illness", "health", "premium_waiver"}
+CLAIMS_USES = {"claims_disability", "claims_health"}
 
 
 def _as_list(v: Any) -> list:
@@ -81,6 +84,21 @@ def classify(answers: dict[str, Any]) -> Classification:
 
     # ---------------- AI Act: risikoklasse ----------------
     annex = [ANNEX_III[u][0] for u in sorted(use_cases) if u in ANNEX_III]
+    lines = answers.get("insurance_lines")
+    if "underwriting_life_health" in use_cases:
+        covers = set(_as_list(lines)) & RISK_COVERS
+        if lines is None:
+            annex.append("5c")
+            setf("pen.life_health_cover", True, "Dækninger ikke oplyst – tegning behandles konservativt som liv-/sundhedsforsikring.", "AI Act bilag III pkt. 5(c)")
+            open_points.append("Dækninger ved tegning er ikke oplyst (insurance_lines) – bilag III 5(c) antaget.")
+        elif covers:
+            annex.append("5c")
+            setf("pen.life_health_cover", True, f"Risikovurdering/prisfastsættelse af dækninger: {', '.join(sorted(covers))}.", "AI Act bilag III pkt. 5(c)")
+        else:
+            setf("pen.life_health_cover", False, "Tegning omfatter kun ren opsparing uden risikodækning – ikke liv-/sundhedsforsikring i bilag III's forstand.", "AI Act bilag III pkt. 5(c)")
+    else:
+        facts["pen.life_health_cover"] = False
+    annex = sorted(annex)
     facts["ai_act.annex_iii"] = annex
     derogation_opts = set(_as_list(answers.get("annex_iii_derogation"))) - {"none"}
     profiling = answers.get("profiling")
@@ -103,8 +121,8 @@ def classify(answers: dict[str, Any]) -> Classification:
         else:
             risk = "high"
             reason = f"Anvendelse omfattet af bilag III pkt. {', '.join(annex)}."
-            if "credit_scoring" in use_cases:
-                reason += " Bemærk: ren svindelopdagelse er undtaget fra pkt. 5(b), men systemet er angivet til kreditvurdering."
+            if "5c" in annex:
+                reason += " Helbreds-/risikovurdering ved tegning af liv-, TAE-, kritisk sygdom- eller sundhedsdækning."
             if profiling:
                 reason += " Systemet profilerer – art. 6(3)-undtagelsen kan ikke anvendes."
             ref = "Art. 6(2), bilag III"
@@ -114,13 +132,15 @@ def classify(answers: dict[str, Any]) -> Classification:
     else:
         risk = "minimal"
         reason, ref = "Ingen forbudt praksis, bilag III-anvendelse eller gennemsigtighedsforpligtelse identificeret.", "Art. 95 (frivillige adfærdskodekser)"
+    if risk in ("minimal", "limited") and not annex and use_cases & CLAIMS_USES:
+        reason += " Skadesbehandling (TAE/sundhed) er ikke opført i bilag III, men er omfattet af sektorkrav og GDPR."
     setf("ai_act.risk_class", risk, reason, ref)
     setf("ai_act.art6_3_derogation", derogation, "Undtagelse fra højrisiko anvendt." if derogation else "Ingen undtagelse anvendt.", "Art. 6(3)")
     facts["ai_act.transparency_obligation"] = bool(in_scope and _transparency(answers))
     facts["ai_act.serious_incident_reporting"] = risk == "high"
 
     # ---------------- DORA ----------------
-    setf("dora.in_scope", True, "Finansiel enhed – AI-systemet er et IKT-aktiv.", "DORA art. 2, art. 8")
+    setf("dora.in_scope", True, "Forsikrings-/pensionsselskab er finansiel enhed – AI-systemet er et IKT-aktiv.", "DORA art. 2, art. 8")
     cif = answers.get("supports_critical_function")
     if cif in (None, "unknown"):
         setf("dora.supports_cif", True, "Ikke afklaret – behandles konservativt som kritisk/vigtig funktion.", "DORA art. 3(22)")
@@ -143,10 +163,14 @@ def classify(answers: dict[str, Any]) -> Classification:
         and answers.get("legal_or_similar_effect")
     )
     setf("gdpr.art22", art22, "Fuldt automatiseret afgørelse med betydelig virkning." if art22 else "Ikke en art. 22-afgørelse.", "GDPR art. 22")
+    special = bool(pd and answers.get("special_categories"))
+    setf("gdpr.special_categories", special, "Behandler følsomme oplysninger (fx helbred)." if special else "Ingen følsomme oplysninger oplyst.", "GDPR art. 9")
     dpia_triggers = []
     if pd:
-        if answers.get("special_categories"):
+        if special:
             dpia_triggers.append("følsomme oplysninger")
+        if use_cases & CLAIMS_USES and answers.get("affects_natural_persons"):
+            dpia_triggers.append("vurdering af erstatningskrav")
         if art22:
             dpia_triggers.append("automatiske afgørelser")
         if answers.get("profiling") and answers.get("legal_or_similar_effect"):
@@ -159,16 +183,45 @@ def classify(answers: dict[str, Any]) -> Classification:
          f"DPIA påkrævet pga.: {', '.join(dpia_triggers)}." if dpia_triggers else "Ingen DPIA-udløsende kriterier – screening dokumenteres.",
          "GDPR art. 35; Datatilsynets liste")
 
-    # ---------------- Sektor ----------------
-    facts["use.credit"] = "credit_scoring" in use_cases
-    facts["use.consumer_credit"] = bool("credit_scoring" in use_cases and answers.get("consumer_credit"))
-    facts["use.capital_model"] = "capital_model" in use_cases
+    # ---------------- Pension og forsikring ----------------
+    underwriting = "underwriting_life_health" in use_cases
+    setf("use.underwriting", underwriting, "Risikovurdering/prisfastsættelse ved tegning." if underwriting else "Ikke anvendt ved tegning.", "Solvens II; FAL; EIOPA differential pricing")
+    claims = bool(use_cases & CLAIMS_USES)
+    setf("use.claims", claims, "Anvendes i skadesbehandling (TAE/sundhed/kritisk sygdom)." if claims else "Ikke anvendt i skadesbehandling.", "FIL § 43 (god skik)")
+    facts["use.pension_advice"] = "pension_advice" in use_cases
     facts["use.investment"] = "investment" in use_cases
+    facts["use.actuarial"] = "actuarial" in use_cases
     facts["use.aml"] = "aml_monitoring" in use_cases
-    facts["use.insurance"] = "insurance_life_health" in use_cases
+    facts["use.marketing"] = "marketing" in use_cases
     facts["use.hr"] = bool(use_cases & {"recruitment_hr", "employee_monitoring"})
+
+    if underwriting:
+        gen = answers.get("genetic_family_history")
+        if gen is None:
+            setf("dk.fal3a_risk", True, "Ikke afklaret om arvelige egenskaber/slægtninges sygdomme indgår – behandles konservativt.", "Forsikringsaftaleloven § 3 a")
+            open_points.append("Afklar om oplysninger om arvelige egenskaber eller slægtninges sygdomme indgår (FAL § 3 a).")
+        elif gen:
+            setf("dk.fal3a_risk", True, "Oplysninger om arvelige egenskaber/slægtninges sygdomme indgår ved tegning.", "Forsikringsaftaleloven § 3 a")
+            open_points.append("FAL § 3 a: arvelige egenskaber/slægtninges sygdomme må som udgangspunkt ikke anvendes ved tegning – juridisk vurdering påkrævet.")
+        else:
+            setf("dk.fal3a_risk", False, "Oplyst, at arvelige egenskaber/slægtninges sygdomme ikke indgår.", "Forsikringsaftaleloven § 3 a")
+    else:
+        facts["dk.fal3a_risk"] = False
+
+    if use_cases & {"actuarial", "investment"}:
+        prov = answers.get("affects_provisions")
+        if prov is None and "actuarial" in use_cases:
+            setf("sii.provisions_impact", True, "Aktuarmodel – påvirkning af hensættelser ikke afklaret; antages.", "Solvens II art. 48, 82")
+            open_points.append("Afklar om modellen påvirker hensættelser eller solvenskapitalkrav (affects_provisions).")
+        else:
+            setf("sii.provisions_impact", bool(prov), "Påvirker hensættelser/solvensberegning." if prov else "Påvirker ikke hensættelser/solvensberegning.", "Solvens II art. 48, 82")
+    else:
+        facts["sii.provisions_impact"] = False
+
+    facts["sii.key_function"] = answers.get("key_function")
     facts["fin.decision_model"] = bool(
-        use_cases & {"credit_scoring", "insurance_life_health", "fraud_detection", "aml_monitoring", "capital_model", "investment", "pricing_other"}
+        use_cases & {"underwriting_life_health", "claims_disability", "claims_health", "pension_advice", "actuarial",
+                     "investment", "fraud_detection", "aml_monitoring"}
     )
 
     # ---------------- Governance-niveau ----------------

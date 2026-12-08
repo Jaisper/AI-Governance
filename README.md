@@ -1,8 +1,9 @@
 # AI Governance
 
-AI-governance til en dansk finansiel virksomhed: ét samlet AI-inventar, der klassificerer hvert
-AI-system efter **EU AI Act, DORA, GDPR** og finansiel sektorregulering (EBA, CCD2, CRR, MiFID II,
-AML, Solvens II), afleder de gældende krav og indlejrer de relevante data i:
+AI-governance til et **dansk pensionsselskab**: ét samlet AI-inventar, der klassificerer hvert
+AI-system efter **EU AI Act, DORA, GDPR** og pensions-/forsikringsregulering (Solvens II, EIOPA's
+AI-opinion, IDD, forsikringsaftaleloven, hvidvaskloven), afleder de gældende krav og indlejrer de
+relevante data i:
 
 | System | Rolle | Får |
 |---|---|---|
@@ -19,6 +20,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`.specify/memory/constitution.md`](.specify/memory/constitution.md) – ufravigelige principper
 - [`specs/001-ai-governance-intake/`](specs/001-ai-governance-intake/) – kerne: spec, plan, research, datamodel, kontrakter, tasks
 - [`specs/002-web-ux/`](specs/002-web-ux/) – webbrugerflade og API
+- [`specs/003-pensionsselskab/`](specs/003-pensionsselskab/) – tilpasning til pensionsselskab
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 
@@ -27,7 +29,7 @@ Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](C
 pip install -e ".[dev]"            # + ".[agent]" for Claude-agenten
 pytest
 
-aigov import examples/kreditscoring.yaml       # referencescenarie
+aigov import examples/tae-helbredsvurdering.yaml  # referencescenarie
 aigov list
 aigov classify <ID>                            # klassifikation med begrundelser
 aigov report <ID> --out dossierer/<ID>.md      # samlet dossier
@@ -60,6 +62,19 @@ Autentificering forventes løst af SSO/reverse proxy, som sætter `X-Remote-User
 
 Agenten **træffer ikke** den regulatoriske afgørelse – klassifikationen er deterministisk (`classification.py`)
 og hver konklusion har hjemmel.
+
+## Pension: hvad vurderes særligt
+| Anvendelse | Typisk udfald |
+|---|---|
+| Helbredsvurdering ved tegning af død/TAE/kritisk sygdom/sundhed | **Højrisiko** (bilag III 5(c)), FRIA, DPIA, fair pricing, FAL § 3 a, aktuarfunktion |
+| Tegning kun af ren opsparing | Ikke bilag III |
+| TAE-/sundhedssagsbehandling | Ikke bilag III – men DPIA, helbredsdata (art. 9), begrundelse og menneskelig vurdering af afslag |
+| Pensionsrådgivning/-chat | Begrænset risiko (art. 50) + IDD (behov/egnethed, POG) |
+| Levetids-/hensættelsesmodel | AI Act minimal – men aktuarfunktion, datakvalitet (Solvens II art. 48/82), ORSA, modelrisiko |
+| Alle AI-systemer | Solvens II-governance (art. 41) og EIOPA's AI-principper |
+
+Uafklarede svar behandles konservativt (fx uoplyste dækninger ⇒ 5(c); uafklaret arvelig information ⇒ kritisk FAL § 3 a-krav).
+Referencescenarierne ligger i [`examples/`](examples/).
 
 ## Konfiguration
 Kopiér `config/settings.example.yaml` til `config/settings.yaml`. Hemmeligheder via miljøvariabler:

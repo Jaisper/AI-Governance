@@ -1,0 +1,34 @@
+# Referencescenarie: kundevendt pensionsassistent på GPAI-model (forventet: begrænset risiko, art. 50, IDD)
+answers:
+  system_name: Pensionsassistent
+  description: Chat på kundeportalen, der forklarer kundens pensionsoversigt og dækninger og giver generel vejledning om opsparing.
+  purpose: Hjælpe kunder med at forstå deres pension og henvise til rådgiver ved behov.
+  business_unit: Kunde & Rådgivning
+  system_owner: raadgivning.chef
+  lifecycle_stage: pilot
+  techniques: [generative_llm]
+  sourcing: saas
+  vendor: Eksempel AI-leverandør ApS
+  modifies_purchased_system: false
+  markets_under_own_name: false
+  uses_gpai: true
+  develops_gpai: false
+  hosting: eu_cloud
+  prohibited_practices: [none]
+  use_cases: [customer_chat, pension_advice]
+  key_function: compliance
+  affects_natural_persons: true
+  decision_role: no_decision
+  legal_or_similar_effect: false
+  profiling: false
+  interacts_with_persons: true
+  generates_content: true
+  personal_data: true
+  special_categories: false
+  data_subjects: [customers]
+  business_service: Kundeportal
+  supports_critical_function: "no"
+  ict_contract_reference: KONTRAKT-2026-0042
+  aris_processes: P-KUN-001 Kundehenvendelse
+  human_oversight: Overdragelse til pensionsrådgiver ved ønske, lav konfidens eller konkrete anbefalinger; ugentlig stikprøvekontrol.
+  fallback_procedure: Chat lukkes, kunder henvises til telefon og booking af rådgivning.
