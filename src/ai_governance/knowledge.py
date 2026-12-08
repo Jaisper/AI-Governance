@@ -1,0 +1,54 @@
+"""Indlæsning af vidensbasen (YAML) – regulering, spørgeskema og datamapping."""
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from .models import Questionnaire, Requirement
+
+
+def knowledge_dir() -> Path:
+    env = os.environ.get("AIGOV_KNOWLEDGE_DIR")
+    if env:
+        return Path(env)
+    return Path(__file__).resolve().parents[2] / "knowledge"
+
+
+def _load(path: Path) -> Any:
+    with path.open(encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+@lru_cache
+def questionnaire() -> Questionnaire:
+    return Questionnaire.model_validate(_load(knowledge_dir() / "intake" / "questionnaire.yaml"))
+
+
+@lru_cache
+def requirements() -> tuple[Requirement, ...]:
+    reqs: list[Requirement] = []
+    for path in sorted((knowledge_dir() / "regulations").glob("*.yaml")):
+        doc = _load(path)
+        if not doc or "requirements" not in doc:
+            continue
+        for item in doc["requirements"]:
+            reqs.append(Requirement.model_validate({"regulation": doc["regulation"], **item}))
+    ids = [r.id for r in reqs]
+    dupes = {i for i in ids if ids.count(i) > 1}
+    if dupes:
+        raise ValueError(f"Dublerede krav-id'er i vidensbasen: {sorted(dupes)}")
+    return tuple(reqs)
+
+
+@lru_cache
+def data_ownership() -> dict[str, Any]:
+    return _load(knowledge_dir() / "mappings" / "data_ownership.yaml")
+
+
+@lru_cache
+def timeline() -> list[dict[str, Any]]:
+    return _load(knowledge_dir() / "regulations" / "timeline.yaml")["milestones"]

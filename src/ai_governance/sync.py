@@ -1,0 +1,46 @@
+"""Synkronisering til målsystemer: dry-run som standard, idempotent via payload-hash, audit-logget."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from .connectors.base import Connector, ConnectorError
+from .connectors.registry import get_connector
+from .mapping import build_payload, payload_hash
+from .store import Store
+
+
+@dataclass
+class SyncResult:
+    target: str
+    action: str  # dry_run | skipped_unchanged | created | updated | failed
+    external_id: str | None
+    payload: dict[str, Any]
+    message: str = ""
+
+
+def sync(store: Store, system_id: str, target: str, apply: bool = False, actor: str = "system",
+         connector: Connector | None = None) -> SyncResult:
+    system = store.get(system_id)
+    payload = build_payload(system, target)
+    digest = payload_hash(payload)
+    state = store.get_sync(system_id, target)
+    ext = state["external_id"] if state else None
+
+    if not apply:
+        return SyncResult(target, "dry_run", ext, payload, "Ingen ændringer skrevet (brug --apply)")
+    if state and state["payload_hash"] == digest:
+        return SyncResult(target, "skipped_unchanged", ext, payload, "Payload uændret siden sidste sync")
+
+    conn = connector or get_connector(target)
+    try:
+        new_id = conn.upsert(payload, None if (ext or "").startswith("file:") else ext)
+    except ConnectorError as exc:
+        store.log(system_id, actor, f"sync.{target}.failed", {"error": str(exc)})
+        return SyncResult(target, "failed", ext, payload, str(exc))
+
+    store.set_sync(system_id, target, new_id, digest)
+    system = store.get(system_id)
+    system.external_refs[target] = new_id
+    store.save(system, actor, f"sync.{target}", {"external_id": new_id, "payload_hash": digest})
+    return SyncResult(target, "updated" if ext else "created", new_id, payload)

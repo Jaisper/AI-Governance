@@ -1,0 +1,91 @@
+"""Applikationslag: alle ændringer af AI-systemer går herigennem, så klassifikation,
+krav og revisionsspor altid er konsistente."""
+from __future__ import annotations
+
+from typing import Any
+
+from . import knowledge
+from .classification import classify
+from .intake.engine import normalise, stale_answers
+from .models import AISystem, Answer, AnswerSource
+from .obligations import derive
+from .store import Store
+
+
+class GovernanceService:
+    def __init__(self, store: Store, actor: str = "system"):
+        self.store = store
+        self.actor = actor
+
+    def create(self) -> AISystem:
+        return self.store.new_system(self.actor)
+
+    def record_answers(
+        self,
+        system_id: str,
+        answers: dict[str, Any],
+        source: AnswerSource = "user",
+        confirmed: bool | None = None,
+        notes: dict[str, str] | None = None,
+    ) -> tuple[AISystem, list[str]]:
+        """Registrér svar. Returnerer (system, fejl). Svar fra eksterne systemer er ubekræftede, indtil brugeren bekræfter."""
+        system = self.store.get(system_id)
+        qmap = knowledge.questionnaire().by_id()
+        errors: list[str] = []
+        changed: dict[str, Any] = {}
+        if confirmed is None:
+            confirmed = source in ("user", "import")
+        for qid, raw in answers.items():
+            q = qmap.get(qid)
+            if q is None:
+                errors.append(f"Ukendt spørgsmål: {qid}")
+                continue
+            try:
+                value = normalise(q, raw)
+            except ValueError as exc:
+                errors.append(str(exc))
+                continue
+            old = system.answers.get(qid)
+            system.answers[qid] = Answer(value=value, source=source, confirmed=confirmed, note=(notes or {}).get(qid))
+            changed[qid] = {"old": old.value if old else None, "new": value, "source": source, "confirmed": confirmed}
+        if changed:
+            removed = self._recompute(system)
+            self.store.save(system, self.actor, "answers.recorded", {"changes": changed, "excluded_not_applicable": removed})
+        return system, errors
+
+    def confirm(self, system_id: str, question_ids: list[str]) -> AISystem:
+        system = self.store.get(system_id)
+        done = []
+        for qid in question_ids:
+            if qid in system.answers and not system.answers[qid].confirmed:
+                system.answers[qid].confirmed = True
+                done.append(qid)
+        if done:
+            self.store.save(system, self.actor, "answers.confirmed", {"questions": done})
+        return system
+
+    def reclassify(self, system_id: str) -> AISystem:
+        system = self.store.get(system_id)
+        removed = self._recompute(system)
+        return self.store.save(system, self.actor, "classification.recomputed", {"excluded_not_applicable": removed})
+
+    def set_obligation_status(self, system_id: str, requirement_id: str, status: str, note: str = "") -> AISystem:
+        system = self.store.get(system_id)
+        for ob in system.obligations:
+            if ob.requirement_id == requirement_id:
+                old = ob.status
+                ob.status = status  # type: ignore[assignment]
+                return self.store.save(system, self.actor, "obligation.status", {"requirement": requirement_id, "old": old, "new": status, "note": note})
+        raise KeyError(f"Kravet {requirement_id} gælder ikke for {system_id}")
+
+    def _recompute(self, system: AISystem) -> list[str]:
+        """Genberegn klassifikation og krav.
+
+        Svar på spørgsmål, der (endnu) ikke er relevante, bevares – de kan være afgivet i vilkårlig
+        rækkefølge – men indgår ikke i klassifikationen. Returnerer de udeladte spørgsmåls-id'er.
+        """
+        excluded = stale_answers(system)
+        values = {k: a.value for k, a in system.answers.items() if k not in excluded}
+        system.classification = classify(values)
+        system.obligations = derive(system.classification, system.obligations)
+        return excluded

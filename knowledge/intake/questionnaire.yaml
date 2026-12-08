@@ -1,0 +1,355 @@
+# Intake-spørgeskema for AI-systemer.
+#
+# Felter:
+#   type:     text | longtext | bool | choice | multichoice
+#   when:     betingelse på tidligere svar (samme syntaks som applies_when, fact = spørgsmåls-id)
+#   prefill:  kilde agenten kan forsøge at hente svaret fra, før brugeren spørges
+#             (system: servicenow | aris | decision_focus, field: kildefelt)
+#   sync_to:  hvilke målsystemer svaret indlejres i (se knowledge/mappings/data_ownership.yaml).
+#             Felter uden sync_to opbevares kun i governance-store.
+version: 1
+sections:
+  - id: basis
+    title: Grundoplysninger
+  - id: teknologi
+    title: Teknologi og leverandør
+  - id: anvendelse
+    title: Anvendelse og påvirkede personer
+  - id: data
+    title: Data og personoplysninger
+  - id: drift
+    title: Drift, kritikalitet og afhængigheder
+  - id: proces
+    title: Proces og kontrol
+
+questions:
+  # ---------- basis ----------
+  - id: system_name
+    section: basis
+    text: Hvad hedder AI-systemet/-løsningen?
+    type: text
+    required: true
+    prefill: {system: servicenow, field: name}
+
+  - id: description
+    section: basis
+    text: Beskriv kort, hvad systemet gør, og hvilket output det giver.
+    type: longtext
+    required: true
+    prefill: {system: servicenow, field: short_description}
+
+  - id: purpose
+    section: basis
+    text: Hvad er det forretningsmæssige formål (tilsigtet formål i AI Act-forstand)?
+    type: longtext
+    required: true
+
+  - id: business_unit
+    section: basis
+    text: Hvilken forretningsenhed ejer systemet?
+    type: text
+    required: true
+    prefill: {system: servicenow, field: business_unit}
+
+  - id: system_owner
+    section: basis
+    text: Hvem er systemejer (navn eller bruger-id)?
+    type: text
+    required: true
+    prefill: {system: servicenow, field: owned_by}
+
+  - id: lifecycle_stage
+    section: basis
+    text: Hvor i livscyklussen er systemet?
+    type: choice
+    required: true
+    options:
+      idea: Idé/vurdering
+      development: Udvikling
+      pilot: Pilot/test
+      production: I produktion
+      retired: Udfaset
+
+  # ---------- teknologi ----------
+  - id: techniques
+    section: teknologi
+    text: Hvilke teknikker anvender systemet?
+    type: multichoice
+    required: true
+    options:
+      machine_learning: Maskinlæring (fx gradient boosting, random forest)
+      deep_learning: Deep learning / neurale netværk
+      generative_llm: Generativ AI / sprogmodel (LLM)
+      statistical: Klassisk statistisk model (fx logistisk regression)
+      rules_only: Udelukkende manuelt definerede regler
+      optimisation: Optimering/heuristik
+
+  - id: sourcing
+    section: teknologi
+    text: Hvordan er systemet anskaffet?
+    type: choice
+    required: true
+    options:
+      in_house: Udviklet internt
+      purchased: Købt standardsystem (on-prem)
+      saas: SaaS/cloudtjeneste
+      open_source: Open source-model tilpasset internt
+
+  - id: vendor
+    section: teknologi
+    text: Hvilken leverandør leverer systemet eller den underliggende model?
+    type: text
+    when: {fact: sourcing, in: [purchased, saas, open_source]}
+    required: true
+    prefill: {system: servicenow, field: vendor}
+    sync_to: [servicenow, decision_focus]
+
+  - id: modifies_purchased_system
+    section: teknologi
+    text: Ændrer I det købte systems tilsigtede formål eller foretager væsentlige ændringer i det (fx retræning, fine-tuning)?
+    type: bool
+    when: {fact: sourcing, in: [purchased, saas, open_source]}
+    required: true
+
+  - id: markets_under_own_name
+    section: teknologi
+    text: Stilles systemet til rådighed for andre (kunder, koncernselskaber) under virksomhedens navn?
+    type: bool
+    required: true
+
+  - id: uses_gpai
+    section: teknologi
+    text: Bygger systemet på en general-purpose AI-model (fx GPT, Claude, Llama, Mistral)?
+    type: bool
+    required: true
+
+  - id: develops_gpai
+    section: teknologi
+    text: Træner virksomheden selv en general-purpose AI-model, som stilles til rådighed for andre?
+    type: bool
+    when: {fact: uses_gpai, eq: true}
+    required: true
+
+  - id: hosting
+    section: teknologi
+    text: Hvor afvikles systemet og hvor behandles data?
+    type: choice
+    required: true
+    options:
+      on_prem: Eget datacenter
+      eu_cloud: Cloud i EU/EØS
+      non_eu_cloud: Cloud uden for EU/EØS
+      mixed: Blandet/ukendt
+    sync_to: [servicenow]
+
+  # ---------- anvendelse ----------
+  - id: prohibited_practices
+    section: anvendelse
+    text: Gør systemet noget af følgende? (vælg 'ingen' hvis ikke relevant)
+    help: AI Act art. 5. Ét enkelt ja betyder at systemet ikke må anvendes.
+    type: multichoice
+    required: true
+    options:
+      none: Ingen af disse
+      social_scoring: Social scoring af personer på tværs af sammenhænge
+      manipulation: Subliminal/manipulerende påvirkning, der forvrider adfærd skadeligt
+      exploit_vulnerability: Udnytter sårbarheder (alder, handicap, social/økonomisk situation)
+      emotion_workplace: Følelsesgenkendelse på arbejdsplads eller i uddannelse
+      biometric_categorisation: Biometrisk kategorisering efter race, politisk holdning, seksuel orientering mv.
+      face_scraping: Ikke-målrettet indsamling af ansigtsbilleder
+      crime_prediction: Forudsigelse af strafbare handlinger alene ud fra profilering
+
+  - id: use_cases
+    section: anvendelse
+    text: Hvilke anvendelsesområder dækker systemet?
+    type: multichoice
+    required: true
+    options:
+      credit_scoring: Kreditværdighedsvurdering/kreditscore af fysiske personer
+      insurance_life_health: Risikovurdering og prisfastsættelse i liv- og sundhedsforsikring
+      fraud_detection: Svindelopdagelse
+      aml_monitoring: Hvidvask-/transaktionsovervågning
+      customer_chat: Kundeservice-chatbot/assistent
+      investment: Investeringsrådgivning/porteføljestyring/handel
+      capital_model: Kapital-/risikomodel (fx IRB, PD/LGD)
+      recruitment_hr: Rekruttering, forfremmelse eller opgavefordeling for medarbejdere
+      employee_monitoring: Overvågning/evaluering af medarbejderes adfærd eller præstation
+      remote_biometric_id: Biometrisk fjernidentifikation
+      emotion_recognition: Følelsesgenkendelse (uden for arbejdsplads)
+      marketing: Markedsføring/personalisering
+      pricing_other: Prisfastsættelse (øvrig)
+      document_processing: Dokumentbehandling/udtræk
+      internal_productivity: Intern produktivitet (kodning, tekst, søgning)
+      other: Andet
+
+  - id: consumer_credit
+    section: anvendelse
+    text: Anvendes kreditvurderingen ved kredit til forbrugere?
+    type: bool
+    when: {fact: use_cases, contains: credit_scoring}
+    required: true
+
+  - id: affects_natural_persons
+    section: anvendelse
+    text: Påvirker systemets output fysiske personer (kunder, medarbejdere, andre)?
+    type: bool
+    required: true
+
+  - id: decision_role
+    section: anvendelse
+    text: Hvilken rolle spiller output i beslutninger om personer?
+    type: choice
+    when: {fact: affects_natural_persons, eq: true}
+    required: true
+    options:
+      fully_automated: Træffer beslutningen automatisk uden menneskelig vurdering
+      decision_support: Beslutningsstøtte – et menneske træffer beslutningen
+      no_decision: Indgår ikke i beslutninger om personer
+
+  - id: legal_or_similar_effect
+    section: anvendelse
+    text: Kan beslutningen have retsvirkning eller tilsvarende betydelig virkning for personen (fx afslag på lån, pris, ansættelse)?
+    type: bool
+    when: {fact: affects_natural_persons, eq: true}
+    required: true
+
+  - id: profiling
+    section: anvendelse
+    text: Foretager systemet profilering af personer (automatisk vurdering af personlige forhold, fx økonomi, adfærd, pålidelighed)?
+    type: bool
+    when: {fact: affects_natural_persons, eq: true}
+    required: true
+
+  - id: annex_iii_derogation
+    section: anvendelse
+    text: Gælder et af følgende for systemets rolle? (AI Act art. 6(3))
+    help: Bruges kun til at vurdere om et bilag III-system alligevel ikke er højrisiko. Gælder ikke hvis systemet profilerer.
+    type: multichoice
+    when: {fact: use_cases, contains_any: [credit_scoring, insurance_life_health, recruitment_hr, employee_monitoring, remote_biometric_id, emotion_recognition]}
+    required: true
+    options:
+      none: Ingen af disse
+      narrow_procedural: Udfører en snæver proceduremæssig opgave
+      improves_human_result: Forbedrer resultatet af en allerede afsluttet menneskelig aktivitet
+      detects_patterns: Opdager beslutningsmønstre/afvigelser uden at erstatte menneskelig vurdering
+      preparatory: Udfører en forberedende opgave til en vurdering
+
+  - id: interacts_with_persons
+    section: anvendelse
+    text: Interagerer systemet direkte med personer (fx chat, stemme)?
+    type: bool
+    required: true
+
+  - id: generates_content
+    section: anvendelse
+    text: Genererer systemet syntetisk tekst, billeder, lyd eller video, som når ud til kunder eller offentligheden?
+    type: bool
+    required: true
+
+  # ---------- data ----------
+  - id: personal_data
+    section: data
+    text: Behandler systemet personoplysninger (i træning eller drift)?
+    type: bool
+    required: true
+
+  - id: special_categories
+    section: data
+    text: Behandles følsomme oplysninger (art. 9, fx helbred) eller oplysninger om strafbare forhold?
+    type: bool
+    when: {fact: personal_data, eq: true}
+    required: true
+
+  - id: data_subjects
+    section: data
+    text: Hvilke grupper af registrerede berøres?
+    type: multichoice
+    when: {fact: personal_data, eq: true}
+    required: true
+    options:
+      customers: Kunder
+      prospects: Potentielle kunder
+      employees: Medarbejdere
+      third_parties: Tredjeparter (fx kautionister, modparter)
+
+  - id: training_data_sources
+    section: data
+    text: Hvilke datakilder anvendes til træning/kalibrering, og hvem ejer dem?
+    type: longtext
+    required: false
+
+  - id: ropa_reference
+    section: data
+    text: Reference til behandlingsaktivitet i fortegnelsen (hvis kendt).
+    type: text
+    when: {fact: personal_data, eq: true}
+    required: false
+    prefill: {system: decision_focus, field: processing_activity_id}
+    sync_to: [decision_focus]
+
+  # ---------- drift ----------
+  - id: servicenow_ci
+    section: drift
+    text: Findes systemet allerede som CI i ServiceNow CMDB? Angiv navn eller sys_id.
+    type: text
+    required: false
+    prefill: {system: servicenow, field: sys_id}
+    sync_to: [servicenow]
+
+  - id: business_service
+    section: drift
+    text: Hvilken forretningsservice understøtter systemet?
+    type: text
+    required: true
+    prefill: {system: servicenow, field: business_service}
+    sync_to: [servicenow, aris]
+
+  - id: supports_critical_function
+    section: drift
+    text: Understøtter systemet en kritisk eller vigtig funktion (DORA)?
+    type: choice
+    required: true
+    prefill: {system: servicenow, field: u_dora_cif}
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
+    sync_to: [servicenow, decision_focus]
+
+  - id: ict_contract_reference
+    section: drift
+    text: Reference til leverandøraftalen (kontrakt-id i informationsregistret).
+    type: text
+    when: {fact: sourcing, in: [purchased, saas]}
+    required: false
+    sync_to: [decision_focus]
+
+  - id: monitoring
+    section: drift
+    text: Hvordan overvåges systemets performance og drift (metrikker, tærskler, alarmering)?
+    type: longtext
+    required: false
+
+  # ---------- proces ----------
+  - id: aris_processes
+    section: proces
+    text: Hvilke processer i ARIS anvender systemet? (proces-id eller navn)
+    type: text
+    required: true
+    prefill: {system: aris, field: process_ids}
+    sync_to: [aris]
+
+  - id: human_oversight
+    section: proces
+    text: Beskriv det menneskelige tilsyn – hvem kan gribe ind, hvornår, og hvordan tilsidesættes output?
+    type: longtext
+    when: {fact: affects_natural_persons, eq: true}
+    required: true
+    sync_to: [aris]
+
+  - id: fallback_procedure
+    section: proces
+    text: Hvad er den manuelle fallback, hvis systemet ikke er tilgængeligt eller skal stoppes?
+    type: longtext
+    required: false
+    sync_to: [aris]

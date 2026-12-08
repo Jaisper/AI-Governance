@@ -1,0 +1,58 @@
+# AI Governance
+
+AI-governance til en dansk finansiel virksomhed: ét samlet AI-inventar, der klassificerer hvert
+AI-system efter **EU AI Act, DORA, GDPR** og finansiel sektorregulering (EBA, CCD2, CRR, MiFID II,
+AML, Solvens II), afleder de gældende krav og indlejrer de relevante data i:
+
+| System | Rolle | Får |
+|---|---|---|
+| **ServiceNow** (ITSM) | CMDB, change, hændelser | AI-CI med risikoklasse, DORA-kritikalitet, relation til forretningsservice |
+| **Decision Focus** (GRC) | Risici, kontroller, compliance | Aktiv + én kravvurdering pr. gældende krav |
+| **ARIS** (processer) | Procesmodeller | Anvendelsessystemtype, proceslinks, påkrævede kontrolpunkter |
+| **Governance-store** (denne løsning) | System of record | Alt øvrigt: svar, begrundelser, dossier, revisionsspor |
+
+Hvad der sendes hvorhen, styres udelukkende af [`knowledge/mappings/data_ownership.yaml`](knowledge/mappings/data_ownership.yaml).
+
+## Spec-driven
+Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-strukturen:
+
+- [`.specify/memory/constitution.md`](.specify/memory/constitution.md) – ufravigelige principper
+- [`specs/001-ai-governance-intake/`](specs/001-ai-governance-intake/) – spec, plan, research, datamodel, kontrakter, tasks
+
+Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
+
+## Kom i gang
+```bash
+pip install -e ".[dev]"            # + ".[agent]" for Claude-agenten
+pytest
+
+aigov import examples/kreditscoring.yaml       # referencescenarie
+aigov list
+aigov classify <ID>                            # klassifikation med begrundelser
+aigov report <ID> --out dossierer/<ID>.md      # samlet dossier
+aigov plan <ID>                                # hvad sendes til hvert målsystem
+aigov sync <ID> --target decision_focus --apply
+aigov audit --verify                           # verificér revisionssporet
+```
+
+### Intake
+- `aigov intake [--prefill]` – regelbaseret guidet spørgeskema (ingen LLM).
+- `aigov agent` – samtaleagent på Claude (Opus 5.5). Henter først kendte data fra ServiceNow/ARIS/Decision
+  Focus, beder brugeren bekræfte, og spørger kun om det relevante. Kræver `ant auth login` eller `ANTHROPIC_API_KEY`.
+
+Agenten **træffer ikke** den regulatoriske afgørelse – klassifikationen er deterministisk (`classification.py`)
+og hver konklusion har hjemmel.
+
+## Konfiguration
+Kopiér `config/settings.example.yaml` til `config/settings.yaml`. Hemmeligheder via miljøvariabler:
+`SERVICENOW_BASE_URL`, `SERVICENOW_USER`/`SERVICENOW_PASSWORD` eller `SERVICENOW_TOKEN`,
+`DECISION_FOCUS_BASE_URL`/`DECISION_FOCUS_TOKEN`, `ARIS_BASE_URL`/`ARIS_TOKEN`.
+Decision Focus og ARIS kører som standard med fil-eksport – se [docs/integrationer.md](docs/integrationer.md).
+
+## Dokumentation
+- [Arkitektur](docs/arkitektur.md)
+- [Integrationer](docs/integrationer.md)
+- [Vedligehold af vidensbasen](docs/vedligehold.md)
+
+> Vidensbasen er et fagligt udgangspunkt og skal reviewes af Compliance/Legal før produktionsbrug.
+> Anvendelsesdatoer markeret `verify: true` (fx AI Act-højrisiko ift. Digital Omnibus) skal bekræftes løbende.

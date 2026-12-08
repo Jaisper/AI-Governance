@@ -1,0 +1,59 @@
+regulation: GDPR
+celex: "32016R0679"
+short: GDPR
+notes: Databeskyttelsesforordningen og databeskyttelsesloven. Tilsynsmyndighed i Danmark er Datatilsynet.
+
+requirements:
+  - id: GDPR-ART30
+    reference: Art. 30
+    title: Fortegnelse over behandlingsaktiviteter
+    summary: Behandlingen af personoplysninger i AI-systemet skal fremgå af fortegnelsen.
+    applies_when: {fact: gdpr.personal_data, eq: true}
+    control: Behandlingsaktivitet registreret og koblet til AI-systemet.
+    evidence: [Fortegnelseslinje]
+    system_of_record: decision_focus
+
+  - id: GDPR-ART5-6
+    reference: Art. 5-6 (og art. 9 ved følsomme oplysninger)
+    title: Behandlingsgrundlag og dataminimering
+    summary: Gyldigt behandlingsgrundlag for både træning og drift; formålsbegrænsning og dataminimering.
+    applies_when: {fact: gdpr.personal_data, eq: true}
+    control: Juridisk vurdering af behandlingsgrundlag for træning og anvendelse.
+    evidence: [Grundlagsvurdering]
+    system_of_record: governance_store
+
+  - id: GDPR-ART35
+    reference: Art. 35
+    title: Konsekvensanalyse (DPIA)
+    summary: Behandlingen vurderes at medføre høj risiko for de registrerede; DPIA skal gennemføres før behandlingen påbegyndes. Kan samkøres med FRIA (AI Act art. 27(4)).
+    applies_when: {fact: gdpr.dpia_required, eq: true}
+    control: DPIA udført og godkendt af DPO.
+    evidence: [DPIA, DPO-udtalelse]
+    system_of_record: governance_store
+
+  - id: GDPR-DPIA-SCREEN
+    reference: Art. 35(1)
+    title: DPIA-screening
+    summary: Behandling af personoplysninger med AI – der skal foretages og dokumenteres en screening af, om DPIA er påkrævet.
+    applies_when: {all: [{fact: gdpr.personal_data, eq: true}, {fact: gdpr.dpia_required, eq: false}]}
+    control: Dokumenteret DPIA-screening.
+    evidence: [Screeningsnotat]
+    system_of_record: governance_store
+
+  - id: GDPR-ART22
+    reference: Art. 22, art. 13-15
+    title: Automatiske individuelle afgørelser
+    summary: Fuldt automatiserede afgørelser med retsvirkning eller tilsvarende betydelig virkning kræver særligt grundlag, ret til menneskelig indgriben, mulighed for at anfægte og meningsfuld information om logikken.
+    applies_when: {fact: gdpr.art22, eq: true}
+    control: Proces for menneskelig indgriben og klageadgang modelleret; oplysningstekst opdateret.
+    evidence: [Procesmodel, Oplysningstekst, Klageprocedure]
+    system_of_record: aris
+
+  - id: GDPR-ART28
+    reference: Art. 28
+    title: Databehandleraftale
+    summary: Ekstern leverandør, der behandler personoplysninger i/for AI-systemet, kræver databehandleraftale og vurdering af tredjelandsoverførsler.
+    applies_when: {all: [{fact: gdpr.personal_data, eq: true}, {fact: dora.third_party, eq: true}]}
+    control: Databehandleraftale og evt. TIA på plads.
+    evidence: [DBA, TIA]
+    system_of_record: decision_focus

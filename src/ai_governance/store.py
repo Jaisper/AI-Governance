@@ -1,0 +1,144 @@
+"""Governance-store: system of record for AI-inventaret.
+
+SQLite som standard (kan skiftes til virksomhedens database). Hver ændring skrives til et
+append-only revisionsspor, hvor hver hændelse indeholder hash af den forrige (hash-kæde),
+så efterfølgende manipulation kan opdages med `verify_audit_chain()`.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+import uuid
+from pathlib import Path
+from typing import Any, Iterator
+
+from .models import AISystem, utcnow
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS ai_systems (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    data TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit_events (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    system_id TEXT,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    prev_hash TEXT NOT NULL,
+    hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sync_state (
+    system_id TEXT NOT NULL,
+    target TEXT NOT NULL,
+    external_id TEXT,
+    payload_hash TEXT NOT NULL,
+    synced_at TEXT NOT NULL,
+    PRIMARY KEY (system_id, target)
+);
+"""
+
+GENESIS = "0" * 64
+
+
+def default_db_path() -> Path:
+    return Path(os.environ.get("AIGOV_DB", "data/ai_governance.db"))
+
+
+def _canonical(obj: Any) -> str:
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
+
+
+class Store:
+    def __init__(self, path: str | Path | None = None):
+        self.path = Path(path) if path else default_db_path()
+        if str(self.path) != ":memory:":
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(self.path))
+        self.conn.row_factory = sqlite3.Row
+        self.conn.executescript(SCHEMA)
+
+    # ------------------------------------------------------------------ systems
+    def new_system(self, actor: str) -> AISystem:
+        system = AISystem(id=f"AIS-{uuid.uuid4().hex[:8].upper()}")
+        self.save(system, actor, "system.created")
+        return system
+
+    def save(self, system: AISystem, actor: str, action: str, detail: dict[str, Any] | None = None) -> AISystem:
+        system.version += 1
+        system.updated_at = utcnow()
+        data = system.model_dump(mode="json")
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO ai_systems (id, name, version, data, updated_at) VALUES (?,?,?,?,?) "
+                "ON CONFLICT(id) DO UPDATE SET name=excluded.name, version=excluded.version, data=excluded.data, updated_at=excluded.updated_at",
+                (system.id, system.name, system.version, _canonical(data), system.updated_at),
+            )
+            self._append_event(system.id, actor, action, {"version": system.version, **(detail or {})})
+        return system
+
+    def get(self, system_id: str) -> AISystem:
+        row = self.conn.execute("SELECT data FROM ai_systems WHERE id=?", (system_id,)).fetchone()
+        if not row:
+            raise KeyError(f"AI-system {system_id} findes ikke")
+        return AISystem.model_validate_json(row["data"])
+
+    def list(self) -> list[AISystem]:
+        rows = self.conn.execute("SELECT data FROM ai_systems ORDER BY name").fetchall()
+        return [AISystem.model_validate_json(r["data"]) for r in rows]
+
+    # ------------------------------------------------------------------ audit
+    def _append_event(self, system_id: str | None, actor: str, action: str, payload: dict[str, Any]) -> None:
+        last = self.conn.execute("SELECT hash FROM audit_events ORDER BY seq DESC LIMIT 1").fetchone()
+        prev = last["hash"] if last else GENESIS
+        ts = utcnow()
+        body = _canonical({"ts": ts, "system_id": system_id, "actor": actor, "action": action, "payload": payload, "prev": prev})
+        digest = hashlib.sha256(body.encode()).hexdigest()
+        self.conn.execute(
+            "INSERT INTO audit_events (ts, system_id, actor, action, payload, prev_hash, hash) VALUES (?,?,?,?,?,?,?)",
+            (ts, system_id, actor, action, _canonical(payload), prev, digest),
+        )
+
+    def log(self, system_id: str | None, actor: str, action: str, payload: dict[str, Any]) -> None:
+        with self.conn:
+            self._append_event(system_id, actor, action, payload)
+
+    def events(self, system_id: str | None = None) -> Iterator[sqlite3.Row]:
+        if system_id:
+            yield from self.conn.execute("SELECT * FROM audit_events WHERE system_id=? ORDER BY seq", (system_id,))
+        else:
+            yield from self.conn.execute("SELECT * FROM audit_events ORDER BY seq")
+
+    def verify_audit_chain(self) -> tuple[bool, str]:
+        prev = GENESIS
+        n = 0
+        for row in self.conn.execute("SELECT * FROM audit_events ORDER BY seq"):
+            n += 1
+            if row["prev_hash"] != prev:
+                return False, f"Kæden er brudt ved hændelse {row['seq']} (prev_hash matcher ikke)"
+            body = _canonical({
+                "ts": row["ts"], "system_id": row["system_id"], "actor": row["actor"], "action": row["action"],
+                "payload": json.loads(row["payload"]), "prev": prev,
+            })
+            if hashlib.sha256(body.encode()).hexdigest() != row["hash"]:
+                return False, f"Hændelse {row['seq']} er ændret efter registrering"
+            prev = row["hash"]
+        return True, f"Revisionssporet er intakt ({n} hændelser)"
+
+    # ------------------------------------------------------------------ sync state
+    def get_sync(self, system_id: str, target: str) -> sqlite3.Row | None:
+        return self.conn.execute("SELECT * FROM sync_state WHERE system_id=? AND target=?", (system_id, target)).fetchone()
+
+    def set_sync(self, system_id: str, target: str, external_id: str | None, payload_hash: str) -> None:
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO sync_state (system_id, target, external_id, payload_hash, synced_at) VALUES (?,?,?,?,?) "
+                "ON CONFLICT(system_id, target) DO UPDATE SET external_id=excluded.external_id, payload_hash=excluded.payload_hash, synced_at=excluded.synced_at",
+                (system_id, target, external_id, payload_hash, utcnow()),
+            )

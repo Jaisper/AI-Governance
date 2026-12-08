@@ -1,0 +1,190 @@
+regulation: EU AI Act
+celex: "32024R1689"
+short: AIA
+notes: >
+  Forordning (EU) 2024/1689. For finansielle virksomheder er den kompetente markedsovervågningsmyndighed
+  som udgangspunkt den finansielle tilsynsmyndighed (art. 74(6)) – i Danmark Finanstilsynet.
+  Art. 17(4) og art. 26(5) giver lempelser, hvor eksisterende krav til intern ledelse og styring
+  efter finansiel regulering anses for at opfylde dele af kravene. Anvendelsesdatoer: se timeline.yaml.
+
+requirements:
+  - id: AIA-ART4
+    reference: Art. 4
+    title: AI-færdigheder (AI literacy)
+    summary: Personale og andre, der driver eller anvender AI-systemer på virksomhedens vegne, skal have tilstrækkelige AI-færdigheder.
+    applies_when: {fact: ai_act.in_scope, eq: true}
+    control: Rollebaseret AI-træningsprogram med registrering af gennemførelse for ejere, brugere og udviklere af systemet.
+    evidence: [Træningsplan, Gennemførelseslog pr. rolle]
+    system_of_record: decision_focus
+    effective: "2025-02-02"
+
+  - id: AIA-ART5
+    reference: Art. 5
+    title: Forbudt AI-praksis
+    summary: Systemet indeholder en eller flere forbudte praksisser og må ikke tages i brug / skal udfases straks.
+    applies_when: {fact: ai_act.risk_class, eq: prohibited}
+    control: Stop-beslutning i AI-komité, dokumenteret udfasning og eskalation til direktion.
+    evidence: [Komitébeslutning, Udfasningsplan]
+    system_of_record: decision_focus
+    operational_system: servicenow
+    severity: critical
+    effective: "2025-02-02"
+
+  - id: AIA-ART6-4
+    reference: Art. 6(3)-(4), art. 49(2)
+    title: Dokumentation af undtagelse fra højrisiko
+    summary: Systemet falder under bilag III, men vurderes ikke at udgøre en væsentlig risiko. Vurderingen skal dokumenteres før ibrugtagning og systemet registreres i EU-databasen.
+    applies_when: {fact: ai_act.art6_3_derogation, eq: true}
+    control: Juridisk vurdering af art. 6(3)-betingelser, godkendt af Compliance; registrering i EU-database.
+    evidence: [Art. 6(3)-vurdering, EU-databaseregistrering]
+    system_of_record: governance_store
+
+  - id: AIA-ART9
+    reference: Art. 9
+    title: Risikostyringssystem for højrisiko-AI
+    summary: Løbende, iterativ risikostyringsproces gennem hele livscyklussen, inkl. identifikation, estimering, evaluering og håndtering af risici for sundhed, sikkerhed og grundlæggende rettigheder.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: AI-risikovurdering i GRC med periodisk revurdering og test mod definerede metrikker.
+    evidence: [Risikovurdering, Testrapporter, Restrisiko-accept]
+    system_of_record: decision_focus
+
+  - id: AIA-ART10
+    reference: Art. 10
+    title: Data og datastyring
+    summary: Trænings-, validerings- og testdata skal være relevante, repræsentative, så vidt muligt fejlfri og undersøgt for bias.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Datastyringsprocedure med bias-analyse og datasæt-dokumentation (datasheets).
+    evidence: [Datasæt-beskrivelse, Bias-analyse, Datakvalitetsrapport]
+    system_of_record: governance_store
+
+  - id: AIA-ART11
+    reference: Art. 11, bilag IV
+    title: Teknisk dokumentation
+    summary: Teknisk dokumentation efter bilag IV skal udarbejdes før markedsføring/ibrugtagning og holdes ajour.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Bilag IV-dossier genereret og versioneret i governance-store.
+    evidence: [Bilag IV-dossier]
+    system_of_record: governance_store
+
+  - id: AIA-ART12
+    reference: Art. 12, art. 19
+    title: Automatisk logning
+    summary: Systemet skal teknisk muliggøre automatisk registrering af hændelser (logs) og logs skal opbevares i mindst 6 måneder.
+    applies_when: {fact: ai_act.risk_class, eq: high}
+    control: Logning konfigureret og opbevaringsperiode verificeret; logkilde registreret på CI.
+    evidence: [Logkonfiguration, Opbevaringspolitik]
+    system_of_record: servicenow
+
+  - id: AIA-ART13
+    reference: Art. 13
+    title: Gennemsigtighed og brugsanvisning
+    summary: Udbyder skal levere brugsanvisning, der gør det muligt for idriftsætter at fortolke output og anvende systemet korrekt.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Brugsanvisning udarbejdet og tilgængelig for brugere.
+    evidence: [Brugsanvisning]
+    system_of_record: governance_store
+
+  - id: AIA-ART14
+    reference: Art. 14
+    title: Menneskeligt tilsyn
+    summary: Systemet skal designes og anvendes, så fysiske personer effektivt kan føre tilsyn, forstå begrænsninger og tilsidesætte output.
+    applies_when: {fact: ai_act.risk_class, eq: high}
+    control: Menneskeligt kontrolpunkt modelleret i procesmodellen og bemandet med kompetente personer.
+    evidence: [Procesmodel med kontrolpunkt, Bemandings-/kompetenceoversigt]
+    system_of_record: aris
+
+  - id: AIA-ART15
+    reference: Art. 15
+    title: Nøjagtighed, robusthed og cybersikkerhed
+    summary: Passende niveau af nøjagtighed, robusthed og cybersikkerhed, inkl. modstandsdygtighed over for data poisoning, adversarial input mv.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Performance-metrikker med tærskler, robusthedstest og sikkerhedstest (kobles med DORA-test).
+    evidence: [Valideringsrapport, Sikkerhedstest]
+    system_of_record: decision_focus
+
+  - id: AIA-ART17
+    reference: Art. 17 (jf. 17(4))
+    title: Kvalitetsstyringssystem
+    summary: Udbyder af højrisiko-AI skal have et kvalitetsstyringssystem. For finansielle institutioner anses kravet delvist opfyldt via interne ledelses- og styringsregler.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Mapping af QMS-elementer til eksisterende governance-rammer (politikker, procedurer, change management).
+    evidence: [QMS-mapping]
+    system_of_record: decision_focus
+
+  - id: AIA-ART26
+    reference: Art. 26
+    title: Idriftsætters forpligtelser
+    summary: Anvend iht. brugsanvisning, sikre menneskeligt tilsyn, relevant inputdata, overvågning, logopbevaring, information til medarbejdere og berørte personer. Art. 26(5) – overvågning kan ske via finansielle governance-krav.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}]}
+    control: Idriftsætter-tjekliste godkendt af systemejer; overvågning indarbejdet i drift.
+    evidence: [Idriftsætter-tjekliste, Overvågningsrapporter]
+    system_of_record: decision_focus
+    operational_system: servicenow
+
+  - id: AIA-ART27
+    reference: Art. 27
+    title: Konsekvensanalyse for grundlæggende rettigheder (FRIA)
+    summary: Idriftsættere af højrisiko-AI efter bilag III pkt. 5(b) og 5(c) (kreditvurdering, liv/sundhedsforsikring) skal udføre FRIA før ibrugtagning.
+    applies_when:
+      all:
+        - {fact: ai_act.is_deployer, eq: true}
+        - {fact: ai_act.annex_iii, contains_any: ["5b", "5c"]}
+        - {fact: ai_act.risk_class, eq: high}
+    control: FRIA udført, godkendt og anmeldt til markedsovervågningsmyndigheden.
+    evidence: [FRIA, Anmeldelse]
+    system_of_record: governance_store
+
+  - id: AIA-ART43-49
+    reference: Art. 43, 47-49
+    title: Overensstemmelsesvurdering, EU-erklæring, CE og registrering
+    summary: Udbyder skal gennemføre overensstemmelsesvurdering (intern kontrol for bilag III pkt. 2-8), udstede EU-overensstemmelseserklæring, CE-mærke og registrere i EU-databasen.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Overensstemmelsesvurdering gennemført og registrering bekræftet.
+    evidence: [Overensstemmelseserklæring, Registreringsnummer]
+    system_of_record: governance_store
+
+  - id: AIA-ART50
+    reference: Art. 50
+    title: Gennemsigtighedsforpligtelser
+    summary: Personer skal informeres om, at de interagerer med et AI-system; syntetisk indhold skal mærkes maskinlæsbart; deepfakes skal oplyses.
+    applies_when: {fact: ai_act.transparency_obligation, eq: true}
+    control: Oplysningstekst i brugerflade og mærkning af genereret indhold verificeret ved release.
+    evidence: [Skærmbillede/tekst af oplysning, Mærkningskonfiguration]
+    system_of_record: decision_focus
+
+  - id: AIA-ART72-73
+    reference: Art. 72-73 (jf. art. 26(5))
+    title: Overvågning efter markedsføring og alvorlige hændelser
+    summary: Post-market monitoring og indberetning af alvorlige hændelser til myndigheden (udgangspunkt senest 15 dage efter kendskab).
+    applies_when: {fact: ai_act.risk_class, eq: high}
+    control: AI-hændelseskategori i ITSM med eskalationsregel til Compliance; kobles med DORA-hændelsesklassifikation.
+    evidence: [Hændelsesprocedure, Hændelseslog]
+    system_of_record: servicenow
+
+  - id: AIA-GPAI-DEPLOY
+    reference: Art. 25, 50, 53 (leverandør)
+    title: Anvendelse af general-purpose AI-model
+    summary: Ved brug af GPAI-model skal leverandørens dokumentation (art. 53) indhentes og vurderes, og det skal vurderes om tilpasning gør virksomheden til udbyder (art. 25).
+    applies_when: {fact: ai_act.uses_gpai, eq: true}
+    control: Leverandørdokumentation indhentet; vurdering af udbyderrolle dokumenteret.
+    evidence: [Leverandørens modeldokumentation, Rollevurdering]
+    system_of_record: decision_focus
+
+  - id: AIA-GPAI-PROVIDER
+    reference: Art. 53-55
+    title: Udbyder af general-purpose AI-model
+    summary: Teknisk dokumentation, information til downstream-udbydere, ophavsretspolitik og offentligt resumé af træningsdata.
+    applies_when: {fact: ai_act.gpai_provider, eq: true}
+    control: GPAI-dokumentationspakke vedligeholdt.
+    evidence: [GPAI-dokumentation, Træningsdataresumé, Ophavsretspolitik]
+    system_of_record: governance_store
+    effective: "2025-08-02"
+
+  - id: AIA-SCOPE-REVIEW
+    reference: Art. 3(1)
+    title: Afklaring af om systemet er et AI-system
+    summary: Teknikken er ikke entydig (fx klassisk statistik). Juridisk afklaring af AI-systemdefinitionen jf. Kommissionens retningslinjer er påkrævet.
+    applies_when: {fact: ai_act.scope_review_needed, eq: true}
+    control: Dokumenteret scope-vurdering godkendt af Compliance.
+    evidence: [Scope-vurdering]
+    system_of_record: governance_store

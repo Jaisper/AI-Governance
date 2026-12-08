@@ -1,0 +1,20 @@
+# CLAUDE.md
+
+## Arbejdsgang (spec-driven)
+1. Læs `.specify/memory/constitution.md` – den går forud for alt andet.
+2. Ny feature: opret `specs/NNN-kort-navn/` med `spec.md` → `plan.md` (inkl. Constitution Check) → `tasks.md`,
+   før der skrives kode. Brug `/speckit.*`-kommandoerne hvis Spec Kit er installeret (`specify init --here --ai claude`).
+3. Implementér task for task, og markér `[X]` i `tasks.md`.
+
+## Regler
+- Regulatoriske regler og krav ligger i `knowledge/*.yaml` – ikke i Python. Nye fakta i `classification.py`
+  skal dokumenteres i `specs/.../data-model.md`.
+- Hver klassifikationskonklusion skal have `reference` (testes).
+- Kun felter i `knowledge/mappings/data_ownership.yaml` må sendes til målsystemer.
+- Brugertekst på dansk, kode på engelsk.
+- Kør `pytest` før commit.
+
+## Struktur
+- `src/ai_governance/` – `classification.py` (regler), `obligations.py`, `store.py` (audit), `service.py`,
+  `mapping.py`, `sync.py`, `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
+- `examples/` – referencescenarier, som tests bygger på

@@ -1,0 +1,100 @@
+regulation: DORA
+celex: "32022R2554"
+short: DORA
+notes: >
+  Forordning (EU) 2022/2554 om digital operationel modstandsdygtighed, gældende fra 17. januar 2025.
+  Suppleres af bl.a. RTS om IKT-risikostyringsramme (2024/1774), RTS om klassifikation af hændelser (2024/1772)
+  og ITS om informationsregister (2024/2956). For finansielle enheder er DORA lex specialis i forhold til NIS2.
+  Et AI-system er et IKT-aktiv og falder dermed altid ind under IKT-risikostyringsrammen.
+
+requirements:
+  - id: DORA-ART5
+    reference: Art. 5
+    title: Ledelsesorganets ansvar
+    summary: Ledelsesorganet har det endelige ansvar for IKT-risikostyring, herunder godkendelse af politikker og risikotolerance for AI-systemer, der understøtter kritiske funktioner.
+    applies_when: {fact: dora.supports_cif, eq: true}
+    control: AI-systemet indgår i ledelsesrapportering om IKT-risiko.
+    evidence: [Ledelsesrapport]
+    system_of_record: decision_focus
+
+  - id: DORA-ART8
+    reference: Art. 8
+    title: Identifikation og klassifikation af IKT-aktiv
+    summary: AI-systemet skal være registreret som IKT-aktiv, klassificeret og koblet til de forretningsfunktioner og afhængigheder, det understøtter.
+    applies_when: {fact: dora.in_scope, eq: true}
+    control: CI oprettet i CMDB med relationer til forretningsservice og afhængigheder.
+    evidence: [CMDB-CI, Relationskort]
+    system_of_record: servicenow
+
+  - id: DORA-ART9
+    reference: Art. 9
+    title: Beskyttelse og forebyggelse
+    summary: Adgangsstyring, sikker konfiguration, ændringsstyring (change management) og beskyttelse af data og modeller.
+    applies_when: {fact: dora.in_scope, eq: true}
+    control: Modelændringer og retræning gennemføres via change request; adgang til model og træningsdata er rollebaseret.
+    evidence: [Change-historik, Adgangsgennemgang]
+    system_of_record: servicenow
+
+  - id: DORA-ART10
+    reference: Art. 10
+    title: Detektion
+    summary: Mekanismer til at opdage unormal aktivitet, herunder performance-drift og anomalier i AI-output.
+    applies_when: {fact: dora.in_scope, eq: true}
+    control: Drift- og performanceovervågning med alarmering til ITSM.
+    evidence: [Overvågningsopsætning, Alarmregler]
+    system_of_record: servicenow
+
+  - id: DORA-ART11-12
+    reference: Art. 11-12
+    title: Respons, genopretning og backup
+    summary: Forretningskontinuitet for funktioner, der understøttes af AI, herunder fallback til manuel proces og genetablering af model/version.
+    applies_when: {fact: dora.supports_cif, eq: true}
+    control: BCP med manuel fallback modelleret i procesmodellen og testet årligt.
+    evidence: [BCP, Testrapport, Fallback-procesmodel]
+    system_of_record: aris
+    operational_system: servicenow
+
+  - id: DORA-ART17-19
+    reference: Art. 17-19, RTS 2024/1772
+    title: IKT-hændelseshåndtering og indberetning
+    summary: AI-relaterede hændelser skal registreres, klassificeres efter DORA-kriterier og større hændelser indberettes til Finanstilsynet.
+    applies_when: {fact: dora.in_scope, eq: true}
+    control: AI-hændelser registreres i ITSM med DORA-klassifikation; samkøres med AI Act art. 73.
+    evidence: [Hændelsesregistreringer, Klassifikationsvurderinger]
+    system_of_record: servicenow
+
+  - id: DORA-ART24-25
+    reference: Art. 24-25
+    title: Test af digital operationel modstandsdygtighed
+    summary: AI-systemer, der understøtter kritiske funktioner, indgår i testprogrammet (sårbarhedsscanning, scenarietest mv.).
+    applies_when: {fact: dora.supports_cif, eq: true}
+    control: Systemet er med i årlig testplan.
+    evidence: [Testplan, Testresultater]
+    system_of_record: decision_focus
+
+  - id: DORA-ART28
+    reference: Art. 28, ITS 2024/2956
+    title: Tredjeparts-IKT-risiko og informationsregister
+    summary: Aftaler med IKT-tredjepartsleverandører (inkl. AI-/modelleverandører og API-baserede GPAI-tjenester) skal risikovurderes og fremgå af informationsregistret.
+    applies_when: {fact: dora.third_party, eq: true}
+    control: Leverandør og aftale registreret i informationsregister; due diligence og exit-strategi dokumenteret.
+    evidence: [Registerlinje, Due diligence, Exit-plan]
+    system_of_record: decision_focus
+
+  - id: DORA-ART30
+    reference: Art. 30
+    title: Centrale aftalebestemmelser
+    summary: Aftaler om IKT-tjenester, der understøtter kritiske eller vigtige funktioner, skal indeholde de udvidede bestemmelser (revisionsret, exit, underleverandører, lokation af data mv.).
+    applies_when: {all: [{fact: dora.third_party, eq: true}, {fact: dora.supports_cif, eq: true}]}
+    control: Kontraktgennemgang mod art. 30(2)-(3).
+    evidence: [Kontrakttjekliste]
+    system_of_record: decision_focus
+
+  - id: DORA-CIF-ASSESS
+    reference: Art. 3(22), art. 8(1)
+    title: Afklaring af kritisk eller vigtig funktion
+    summary: Det er ikke afklaret, om systemet understøtter en kritisk eller vigtig funktion. Afklaringen styrer omfanget af DORA-krav.
+    applies_when: {fact: dora.cif_unknown, eq: true}
+    control: CIF-vurdering foretaget med forretningsejer og registreret på CI.
+    evidence: [CIF-vurdering]
+    system_of_record: servicenow

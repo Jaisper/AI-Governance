@@ -1,0 +1,74 @@
+# Dataejerskab: hvilke oplysninger indlejres i hvilket system.
+#
+# Princip: governance-store er "system of record" for hele AI-dossieret (svar, klassifikation,
+# begrundelser, dokumentation, revisionsspor). Målsystemerne får KUN de felter, de har brug for
+# til deres egen proces – ikke hele dossieret.
+#
+# Kildeudtryk (source):
+#   answers.<id>                      svar fra spørgeskemaet
+#   facts.<navn>                      afledte klassifikationsfakta
+#   record.<felt>                     metadata om posten (id, version, governance_tier, ...)
+#   obligations                       listen af gældende krav (bruges til Decision Focus)
+#
+# Målfeltnavne for ServiceNow (u_*) skal oprettes i jeres instans – se docs/integrationer.md.
+
+servicenow:
+  purpose: CMDB-registrering af AI-systemet som IKT-aktiv (DORA art. 8), drift, change og hændelser.
+  table: cmdb_ci_business_app
+  fields:
+    name: answers.system_name
+    short_description: answers.description
+    owned_by: answers.system_owner
+    vendor: answers.vendor
+    u_ai_system: "const:true"
+    u_ai_governance_id: record.id
+    u_ai_act_risk_class: facts.ai_act.risk_class
+    u_ai_act_role: facts.ai_act.role
+    u_dora_cif: answers.supports_critical_function
+    u_dora_third_party: facts.dora.third_party
+    u_ai_hosting: answers.hosting
+    u_ai_governance_tier: record.governance_tier
+    u_ai_incident_reporting: facts.ai_act.serious_incident_reporting
+  relations:
+    - {type: "Depends on::Used by", to: answers.business_service}
+  operational_rules:
+    - Ændringer i model, træningsdata eller tærskler kræver change request med AI-governance-godkendelse.
+    - Hændelser på CI med u_ai_act_risk_class=high skal vurderes efter AI Act art. 73 og DORA art. 18.
+
+decision_focus:
+  purpose: Risici, kontroller og compliance-vurderinger pr. krav (GRC).
+  entities:
+    asset:
+      external_ref: record.id
+      name: answers.system_name
+      owner: answers.system_owner
+      business_unit: answers.business_unit
+      ai_act_risk_class: facts.ai_act.risk_class
+      dora_cif: answers.supports_critical_function
+      governance_tier: record.governance_tier
+      vendor: answers.vendor
+      ict_contract_reference: answers.ict_contract_reference
+      ropa_reference: answers.ropa_reference
+    requirement_assessments: obligations   # én linje pr. gældende krav (krav-id, kontrol, status, evidens)
+
+aris:
+  purpose: Placering af AI-systemet i procesmodellerne og modellering af menneskelige kontrolpunkter.
+  object:
+    type: OT_APPL_SYS_TYPE          # Anvendelsessystemtype – verificér metamodel i jeres ARIS-konvention
+    attributes:
+      AT_NAME: answers.system_name
+      AT_DESC: answers.purpose
+      AT_AI_GOVERNANCE_ID: record.id         # brugerdefineret attribut
+      AT_AI_RISK_CLASS: facts.ai_act.risk_class
+      AT_AI_HUMAN_OVERSIGHT: answers.human_oversight
+      AT_AI_FALLBACK: answers.fallback_procedure
+  links:
+    processes: answers.aris_processes
+    business_service: answers.business_service
+  modelling_requirements:
+    - Funktionen, hvor AI-output anvendes, skal have forbindelse til anvendelsessystemtypen.
+    - Ved højrisiko eller art. 22 modelleres et eksplicit menneskeligt kontrolpunkt (risiko/kontrol-objekt).
+    - Ved DORA-kritisk funktion modelleres den manuelle fallback-proces.
+
+governance_store:
+  purpose: Alt øvrigt – fulde svar, klassifikationsbegrundelser, bilag IV-dossier, FRIA/DPIA-referencer, revisionsspor.

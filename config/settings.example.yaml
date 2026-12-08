@@ -1,0 +1,42 @@
+# Kopiér til config/settings.yaml (gitignored) eller peg på filen med AIGOV_SETTINGS.
+# Hemmeligheder angives ALDRIG her – kun navne på miljøvariabler.
+
+organisation:
+  name: "Eksempel Bank A/S"
+  entity_types: [credit_institution]      # credit_institution | insurance | investment_firm | payment_institution
+  competent_authority: Finanstilsynet
+  dora_simplified_framework: false        # DORA art. 16
+
+servicenow:
+  enabled: false
+  base_url_env: SERVICENOW_BASE_URL       # fx https://instans.service-now.com
+  user_env: SERVICENOW_USER
+  password_env: SERVICENOW_PASSWORD
+  token_env: SERVICENOW_TOKEN             # Bearer (OAuth) – bruges hvis sat
+  ci_table: cmdb_ci_business_app
+  service_table: cmdb_ci_service
+  timeout_seconds: 20
+
+decision_focus:
+  mode: file                              # file | rest
+  export_dir: exports/decision_focus
+  base_url_env: DECISION_FOCUS_BASE_URL
+  token_env: DECISION_FOCUS_TOKEN
+  endpoints:                              # aftales med leverandøren
+    asset_upsert: /api/assets
+    assessment_upsert: /api/assessments
+    asset_search: /api/assets?search={query}
+
+aris:
+  mode: file                              # file | rest
+  export_dir: exports/aris
+  base_url_env: ARIS_BASE_URL
+  token_env: ARIS_TOKEN
+  database: "Process Repository"
+  endpoints:                              # verificér mod jeres ARIS-version
+    process_search: /abs/api/models?query={query}
+    object_upsert: /abs/api/objects
+
+agent:
+  model: claude-opus-5-5
+  effort: medium

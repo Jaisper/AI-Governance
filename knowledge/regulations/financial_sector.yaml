@@ -1,0 +1,87 @@
+regulation: Finansiel sektorregulering
+short: FIN
+notes: >
+  Sektorspecifikke krav, der aktiveres af anvendelsesområde og virksomhedstype. Referencer bør verificeres
+  af Compliance ved hver opdatering af vidensbasen (se docs/vedligehold.md).
+
+requirements:
+  - id: FIN-MRM
+    reference: Ledelsesbekendtgørelsen / EBA GL on internal governance (EBA/GL/2021/05)
+    title: Modelrisikostyring
+    summary: AI-modeller, der anvendes i forretningsbeslutninger, indgår i modelrisikostyring med uafhængig validering, modelejer og modelinventar.
+    applies_when: {any: [{fact: ai_act.risk_class, eq: high}, {fact: dora.supports_cif, eq: true}, {fact: fin.decision_model, eq: true}]}
+    control: Model registreret i modelinventar; uafhængig validering før ibrugtagning og periodisk.
+    evidence: [Valideringsrapport, Modelinventarlinje]
+    system_of_record: decision_focus
+
+  - id: FIN-EBA-LOM
+    reference: EBA/GL/2020/06 afsnit 4.3.4
+    title: Automatiserede modeller i kreditvurdering
+    summary: Krav til forståelse, forklarlighed, datakvalitet, bias-kontrol, ledelsesmæssig forståelse og menneskelig indgriben ved brug af automatiserede modeller til kreditværdighedsvurdering.
+    applies_when: {fact: use.credit, eq: true}
+    control: Kontroller for forklarlighed, bias og override-registrering.
+    evidence: [Forklarlighedsanalyse, Override-log]
+    system_of_record: decision_focus
+
+  - id: FIN-CCD2-ART18
+    reference: Direktiv (EU) 2023/2225 art. 18 (anvendes fra 20.11.2026)
+    title: Kreditværdighedsvurdering af forbrugere
+    summary: Forbrugeren har ret til menneskelig indgriben, forklaring af vurderingen og til at anfægte afgørelsen ved automatiseret behandling.
+    applies_when: {fact: use.consumer_credit, eq: true}
+    control: Kundeproces for forklaring, menneskelig revurdering og anfægtelse.
+    evidence: [Procesmodel, Kundebrevskabelon]
+    system_of_record: aris
+
+  - id: FIN-CRR-IRB
+    reference: CRR art. 174-185; ECB Guide to internal models
+    title: Interne modeller til kapitalberegning
+    summary: AI anvendt i IRB-/interne modeller er underlagt krav om godkendelse, validering og væsentlige modelændringer skal godkendes af tilsynet.
+    applies_when: {fact: use.capital_model, eq: true}
+    control: Modelændringspolitik og tilsynsdialog.
+    evidence: [Modelændringsklassifikation]
+    system_of_record: decision_focus
+
+  - id: FIN-MIFID
+    reference: MiFID II art. 16-17, 24-25; ESMA public statement (maj 2024) om AI i investeringsservice
+    title: AI i investeringsrådgivning og handel
+    summary: Organisatoriske krav, egnethed, kundens bedste interesse og (ved algoritmisk handel) kontrol- og testkrav.
+    applies_when: {fact: use.investment, eq: true}
+    control: Produkt-/egnethedskontroller og algoritmetest.
+    evidence: [Testrapport, Egnethedskontrol]
+    system_of_record: decision_focus
+
+  - id: FIN-AML
+    reference: Hvidvaskloven / AMLR (EU) 2024/1624
+    title: AI i hvidvaskovervågning
+    summary: Modeller til transaktionsovervågning skal kunne forklares over for tilsynet, valideres for effektivitet (false negatives) og have dokumenteret tuning.
+    applies_when: {fact: use.aml, eq: true}
+    control: Effektivitetstest og tuningdokumentation.
+    evidence: [Effektivitetsanalyse, Tuninglog]
+    system_of_record: decision_focus
+
+  - id: FIN-INS
+    reference: Solvens II art. 41; IDD; EIOPA Opinion on AI governance and risk management (2025)
+    title: AI i forsikring
+    summary: Systemet indgår i forsikringsselskabets governance-system; fair behandling af kunder ved prisfastsættelse og skadesbehandling.
+    applies_when: {fact: use.insurance, eq: true}
+    control: Fairness-kontrol og indplacering i governance-system.
+    evidence: [Fairness-analyse]
+    system_of_record: decision_focus
+
+  - id: FIN-HR
+    reference: Arbejdsretlige regler / AI Act bilag III pkt. 4
+    title: AI i HR og medarbejderovervågning
+    summary: Information og høring af medarbejderrepræsentanter (jf. AI Act art. 26(7)) samt saglighed ved kontrolforanstaltninger.
+    applies_when: {fact: use.hr, eq: true}
+    control: Information til samarbejdsudvalg dokumenteret.
+    evidence: [SU-referat]
+    system_of_record: governance_store
+
+  - id: FIN-OUTSOURCING
+    reference: EBA/GL/2019/02 (outsourcing) / bek. om outsourcing
+    title: Outsourcing af AI-funktion
+    summary: Hvis AI-tjenesten udgør outsourcing af en kritisk/vigtig funktion, gælder outsourcingregler og evt. anmeldelse til Finanstilsynet.
+    applies_when: {all: [{fact: dora.third_party, eq: true}, {fact: dora.supports_cif, eq: true}]}
+    control: Outsourcingvurdering og evt. anmeldelse.
+    evidence: [Outsourcingvurdering]
+    system_of_record: decision_focus

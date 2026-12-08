@@ -1,0 +1,33 @@
+# Referencescenarie: kreditscoring af forbrugere (forventet: høj risiko, bilag III 5(b))
+answers:
+  system_name: Privat kreditscore v3
+  description: Gradient boosting-model, der beregner sandsynlighed for misligholdelse (PD) for privatkunder ved låneansøgning.
+  purpose: Understøtte kreditbeslutninger for forbrugslån og boliglån til privatkunder.
+  business_unit: Privat Kredit
+  system_owner: kredit.chef
+  lifecycle_stage: production
+  techniques: [machine_learning]
+  sourcing: in_house
+  markets_under_own_name: false
+  uses_gpai: false
+  hosting: on_prem
+  prohibited_practices: [none]
+  use_cases: [credit_scoring]
+  consumer_credit: true
+  affects_natural_persons: true
+  decision_role: decision_support
+  legal_or_similar_effect: true
+  profiling: true
+  annex_iii_derogation: [none]
+  interacts_with_persons: false
+  generates_content: false
+  personal_data: true
+  special_categories: false
+  data_subjects: [customers, prospects]
+  training_data_sources: Interne kundedata 2015-2025, RKI-opslag, eSkat-data med samtykke.
+  business_service: Udlån Privat
+  supports_critical_function: "yes"
+  monitoring: Månedlig PSI/Gini-overvågning med tærskler; alarm til modelteam via ServiceNow.
+  aris_processes: P-KRE-010 Kreditansøgning privat
+  human_oversight: Kreditrådgiver gennemgår score og forklaringsfaktorer og kan overrule; overrides logges.
+  fallback_procedure: Manuel kreditvurdering efter kreditpolitikkens regelsæt.

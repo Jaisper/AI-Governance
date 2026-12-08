@@ -1,0 +1,117 @@
+"""Datamodeller for vidensbase og AI-inventar."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+QuestionType = Literal["text", "longtext", "bool", "choice", "multichoice"]
+Target = Literal["servicenow", "decision_focus", "aris", "governance_store"]
+AnswerSource = Literal["user", "agent_inferred", "servicenow", "aris", "decision_focus", "import"]
+
+
+def utcnow() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class Prefill(BaseModel):
+    system: Literal["servicenow", "aris", "decision_focus"]
+    field: str
+
+
+class Question(BaseModel):
+    id: str
+    section: str
+    text: str
+    type: QuestionType
+    required: bool = False
+    help: str | None = None
+    options: dict[str, str] | None = None
+    when: dict[str, Any] | None = None
+    prefill: Prefill | None = None
+    sync_to: list[Target] = Field(default_factory=list)
+
+
+class Section(BaseModel):
+    id: str
+    title: str
+
+
+class Questionnaire(BaseModel):
+    version: int
+    sections: list[Section]
+    questions: list[Question]
+
+    def by_id(self) -> dict[str, Question]:
+        return {q.id: q for q in self.questions}
+
+
+class Requirement(BaseModel):
+    id: str
+    regulation: str = ""
+    reference: str
+    title: str
+    summary: str
+    applies_when: dict[str, Any]
+    control: str
+    evidence: list[str] = Field(default_factory=list)
+    system_of_record: Target
+    operational_system: Target | None = None
+    severity: Literal["critical", "high", "normal"] = "normal"
+    effective: str | None = None
+
+
+class Answer(BaseModel):
+    value: Any
+    source: AnswerSource = "user"
+    confirmed: bool = True
+    note: str | None = None
+    recorded_at: str = Field(default_factory=utcnow)
+
+
+class Rationale(BaseModel):
+    fact: str
+    value: Any
+    reason: str
+    reference: str | None = None
+
+
+class Classification(BaseModel):
+    facts: dict[str, Any]
+    rationale: list[Rationale]
+    governance_tier: int
+    review_interval_months: int
+    open_points: list[str] = Field(default_factory=list)
+
+
+class Obligation(BaseModel):
+    requirement_id: str
+    regulation: str
+    reference: str
+    title: str
+    control: str
+    evidence: list[str]
+    system_of_record: Target
+    operational_system: Target | None = None
+    severity: str = "normal"
+    status: Literal["open", "in_progress", "implemented", "not_applicable"] = "open"
+
+
+class AISystem(BaseModel):
+    id: str
+    version: int = 0
+    answers: dict[str, Answer] = Field(default_factory=dict)
+    classification: Classification | None = None
+    obligations: list[Obligation] = Field(default_factory=list)
+    external_refs: dict[str, str] = Field(default_factory=dict)
+    created_at: str = Field(default_factory=utcnow)
+    updated_at: str = Field(default_factory=utcnow)
+
+    @property
+    def name(self) -> str:
+        a = self.answers.get("system_name")
+        return str(a.value) if a else "(unavngivet)"
+
+    def answer_values(self) -> dict[str, Any]:
+        return {k: a.value for k, a in self.answers.items()}
