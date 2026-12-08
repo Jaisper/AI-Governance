@@ -2,7 +2,8 @@
 # Hemmeligheder angives ALDRIG her – kun navne på miljøvariabler.
 
 app:
-  title: "AI Governance Control Tower"   # vises i titellinjen og browserfanen
+  title: "AI Governance"                 # titellinjen (og browserfanen)
+  subtitle: "AI Control Tower"           # linjen under titlen
 
 organisation:
   name: "Eksempel Pension"

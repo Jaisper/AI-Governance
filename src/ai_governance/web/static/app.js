@@ -946,7 +946,9 @@ window.addEventListener("hashchange", route);
 (async () => {
   S.meta = await api("/api/meta");
   const title = document.querySelector("[data-app-title]");
+  const sub = document.querySelector("[data-app-subtitle]");
   if (title) title.textContent = S.meta.title;
-  document.title = S.meta.title;
+  if (sub) sub.textContent = S.meta.subtitle;
+  document.title = [S.meta.title, S.meta.subtitle].filter(Boolean).join(" · ");
   route();
 })();

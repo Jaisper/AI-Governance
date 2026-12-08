@@ -63,7 +63,8 @@ def meta() -> dict[str, Any]:
         ],
         "timeline": knowledge.timeline(),
         "organisation": {"name": config.section("organisation").get("name")},
-        "title": config.section("app").get("title") or "AI Governance Control Tower",
+        "title": config.section("app").get("title") or "AI Governance",
+        "subtitle": config.section("app").get("subtitle") or "AI Control Tower",
     }
 
 

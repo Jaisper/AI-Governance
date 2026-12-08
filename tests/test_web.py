@@ -169,4 +169,5 @@ def test_actor_from_sso_header(client):
 
 
 def test_meta_title_from_settings(client):
-    assert client.get("/api/meta").json()["title"] == "AI Governance Control Tower"
+    m = client.get("/api/meta").json()
+    assert (m["title"], m["subtitle"]) == ("AI Governance", "AI Control Tower")
