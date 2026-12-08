@@ -55,7 +55,7 @@ Hvert spørgsmål viser hvilke reguleringer det påvirker og hvilke systemer sva
 | ![](docs/skaermbilleder/3-vurdering.png) | ![](docs/skaermbilleder/4-integration.png) |
 
 ### Demo i browseren (GitHub Pages)
-**https://jaisper.github.io/ai-governance/** – virker også på iPad. Den samme Python-kode (regler, vidensbase,
+**https://jaisper.github.io/AI-Governance/** – virker også på iPad. Den samme Python-kode (regler, vidensbase,
 revisionsspor) kører i browseren via [Pyodide](https://pyodide.org); data gemmes kun lokalt i browseren.
 Integrationerne er simulerede (intet sendes), og Claude-assistenten er slået fra. Udrulles automatisk af
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) ved push til `main`. Lokalt:
