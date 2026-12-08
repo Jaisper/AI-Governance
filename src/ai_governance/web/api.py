@@ -1,0 +1,223 @@
+"""Transportuafhængig API (specs/002-web-ux/contracts/api.md, specs/004-pages-demo).
+
+Al endpoint-logik ligger her og bruges af både FastAPI-appen (`app.py`) og browser-demoen (`demo.py`),
+så der kun findes én implementering. Kræver ikke FastAPI.
+"""
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Callable
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from .. import knowledge, views
+from ..connectors.base import ConnectorError
+from ..connectors.registry import get_connector
+from ..mapping import TARGETS
+from ..report import render
+from ..service import GovernanceService
+from ..store import Store
+from ..sync import sync
+
+STATUSES = {"open", "in_progress", "implemented", "not_applicable"}
+LOOKUP_SYSTEMS = {"servicenow", "aris", "decision_focus"}
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, detail: str):
+        super().__init__(detail)
+        self.status = status
+        self.detail = detail
+
+
+def _default_agent_factory(service: GovernanceService, system_id: str) -> Any:
+    from ..intake.agent import AgentSession
+    return AgentSession(service, system_id)
+
+
+class GovernanceApi:
+    def __init__(self, store: Store, connector_factory: Callable[[str], Any] = get_connector,
+                 agent_factory: Callable[..., Any] | None = None):
+        self.store = store
+        self.connector_factory = connector_factory
+        self.agent_factory = agent_factory or _default_agent_factory
+        self.sessions: dict[str, Any] = {}
+
+    # ------------------------------------------------------------------ hjælpere
+    def svc(self, actor: str) -> GovernanceService:
+        return GovernanceService(self.store, actor=actor)
+
+    def load(self, system_id: str):
+        try:
+            return self.store.get(system_id)
+        except KeyError:
+            raise ApiError(404, f"AI-system {system_id} findes ikke")
+
+    # ------------------------------------------------------------------ meta & portefølje
+    def meta(self) -> dict[str, Any]:
+        return views.meta()
+
+    def list_systems(self) -> dict[str, Any]:
+        items = [views.summary(self.store, s) for s in self.store.list()]
+        kpi = {
+            "total": len(items),
+            "high_or_prohibited": sum(1 for i in items if i["risk_class"] in ("high", "prohibited")),
+            "prohibited": sum(1 for i in items if i["risk_class"] == "prohibited"),
+            "dora_critical": sum(1 for i in items if i["dora_cif"]),
+            "open_obligations": sum(i["obligations_total"] - i["obligations_done"] for i in items),
+            "incomplete": sum(1 for i in items if i["next_step"] == "registrering"),
+            "out_of_sync": sum(1 for i in items if any(v != "current" for v in i["sync"].values())),
+        }
+        return {"kpi": kpi, "items": items}
+
+    def create(self, actor: str) -> dict[str, Any]:
+        return views.state(self.store, self.svc(actor).create())
+
+    def get_system(self, system_id: str) -> dict[str, Any]:
+        return views.state(self.store, self.load(system_id))
+
+    # ------------------------------------------------------------------ registrering
+    def answers(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.load(system_id)
+        system, errors = self.svc(actor).record_answers(system_id, body.get("answers") or {}, source="user")
+        return {**views.state(self.store, system), "errors": errors}
+
+    def confirm(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.load(system_id)
+        return views.state(self.store, self.svc(actor).confirm(system_id, list(body.get("question_ids") or [])))
+
+    def lookup(self, system: str, q: str) -> dict[str, Any]:
+        if system not in LOOKUP_SYSTEMS:
+            raise ApiError(400, "Ukendt system")
+        try:
+            return {"candidates": self.connector_factory(system).lookup(q)}
+        except ConnectorError as exc:
+            raise ApiError(503, str(exc))
+
+    def prefill(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.load(system_id)
+        source = body.get("system")
+        if source not in LOOKUP_SYSTEMS:
+            raise ApiError(400, "Ukendt system")
+        try:
+            values = self.connector_factory(source).prefill(str(body.get("ref", "")))
+        except ConnectorError as exc:
+            raise ApiError(503, str(exc))
+        system, errors = self.svc(actor).record_answers(system_id, values, source=source, confirmed=False)
+        return {**views.state(self.store, system), "errors": errors, "prefilled": list(values)}
+
+    def chat(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        from ..intake.agent import AgentUnavailable
+        self.load(system_id)
+        try:
+            session = self.sessions.get(system_id)
+            if session is None:
+                session = self.agent_factory(self.svc(actor), system_id)
+                self.sessions[system_id] = session
+                replies = session.start() if not body.get("message") else session.send(str(body["message"]))
+            else:
+                replies = session.send(str(body.get("message", "")))
+        except AgentUnavailable as exc:
+            raise ApiError(503, str(exc))
+        return {"replies": replies, "state": views.state(self.store, self.store.get(system_id))}
+
+    # ------------------------------------------------------------------ vurdering
+    def obligation(self, system_id: str, requirement_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.load(system_id)
+        status = body.get("status")
+        if status not in STATUSES:
+            raise ApiError(400, f"Ugyldig status. Gyldige: {sorted(STATUSES)}")
+        try:
+            s = self.svc(actor).set_obligation_status(system_id, requirement_id, status, body.get("note") or "")
+        except KeyError as exc:
+            raise ApiError(404, str(exc))
+        return views.state(self.store, s)
+
+    def requirements(self) -> dict[str, Any]:
+        systems = self.store.list()
+        counts: dict[str, int] = {}
+        for s in systems:
+            for o in s.obligations:
+                counts[o.requirement_id] = counts.get(o.requirement_id, 0) + 1
+        return {"systems": len(systems), "items": [
+            {**r.model_dump(exclude={"applies_when"}), "area": views.REGULATION_AREA.get(r.regulation, "sector"),
+             "applies_to": counts.get(r.id, 0)} for r in knowledge.requirements()
+        ]}
+
+    # ------------------------------------------------------------------ integration
+    def integration(self, system_id: str) -> dict[str, Any]:
+        return views.integration(self.store, self.load(system_id))
+
+    def do_sync(self, system_id: str, target: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.load(system_id)
+        if target not in TARGETS:
+            raise ApiError(400, "Ukendt målsystem")
+        if not body.get("confirm"):
+            raise ApiError(400, "Synkronisering kræver bekræftelse")
+        r = sync(self.store, system_id, target, apply=True, actor=actor,
+                 connector=None if self.connector_factory is get_connector else self.connector_factory(target))
+        return {"action": r.action, "external_id": r.external_id, "message": r.message,
+                "integration": views.integration(self.store, self.store.get(system_id))}
+
+    # ------------------------------------------------------------------ dossier & revisionsspor
+    def audit(self, system_id: str) -> dict[str, Any]:
+        self.load(system_id)
+        return {"events": [{"seq": e["seq"], "ts": e["ts"], "actor": e["actor"], "action": e["action"],
+                            "payload": json.loads(e["payload"])} for e in self.store.events(system_id)]}
+
+    def report(self, system_id: str) -> tuple[str, str]:
+        s = self.load(system_id)
+        return s.id, render(s)
+
+    def verify(self) -> dict[str, Any]:
+        ok, msg = self.store.verify_audit_chain()
+        return {"ok": ok, "message": msg}
+
+
+# ---------------------------------------------------------------------- generisk dispatch (bruges af demoen)
+_ROUTES: list[tuple[str, re.Pattern[str], Callable[..., Any]]] = []
+
+
+def _route(method: str, pattern: str):
+    rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
+
+    def deco(fn):
+        _ROUTES.append((method, rx, fn))
+        return fn
+    return deco
+
+
+_route("GET", "/api/meta")(lambda api, **_: api.meta())
+_route("GET", "/api/systems")(lambda api, **_: api.list_systems())
+_route("POST", "/api/systems")(lambda api, actor, **_: api.create(actor))
+_route("GET", "/api/systems/{system_id}")(lambda api, system_id, **_: api.get_system(system_id))
+_route("PATCH", "/api/systems/{system_id}/answers")(lambda api, system_id, body, actor, **_: api.answers(system_id, body, actor))
+_route("POST", "/api/systems/{system_id}/confirm")(lambda api, system_id, body, actor, **_: api.confirm(system_id, body, actor))
+_route("GET", "/api/lookup/{system}")(lambda api, system, query, **_: api.lookup(system, query.get("q", "")))
+_route("POST", "/api/systems/{system_id}/prefill")(lambda api, system_id, body, actor, **_: api.prefill(system_id, body, actor))
+_route("POST", "/api/systems/{system_id}/chat")(lambda api, system_id, body, actor, **_: api.chat(system_id, body, actor))
+_route("PATCH", "/api/systems/{system_id}/obligations/{requirement_id}")(
+    lambda api, system_id, requirement_id, body, actor, **_: api.obligation(system_id, requirement_id, body, actor))
+_route("GET", "/api/requirements")(lambda api, **_: api.requirements())
+_route("GET", "/api/systems/{system_id}/integration")(lambda api, system_id, **_: api.integration(system_id))
+_route("POST", "/api/systems/{system_id}/sync/{target}")(
+    lambda api, system_id, target, body, actor, **_: api.do_sync(system_id, target, body, actor))
+_route("GET", "/api/systems/{system_id}/audit")(lambda api, system_id, **_: api.audit(system_id))
+_route("GET", "/api/systems/{system_id}/report.md")(lambda api, system_id, **_: api.report(system_id)[1])
+_route("GET", "/api/audit/verify")(lambda api, **_: api.verify())
+
+
+def dispatch(api: GovernanceApi, method: str, url: str, body: Any = None, actor: str = "web") -> tuple[int, Any]:
+    """Kald en API-rute uden HTTP-server. Returnerer (status, data); fejl som (status, {"detail": ...})."""
+    parts = urlsplit(url)
+    path = parts.path
+    query = {k: v[0] for k, v in parse_qs(parts.query).items()}
+    for m, rx, fn in _ROUTES:
+        hit = rx.match(path)
+        if m == method.upper() and hit:
+            params = {k: unquote(v) for k, v in hit.groupdict().items()}
+            try:
+                return 200, fn(api, body=body if isinstance(body, dict) else {}, actor=actor, query=query, **params)
+            except ApiError as exc:
+                return exc.status, {"detail": exc.detail}
+    return 404, {"detail": "Not Found"}

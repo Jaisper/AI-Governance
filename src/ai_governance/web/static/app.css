@@ -361,3 +361,11 @@ select.status.s-not_applicable { color: var(--muted); }
   .topbar, .flow, .btn, .drawer { display: none !important; }
   body, main { background: #fff; }
 }
+
+/* Browser-demo (GitHub Pages) */
+.demo-banner { display: flex; align-items: center; gap: 12px; padding: 8px 24px; background: #fff7e0; color: #5a4300;
+  border-bottom: 1px solid #f0d58a; font-size: 13px; line-height: 1.4; }
+.demo-banner strong { background: #b07a00; color: #fff; border-radius: 4px; padding: 2px 8px; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
+.demo-banner span { flex: 1; }
+@media (max-width: 700px) { .demo-banner { flex-wrap: wrap; padding: 8px 14px; } }
+@media print { .demo-banner { display: none; } }

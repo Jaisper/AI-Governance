@@ -21,6 +21,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/001-ai-governance-intake/`](specs/001-ai-governance-intake/) – kerne: spec, plan, research, datamodel, kontrakter, tasks
 - [`specs/002-web-ux/`](specs/002-web-ux/) – webbrugerflade og API
 - [`specs/003-pensionsselskab/`](specs/003-pensionsselskab/) – tilpasning til pensionsselskab
+- [`specs/004-pages-demo/`](specs/004-pages-demo/) – browser-demo på GitHub Pages
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 
@@ -52,6 +53,13 @@ Hvert spørgsmål viser hvilke reguleringer det påvirker og hvilke systemer sva
 | ![](docs/skaermbilleder/1-inventar.png) | ![](docs/skaermbilleder/2-registrering.png) |
 | **Vurdering** | **Integration** |
 | ![](docs/skaermbilleder/3-vurdering.png) | ![](docs/skaermbilleder/4-integration.png) |
+
+### Demo i browseren (GitHub Pages)
+**https://jaisper.github.io/ai-governance/** – virker også på iPad. Den samme Python-kode (regler, vidensbase,
+revisionsspor) kører i browseren via [Pyodide](https://pyodide.org); data gemmes kun lokalt i browseren.
+Integrationerne er simulerede (intet sendes), og Claude-assistenten er slået fra. Udrulles automatisk af
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) ved push til `main`. Lokalt:
+`python scripts/build_pages.py --out _site && python -m http.server -d _site`.
 
 Autentificering forventes løst af SSO/reverse proxy, som sætter `X-Remote-User` (bruges som aktør i revisionssporet).
 

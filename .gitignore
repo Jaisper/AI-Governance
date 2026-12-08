@@ -7,3 +7,4 @@ exports/
 dossierer/
 config/settings.yaml
 .pytest_cache/
+_site/

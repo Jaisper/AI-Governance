@@ -6,8 +6,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import requests
-
 
 class ConnectorError(RuntimeError):
     pass
@@ -36,6 +34,8 @@ class RestClient:
     def __init__(self, base_url: str | None, token: str | None = None, auth: tuple[str, str] | None = None, timeout: int = 20):
         if not base_url:
             raise NotConfigured("Base-URL er ikke sat (se config/settings.yaml og miljøvariabler)")
+        import requests  # dovent: findes ikke nødvendigvis i browser-demoen (Pyodide)
+
         self.base = base_url.rstrip("/")
         self.s = requests.Session()
         self.s.headers.update({"Accept": "application/json", "Content-Type": "application/json"})

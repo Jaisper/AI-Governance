@@ -15,7 +15,17 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const main = () => $("#main");
 
 async function api(path, { method = "GET", body } = {}) {
-  const res = await fetch(path, {
+  // Browser-demoen (GitHub Pages) sætter en transport, der kalder Python-API'et i Pyodide i stedet for HTTP.
+  if (window.AIGOV_TRANSPORT) {
+    const r = await window.AIGOV_TRANSPORT(method, path, body);
+    if (r.status >= 400) {
+      const err = new Error((r.data && r.data.detail) || `HTTP ${r.status}`);
+      err.status = r.status;
+      throw err;
+    }
+    return r.data;
+  }
+  const res = await fetch(path.replace(/^\//, ""), {
     method,
     headers: body ? { "Content-Type": "application/json" } : {},
     body: body ? JSON.stringify(body) : undefined,
@@ -602,7 +612,7 @@ function renderIntegration() {
         </div>
         <div class="bd">
           <p class="small">${d.purpose}</p>
-          <table class="fields">${d.fields.map((x) => html`<tr><td class="mono">${x.field}</td><td>${typeof x.value === "boolean" ? (x.value ? "Ja" : "Nej") : x.value}</td></tr>`)}</table>
+          <table class="fields">${d.fields.map((x) => html`<tr><td class="mono">${x.field}</td><td>${typeof x.value === "boolean" ? (x.value ? "Ja" : "Nej") : Array.isArray(x.value) ? x.value.join(", ") : x.value}</td></tr>`)}</table>
           ${t === "decision_focus" ? html`<p class="small" style="margin-top:10px"><b>${d.assessments.length} kravvurderinger</b> – én pr. gældende krav:</p>
             <div class="row" style="margin-top:6px">${d.assessments.slice(0, 12).map((a) => html`<span class="pill mono">${a.requirement_id}</span>`)}${d.assessments.length > 12 ? html`<span class="tiny muted">+${d.assessments.length - 12} flere</span>` : ""}</div>` : ""}
           ${t === "aris" && d.control_points.length ? html`<p class="small" style="margin-top:10px"><b>Kontrolpunkter der skal modelleres</b></p>
@@ -669,7 +679,7 @@ async function doSync(target) {
     const r = await api(`/api/systems/${S.sid}/sync/${target}`, { method: "POST", body: { confirm: true } });
     S.integ = r.integration;
     if (r.action === "failed") { S.syncErr[target] = r.message; toast(`${d.label}: synkronisering fejlede`, true); }
-    else toast(`${d.label}: ${r.action === "skipped_unchanged" ? "allerede ajour" : "synkroniseret"}`);
+    else toast(`${d.label}: ${r.action === "skipped_unchanged" ? "allerede ajour" : window.AIGOV_TRANSPORT ? "synkronisering simuleret (demo – intet sendt)" : "synkroniseret"}`);
     S.state = await api(`/api/systems/${S.sid}`);
   } catch (e) { S.syncErr[target] = e.message; toast(e.message, true); }
   renderIntegration();
@@ -703,7 +713,7 @@ async function viewDossier() {
   const show = (q, v) => q.options ? (Array.isArray(v) ? v : [v]).map((x) => q.options[x] || x).join(", ") : v === true ? "Ja" : v === false ? "Nej" : v;
   main().innerHTML = systemShell("dossier", html`
     <div class="row" style="margin-bottom:14px">
-      <a class="btn" href="/api/systems/${st.system.id}/report.md" download>⬇ Download dossier (Markdown)</a>
+      <button class="btn" data-action="download-report">⬇ Download dossier (Markdown)</button>
       <button class="btn" data-action="print">Udskriv</button>
       <span class="spacer"></span>
       <button class="btn" data-action="verify">Verificér revisionsspor</button>
@@ -797,6 +807,14 @@ document.addEventListener("click", async (ev) => {
   if (a === "owner") { S.ownerFilter = el.dataset.v || null; return viewAssessment(); }
   if (a === "sync") return doSync(el.dataset.target);
   if (a === "print") return window.print();
+  if (a === "download-report") {
+    const md = await api(`/api/systems/${S.sid}/report.md`);
+    const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: `${S.sid}-dossier.md` });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return;
+  }
   if (a === "toggle-store") { S.showAllStore = !S.showAllStore; return renderIntegration(); }
   if (a === "verify") {
     const r = await api("/api/audit/verify");
