@@ -16,5 +16,5 @@
 
 ## Struktur
 - `src/ai_governance/` – `classification.py` (regler), `obligations.py`, `store.py` (audit), `service.py`,
-  `mapping.py`, `sync.py`, `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
+  `mapping.py`, `sync.py`, `views.py`, `web/` (FastAPI + vanilla JS, ingen build), `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
 - `examples/` – referencescenarier, som tests bygger på

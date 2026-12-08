@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 QuestionType = Literal["text", "longtext", "bool", "choice", "multichoice"]
 Target = Literal["servicenow", "decision_focus", "aris", "governance_store"]
+Area = Literal["inventory", "ai_act", "dora", "gdpr", "sector"]
 AnswerSource = Literal["user", "agent_inferred", "servicenow", "aris", "decision_focus", "import"]
 
 
@@ -31,11 +32,14 @@ class Question(BaseModel):
     when: dict[str, Any] | None = None
     prefill: Prefill | None = None
     sync_to: list[Target] = Field(default_factory=list)
+    informs: list[Area] = Field(default_factory=list)
 
 
 class Section(BaseModel):
     id: str
     title: str
+    description: str = ""
+    informs: list[Area] = Field(default_factory=list)
 
 
 class Questionnaire(BaseModel):

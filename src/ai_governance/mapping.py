@@ -77,6 +77,7 @@ def build_payload(system: AISystem, target: str) -> dict[str, Any]:
             }
             for o in system.obligations
         ]
+        assessments.sort(key=lambda a: a["requirement_id"])  # stabil rækkefølge → hash ændres kun ved reelle ændringer
         return {"asset": asset, "requirement_assessments": assessments}
     if target == "aris":
         spec = m["aris"]

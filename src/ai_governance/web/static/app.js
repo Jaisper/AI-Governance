@@ -1,0 +1,860 @@
+// AI Governance – webbrugerflade. Vanilla JS, ingen build. Al tekst escapes via html``.
+
+// ------------------------------------------------------------------ hjælpere
+class Raw { constructor(s) { this.s = s; } }
+const raw = (s) => new Raw(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (v) => (v == null ? "" : v instanceof Raw ? v.s : Array.isArray(v) ? v.map(fmt).join("") : esc(v));
+function html(strings, ...vals) {
+  let out = "";
+  strings.forEach((s, i) => { out += s; if (i < vals.length) out += fmt(vals[i]); });
+  return raw(out);
+}
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const main = () => $("#main");
+
+async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = res.headers.get("content-type")?.includes("json") ? await res.json() : await res.text();
+  if (!res.ok) {
+    const err = new Error((data && data.detail) || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function toast(msg, bad = false) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => (t.className = "toast"), 2600);
+}
+
+// ------------------------------------------------------------------ ordbog
+const RISK = {
+  prohibited: { label: "Forbudt", long: "Forbudt AI-praksis", phrase: "forbudt AI-praksis", text: "Systemet må ikke anvendes (AI Act art. 5)." },
+  high: { label: "Højrisiko", long: "Højrisiko-AI", phrase: "højrisiko-AI", text: "Omfattet af bilag III – fulde krav til risikostyring, data, tilsyn og dokumentation." },
+  limited: { label: "Begrænset risiko", long: "Begrænset risiko", phrase: "AI med begrænset risiko", text: "Gennemsigtighedsforpligtelser efter art. 50." },
+  minimal: { label: "Minimal risiko", long: "Minimal risiko", phrase: "AI med minimal risiko", text: "Ingen særlige AI Act-krav ud over AI-færdigheder (art. 4)." },
+  out_of_scope: { label: "Ikke AI", long: "Ikke et AI-system", phrase: "ikke et AI-system", text: "Uden for AI Act – men stadig et IKT-aktiv efter DORA." },
+};
+const ROLE = { provider_and_deployer: "Udbyder og idriftsætter", deployer: "Idriftsætter", "n/a": "–" };
+const STATUS = { open: "Åben", in_progress: "I gang", implemented: "Implementeret", not_applicable: "Ikke relevant" };
+const SYNC = { never: "Ikke synkroniseret", current: "Ajour", changed: "Ændret siden sidste sync" };
+const SOURCE = { user: "Bruger", import: "Import", servicenow: "ServiceNow", aris: "ARIS", decision_focus: "Decision Focus", agent_inferred: "Assistent" };
+const LIFECYCLE = { idea: "Idé", development: "Udvikling", pilot: "Pilot", production: "Produktion", retired: "Udfaset" };
+const AREA_ORDER = ["ai_act", "dora", "gdpr", "sector"];
+const AREA_DESC = {
+  ai_act: "Risikoklasse, rolle og AI-specifikke krav",
+  dora: "IKT-risiko, kritiske funktioner og leverandører",
+  gdpr: "Personoplysninger, DPIA og automatiske afgørelser",
+  sector: "EBA, CCD2, CRR, MiFID II, AML, forsikring",
+};
+const FACTS = {
+  ai_act: [["ai_act.risk_class", "Risikoklasse"], ["ai_act.role", "Rolle"], ["ai_act.uses_gpai", "Bygger på GPAI-model"], ["ai_act.transparency_obligation", "Gennemsigtighedspligt"]],
+  dora: [["dora.supports_cif", "Kritisk/vigtig funktion"], ["dora.third_party", "IKT-tredjepart"]],
+  gdpr: [["gdpr.personal_data", "Personoplysninger"], ["gdpr.art22", "Automatisk afgørelse (art. 22)"], ["gdpr.dpia_required", "DPIA påkrævet"]],
+};
+const SECTOR_FLAGS = [
+  ["use.credit", "Kreditvurdering (EBA LOM)"], ["use.consumer_credit", "Forbrugerkredit (CCD2)"], ["use.capital_model", "Kapitalmodel (CRR)"],
+  ["use.investment", "Investering (MiFID II)"], ["use.aml", "Hvidvask (AMLR)"], ["use.insurance", "Forsikring (Solvens II)"],
+  ["use.hr", "HR/medarbejdere"], ["fin.decision_model", "Beslutningsmodel (modelrisiko)"],
+];
+const FACT_LABEL = Object.fromEntries([...Object.values(FACTS).flat(), ...SECTOR_FLAGS,
+  ["ai_act.in_scope", "AI-system (art. 3)"], ["ai_act.scope_review_needed", "Scope-afklaring nødvendig"], ["ai_act.is_provider", "Udbyder"],
+  ["ai_act.is_deployer", "Idriftsætter"], ["ai_act.gpai_provider", "Udbyder af GPAI-model"], ["ai_act.art6_3_derogation", "Undtagelse art. 6(3)"],
+  ["dora.in_scope", "Omfattet af DORA"]]);
+
+function factValue(key, facts) {
+  const v = facts?.[key];
+  if (key === "ai_act.risk_class") return RISK[v]?.label ?? "–";
+  if (key === "ai_act.role") return ROLE[v] ?? "–";
+  if (key === "dora.supports_cif" && facts["dora.cif_unknown"]) return "Uafklaret";
+  if (v === true) return "Ja";
+  if (v === false) return "Nej";
+  return v == null ? "–" : String(v);
+}
+const areaChip = (a, short = true) => html`<span class="chip area-${a}">${short ? S.meta.areas[a].short : S.meta.areas[a].label}</span>`;
+const destChip = (t) => html`<span class="chip chip-dest t-${t}">${S.meta.targets[t].label}</span>`;
+const riskBadge = (r) => r ? html`<span class="chip solid badge-risk risk-${r}">${RISK[r]?.label ?? r}</span>` : html`<span class="pill">Ikke vurderet</span>`;
+const tierBadge = (t) => t ? html`<span class="tier tier-${t}" title="Governance-niveau ${t}">${t}</span>` : html`<span class="muted">–</span>`;
+const bar = (frac, ok) => html`<div class="bar ${ok ? "ok" : ""}"><span style="width:${Math.round((frac || 0) * 100)}%"></span></div>`;
+const fmtTime = (iso) => iso ? new Date(iso).toLocaleString("da-DK", { dateStyle: "short", timeStyle: "short" }) : "";
+
+// ------------------------------------------------------------------ tilstand
+const S = { meta: null, sid: null, state: null, prev: null, errors: {}, justSaved: null, appeared: new Set(), integ: null, area: "all", ownerFilter: null, chat: [], chatBusy: false };
+const qById = (id) => S.meta.questions.find((q) => q.id === id);
+// Risikoklassen vises først, når de afgørende svar er givet (konservativ ved usikkerhed)
+const assessedRisk = (st) => st.system.answers.use_cases && st.system.answers.prohibited_practices ? st.classification?.facts["ai_act.risk_class"] : null;
+
+// ------------------------------------------------------------------ router
+async function route() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  $$(".mainnav a").forEach((a) => a.classList.toggle("active",
+    (parts[0] === "krav" && a.dataset.nav === "krav") || ((!parts[0] || parts[0] === "system") && a.dataset.nav === "inventar")));
+  try {
+    if (!parts.length) return await viewPortfolio();
+    if (parts[0] === "krav") return await viewLibrary();
+    if (parts[0] === "system" && parts[1]) {
+      const sid = decodeURIComponent(parts[1]);
+      if (S.sid !== sid) { S.sid = sid; S.state = null; S.prev = null; S.chat = []; S.errors = {}; closeDrawer(); }
+      if (!S.state) S.state = await api(`/api/systems/${sid}`);
+      const tab = parts[2] || S.state.next_step;
+      if (tab === "registrering") return viewRegistration(parts[3]);
+      if (tab === "vurdering") return viewAssessment();
+      if (tab === "integration") return await viewIntegration();
+      if (tab === "dossier") return await viewDossier();
+    }
+    location.hash = "#/";
+  } catch (e) {
+    main().innerHTML = html`<div class="card empty"><h2>Noget gik galt</h2><p class="muted">${e.message}</p><p style="margin-top:14px"><a class="btn" href="#/">Til inventaret</a></p></div>`.s;
+  }
+}
+
+// ------------------------------------------------------------------ 1. portefølje
+async function viewPortfolio() {
+  S.sid = null;
+  const data = await api("/api/systems");
+  S.portfolio = data;
+  S.pf = S.pf || { q: "", risk: null, incomplete: false };
+  renderPortfolio();
+}
+
+function renderPortfolio() {
+  const { kpi, items } = S.portfolio;
+  const f = S.pf;
+  const shown = items.filter((i) =>
+    (!f.q || `${i.name} ${i.owner || ""} ${i.business_unit || ""}`.toLowerCase().includes(f.q.toLowerCase())) &&
+    (!f.risk || i.risk_class === f.risk) && (!f.incomplete || i.next_step === "registrering"));
+  const riskCounts = Object.keys(RISK).map((r) => [r, items.filter((i) => i.risk_class === r).length]).filter(([, n]) => n);
+
+  const kpis = [
+    ["AI-systemer", kpi.total], ["Højrisiko / forbudt", kpi.high_or_prohibited, kpi.prohibited > 0],
+    ["DORA-kritiske", kpi.dora_critical], ["Åbne krav", kpi.open_obligations],
+    ["Ufuldstændige registreringer", kpi.incomplete], ["Ikke ajour i målsystemer", kpi.out_of_sync],
+  ];
+  main().innerHTML = html`
+    <div class="page-head">
+      <div><h1>AI-inventar</h1><p class="muted">Alle AI-systemer med regulatorisk status og integration til ServiceNow, Decision Focus og ARIS.</p></div>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" data-action="new-system">+ Registrér AI-system</button>
+    </div>
+    ${items.length === 0 ? html`
+      <div class="card empty">
+        <h2>Inventaret er tomt</h2>
+        <p class="muted">Start med at registrere det første AI-system. Det tager typisk 10-20 minutter.</p>
+        <p style="margin-top:16px"><button class="btn btn-primary" data-action="new-system">Registrér første AI-system</button></p>
+      </div>` : html`
+    <div class="kpis">${kpis.map(([l, v, alert]) => html`<div class="card kpi ${alert ? "alert" : ""}"><div class="v">${v}</div><div class="l">${l}</div></div>`)}</div>
+    <div class="card card-pad" style="margin-top:12px">
+      <div class="row" style="margin-bottom:10px"><h3>Risikoprofil efter EU AI Act</h3><span class="spacer"></span>
+        ${riskCounts.map(([r, n]) => html`<span class="chip risk-${r}">${RISK[r].label} · ${n}</span>`)}</div>
+      <div class="stacked">${riskCounts.map(([r, n]) => html`<span class="risk-${r}" style="width:${(n / items.length) * 100}%" title="${RISK[r].label}: ${n}"></span>`)}</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="filters">
+        <input class="search" type="search" placeholder="Søg system, ejer eller enhed…" value="${f.q}" data-input="pf-q" aria-label="Søg">
+        <button class="togglechip" aria-pressed="${!f.risk}" data-action="pf-risk" data-v="">Alle</button>
+        ${Object.keys(RISK).map((r) => html`<button class="togglechip" aria-pressed="${f.risk === r}" data-action="pf-risk" data-v="${r}">${RISK[r].label}</button>`)}
+        <span class="spacer"></span>
+        <label class="small row"><input type="checkbox" data-input="pf-incomplete" ${f.incomplete ? raw("checked") : ""}> Kun ufuldstændige</label>
+      </div>
+      <table class="grid">
+        <thead><tr><th>System</th><th>Livscyklus</th><th>EU AI Act</th><th>DORA</th><th>DPIA</th><th>Niveau</th><th>Registrering</th><th>Krav</th><th title="ServiceNow · Decision Focus · ARIS">Integration</th></tr></thead>
+        <tbody>${shown.map((i) => html`
+          <tr class="click" data-action="open-system" data-id="${i.id}" tabindex="0">
+            <td><div class="sysname">${i.name}</div><div class="tiny muted">${[i.business_unit, i.owner].filter(Boolean).join(" · ") || i.id}</div></td>
+            <td>${LIFECYCLE[i.lifecycle] || "–"}</td>
+            <td>${riskBadge(i.risk_class)}</td>
+            <td>${i.dora_cif_unknown ? html`<span class="pill pill-warn">Uafklaret</span>` : i.dora_cif ? html`<span class="chip area-dora">Kritisk</span>` : html`<span class="muted">–</span>`}</td>
+            <td>${i.dpia ? html`<span class="chip area-gdpr">Påkrævet</span>` : html`<span class="muted">–</span>`}</td>
+            <td>${tierBadge(i.tier)}</td>
+            <td><div class="row" style="flex-wrap:nowrap">${bar(i.completeness, i.completeness >= 1)}<span class="tiny muted">${Math.round(i.completeness * 100)}%</span></div></td>
+            <td><div class="row" style="flex-wrap:nowrap">${bar(i.obligations_total ? i.obligations_done / i.obligations_total : 0, true)}<span class="tiny muted">${i.obligations_done}/${i.obligations_total}</span></div></td>
+            <td><span class="dots">${[["servicenow", "SN"], ["decision_focus", "DF"], ["aris", "AR"]].map(([t, a]) =>
+              html`<span class="dot ${i.sync[t]}" title="${S.meta.targets[t].label}: ${SYNC[i.sync[t]]}">${a}</span>`)}</span></td>
+          </tr>`)}
+        ${shown.length === 0 ? html`<tr><td colspan="9" class="muted" style="text-align:center;padding:28px">Ingen systemer matcher filtrene.</td></tr>` : ""}
+        </tbody>
+      </table>
+    </div>`}`.s;
+}
+
+// ------------------------------------------------------------------ systemramme
+function systemShell(active, body) {
+  const st = S.state;
+  const c = st.classification;
+  const risk = assessedRisk(st);
+  const obs = st.obligations;
+  const done = obs.filter((o) => ["implemented", "not_applicable"].includes(o.status)).length;
+  const syncVals = Object.values(st.sync);
+  const steps = [
+    ["registrering", "Registrering", `${Math.round(st.completeness * 100)}% udfyldt`, st.next_step !== "registrering"],
+    ["vurdering", "Vurdering", obs.length ? `${done}/${obs.length} krav håndteret` : "Afventer registrering", obs.length > 0 && done === obs.length],
+    ["integration", "Integration", syncVals.every((v) => v === "current") ? "Alle målsystemer ajour" : `${syncVals.filter((v) => v !== "current").length} af 3 mangler`, syncVals.every((v) => v === "current")],
+    ["dossier", "Dossier", "Svar, begrundelser og revisionsspor", false],
+  ];
+  return html`
+    <div class="crumbs"><a href="#/">AI-inventar</a> / ${st.system.id}</div>
+    <div class="syshead">
+      <h1>${st.system.name}</h1>
+      ${riskBadge(risk)}
+      ${c ? html`<span class="row small muted">Governance-niveau ${tierBadge(c.governance_tier)}</span>` : ""}
+      <span class="spacer"></span>
+      ${active === "registrering" ? html`<button class="btn" data-action="open-assistant">✦ Assistent</button>` : ""}
+    </div>
+    <nav class="flow" aria-label="Forløb">
+      ${steps.map(([id, t, s, isDone], i) => html`
+        <a href="#/system/${st.system.id}/${id}" class="${id === active ? "active" : ""} ${isDone ? "done" : ""}" ${id === active ? raw('aria-current="page"') : ""}>
+          <span class="num">${isDone && id !== active ? "✓" : i + 1}</span>
+          <span><div class="t">${t}</div><div class="s">${s}</div></span>
+        </a>`)}
+    </nav>
+    ${risk === "prohibited" ? html`<div class="banner banner-bad" role="alert">⛔ Systemet indeholder forbudt AI-praksis (AI Act art. 5) og må ikke anvendes. Eskalér til AI-komitéen.</div>` : ""}
+    ${body}`;
+}
+
+// ------------------------------------------------------------------ 2. registrering
+function viewRegistration(sectionId) {
+  const st = S.state;
+  const sections = S.meta.sections;
+  const sec = sections.find((s) => s.id === sectionId) || sections.find((s) => !st.sections.find((x) => x.id === s.id).complete) || sections[0];
+  S.section = sec.id;
+  renderRegistration();
+}
+
+function renderRegistration() {
+  const st = S.state;
+  const sections = S.meta.sections;
+  const sec = sections.find((s) => s.id === S.section);
+  const idx = sections.indexOf(sec);
+  const secState = Object.fromEntries(st.sections.map((s) => [s.id, s]));
+  const qs = S.meta.questions.filter((q) => q.section === sec.id && st.applicable.includes(q.id));
+  const next = sections[idx + 1];
+  const prev = sections[idx - 1];
+  const missing = st.missing_required.length + st.sections.reduce((n, s) => n + s.unconfirmed.length, 0);
+
+  const stepsNav = html`
+    <nav class="card steps" aria-label="Trin i registreringen">
+      ${sections.map((s, i) => {
+        const ss = secState[s.id];
+        const cls = [s.id === sec.id ? "active" : "", ss.complete ? "complete" : ss.unconfirmed.length ? "attention" : ""].join(" ");
+        return html`<a href="#/system/${st.system.id}/registrering/${s.id}" class="${cls}">
+          <span class="ic">${ss.complete ? "✓" : ss.unconfirmed.length ? "!" : i + 1}</span>
+          <span><div class="st">${s.title}</div>
+            <div class="sm">${s.informs.map((a) => html`<span class="areadot area-${a}" title="${S.meta.areas[a].label}"></span>`)}
+              <span>${ss.answered}/${ss.required} påkrævede</span></div></span></a>`;
+      })}
+      <div class="steps-foot">
+        <div class="row small" style="justify-content:space-between"><span class="muted">Samlet</span><b>${Math.round(st.completeness * 100)}%</b></div>
+        ${bar(st.completeness, st.completeness >= 1)}
+      </div>
+    </nav>`;
+
+  const lookup = sec.id === "basis" ? html`
+    <div class="lookup">
+      <div class="row"><span class="chip t-servicenow">ServiceNow</span><b class="small">Findes systemet allerede i CMDB? Hent oplysningerne i stedet for at taste dem.</b></div>
+      <form class="row" style="margin-top:10px" data-form="lookup">
+        <input name="q" placeholder="Søg på navn eller sys_id" aria-label="Søg i ServiceNow" value="${S.lookupQ || ""}">
+        <button class="btn btn-sm" type="submit">Søg</button>
+      </form>
+      ${S.lookupErr ? html`<div class="errbox">${S.lookupErr}</div>` : ""}
+      ${S.lookupHits ? html`<ul>${S.lookupHits.length ? S.lookupHits.map((h) => html`<li><div><b>${h.name}</b><div class="tiny muted">${h.owner || ""} ${h.ref}</div></div><span class="spacer"></span>
+        <button class="btn btn-sm" data-action="prefill" data-system="servicenow" data-ref="${h.ref}">Brug</button></li>`) : html`<li class="muted small">Ingen match – udfyld manuelt nedenfor.</li>`}</ul>` : ""}
+    </div>` : "";
+
+  main().innerHTML = systemShell("registrering", html`
+    <div class="reg">
+      ${stepsNav}
+      <section class="card" aria-labelledby="sec-title">
+        <div class="sec-head">
+          <div class="tiny muted" style="font-weight:650;text-transform:uppercase;letter-spacing:.05em">Trin ${idx + 1} af ${sections.length}</div>
+          <h2 id="sec-title">${sec.title}</h2>
+          <p>${sec.description}</p>
+          <div class="q-meta" style="margin:10px 0 0">${sec.informs.map((a) => areaChip(a, false))}</div>
+        </div>
+        ${lookup}
+        ${qs.map(renderQuestion)}
+        <div class="sec-foot">
+          ${prev ? html`<a class="btn btn-ghost" href="#/system/${st.system.id}/registrering/${prev.id}">← ${prev.title}</a>` : ""}
+          <span class="spacer"></span>
+          ${next ? html`<a class="btn btn-primary" href="#/system/${st.system.id}/registrering/${next.id}">Næste: ${next.title} →</a>`
+            : missing ? html`<span class="small muted">${missing} svar mangler eller skal bekræftes</span><a class="btn" href="#/system/${st.system.id}/vurdering">Se foreløbig vurdering</a>`
+            : html`<a class="btn btn-primary" href="#/system/${st.system.id}/vurdering">Se vurdering →</a>`}
+        </div>
+      </section>
+      ${renderPanel()}
+    </div>`).s;
+  S.appeared.clear();
+  S.justSaved = null;
+}
+
+function renderQuestion(q) {
+  const a = S.state.system.answers[q.id];
+  const v = a?.value;
+  const err = S.errors[q.id];
+  const unconfirmed = a && !a.confirmed;
+  const name = `q-${q.id}`;
+  let input;
+  if (q.type === "text") {
+    input = html`<input class="text" id="${name}" data-q="${q.id}" value="${v ?? ""}" autocomplete="off">`;
+  } else if (q.type === "longtext") {
+    input = html`<textarea class="text" id="${name}" data-q="${q.id}">${v ?? ""}</textarea>`;
+  } else if (q.type === "bool") {
+    input = html`<div class="seg" role="group" aria-labelledby="${name}-l">
+      <button type="button" data-action="set-bool" data-q="${q.id}" data-v="true" aria-pressed="${v === true}">Ja</button>
+      <button type="button" data-action="set-bool" data-q="${q.id}" data-v="false" aria-pressed="${v === false}">Nej</button></div>`;
+  } else {
+    const multi = q.type === "multichoice";
+    const opts = Object.entries(q.options);
+    const sel = multi ? new Set(v || []) : new Set(v != null ? [v] : []);
+    if (!multi && opts.length <= 3) {
+      input = html`<div class="seg" role="group" aria-labelledby="${name}-l">${opts.map(([k, l]) =>
+        html`<button type="button" data-action="set-choice" data-q="${q.id}" data-v="${k}" aria-pressed="${sel.has(k)}">${l}</button>`)}</div>`;
+    } else {
+      input = html`<div class="opts" role="group" aria-labelledby="${name}-l">${opts.map(([k, l]) => html`
+        <label class="opt ${sel.has(k) ? "on" : ""} ${q.id === "prohibited_practices" && k !== "none" ? "danger" : ""}">
+          <input type="${multi ? "checkbox" : "radio"}" name="${name}" data-q="${q.id}" data-opt="${k}" ${sel.has(k) ? raw("checked") : ""}>
+          <span>${l}</span></label>`)}</div>`;
+    }
+  }
+  const why = q.help || `Bruges til ${q.informs.map((x) => S.meta.areas[x].label).join(", ")}.`;
+  return html`
+    <div class="q ${unconfirmed ? "unconfirmed" : ""} ${err ? "error" : ""} ${S.appeared.has(q.id) ? "appear" : ""}" data-qwrap="${q.id}">
+      <div class="q-tools">
+        ${S.justSaved === q.id ? html`<span class="saved">✓ Gemt</span>` : ""}
+        ${a && !q.required ? html`<button class="linkbtn tiny" data-action="clear" data-q="${q.id}">Ryd</button>` : ""}
+      </div>
+      <label class="q-label" id="${name}-l" for="${name}">${q.text}${q.required ? html`<span class="req" title="Påkrævet">*</span>` : ""}</label>
+      <div class="q-meta">
+        ${q.informs.map((x) => areaChip(x))}
+        ${q.destinations.length ? q.destinations.map(destChip) : html`<span class="chip chip-dest t-governance_store" title="Opbevares kun i governance-store">Kun governance-store</span>`}
+        ${q.help ? "" : html`<button class="linkbtn tiny" data-action="toggle-help" data-q="${q.id}" aria-expanded="${!!S.help?.[q.id]}">Hvorfor spørger vi?</button>`}
+      </div>
+      ${S.help?.[q.id] || q.help ? html`<div class="q-help">${why}</div>` : ""}
+      ${input}
+      ${err ? html`<div class="q-err" role="alert">${err}</div>` : ""}
+      ${unconfirmed ? html`<div class="q-src">⚠ ${a.source === "agent_inferred" ? "Foreslået af assistenten" : `Hentet fra ${SOURCE[a.source] || a.source}`} – kontrollér og bekræft.
+        <button class="btn btn-sm" data-action="confirm" data-q="${q.id}">Bekræft</button></div>` : ""}
+    </div>`;
+}
+
+function areaPending(area) {
+  const st = S.state;
+  return S.meta.questions.filter((q) => q.required && q.informs.includes(area) && st.applicable.includes(q.id) &&
+    (!st.system.answers[q.id] || !st.system.answers[q.id].confirmed)).length;
+}
+
+function renderPanel() {
+  const c = S.state.classification;
+  const facts = c?.facts || {};
+  const pf = S.prev?.classification?.facts || {};
+  const changed = (k) => S.prev && JSON.stringify(pf[k]) !== JSON.stringify(facts[k]);
+  const risk = facts["ai_act.risk_class"];
+  const aiPending = areaPending("ai_act");
+  const riskReason = c?.rationale.find((r) => r.fact === "ai_act.risk_class");
+  const hasRiskInputs = S.state.system.answers.use_cases && S.state.system.answers.prohibited_practices;
+  const counts = Object.fromEntries(AREA_ORDER.map((a) => [a, S.state.obligations.filter((o) => o.area === a).length]));
+
+  return html`
+    <aside class="panel" aria-label="Regulatorisk billede" aria-live="polite">
+      ${hasRiskInputs && risk ? html`
+        <div class="riskcard risk-${risk} ${changed("ai_act.risk_class") ? "flash" : ""}">
+          <div class="k">EU AI Act ${aiPending ? "· foreløbig" : ""}</div>
+          <div class="v">${RISK[risk].long}</div>
+          <p>${riskReason?.reason || RISK[risk].text}</p>
+        </div>` : html`
+        <div class="riskcard pending">
+          <div class="k muted">EU AI Act</div>
+          <div class="v" style="font-size:17px">Risikoklasse afventer</div>
+          <p class="muted">Udfyld <b>Anvendelse og påvirkning</b> for at se klassifikationen.</p>
+        </div>`}
+      <div class="card" style="margin-top:12px">
+        <div class="card-head"><h3>Regulatorisk billede</h3><span class="spacer"></span>
+          ${c ? html`<span class="row small muted">Niveau ${tierBadge(c.governance_tier)}</span>` : ""}</div>
+        ${["ai_act", "dora", "gdpr"].map((a) => {
+          const pending = areaPending(a);
+          return html`<div class="area-block">
+            <h4>${areaChip(a, false)}<span class="spacer"></span>${pending ? html`<span class="pill pill-warn">${pending} svar mangler</span>` : html`<span class="pill pill-ok">Afklaret</span>`}</h4>
+            <dl class="kv">${FACTS[a].filter(([k]) => k !== "ai_act.risk_class").map(([k, l]) =>
+              html`<dt>${l}</dt><dd class="${changed(k) ? "flash" : ""}">${factValue(k, facts)}</dd>`)}</dl></div>`;
+        })}
+        <div class="area-block">
+          <h4>${areaChip("sector", false)}</h4>
+          ${(() => { const on = SECTOR_FLAGS.filter(([k]) => facts[k]); return on.length
+            ? html`<div class="row">${on.map(([k, l]) => html`<span class="pill ${changed(k) ? "flash" : ""}">${l}</span>`)}</div>`
+            : html`<p class="small muted">Ingen sektorspecifikke regler aktiveret endnu.</p>`; })()}
+        </div>
+        <div class="area-block">
+          <h4>Gældende krav <span class="spacer"></span><b>${S.state.obligations.length}</b></h4>
+          <div class="row">${AREA_ORDER.filter((a) => counts[a]).map((a) => html`<span class="chip area-${a}">${S.meta.areas[a].short} ${counts[a]}</span>`)}</div>
+        </div>
+      </div>
+      ${c?.open_points.length ? html`<div class="card card-pad" style="margin-top:12px"><h3>Åbne punkter</h3>
+        <ul class="open-points">${c.open_points.map((p) => html`<li class="${p.startsWith("FORBUDT") ? "bad" : ""}">${p}</li>`)}</ul></div>` : ""}
+    </aside>`;
+}
+
+// Gem-kald serialiseres, så et hurtigt klik efter en tekstændring ikke giver forældet tilstand
+let saveQueue = Promise.resolve();
+function saveAnswers(answers, opts = {}) {
+  saveQueue = saveQueue.then(() => doSave(answers, opts));
+  return saveQueue;
+}
+async function doSave(answers, { focusId } = {}) {
+  const before = new Set(S.state.applicable);
+  const qid = Object.keys(answers)[0];
+  try {
+    const res = await api(`/api/systems/${S.sid}/answers`, { method: "PATCH", body: { answers } });
+    S.prev = S.state;
+    S.state = res;
+    for (const k of Object.keys(answers)) delete S.errors[k];
+    for (const e of res.errors) { const [k, ...rest] = e.split(": "); S.errors[k] = rest.join(": ") || e; }
+    res.applicable.filter((id) => !before.has(id)).forEach((id) => S.appeared.add(id));
+    if (!res.errors.length) S.justSaved = qid;
+  } catch (e) {
+    toast(e.message, true);
+  }
+  rerenderKeepingFocus(focusId);
+}
+
+function rerenderKeepingFocus(focusId) {
+  const active = document.activeElement;
+  const id = focusId || active?.id;
+  const sel = active && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
+  const scroll = window.scrollY;
+  renderRegistration();
+  window.scrollTo(0, scroll);
+  const el = id && document.getElementById(id);
+  if (el) { el.focus({ preventScroll: true }); if (sel && el.setSelectionRange) try { el.setSelectionRange(...sel); } catch { } }
+}
+
+// ------------------------------------------------------------------ assistent
+function openDrawer() {
+  const d = $("#drawer");
+  d.hidden = false;
+  renderDrawer();
+  if (!S.chat.length) sendChat(null);
+  setTimeout(() => $("#chat-input")?.focus(), 50);
+}
+function closeDrawer() { const d = $("#drawer"); if (d) d.hidden = true; }
+function renderDrawer() {
+  const d = $("#drawer");
+  if (d.hidden) return;
+  d.innerHTML = html`
+    <div class="dh"><b>✦ Assistent</b><span class="tiny" style="opacity:.75">Claude · registrerer svar i formularen</span><span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm" data-action="close-assistant" aria-label="Luk">✕</button></div>
+    <div class="msgs" id="msgs">
+      <div class="msg sys">Assistenten stiller spørgsmål, slår op i ServiceNow/ARIS og udfylder formularen. Klassifikationen beregnes altid af systemets regler.</div>
+      ${S.chat.map((m) => html`<div class="msg ${m.who}">${m.text}</div>`)}
+      ${S.chatBusy ? html`<div class="typing">Assistenten arbejder…</div>` : ""}
+    </div>
+    <form class="composer" data-form="chat">
+      <textarea id="chat-input" name="m" placeholder="Skriv til assistenten…" aria-label="Besked" ${S.chatBusy ? raw("disabled") : ""}></textarea>
+      <button class="btn btn-primary" type="submit" ${S.chatBusy ? raw("disabled") : ""}>Send</button>
+    </form>`.s;
+  const m = $("#msgs");
+  m.scrollTop = m.scrollHeight;
+}
+async function sendChat(text) {
+  if (text) S.chat.push({ who: "u", text });
+  S.chatBusy = true;
+  renderDrawer();
+  try {
+    const res = await api(`/api/systems/${S.sid}/chat`, { method: "POST", body: text ? { message: text } : {} });
+    res.replies.forEach((r) => S.chat.push({ who: "a", text: r }));
+    S.prev = S.state;
+    S.state = res.state;
+    if (location.hash.includes("/registrering")) renderRegistration();
+  } catch (e) {
+    S.chat.push({ who: "sys", text: e.status === 503 ? `Assistenten er ikke tilgængelig i dette miljø: ${e.message}\nDu kan udfylde formularen direkte.` : e.message });
+  }
+  S.chatBusy = false;
+  renderDrawer();
+  $("#chat-input")?.focus();
+}
+
+// ------------------------------------------------------------------ 3. vurdering
+function viewAssessment() {
+  const st = S.state;
+  const c = st.classification;
+  if (!c || !Object.keys(st.system.answers).length) {
+    main().innerHTML = systemShell("vurdering", html`<div class="card empty"><h2>Ingen vurdering endnu</h2>
+      <p class="muted">Besvar spørgsmålene i registreringen først.</p>
+      <p style="margin-top:14px"><a class="btn btn-primary" href="#/system/${st.system.id}/registrering">Gå til registrering</a></p></div>`).s;
+    return;
+  }
+  const f = c.facts;
+  const risk = f["ai_act.risk_class"];
+  const obs = st.obligations;
+  const byArea = Object.fromEntries(AREA_ORDER.map((a) => [a, obs.filter((o) => o.area === a)]));
+  const doneOf = (list) => list.filter((o) => ["implemented", "not_applicable"].includes(o.status)).length;
+  const area = S.area;
+  const owners = ["decision_focus", "servicenow", "aris", "governance_store"];
+  let list = area === "all" ? obs : byArea[area];
+  if (S.ownerFilter) list = list.filter((o) => o.system_of_record === S.ownerFilter);
+  const rationale = c.rationale.filter((r) => area === "all" || (r.fact.split(".")[0] === area));
+  const riskReason = c.rationale.find((r) => r.fact === "ai_act.risk_class");
+  const today = new Date().toISOString().slice(0, 10);
+  const incomplete = st.next_step === "registrering";
+
+  main().innerHTML = systemShell("vurdering", html`
+    ${incomplete ? html`<div class="banner banner-warn">Vurderingen er foreløbig – ${st.missing_required.length} påkrævede svar mangler eller er ubekræftede. <a href="#/system/${st.system.id}/registrering">Færdiggør registreringen</a></div>` : ""}
+    <div class="card verdict">
+      <div class="big risk-${risk}">${RISK[risk]?.long}</div>
+      <div>
+        <h2>${st.system.name} er vurderet som ${RISK[risk]?.phrase}</h2>
+        <p class="muted">${riskReason?.reason} <span class="ref">${riskReason?.reference}</span></p>
+        ${c.open_points.length ? html`<ul class="open-points" style="margin-top:10px">${c.open_points.map((p) => html`<li class="${p.startsWith("FORBUDT") ? "bad" : ""}">${p}</li>`)}</ul>` : ""}
+      </div>
+      <dl class="facts">
+        <dt>Rolle</dt><dd>${ROLE[f["ai_act.role"]] || "–"}</dd>
+        <dt>Governance-niveau</dt><dd>${tierBadge(c.governance_tier)}</dd>
+        <dt>Revurdering</dt><dd>hver ${c.review_interval_months}. måned</dd>
+        <dt>DORA-kritisk</dt><dd>${factValue("dora.supports_cif", f)}</dd>
+        <dt>DPIA</dt><dd>${factValue("gdpr.dpia_required", f)}</dd>
+      </dl>
+    </div>
+
+    <div class="areas" role="tablist" aria-label="Regulatoriske områder">
+      ${AREA_ORDER.map((a) => html`
+        <button class="card areacard area-${a} ${area === a ? "sel" : ""}" role="tab" aria-selected="${area === a}" data-action="area" data-v="${a}">
+          <div class="row"><span class="l">${S.meta.areas[a].label}</span><span class="spacer"></span><span class="n">${byArea[a].length}</span></div>
+          <div class="s">${AREA_DESC[a]}</div>
+          ${bar(byArea[a].length ? doneOf(byArea[a]) / byArea[a].length : 0, true)}
+          <div class="tiny muted" style="margin-top:4px">${doneOf(byArea[a])} af ${byArea[a].length} krav håndteret</div>
+        </button>`)}
+    </div>
+
+    <div class="section-title"><h2>${area === "all" ? "Konklusioner" : `Konklusioner – ${S.meta.areas[area].label}`}</h2>
+      ${area !== "all" ? html`<button class="linkbtn small" data-action="area" data-v="all">Vis alle områder</button>` : ""}</div>
+    <div class="card">
+      ${area === "sector" ? html`<ul class="concl">${SECTOR_FLAGS.map(([k, l]) => html`<li><span class="f">${l}</span><span>${f[k] ? "Aktiveret af anvendelsesområde" : "Ikke relevant"}</span><span>${f[k] ? html`<span class="pill pill-ok">Ja</span>` : html`<span class="muted">–</span>`}</span></li>`)}</ul>`
+        : html`<ul class="concl">${rationale.map((r) => html`<li><span class="f">${FACT_LABEL[r.fact] || r.fact}</span>
+          <span><b>${factValue(r.fact, f)}</b> – ${r.reason}</span><span class="ref">${r.reference || ""}</span></li>`)}</ul>`}
+    </div>
+
+    <div class="section-title"><h2>Krav</h2><span class="muted small">${list.length} krav</span><span class="spacer"></span>
+      <span class="small muted">Ejes i:</span>
+      <button class="togglechip" aria-pressed="${!S.ownerFilter}" data-action="owner" data-v="">Alle</button>
+      ${owners.map((t) => html`<button class="togglechip" aria-pressed="${S.ownerFilter === t}" data-action="owner" data-v="${t}">${S.meta.targets[t].label}</button>`)}
+    </div>
+    <div class="card">
+      ${list.length ? (area === "all" ? AREA_ORDER : [area]).map((ar) => {
+        const group = list.filter((o) => o.area === ar);
+        return group.length ? html`${area === "all" ? html`<div class="grouphead">${areaChip(ar, false)}<span class="tiny muted">${doneOf(group)} af ${group.length} håndteret</span></div>` : ""}
+          ${group.map(renderObligation)}` : "";
+      }) : html`<p class="card-pad muted">Ingen krav i dette udsnit.</p>`}
+    </div>
+
+    <div class="two" style="margin-top:20px">
+      <div class="card card-pad"><h3 style="margin-bottom:8px">Relevante frister</h3>
+        <ul class="timeline">${S.meta.timeline.map((m) => html`<li class="${m.date < today ? "past" : ""}"><span class="mono">${m.date}</span>
+          <span><b>${m.regulation}</b> – ${m.event} ${m.verify ? html`<span class="pill pill-warn">verificér</span>` : ""}</span></li>`)}</ul></div>
+      <div class="card card-pad"><h3>Næste skridt</h3>
+        <p class="muted small" style="margin:6px 0 14px">Indlejr de relevante data i ServiceNow, Decision Focus og ARIS. Du ser præcis, hvilke felter der sendes, før noget skrives.</p>
+        <a class="btn btn-primary" href="#/system/${st.system.id}/integration">Gå til integration →</a></div>
+    </div>`).s;
+}
+
+const renderObligation = (o) => html`
+        <div class="obl ${o.severity === "critical" ? "crit" : ""}">
+          <div>
+            <h3>${areaChip(o.area)} <span class="mono">${o.requirement_id}</span> ${o.title}</h3>
+            <div class="row" style="margin-top:4px"><span class="ref">${o.regulation} · ${o.reference}</span></div>
+            <p class="ctl">${o.control}</p>
+            <div class="ev"><span class="muted">Evidens:</span>${o.evidence.map((e) => html`<span class="pill">${e}</span>`)}</div>
+          </div>
+          <div class="side">
+            <select class="status s-${o.status}" data-action-change="status" data-req="${o.requirement_id}" aria-label="Status for ${o.requirement_id}">
+              ${Object.entries(STATUS).map(([k, l]) => html`<option value="${k}" ${o.status === k ? raw("selected") : ""}>${l}</option>`)}
+            </select>
+            <div class="row" style="justify-content:flex-end"><span class="tiny muted">Ejes i</span>${destChip(o.system_of_record)}</div>
+            ${o.operational_system ? html`<div class="row" style="justify-content:flex-end"><span class="tiny muted">Drift i</span>${destChip(o.operational_system)}</div>` : ""}
+          </div>
+        </div>`;
+
+// ------------------------------------------------------------------ 4. integration
+async function viewIntegration() {
+  S.integ = await api(`/api/systems/${S.sid}/integration`);
+  renderIntegration();
+}
+function renderIntegration() {
+  const st = S.state;
+  const { targets, governance_store: gs } = S.integ;
+  const pillFor = (s) => s === "current" ? "pill-ok" : s === "changed" ? "pill-warn" : "";
+  const col = (t) => {
+    const d = targets[t];
+    return html`
+      <section class="card tcol t-${t}" aria-labelledby="h-${t}">
+        <div class="hd"><h3 id="h-${t}">${d.label}</h3><div class="tiny muted">${d.role}</div>
+          <div class="row" style="margin-top:8px"><span class="pill ${pillFor(d.status)}">${SYNC[d.status]}</span></div>
+          ${d.synced_at ? html`<div class="tiny muted" style="margin-top:4px">Sidst ${fmtTime(d.synced_at)} · <span class="mono">${d.external_id}</span></div>` : ""}
+        </div>
+        <div class="bd">
+          <p class="small">${d.purpose}</p>
+          <table class="fields">${d.fields.map((x) => html`<tr><td class="mono">${x.field}</td><td>${typeof x.value === "boolean" ? (x.value ? "Ja" : "Nej") : x.value}</td></tr>`)}</table>
+          ${t === "decision_focus" ? html`<p class="small" style="margin-top:10px"><b>${d.assessments.length} kravvurderinger</b> – én pr. gældende krav:</p>
+            <div class="row" style="margin-top:6px">${d.assessments.slice(0, 12).map((a) => html`<span class="pill mono">${a.requirement_id}</span>`)}${d.assessments.length > 12 ? html`<span class="tiny muted">+${d.assessments.length - 12} flere</span>` : ""}</div>` : ""}
+          ${t === "aris" && d.control_points.length ? html`<p class="small" style="margin-top:10px"><b>Kontrolpunkter der skal modelleres</b></p>
+            <ul class="rules">${d.control_points.map((cp) => html`<li><b>${cp.type === "human_oversight" ? "Menneskeligt tilsyn" : "Manuel fallback"}:</b> ${cp.description || "– ikke beskrevet"}</li>`)}</ul>` : ""}
+          ${d.rules?.length ? html`<p class="small" style="margin-top:10px"><b>${t === "aris" ? "Modelleringskrav" : "Driftsregler"}</b></p><ul class="rules">${d.rules.map((r) => html`<li>${r}</li>`)}</ul>` : ""}
+          ${S.syncErr?.[t] ? html`<div class="errbox">${S.syncErr[t]}</div>` : ""}
+        </div>
+        <div class="ft"><button class="btn ${d.status === "current" ? "" : "btn-primary"}" style="width:100%" data-action="sync" data-target="${t}" ${d.status === "current" ? raw("disabled") : ""}>
+          ${d.status === "current" ? "✓ Ajour" : `Synkronisér til ${d.label}`}</button></div>
+      </section>`;
+  };
+  main().innerHTML = systemShell("integration", html`
+    <div class="flowline">
+      <span class="chip t-governance_store">Governance-store</span> er system of record. Hvert målsystem får <b>kun</b> de felter, det skal bruge – styret af datamappingen.
+    </div>
+    ${st.next_step === "registrering" ? html`<div class="banner banner-warn">Registreringen er ikke færdig – data i målsystemerne vil være ufuldstændige.</div>` : ""}
+    <div class="integ">
+      ${["servicenow", "decision_focus", "aris"].map(col)}
+      <section class="card tcol t-governance_store">
+        <div class="hd"><h3>${gs.label}</h3><div class="tiny muted">${gs.role}</div></div>
+        <div class="bd"><p class="small">${gs.purpose}</p>
+          <table class="fields">${gs.items.map((i) => html`<tr><td>${i.label}</td><td>${i.value}</td></tr>`)}</table>
+          <p class="small" style="margin-top:10px"><b>Bliver kun her</b></p>
+          ${(() => {
+            const only = S.meta.questions.filter((q) => gs.store_only_answers.includes(q.id));
+            const shown = S.showAllStore ? only : only.slice(0, 6);
+            return html`<ul class="rules">${shown.map((q) => html`<li>${q.text}</li>`)}</ul>
+              ${only.length > 6 ? html`<button class="linkbtn tiny" style="margin-top:6px" data-action="toggle-store">${S.showAllStore ? "Vis færre" : `+ ${only.length - 6} flere`}</button>` : ""}`;
+          })()}
+        </div>
+        <div class="ft"><a class="btn" style="width:100%" href="#/system/${st.system.id}/dossier">Åbn dossier</a></div>
+      </section>
+    </div>`).s;
+}
+
+function confirmModal({ title, body, ok }) {
+  return new Promise((resolve) => {
+    const root = $("#modal-root");
+    root.innerHTML = html`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
+      <div class="mb"><h2 id="m-t">${title}</h2>${body}</div>
+      <div class="mf"><button class="btn" data-m="no">Annullér</button><button class="btn btn-primary" data-m="yes">${ok}</button></div></div></div>`.s;
+    const done = (v) => { root.innerHTML = ""; document.removeEventListener("keydown", onKey); resolve(v); };
+    const onKey = (e) => { if (e.key === "Escape") done(false); };
+    document.addEventListener("keydown", onKey);
+    root.querySelector('[data-m="yes"]').onclick = () => done(true);
+    root.querySelector('[data-m="no"]').onclick = () => done(false);
+    root.querySelector(".modal-bg").onclick = (e) => { if (e.target.classList.contains("modal-bg")) done(false); };
+    root.querySelector('[data-m="yes"]').focus();
+  });
+}
+
+async function doSync(target) {
+  const d = S.integ.targets[target];
+  const n = d.fields.length + (d.assessments?.length || 0);
+  const ok = await confirmModal({
+    title: `Synkronisér til ${d.label}?`,
+    body: html`<p>Der skrives <b>${n} felter${d.assessments ? " og vurderinger" : ""}</b> til ${d.label}${d.table ? html` (tabel <span class="mono">${d.table}</span>)` : ""}.</p>
+      <p class="small muted" style="margin-top:8px">Handlingen registreres i revisionssporet. Fejl påvirker ikke de øvrige systemer.</p>`,
+    ok: `Synkronisér`,
+  });
+  if (!ok) return;
+  S.syncErr = { ...(S.syncErr || {}), [target]: null };
+  try {
+    const r = await api(`/api/systems/${S.sid}/sync/${target}`, { method: "POST", body: { confirm: true } });
+    S.integ = r.integration;
+    if (r.action === "failed") { S.syncErr[target] = r.message; toast(`${d.label}: synkronisering fejlede`, true); }
+    else toast(`${d.label}: ${r.action === "skipped_unchanged" ? "allerede ajour" : "synkroniseret"}`);
+    S.state = await api(`/api/systems/${S.sid}`);
+  } catch (e) { S.syncErr[target] = e.message; toast(e.message, true); }
+  renderIntegration();
+}
+
+// ------------------------------------------------------------------ 5. dossier
+const ACTION = {
+  "system.created": "Oprettet", "answers.recorded": "Svar registreret", "answers.confirmed": "Svar bekræftet",
+  "classification.recomputed": "Genklassificeret", "obligation.status": "Kravstatus ændret", "agent.session.ended": "Assistent-session afsluttet",
+};
+function actionLabel(a) {
+  if (ACTION[a]) return ACTION[a];
+  const m = a.match(/^sync\.(\w+?)(\.failed)?$/);
+  if (m) return `${m[2] ? "Synkronisering fejlede" : "Synkroniseret"}: ${S.meta.targets[m[1]]?.label || m[1]}`;
+  if (a.startsWith("agent.tool.")) return `Assistent: ${a.slice(11).replaceAll("_", " ")}`;
+  return a;
+}
+function eventDetail(e) {
+  const p = e.payload;
+  if (p.changes) return Object.entries(p.changes).map(([k, ch]) => `${qById(k)?.text || k}: ${ch.cleared ? "ryddet" : Array.isArray(ch.new) ? ch.new.join(", ") : ch.new}`).join(" · ");
+  if (p.questions) return p.questions.map((q) => qById(q)?.text || q).join(", ");
+  if (p.requirement) return `${p.requirement}: ${STATUS[p.old] || p.old} → ${STATUS[p.new] || p.new}`;
+  if (p.external_id) return `Ekstern id ${p.external_id}`;
+  if (p.error) return p.error;
+  return "";
+}
+async function viewDossier() {
+  const audit = await api(`/api/systems/${S.sid}/audit`);
+  const st = S.state;
+  const rows = S.meta.sections.map((sec) => [sec, S.meta.questions.filter((q) => q.section === sec.id && st.system.answers[q.id])]);
+  const show = (q, v) => q.options ? (Array.isArray(v) ? v : [v]).map((x) => q.options[x] || x).join(", ") : v === true ? "Ja" : v === false ? "Nej" : v;
+  main().innerHTML = systemShell("dossier", html`
+    <div class="row" style="margin-bottom:14px">
+      <a class="btn" href="/api/systems/${st.system.id}/report.md" download>⬇ Download dossier (Markdown)</a>
+      <button class="btn" data-action="print">Udskriv</button>
+      <span class="spacer"></span>
+      <button class="btn" data-action="verify">Verificér revisionsspor</button>
+      <span id="verify-res"></span>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="card-head"><h3>Svar</h3><span class="spacer"></span><span class="small muted">Version ${st.system.version} · opdateret ${fmtTime(st.system.updated_at)}</span></div>
+        <table class="grid ans"><thead><tr><th>Spørgsmål</th><th>Svar</th><th>Kilde</th></tr></thead><tbody>
+        ${rows.filter(([, qs]) => qs.length).map(([sec, qs]) => html`
+          <tr><td colspan="3" style="background:var(--surface-2);font-weight:650">${sec.title}</td></tr>
+          ${qs.map((q) => { const a = st.system.answers[q.id]; return html`<tr><td>${q.text}${st.applicable.includes(q.id) ? "" : html` <span class="pill">ikke relevant</span>`}</td>
+            <td>${show(q, a.value)}</td><td class="small">${SOURCE[a.source] || a.source} ${a.confirmed ? html`<span class="pill pill-ok">✓</span>` : html`<span class="pill pill-warn">ubekræftet</span>`}</td></tr>`; })}`)}
+        </tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Revisionsspor</h3><span class="spacer"></span><span class="small muted">${audit.events.length} hændelser</span></div>
+        <ul class="events">${audit.events.slice().reverse().map((e) => html`<li>
+          <div class="row"><b>${actionLabel(e.action)}</b><span class="spacer"></span><span class="when">${fmtTime(e.ts)}</span></div>
+          <div class="tiny muted">${e.actor} · version ${e.payload.version ?? "–"}</div>
+          ${eventDetail(e) ? html`<div class="small" style="margin-top:3px">${eventDetail(e)}</div>` : ""}</li>`)}</ul>
+      </div>
+    </div>`).s;
+}
+
+// ------------------------------------------------------------------ kravbibliotek
+async function viewLibrary() {
+  S.sid = null;
+  const data = await api("/api/requirements");
+  S.lib = data;
+  S.libQ = S.libQ || "";
+  renderLibrary();
+}
+function renderLibrary() {
+  const q = S.libQ.toLowerCase();
+  const items = S.lib.items.filter((r) => !q || `${r.id} ${r.title} ${r.reference} ${r.summary}`.toLowerCase().includes(q));
+  main().innerHTML = html`
+    <div class="page-head"><div><h1>Kravbibliotek</h1>
+      <p class="muted">${S.lib.items.length} krav i vidensbasen. Vedligeholdes af Compliance i <span class="mono">knowledge/regulations/</span>.</p></div>
+      <span class="spacer"></span><input class="search" type="search" placeholder="Søg krav…" value="${S.libQ}" data-input="lib-q" aria-label="Søg krav"></div>
+    ${AREA_ORDER.map((a) => { const list = items.filter((r) => r.area === a); return list.length ? html`
+      <div class="section-title">${areaChip(a, false)}<span class="muted small">${list.length} krav</span></div>
+      <div class="card"><table class="grid"><thead><tr><th style="width:130px">Id</th><th>Krav</th><th>Hjemmel</th><th>Ejes i</th><th style="width:110px">Gælder for</th></tr></thead><tbody>
+        ${list.map((r) => html`<tr><td class="mono">${r.id}</td><td><b>${r.title}</b><div class="small muted">${r.summary}</div></td>
+          <td><span class="ref">${r.reference}</span></td><td>${destChip(r.system_of_record)}</td>
+          <td>${r.applies_to} / ${S.lib.systems} systemer</td></tr>`)}
+      </tbody></table></div>` : ""; })}`.s;
+}
+
+// ------------------------------------------------------------------ handlinger
+async function newSystem() {
+  const st = await api("/api/systems", { method: "POST" });
+  S.sid = st.system.id;
+  S.state = st;
+  S.prev = null; S.errors = {}; S.chat = []; S.lookupHits = null; S.lookupErr = null;
+  location.hash = `#/system/${st.system.id}/registrering/basis`;
+}
+
+document.addEventListener("click", async (ev) => {
+  const el = ev.target.closest("[data-action]");
+  if (!el) return;
+  const a = el.dataset.action;
+  if (a === "new-system") return newSystem();
+  if (a === "open-system") {
+    const item = S.portfolio.items.find((i) => i.id === el.dataset.id);
+    location.hash = `#/system/${el.dataset.id}/${item?.next_step || "vurdering"}`;
+    return;
+  }
+  if (a === "pf-risk") { S.pf.risk = el.dataset.v || null; return renderPortfolio(); }
+  if (a === "set-bool") return saveAnswers({ [el.dataset.q]: el.dataset.v === "true" });
+  if (a === "set-choice") return saveAnswers({ [el.dataset.q]: el.dataset.v });
+  if (a === "clear") return saveAnswers({ [el.dataset.q]: null });
+  if (a === "toggle-help") { S.help = { ...(S.help || {}), [el.dataset.q]: !S.help?.[el.dataset.q] }; return rerenderKeepingFocus(); }
+  if (a === "confirm") {
+    S.prev = S.state;
+    S.state = await api(`/api/systems/${S.sid}/confirm`, { method: "POST", body: { question_ids: [el.dataset.q] } });
+    S.justSaved = el.dataset.q;
+    return rerenderKeepingFocus();
+  }
+  if (a === "prefill") {
+    try {
+      const r = await api(`/api/systems/${S.sid}/prefill`, { method: "POST", body: { system: el.dataset.system, ref: el.dataset.ref } });
+      S.prev = S.state; S.state = r; S.lookupHits = null;
+      toast(`${r.prefilled.length} felter hentet – kontrollér og bekræft dem`);
+    } catch (e) { toast(e.message, true); }
+    return renderRegistration();
+  }
+  if (a === "open-assistant") return openDrawer();
+  if (a === "close-assistant") return closeDrawer();
+  if (a === "area") { S.area = el.dataset.v; return viewAssessment(); }
+  if (a === "owner") { S.ownerFilter = el.dataset.v || null; return viewAssessment(); }
+  if (a === "sync") return doSync(el.dataset.target);
+  if (a === "print") return window.print();
+  if (a === "toggle-store") { S.showAllStore = !S.showAllStore; return renderIntegration(); }
+  if (a === "verify") {
+    const r = await api("/api/audit/verify");
+    $("#verify-res").innerHTML = html`<span class="pill ${r.ok ? "pill-ok" : "pill-bad"}">${r.ok ? "✓" : "✗"} ${r.message}</span>`.s;
+  }
+});
+
+document.addEventListener("keydown", (ev) => {
+  const row = ev.target.closest?.("tr[data-action='open-system']");
+  if (row && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); row.click(); }
+  if (ev.target.id === "chat-input" && ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); ev.target.form.requestSubmit(); }
+});
+
+document.addEventListener("change", async (ev) => {
+  const el = ev.target;
+  if (el.dataset.q && (el.classList.contains("text"))) return saveAnswers({ [el.dataset.q]: el.value.trim() || null });
+  if (el.dataset.q && el.dataset.opt) {
+    const q = qById(el.dataset.q);
+    if (q.type === "choice") return saveAnswers({ [q.id]: el.dataset.opt }, { focusId: null });
+    let vals = $$(`input[data-q="${q.id}"]`).filter((i) => i.checked).map((i) => i.dataset.opt);
+    if (el.checked && el.dataset.opt === "none") vals = ["none"];
+    else if (el.checked) vals = vals.filter((v) => v !== "none");
+    return saveAnswers({ [q.id]: vals.length ? vals : null });
+  }
+  if (el.dataset.actionChange === "status") {
+    try {
+      S.state = await api(`/api/systems/${S.sid}/obligations/${el.dataset.req}`, { method: "PATCH", body: { status: el.value } });
+      toast(`${el.dataset.req}: ${STATUS[el.value]}`);
+    } catch (e) { toast(e.message, true); }
+    return viewAssessment();
+  }
+  if (el.dataset.input === "pf-incomplete") { S.pf.incomplete = el.checked; renderPortfolio(); }
+});
+
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if (el.dataset.input === "pf-q") { S.pf.q = el.value; renderPortfolio(); const s = $('[data-input="pf-q"]'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+  if (el.dataset.input === "lib-q") { S.libQ = el.value; renderLibrary(); const s = $('[data-input="lib-q"]'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+});
+
+document.addEventListener("submit", async (ev) => {
+  const f = ev.target;
+  if (f.dataset.form === "lookup") {
+    ev.preventDefault();
+    S.lookupQ = f.q.value.trim();
+    S.lookupErr = null; S.lookupHits = null;
+    if (!S.lookupQ) return;
+    try { S.lookupHits = (await api(`/api/lookup/servicenow?q=${encodeURIComponent(S.lookupQ)}`)).candidates; }
+    catch (e) { S.lookupErr = e.status === 503 ? `ServiceNow er ikke forbundet i dette miljø (${e.message}). Udfyld manuelt.` : e.message; }
+    renderRegistration();
+  }
+  if (f.dataset.form === "chat") {
+    ev.preventDefault();
+    const text = f.m.value.trim();
+    if (text && !S.chatBusy) sendChat(text);
+  }
+});
+
+window.addEventListener("hashchange", route);
+(async () => {
+  S.meta = await api("/api/meta");
+  route();
+})();

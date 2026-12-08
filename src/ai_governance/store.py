@@ -10,7 +10,9 @@ import hashlib
 import json
 import os
 import sqlite3
+import threading
 import uuid
+from functools import wraps
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -51,6 +53,15 @@ def default_db_path() -> Path:
     return Path(os.environ.get("AIGOV_DB", "data/ai_governance.db"))
 
 
+def _locked(fn):
+    """Serialisér adgang: sikrer trådsikkerhed (web) og en lineær hash-kæde i revisionssporet."""
+    @wraps(fn)
+    def wrapper(self, *a, **kw):
+        with self._lock:
+            return fn(self, *a, **kw)
+    return wrapper
+
+
 def _canonical(obj: Any) -> str:
     return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
 
@@ -60,16 +71,24 @@ class Store:
         self.path = Path(path) if path else default_db_path()
         if str(self.path) != ":memory:":
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(str(self.path))
+        self._lock = threading.RLock()
+        self.conn = sqlite3.connect(str(self.path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
 
+    @property
+    def lock(self) -> threading.RLock:
+        """Lås til læs-ændr-skriv-forløb på tværs af kald (fx i service-laget)."""
+        return self._lock
+
     # ------------------------------------------------------------------ systems
+    @_locked
     def new_system(self, actor: str) -> AISystem:
         system = AISystem(id=f"AIS-{uuid.uuid4().hex[:8].upper()}")
         self.save(system, actor, "system.created")
         return system
 
+    @_locked
     def save(self, system: AISystem, actor: str, action: str, detail: dict[str, Any] | None = None) -> AISystem:
         system.version += 1
         system.updated_at = utcnow()
@@ -83,12 +102,14 @@ class Store:
             self._append_event(system.id, actor, action, {"version": system.version, **(detail or {})})
         return system
 
+    @_locked
     def get(self, system_id: str) -> AISystem:
         row = self.conn.execute("SELECT data FROM ai_systems WHERE id=?", (system_id,)).fetchone()
         if not row:
             raise KeyError(f"AI-system {system_id} findes ikke")
         return AISystem.model_validate_json(row["data"])
 
+    @_locked
     def list(self) -> list[AISystem]:
         rows = self.conn.execute("SELECT data FROM ai_systems ORDER BY name").fetchall()
         return [AISystem.model_validate_json(r["data"]) for r in rows]
@@ -105,16 +126,20 @@ class Store:
             (ts, system_id, actor, action, _canonical(payload), prev, digest),
         )
 
+    @_locked
     def log(self, system_id: str | None, actor: str, action: str, payload: dict[str, Any]) -> None:
         with self.conn:
             self._append_event(system_id, actor, action, payload)
 
     def events(self, system_id: str | None = None) -> Iterator[sqlite3.Row]:
-        if system_id:
-            yield from self.conn.execute("SELECT * FROM audit_events WHERE system_id=? ORDER BY seq", (system_id,))
-        else:
-            yield from self.conn.execute("SELECT * FROM audit_events ORDER BY seq")
+        with self._lock:
+            if system_id:
+                rows = self.conn.execute("SELECT * FROM audit_events WHERE system_id=? ORDER BY seq", (system_id,)).fetchall()
+            else:
+                rows = self.conn.execute("SELECT * FROM audit_events ORDER BY seq").fetchall()
+        return iter(rows)
 
+    @_locked
     def verify_audit_chain(self) -> tuple[bool, str]:
         prev = GENESIS
         n = 0
@@ -132,9 +157,11 @@ class Store:
         return True, f"Revisionssporet er intakt ({n} hændelser)"
 
     # ------------------------------------------------------------------ sync state
+    @_locked
     def get_sync(self, system_id: str, target: str) -> sqlite3.Row | None:
         return self.conn.execute("SELECT * FROM sync_state WHERE system_id=? AND target=?", (system_id, target)).fetchone()
 
+    @_locked
     def set_sync(self, system_id: str, target: str, external_id: str | None, payload_hash: str) -> None:
         with self.conn:
             self.conn.execute(

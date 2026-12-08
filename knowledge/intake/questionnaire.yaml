@@ -10,22 +10,35 @@
 version: 1
 sections:
   - id: basis
-    title: Grundoplysninger
+    title: Identifikation
+    description: Hvad er systemet, og hvem ejer det? Grundlaget for AI-inventaret og registreringen som IKT-aktiv.
+    informs: [inventory]
   - id: teknologi
     title: Teknologi og leverandør
+    description: Afgør om løsningen er et AI-system efter AI Act, hvilken rolle virksomheden har (udbyder/idriftsætter), og om der er en IKT-tredjepartsleverandør efter DORA.
+    informs: [ai_act, dora]
   - id: anvendelse
-    title: Anvendelse og påvirkede personer
+    title: Anvendelse og påvirkning
+    description: Afgør AI Act-risikoklassen (forbudt praksis, bilag III, gennemsigtighed), og om der træffes automatiske afgørelser om personer (GDPR art. 22).
+    informs: [ai_act, gdpr, sector]
   - id: data
     title: Data og personoplysninger
+    description: Behandlingsgrundlag, DPIA og fortegnelse efter GDPR samt datastyring efter AI Act art. 10.
+    informs: [gdpr, ai_act]
   - id: drift
-    title: Drift, kritikalitet og afhængigheder
+    title: Drift og kritikalitet
+    description: Kritisk eller vigtig funktion, afhængigheder og overvågning efter DORA. Danner CMDB-registreringen i ServiceNow.
+    informs: [dora]
   - id: proces
     title: Proces og kontrol
+    description: Hvor systemet indgår i processerne, og hvordan menneskeligt tilsyn og manuel fallback sikres. Modelleres i ARIS.
+    informs: [ai_act, dora, gdpr]
 
 questions:
   # ---------- basis ----------
   - id: system_name
     section: basis
+    informs: [inventory]
     text: Hvad hedder AI-systemet/-løsningen?
     type: text
     required: true
@@ -33,6 +46,7 @@ questions:
 
   - id: description
     section: basis
+    informs: [inventory]
     text: Beskriv kort, hvad systemet gør, og hvilket output det giver.
     type: longtext
     required: true
@@ -40,12 +54,14 @@ questions:
 
   - id: purpose
     section: basis
+    informs: [ai_act]
     text: Hvad er det forretningsmæssige formål (tilsigtet formål i AI Act-forstand)?
     type: longtext
     required: true
 
   - id: business_unit
     section: basis
+    informs: [inventory]
     text: Hvilken forretningsenhed ejer systemet?
     type: text
     required: true
@@ -53,6 +69,7 @@ questions:
 
   - id: system_owner
     section: basis
+    informs: [inventory]
     text: Hvem er systemejer (navn eller bruger-id)?
     type: text
     required: true
@@ -60,6 +77,7 @@ questions:
 
   - id: lifecycle_stage
     section: basis
+    informs: [inventory]
     text: Hvor i livscyklussen er systemet?
     type: choice
     required: true
@@ -73,6 +91,7 @@ questions:
   # ---------- teknologi ----------
   - id: techniques
     section: teknologi
+    informs: [ai_act]
     text: Hvilke teknikker anvender systemet?
     type: multichoice
     required: true
@@ -86,6 +105,7 @@ questions:
 
   - id: sourcing
     section: teknologi
+    informs: [ai_act, dora]
     text: Hvordan er systemet anskaffet?
     type: choice
     required: true
@@ -97,6 +117,7 @@ questions:
 
   - id: vendor
     section: teknologi
+    informs: [dora, gdpr]
     text: Hvilken leverandør leverer systemet eller den underliggende model?
     type: text
     when: {fact: sourcing, in: [purchased, saas, open_source]}
@@ -106,6 +127,7 @@ questions:
 
   - id: modifies_purchased_system
     section: teknologi
+    informs: [ai_act]
     text: Ændrer I det købte systems tilsigtede formål eller foretager væsentlige ændringer i det (fx retræning, fine-tuning)?
     type: bool
     when: {fact: sourcing, in: [purchased, saas, open_source]}
@@ -113,18 +135,21 @@ questions:
 
   - id: markets_under_own_name
     section: teknologi
+    informs: [ai_act]
     text: Stilles systemet til rådighed for andre (kunder, koncernselskaber) under virksomhedens navn?
     type: bool
     required: true
 
   - id: uses_gpai
     section: teknologi
+    informs: [ai_act, dora]
     text: Bygger systemet på en general-purpose AI-model (fx GPT, Claude, Llama, Mistral)?
     type: bool
     required: true
 
   - id: develops_gpai
     section: teknologi
+    informs: [ai_act]
     text: Træner virksomheden selv en general-purpose AI-model, som stilles til rådighed for andre?
     type: bool
     when: {fact: uses_gpai, eq: true}
@@ -132,6 +157,7 @@ questions:
 
   - id: hosting
     section: teknologi
+    informs: [dora, gdpr]
     text: Hvor afvikles systemet og hvor behandles data?
     type: choice
     required: true
@@ -145,6 +171,7 @@ questions:
   # ---------- anvendelse ----------
   - id: prohibited_practices
     section: anvendelse
+    informs: [ai_act]
     text: Gør systemet noget af følgende? (vælg 'ingen' hvis ikke relevant)
     help: AI Act art. 5. Ét enkelt ja betyder at systemet ikke må anvendes.
     type: multichoice
@@ -161,6 +188,7 @@ questions:
 
   - id: use_cases
     section: anvendelse
+    informs: [ai_act, gdpr, sector]
     text: Hvilke anvendelsesområder dækker systemet?
     type: multichoice
     required: true
@@ -184,6 +212,7 @@ questions:
 
   - id: consumer_credit
     section: anvendelse
+    informs: [sector]
     text: Anvendes kreditvurderingen ved kredit til forbrugere?
     type: bool
     when: {fact: use_cases, contains: credit_scoring}
@@ -191,12 +220,14 @@ questions:
 
   - id: affects_natural_persons
     section: anvendelse
+    informs: [ai_act, gdpr]
     text: Påvirker systemets output fysiske personer (kunder, medarbejdere, andre)?
     type: bool
     required: true
 
   - id: decision_role
     section: anvendelse
+    informs: [gdpr]
     text: Hvilken rolle spiller output i beslutninger om personer?
     type: choice
     when: {fact: affects_natural_persons, eq: true}
@@ -208,6 +239,7 @@ questions:
 
   - id: legal_or_similar_effect
     section: anvendelse
+    informs: [gdpr, ai_act]
     text: Kan beslutningen have retsvirkning eller tilsvarende betydelig virkning for personen (fx afslag på lån, pris, ansættelse)?
     type: bool
     when: {fact: affects_natural_persons, eq: true}
@@ -215,6 +247,7 @@ questions:
 
   - id: profiling
     section: anvendelse
+    informs: [ai_act, gdpr]
     text: Foretager systemet profilering af personer (automatisk vurdering af personlige forhold, fx økonomi, adfærd, pålidelighed)?
     type: bool
     when: {fact: affects_natural_persons, eq: true}
@@ -222,6 +255,7 @@ questions:
 
   - id: annex_iii_derogation
     section: anvendelse
+    informs: [ai_act]
     text: Gælder et af følgende for systemets rolle? (AI Act art. 6(3))
     help: Bruges kun til at vurdere om et bilag III-system alligevel ikke er højrisiko. Gælder ikke hvis systemet profilerer.
     type: multichoice
@@ -236,12 +270,14 @@ questions:
 
   - id: interacts_with_persons
     section: anvendelse
+    informs: [ai_act]
     text: Interagerer systemet direkte med personer (fx chat, stemme)?
     type: bool
     required: true
 
   - id: generates_content
     section: anvendelse
+    informs: [ai_act]
     text: Genererer systemet syntetisk tekst, billeder, lyd eller video, som når ud til kunder eller offentligheden?
     type: bool
     required: true
@@ -249,12 +285,14 @@ questions:
   # ---------- data ----------
   - id: personal_data
     section: data
+    informs: [gdpr]
     text: Behandler systemet personoplysninger (i træning eller drift)?
     type: bool
     required: true
 
   - id: special_categories
     section: data
+    informs: [gdpr]
     text: Behandles følsomme oplysninger (art. 9, fx helbred) eller oplysninger om strafbare forhold?
     type: bool
     when: {fact: personal_data, eq: true}
@@ -262,6 +300,7 @@ questions:
 
   - id: data_subjects
     section: data
+    informs: [gdpr]
     text: Hvilke grupper af registrerede berøres?
     type: multichoice
     when: {fact: personal_data, eq: true}
@@ -274,12 +313,14 @@ questions:
 
   - id: training_data_sources
     section: data
+    informs: [ai_act, gdpr]
     text: Hvilke datakilder anvendes til træning/kalibrering, og hvem ejer dem?
     type: longtext
     required: false
 
   - id: ropa_reference
     section: data
+    informs: [gdpr]
     text: Reference til behandlingsaktivitet i fortegnelsen (hvis kendt).
     type: text
     when: {fact: personal_data, eq: true}
@@ -290,6 +331,7 @@ questions:
   # ---------- drift ----------
   - id: servicenow_ci
     section: drift
+    informs: [dora]
     text: Findes systemet allerede som CI i ServiceNow CMDB? Angiv navn eller sys_id.
     type: text
     required: false
@@ -298,6 +340,7 @@ questions:
 
   - id: business_service
     section: drift
+    informs: [dora]
     text: Hvilken forretningsservice understøtter systemet?
     type: text
     required: true
@@ -306,6 +349,7 @@ questions:
 
   - id: supports_critical_function
     section: drift
+    informs: [dora, sector]
     text: Understøtter systemet en kritisk eller vigtig funktion (DORA)?
     type: choice
     required: true
@@ -318,6 +362,7 @@ questions:
 
   - id: ict_contract_reference
     section: drift
+    informs: [dora]
     text: Reference til leverandøraftalen (kontrakt-id i informationsregistret).
     type: text
     when: {fact: sourcing, in: [purchased, saas]}
@@ -326,6 +371,7 @@ questions:
 
   - id: monitoring
     section: drift
+    informs: [dora, ai_act]
     text: Hvordan overvåges systemets performance og drift (metrikker, tærskler, alarmering)?
     type: longtext
     required: false
@@ -333,6 +379,7 @@ questions:
   # ---------- proces ----------
   - id: aris_processes
     section: proces
+    informs: [ai_act, dora]
     text: Hvilke processer i ARIS anvender systemet? (proces-id eller navn)
     type: text
     required: true
@@ -341,6 +388,7 @@ questions:
 
   - id: human_oversight
     section: proces
+    informs: [ai_act, gdpr]
     text: Beskriv det menneskelige tilsyn – hvem kan gribe ind, hvornår, og hvordan tilsidesættes output?
     type: longtext
     when: {fact: affects_natural_persons, eq: true}
@@ -349,6 +397,7 @@ questions:
 
   - id: fallback_procedure
     section: proces
+    informs: [dora]
     text: Hvad er den manuelle fallback, hvis systemet ikke er tilgængeligt eller skal stoppes?
     type: longtext
     required: false

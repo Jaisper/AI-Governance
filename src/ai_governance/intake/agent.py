@@ -1,5 +1,6 @@
 """Claude-baseret intake-agent (manuel tool-loop, så hvert kald logges i revisionssporet).
 
+`AgentSession` bruges både af CLI (`aigov agent`) og webfladens assistent.
 Kræver `pip install ai-governance[agent]` og legitimation til Claude API
 (`ant auth login` eller ANTHROPIC_API_KEY).
 """
@@ -29,82 +30,109 @@ Sådan arbejder du:
 - Du træffer IKKE den regulatoriske vurdering. Klassifikationen beregnes deterministisk af systemet;
   hent den med get_classification og forklar resultatet og begrundelserne. Hvis brugeren er uenig, så
   noter det og henvis til Compliance – ændr ikke svar for at opnå et andet resultat.
+- Brugeren kan også udfylde formularen ved siden af samtalen; hent derfor altid status med get_open_questions,
+  før du spørger videre.
 - Når der ikke er flere åbne spørgsmål: opsummér risikoklasse, governance-niveau, åbne punkter og de
   vigtigste krav, og fortæl at governance-teamet derefter synkroniserer til målsystemerne.
 """
 
 
-def _make_client():
+class AgentUnavailable(RuntimeError):
+    pass
+
+
+def make_client() -> Any:
     try:
         import anthropic
-    except ImportError as exc:  # pragma: no cover
-        raise SystemExit("Pakken 'anthropic' mangler: pip install 'ai-governance[agent]'") from exc
-    return anthropic.Anthropic()
+    except ImportError as exc:
+        raise AgentUnavailable("Pakken 'anthropic' er ikke installeret (pip install 'ai-governance[agent]')") from exc
+    try:
+        return anthropic.Anthropic()
+    except Exception as exc:  # manglende legitimation
+        raise AgentUnavailable(f"Claude API er ikke konfigureret: {exc}") from exc
 
 
-def run_agent(service: GovernanceService, system_id: str,
-              read_input: Callable[[str], str] = input,
-              write_output: Callable[[str], None] = print,
-              client: Any = None) -> None:
-    import anthropic
+class AgentSession:
+    """Én samtale om ét AI-system. Historikken holdes i hukommelsen."""
 
-    cfg = config.section("agent")
-    model = cfg.get("model", "claude-opus-5-5")
-    effort = cfg.get("effort", "medium")
-    client = client or _make_client()
-    toolbox = AgentToolbox(service, system_id)
-    messages: list[dict[str, Any]] = [{
-        "role": "user",
-        "content": f"[Session startet for AI-system {system_id}. Byd velkommen og start intake.]",
-    }]
-    write_output("Skriv 'afslut' for at stoppe. Svar gemmes løbende.\n")
+    def __init__(self, service: GovernanceService, system_id: str, client: Any = None):
+        cfg = config.section("agent")
+        self.model = cfg.get("model", "claude-opus-5-5")
+        self.effort = cfg.get("effort", "medium")
+        self.service = service
+        self.system_id = system_id
+        self.client = client or make_client()
+        self.toolbox = AgentToolbox(service, system_id)
+        self.messages: list[dict[str, Any]] = []
 
-    while True:
-        # Agent-loop: kør indtil modellen ikke længere kalder værktøjer
+    def start(self) -> list[str]:
+        return self.send(f"[Session startet for AI-system {self.system_id}. Byd velkommen og start intake.]")
+
+    def send(self, user_text: str) -> list[str]:
+        """Send en brugerbesked og kør agent-loopet, til modellen ikke kalder flere værktøjer. Returnerer svartekster."""
+        import anthropic
+
+        start = len(self.messages)  # ved fejl rulles samtalen tilbage hertil (registrerede svar bevares i store)
+        self.messages.append({"role": "user", "content": user_text})
+        replies: list[str] = []
         while True:
             try:
-                response = client.beta.messages.create(
-                    model=model,
+                response = self.client.beta.messages.create(
+                    model=self.model,
                     max_tokens=16000,
                     system=SYSTEM_PROMPT,
                     tools=TOOL_DEFINITIONS,
-                    messages=messages,
+                    messages=self.messages,
                     thinking={"type": "adaptive"},
-                    output_config={"effort": effort},
+                    output_config={"effort": self.effort},
                     betas=["server-side-fallback-2026-07-01"],
                     fallbacks="default",
                 )
             except anthropic.RateLimitError:
-                write_output("[Claude API: rate limit – prøv igen om lidt]")
-                return
+                del self.messages[start:]
+                return replies + ["Claude API er midlertidigt overbelastet – prøv igen om lidt."]
             except anthropic.APIStatusError as exc:
-                write_output(f"[Claude API-fejl {exc.status_code}: {exc.message}]")
-                return
+                del self.messages[start:]
+                return replies + [f"Claude API-fejl ({exc.status_code}). Brug formularen i mellemtiden."]
             except anthropic.APIConnectionError:
-                write_output("[Kan ikke forbinde til Claude API – brug 'aigov intake' i stedet]")
-                return
+                del self.messages[start:]
+                return replies + ["Kan ikke forbinde til Claude API. Brug formularen i mellemtiden."]
 
-            messages.append({"role": "assistant", "content": response.content})
+            self.messages.append({"role": "assistant", "content": response.content})
             if response.stop_reason == "refusal":
-                write_output("[Forespørgslen blev afvist af modellen – fortsæt med 'aigov intake']")
-                return
+                return replies + ["Assistenten kan ikke hjælpe med denne forespørgsel. Brug formularen."]
             if response.stop_reason == "pause_turn":
                 continue
-            tool_uses = [b for b in response.content if b.type == "tool_use"]
             for b in response.content:
                 if b.type == "text" and b.text.strip():
-                    write_output(b.text)
+                    replies.append(b.text)
+            tool_uses = [b for b in response.content if b.type == "tool_use"]
             if response.stop_reason != "tool_use" or not tool_uses:
-                break
+                return replies
             results = []
             for tu in tool_uses:
-                content, is_error = toolbox.execute(tu.name, dict(tu.input))
+                content, is_error = self.toolbox.execute(tu.name, dict(tu.input))
                 results.append({"type": "tool_result", "tool_use_id": tu.id, "content": content, "is_error": is_error})
-            messages.append({"role": "user", "content": results})
+            self.messages.append({"role": "user", "content": results})
 
+
+def run_agent(service: GovernanceService, system_id: str,
+              read_input: Callable[[str], str] = input,
+              write_output: Callable[[str], None] = print) -> None:
+    try:
+        session = AgentSession(service, system_id)
+    except AgentUnavailable as exc:
+        write_output(f"{exc}\nBrug 'aigov intake' for regelbaseret registrering.")
+        return
+    write_output("Skriv 'afslut' for at stoppe. Svar gemmes løbende.\n")
+    for r in session.start():
+        write_output(r)
+    while True:
         user_text = read_input("\nDig: ").strip()
         if user_text.lower() in {"afslut", "exit", "quit"}:
             service.store.log(system_id, service.actor, "agent.session.ended", {})
             write_output("Session afsluttet. Fortsæt senere med samme id.")
             return
-        messages.append({"role": "user", "content": user_text})
+        if user_text:
+            for r in session.send(user_text):
+                write_output(r)

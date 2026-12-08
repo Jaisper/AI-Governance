@@ -1,6 +1,8 @@
 """Afledning af gældende krav (obligations) ud fra klassifikationsfakta."""
 from __future__ import annotations
 
+import re
+
 from . import knowledge
 from .conditions import evaluate
 from .models import Classification, Obligation
@@ -28,4 +30,9 @@ def derive(classification: Classification, previous: list[Obligation] | None = N
             )
         )
     order = {"critical": 0, "high": 1, "normal": 2}
-    return sorted(result, key=lambda o: (order.get(o.severity, 9), o.regulation, o.requirement_id))
+    return sorted(result, key=lambda o: (order.get(o.severity, 9), o.regulation, _natural(o.requirement_id)))
+
+
+def _natural(s: str) -> list:
+    """Naturlig sortering: AIA-ART4 før AIA-ART10."""
+    return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", s)]

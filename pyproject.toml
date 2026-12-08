@@ -16,13 +16,17 @@ dependencies = [
 
 [project.optional-dependencies]
 agent = ["anthropic>=1.0"]
-dev = ["pytest>=8"]
+web = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=8", "httpx>=0.27", "fastapi>=0.110"]
 
 [project.scripts]
 aigov = "ai_governance.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+ai_governance = ["web/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

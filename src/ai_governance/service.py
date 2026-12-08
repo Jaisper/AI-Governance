@@ -20,7 +20,7 @@ class GovernanceService:
     def create(self) -> AISystem:
         return self.store.new_system(self.actor)
 
-    def record_answers(
+    def _record_answers(
         self,
         system_id: str,
         answers: dict[str, Any],
@@ -40,6 +40,11 @@ class GovernanceService:
             if q is None:
                 errors.append(f"Ukendt spørgsmål: {qid}")
                 continue
+            if raw is None or (isinstance(raw, (str, list)) and len(raw) == 0):
+                old = system.answers.pop(qid, None)  # rydning af svar
+                if old is not None:
+                    changed[qid] = {"old": old.value, "new": None, "source": source, "cleared": True}
+                continue
             try:
                 value = normalise(q, raw)
             except ValueError as exc:
@@ -53,7 +58,7 @@ class GovernanceService:
             self.store.save(system, self.actor, "answers.recorded", {"changes": changed, "excluded_not_applicable": removed})
         return system, errors
 
-    def confirm(self, system_id: str, question_ids: list[str]) -> AISystem:
+    def _confirm(self, system_id: str, question_ids: list[str]) -> AISystem:
         system = self.store.get(system_id)
         done = []
         for qid in question_ids:
@@ -64,12 +69,12 @@ class GovernanceService:
             self.store.save(system, self.actor, "answers.confirmed", {"questions": done})
         return system
 
-    def reclassify(self, system_id: str) -> AISystem:
+    def _reclassify(self, system_id: str) -> AISystem:
         system = self.store.get(system_id)
         removed = self._recompute(system)
         return self.store.save(system, self.actor, "classification.recomputed", {"excluded_not_applicable": removed})
 
-    def set_obligation_status(self, system_id: str, requirement_id: str, status: str, note: str = "") -> AISystem:
+    def _set_obligation_status(self, system_id: str, requirement_id: str, status: str, note: str = "") -> AISystem:
         system = self.store.get(system_id)
         for ob in system.obligations:
             if ob.requirement_id == requirement_id:
@@ -77,6 +82,22 @@ class GovernanceService:
                 ob.status = status  # type: ignore[assignment]
                 return self.store.save(system, self.actor, "obligation.status", {"requirement": requirement_id, "old": old, "new": status, "note": note})
         raise KeyError(f"Kravet {requirement_id} gælder ikke for {system_id}")
+
+    def record_answers(self, *a, **kw):
+        with self.store.lock:
+            return self._record_answers(*a, **kw)
+
+    def confirm(self, *a, **kw):
+        with self.store.lock:
+            return self._confirm(*a, **kw)
+
+    def reclassify(self, *a, **kw):
+        with self.store.lock:
+            return self._reclassify(*a, **kw)
+
+    def set_obligation_status(self, *a, **kw):
+        with self.store.lock:
+            return self._set_obligation_status(*a, **kw)
 
     def _recompute(self, system: AISystem) -> list[str]:
         """Genberegn klassifikation og krav.

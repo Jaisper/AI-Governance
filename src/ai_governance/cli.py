@@ -160,6 +160,18 @@ def cmd_audit(args) -> int:
     return 0
 
 
+def cmd_serve(args) -> int:
+    try:
+        import uvicorn
+        from .web.app import create_app
+    except ImportError:
+        print("Webfladen kræver: pip install 'ai-governance[web]'", file=sys.stderr)
+        return 1
+    print(f"AI Governance kører på http://{args.host}:{args.port}")
+    uvicorn.run(create_app(args.db), host=args.host, port=args.port, log_level="warning")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="aigov", description="AI Governance – inventar, klassifikation og integration")
     p.add_argument("--db", help="Sti til governance-store (ellers AIGOV_DB eller data/ai_governance.db)")
@@ -211,6 +223,10 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("id", nargs="?")
     x.add_argument("--verify", action="store_true")
     x.set_defaults(fn=cmd_audit)
+    x = sub.add_parser("serve", help="Start webbrugerfladen")
+    x.add_argument("--host", default="127.0.0.1")
+    x.add_argument("--port", type=int, default=8000)
+    x.set_defaults(fn=cmd_serve)
     return p
 
 

@@ -17,7 +17,8 @@ Hvad der sendes hvorhen, styres udelukkende af [`knowledge/mappings/data_ownersh
 Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-strukturen:
 
 - [`.specify/memory/constitution.md`](.specify/memory/constitution.md) – ufravigelige principper
-- [`specs/001-ai-governance-intake/`](specs/001-ai-governance-intake/) – spec, plan, research, datamodel, kontrakter, tasks
+- [`specs/001-ai-governance-intake/`](specs/001-ai-governance-intake/) – kerne: spec, plan, research, datamodel, kontrakter, tasks
+- [`specs/002-web-ux/`](specs/002-web-ux/) – webbrugerflade og API
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 
@@ -35,9 +36,26 @@ aigov sync <ID> --target decision_focus --apply
 aigov audit --verify                           # verificér revisionssporet
 ```
 
+### Webbrugerflade
+```bash
+pip install -e ".[web]"
+aigov serve            # http://127.0.0.1:8000
+```
+Flowet følger governance-processen: **Registrering → Vurdering → Integration → Dossier**.
+Hvert spørgsmål viser hvilke reguleringer det påvirker og hvilke systemer svaret lander i, og panelet
+"Regulatorisk billede" opdateres for hvert svar. Se [skærmbilleder](docs/skaermbilleder/).
+
+| Inventar | Registrering |
+|---|---|
+| ![](docs/skaermbilleder/1-inventar.png) | ![](docs/skaermbilleder/2-registrering.png) |
+| **Vurdering** | **Integration** |
+| ![](docs/skaermbilleder/3-vurdering.png) | ![](docs/skaermbilleder/4-integration.png) |
+
+Autentificering forventes løst af SSO/reverse proxy, som sætter `X-Remote-User` (bruges som aktør i revisionssporet).
+
 ### Intake
 - `aigov intake [--prefill]` – regelbaseret guidet spørgeskema (ingen LLM).
-- `aigov agent` – samtaleagent på Claude (Opus 5.5). Henter først kendte data fra ServiceNow/ARIS/Decision
+- `aigov agent` (eller ✦ Assistent i webfladen) – samtaleagent på Claude (Opus 5.5). Henter først kendte data fra ServiceNow/ARIS/Decision
   Focus, beder brugeren bekræfte, og spørger kun om det relevante. Kræver `ant auth login` eller `ANTHROPIC_API_KEY`.
 
 Agenten **træffer ikke** den regulatoriske afgørelse – klassifikationen er deterministisk (`classification.py`)

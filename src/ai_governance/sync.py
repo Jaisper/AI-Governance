@@ -39,8 +39,9 @@ def sync(store: Store, system_id: str, target: str, apply: bool = False, actor: 
         store.log(system_id, actor, f"sync.{target}.failed", {"error": str(exc)})
         return SyncResult(target, "failed", ext, payload, str(exc))
 
-    store.set_sync(system_id, target, new_id, digest)
-    system = store.get(system_id)
-    system.external_refs[target] = new_id
-    store.save(system, actor, f"sync.{target}", {"external_id": new_id, "payload_hash": digest})
+    with store.lock:
+        store.set_sync(system_id, target, new_id, digest)
+        system = store.get(system_id)
+        system.external_refs[target] = new_id
+        store.save(system, actor, f"sync.{target}", {"external_id": new_id, "payload_hash": digest})
     return SyncResult(target, "updated" if ext else "created", new_id, payload)
