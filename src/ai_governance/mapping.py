@@ -36,6 +36,10 @@ def resolve(expr: str, system: AISystem) -> Any:
         return system.dpia.id if system.dpia else None
     if expr == "record.dpia_review_due":
         return system.dpia.review_due if system.dpia else None
+    if expr.startswith("record.artefact."):        # record.artefact.<type>.<status|id|review_due>
+        type_id, _, field = expr[16:].partition(".")
+        a = system.artefacts.get(type_id)
+        return getattr(a, field) if a and field in ("status", "id", "review_due") else None
     if expr == "obligations":
         return [o.model_dump(mode="json") for o in system.obligations]
     raise ValueError(f"Ukendt kildeudtryk i mapping: {expr}")

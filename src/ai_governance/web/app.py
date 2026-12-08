@@ -122,6 +122,45 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
         return PlainTextResponse(md, media_type="text/markdown; charset=utf-8",
                                  headers={"Content-Disposition": f'attachment; filename="{did}.md"'})
 
+    # ------------------------------------------------------------------ dokumenter (specs/007-dokumenter)
+    @app.get("/api/systems/{system_id}/documents")
+    def documents(system_id: str) -> dict[str, Any]:
+        return call(api.documents, system_id)
+
+    @app.get("/api/systems/{system_id}/documents/{type_id}")
+    def get_document(system_id: str, type_id: str) -> dict[str, Any]:
+        return call(api.get_document, system_id, type_id)
+
+    @app.post("/api/systems/{system_id}/documents/{type_id}")
+    def create_document(system_id: str, type_id: str, request: Request) -> dict[str, Any]:
+        return call(api.create_document, system_id, type_id, actor(request))
+
+    @app.patch("/api/systems/{system_id}/documents/{type_id}")
+    def update_document(system_id: str, type_id: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.update_document, system_id, type_id, body, actor(request))
+
+    @app.post("/api/systems/{system_id}/documents/{type_id}/status")
+    def document_status(system_id: str, type_id: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.document_status, system_id, type_id, body, actor(request))
+
+    @app.get("/api/systems/{system_id}/documents/{type_id}/export.md")
+    def document_md(system_id: str, type_id: str) -> PlainTextResponse:
+        name, md = call(api.document_export, system_id, type_id, "md")
+        return PlainTextResponse(md, media_type="text/markdown; charset=utf-8",
+                                 headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @app.get("/api/systems/{system_id}/documents/{type_id}/export.csv")
+    def document_csv(system_id: str, type_id: str) -> PlainTextResponse:
+        name, data = call(api.document_export, system_id, type_id, "csv")
+        return PlainTextResponse(data, media_type="text/csv; charset=utf-8",
+                                 headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @app.get("/api/documents/{type_id}/export.csv")
+    def export_register(type_id: str) -> PlainTextResponse:
+        name, data = call(api.export_register, type_id)
+        return PlainTextResponse(data, media_type="text/csv; charset=utf-8",
+                                 headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
     # ------------------------------------------------------------------ dossier & revisionsspor
     @app.get("/api/systems/{system_id}/audit")
     def audit(system_id: str) -> dict[str, Any]:

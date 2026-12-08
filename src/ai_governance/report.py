@@ -39,6 +39,15 @@ def render(system: AISystem) -> str:
         elif c.facts.get("gdpr.dpia_required"):
             line += " – **ikke oprettet**"
         out.append(line)
+    if c:
+        from .artefacts import overview
+        for d in overview(system):
+            if d["type"] == "dpia":
+                continue
+            a = d["artefact"]
+            state = f"{a['id']}, {a['label'].lower()}" + (f", revurderes senest {a['review_due']}" if a.get("review_due") else "") \
+                if a else "**ikke oprettet**"
+            out.append(f"- **{d['short']}** ({d['reference']}): {state}" + ("" if d["triggered"] else " _(udløses ikke længere)_"))
 
     missing = missing_required(system)
     if c and (c.open_points or missing):

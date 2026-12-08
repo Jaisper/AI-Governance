@@ -153,6 +153,41 @@ def cmd_export(args) -> int:
     return 0
 
 
+def cmd_doc(args) -> int:
+    from . import artefacts as art
+    svc = _svc(args)
+    s = svc.store.get(args.id)
+    if not args.type:
+        for d in art.overview(s):
+            a = d["artefact"]
+            print(f"{d['type']:<16} {d['short']:<22} {(a['id'] + ' ' + a['label']) if a else 'ikke oprettet'}"
+                  + ("" if d["triggered"] else "  (udløses ikke længere)"))
+        return 0
+    if args.create:
+        s = svc.create_artefact(args.id, args.type)
+    if args.csv:
+        header, values = art.row(s, args.type)
+        text = art.to_csv(header, [values])
+    else:
+        text = art.render(s, args.type)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(args.out)
+    else:
+        print(text)
+    return 0
+
+
+def cmd_register(args) -> int:
+    from .artefacts import export_all
+    text = export_all(_svc(args).store.list(), args.type)
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(text, encoding="utf-8")
+    print(args.out)
+    return 0
+
+
 def cmd_dpia(args) -> int:
     from .dpia import render as render_dpia, screening_for
     svc = _svc(args)
@@ -266,6 +301,17 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--create", action="store_true")
     x.add_argument("--out")
     x.set_defaults(fn=cmd_dpia)
+    x = sub.add_parser("doc", help="Udløste dokumenter: oversigt, opret (--create) og eksportér (Markdown eller --csv)")
+    x.add_argument("id")
+    x.add_argument("type", nargs="?", help="fx fria, ropa, dora_roi, dora_exit, customer_texts, sii_outsourcing, art6_4")
+    x.add_argument("--create", action="store_true")
+    x.add_argument("--csv", action="store_true", help="registerlinje som CSV (til Excel)")
+    x.add_argument("--out")
+    x.set_defaults(fn=cmd_doc)
+    x = sub.add_parser("register", help="Samlet CSV for en registertype (fx ropa til art. 30-fortegnelsen i Excel)")
+    x.add_argument("type")
+    x.add_argument("--out", required=True)
+    x.set_defaults(fn=cmd_register)
     x = sub.add_parser("report", help="Markdown-dossier")
     x.add_argument("id")
     x.add_argument("--out")

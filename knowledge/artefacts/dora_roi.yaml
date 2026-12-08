@@ -1,0 +1,109 @@
+id: dora_roi
+order: 30
+title: Linje i DORA-informationsregistret
+short: Informationsregister
+reference: DORA art. 28(3); ITS (EU) 2024/2956
+id_prefix: ROI
+description: >-
+  Udvalgte felter fra informationsregistrets skabeloner (B_02.02 aftaler, B_05.01 leverandører, B_06.01 funktioner,
+  B_07.01 vurdering). Linjen kopieres ind i registret eller eksporteres som CSV. Kodelister (fx IKT-servicetype
+  S01-S19) udfyldes efter ITS'ens bilag.
+trigger: {fact: req.DORA-ART28, eq: true}
+trigger_text: Ekstern IKT-leverandør indgår i systemet
+satisfies: [DORA-ART28]
+format: register
+workflow:
+  approved_label: Registreret
+sections:
+  - id: contract_ref
+    title: Aftalereference (B_02.02)
+    reference: ITS 2024/2956 B_02.02
+    kind: line
+    required: approve
+    value: "{a:ict_contract_reference}"
+  - id: provider
+    title: Leverandør (B_05.01)
+    reference: B_05.01
+    kind: line
+    required: review
+    value: "{a:vendor}"
+  - id: provider_lei
+    title: Leverandørens LEI/identifikationskode (B_05.01)
+    reference: B_05.01
+    kind: line
+    required: approve
+  - id: service_type
+    title: Type af IKT-tjeneste (B_02.02)
+    reference: B_02.02; bilag IV (S01-S19)
+    kind: line
+    required: review
+    value:
+      - when: {fact: answers.sourcing, eq: saas}
+        text: "SaaS/cloudtjeneste – angiv S-kode"
+      - when: {fact: answers.uses_gpai, eq: true}
+        text: "AI-/modeltjeneste (API) – angiv S-kode"
+      - text: ""
+  - id: function
+    title: Understøttet funktion (B_06.01)
+    reference: B_06.01
+    kind: line
+    required: review
+    value: "{a:business_service}"
+  - id: criticality
+    title: Kritisk eller vigtig funktion (B_06.01)
+    reference: B_06.01; art. 3(22)
+    kind: line
+    required: review
+    value:
+      - when: {fact: dora.cif_unknown, eq: true}
+        text: "Ikke afklaret"
+      - when: {fact: dora.supports_cif, eq: true}
+        text: "Ja"
+      - text: "Nej"
+  - id: data_storage
+    title: Opbevaring af data (B_02.02)
+    reference: B_02.02
+    kind: line
+    value:
+      - when: {fact: gdpr.personal_data, eq: true}
+        text: "Ja"
+      - text: ""
+  - id: location
+    title: Lokation for behandling (B_02.02)
+    reference: B_02.02
+    kind: line
+    required: review
+    value: "{a:hosting}"
+  - id: sensitivity
+    title: Datafølsomhed (B_02.02)
+    reference: B_02.02
+    kind: line
+    value:
+      - when: {fact: gdpr.special_categories, eq: true}
+        text: "Høj"
+      - when: {fact: gdpr.personal_data, eq: true}
+        text: "Middel"
+      - text: "Lav"
+  - id: substitutability
+    title: Erstattelighed (B_07.01)
+    reference: B_07.01
+    kind: line
+    required: review
+    guidance: Let / vanskelig / umulig at erstatte – og hvorfor.
+  - id: exit_plan
+    title: Exitplan findes (B_07.01)
+    reference: B_07.01; art. 28(8)
+    kind: line
+    value:
+      - when: {fact: doc.dora_exit.status, eq: approved}
+        text: "Ja ({doc:dora_exit:id})"
+      - when: {fact: doc.dora_exit.exists, eq: true}
+        text: "Under udarbejdelse ({doc:dora_exit:id})"
+      - when: {fact: dora.supports_cif, eq: true}
+        text: "Nej"
+      - text: "Ikke påkrævet"
+  - id: system_id
+    title: AI-system-id
+    reference: Intern
+    kind: line
+    value: "{sys:id}"

@@ -1,0 +1,61 @@
+id: dora_exit
+order: 40
+title: Exitstrategi for IKT-tjeneste
+short: Exitstrategi
+reference: DORA art. 28(8); RTS om IKT-tredjepartspolitik
+id_prefix: EXIT
+description: >-
+  For IKT-tjenester, der understøtter kritiske eller vigtige funktioner, skal der foreligge en exitstrategi,
+  der kan gennemføres uden afbrydelse af forretningen, uden at forringe overholdelsen af regler og uden at
+  forringe kvaliteten over for kunderne.
+trigger: {all: [{fact: req.DORA-ART28, eq: true}, {fact: dora.supports_cif, eq: true}]}
+trigger_text: Ekstern IKT-leverandør understøtter en kritisk eller vigtig funktion
+satisfies: [DORA-ART28]
+format: document
+workflow:
+  review: IKT-risikostyring (2. linje)
+sections:
+  - id: scope
+    title: 1. Tjeneste, leverandør og funktion
+    reference: Art. 28(8)
+    kind: text
+    required: review
+    prefill: [vendor, sourcing, hosting, ict_contract_reference, business_service, supports_critical_function]
+  - id: triggers
+    title: 2. Situationer der udløser exit
+    reference: Art. 28(7)
+    kind: text
+    required: review
+    guidance: Fx væsentligt misligholdelse, ændringer der påvirker tjenesten, svagheder i leverandørens IKT-risikostyring, tilsynsmyndighedens påbud, leverandørens konkurs eller ophør.
+    value: "Aftalen opsiges eller tjenesten afvikles ved: væsentlig misligholdelse; svagheder i leverandørens IKT-risikostyring eller informationssikkerhed; ændringer der påvirker tjenestens ydelse eller lovlighed; påbud fra Finanstilsynet; leverandørens konkurs eller ophør."
+  - id: alternatives
+    title: 3. Alternative løsninger
+    reference: Art. 28(8)
+    kind: text
+    required: review
+    guidance: Alternative leverandører, intern løsning eller manuel proces – og hvor lang tid en overgang tager.
+  - id: transition
+    title: 4. Overgangsplan og tidslinje
+    reference: Art. 28(8)
+    kind: text
+    required: review
+    guidance: Faser, ansvarlige, opsigelsesvarsel og kontraktlig overgangsperiode (art. 30(3)(f)).
+  - id: data
+    title: 5. Data, modeller og konfiguration
+    reference: Art. 30(2)(d)
+    kind: text
+    required: review
+    guidance: Udlevering af data (format), træningsdata, modelvægte/prompts/konfiguration, og bekræftet sletning hos leverandøren.
+    prefill: [training_data_sources, special_categories]
+  - id: fallback
+    title: 6. Midlertidig drift og manuel fallback
+    reference: Art. 11
+    kind: text
+    required: review
+    prefill: [fallback_procedure, human_oversight]
+  - id: testing
+    title: 7. Test og vedligeholdelse af planen
+    reference: Art. 28(8)
+    kind: text
+    required: review
+    guidance: Hvordan og hvor ofte exitplanen testes og gennemgås.

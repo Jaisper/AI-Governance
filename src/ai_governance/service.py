@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import artefacts as art_mod
 from . import dpia as dpia_mod
 from . import knowledge
 from .classification import classify
@@ -175,6 +176,84 @@ class GovernanceService:
         elif old == "approved":
             d.approved_by = d.approved_at = d.review_due = None
         return self.store.save(system, self.actor, "dpia.status", detail)
+
+    # ------------------------------------------------------------------ dokumenter (specs/007-dokumenter)
+    def _create_artefact(self, system_id: str, type_id: str) -> AISystem:
+        system = _writable(self.store.get(system_id))
+        t = art_mod.get_type(type_id)
+        if type_id in system.artefacts:
+            raise ValueError(f"Der er allerede oprettet {t['short']} for systemet")
+        a = art_mod.create(system, type_id)
+        system.artefacts[type_id] = a
+        return self.store.save(system, self.actor, "artefact.created",
+                               {"artefact_id": a.id, "type": type_id, "triggered_by": a.trigger_at_creation})
+
+    def _artefact(self, system: AISystem, type_id: str):
+        t = art_mod.get_type(type_id)
+        a = system.artefacts.get(type_id)
+        if a is None:
+            raise KeyError(f"Der er ikke oprettet {t['short']}")
+        return t, a
+
+    def _update_artefact(self, system_id: str, type_id: str, patch: dict[str, Any]) -> AISystem:
+        system = _writable(self.store.get(system_id))
+        t, a = self._artefact(system, type_id)
+        if a.status == "approved":
+            raise ValueError(f"{t['short']} er godkendt – genåbn dokumentet for at foretage ændringer")
+        known = {s["id"] for s in t["sections"]}
+        changed: list[str] = []
+        for sid, text in (patch.get("sections") or {}).items():
+            if sid not in known:
+                raise ValueError(f"Ukendt afsnit: {sid}")
+            if a.sections.get(sid) != str(text or ""):
+                a.sections[sid] = str(text or "")
+                changed.append(f"sections.{sid}")
+        for key in ("reviewer", "review_note"):
+            if key in patch and getattr(a, key) != str(patch[key] or ""):
+                setattr(a, key, str(patch[key] or ""))
+                changed.append(key)
+        if changed:
+            self.store.save(system, self.actor, "artefact.updated", {"artefact_id": a.id, "type": type_id, "fields": changed})
+        return system
+
+    def _set_artefact_status(self, system_id: str, type_id: str, status: str, note: str = "") -> AISystem:
+        system = _writable(self.store.get(system_id))
+        t, a = self._artefact(system, type_id)
+        labels = art_mod.status_labels(t)
+        if status not in art_mod.transitions(t)[a.status]:
+            raise ValueError(f"Kan ikke gå fra '{labels[a.status]}' til '{labels.get(status, status)}'")
+        problems = art_mod.problems_for(system, a, status)
+        if problems:
+            raise ValueError("; ".join(problems))
+        old = a.status
+        a.status = status  # type: ignore[assignment]
+        detail: dict[str, Any] = {"artefact_id": a.id, "type": type_id, "old": old, "new": status, "note": note}
+        if status == "approved":
+            months = system.classification.review_interval_months if system.classification else 12
+            a.approved_by, a.approved_at, a.review_due = self.actor, utcnow(), dpia_mod.review_due(months)
+            done = art_mod.satisfied_requirements(system) & set(t.get("satisfies") or [])
+            changes = []
+            for ob in system.obligations:
+                if ob.requirement_id in done and ob.status != "implemented":
+                    changes.append({"requirement": ob.requirement_id, "old": ob.status, "new": "implemented"})
+                    ob.status = "implemented"
+            if changes:
+                detail["obligations"] = changes
+        elif old == "approved":
+            a.approved_by = a.approved_at = a.review_due = None
+        return self.store.save(system, self.actor, "artefact.status", detail)
+
+    def create_artefact(self, *a, **kw):
+        with self.store.lock:
+            return self._create_artefact(*a, **kw)
+
+    def update_artefact(self, *a, **kw):
+        with self.store.lock:
+            return self._update_artefact(*a, **kw)
+
+    def set_artefact_status(self, *a, **kw):
+        with self.store.lock:
+            return self._set_artefact_status(*a, **kw)
 
     def create_dpia(self, *a, **kw):
         with self.store.lock:

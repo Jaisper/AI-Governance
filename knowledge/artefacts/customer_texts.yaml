@@ -1,0 +1,62 @@
+id: customer_texts
+order: 50
+title: Tekster til kunder og andre berørte
+short: Kundetekster
+reference: AI Act art. 50 og 86; GDPR art. 13-14 og 22
+id_prefix: TXT
+description: >-
+  Udkast til de oplysninger, som kunder og andre berørte skal have. Afsnittene vises efter systemets
+  klassifikation. Teksterne gennemgås af Compliance og indarbejdes i brugerflade, privatlivspolitik og breve.
+trigger:
+  any:
+    - {fact: ai_act.transparency_obligation, eq: true}
+    - {fact: gdpr.art22, eq: true}
+    - {all: [{fact: gdpr.personal_data, eq: true}, {fact: answers.affects_natural_persons, eq: true}]}
+trigger_text: Systemet interagerer med personer, genererer indhold eller behandler oplysninger om berørte personer
+satisfies: []
+format: document
+workflow:
+  review: Compliance
+sections:
+  - id: ai_disclosure
+    title: Oplysning om at man interagerer med AI
+    reference: AI Act art. 50(1)
+    kind: text
+    required: review
+    when: {fact: answers.interacts_with_persons, eq: true}
+    guidance: Skal gives senest ved første interaktion, klart og tydeligt.
+    value: "Du skriver med {org}s digitale assistent, som er baseret på kunstig intelligens. Svarene kan indeholde fejl og er ikke personlig rådgivning. Du kan altid bede om at tale med en medarbejder."
+  - id: content_marking
+    title: Mærkning af AI-genereret indhold
+    reference: AI Act art. 50(2) og (4)
+    kind: text
+    required: review
+    when: {fact: answers.generates_content, eq: true}
+    guidance: Syntetisk indhold mærkes maskinlæsbart; tekst, der offentliggøres for at informere offentligheden, oplyses som AI-genereret medmindre den er redigeret og godkendt af et menneske.
+    value: "Indholdet er udarbejdet med hjælp fra kunstig intelligens[[ ({sys:name})]] og gennemgået af {org}."
+  - id: privacy_notice
+    title: Tilføjelse til privatlivspolitikken
+    reference: GDPR art. 13-14; art. 13(2)(f)
+    kind: text
+    required: review
+    when: {fact: gdpr.personal_data, eq: true}
+    value:
+      - when: {any: [{fact: answers.profiling, eq: true}, {fact: gdpr.art22, eq: true}]}
+        text: "Vi anvender AI-systemet {sys:name}.[[ Formål: {a:purpose}]] Systemet vurderer automatisk oplysninger om dig[[ ({a:data_subjects})]]. Du har ret til indsigt i, hvilke oplysninger vi bruger, og til at gøre indsigelse. [[Behandlingen sker hos {a:vendor} som databehandler. ]]Kontakt vores databeskyttelsesrådgiver, hvis du har spørgsmål."
+      - text: "Vi anvender AI-systemet {sys:name}.[[ Formål: {a:purpose}]] [[Behandlingen sker hos {a:vendor} som databehandler. ]]Kontakt vores databeskyttelsesrådgiver, hvis du har spørgsmål."
+  - id: art22_letter
+    title: Afgørelsesbrev ved automatisk afgørelse
+    reference: GDPR art. 22(3); art. 15(1)(h)
+    kind: text
+    required: review
+    when: {fact: gdpr.art22, eq: true}
+    guidance: Brevet skal oplyse om den automatiske afgørelse, meningsfuld information om logikken og retten til menneskelig indgriben, til at fremkomme med sit synspunkt og til at bestride afgørelsen.
+    value: "Afgørelsen er truffet automatisk på grundlag af de oplysninger, du har givet[[ – {a:data_subjects}]]. Afgørelsen bygger især på [angiv hovedfaktorer]. Du har ret til at få afgørelsen vurderet af en medarbejder, til at fremkomme med dine synspunkter og til at bestride afgørelsen. Kontakt os inden 4 uger. Du kan også klage til Ankenævnet for Forsikring."
+  - id: explanation
+    title: Forklaring af afgørelser (højrisiko-AI)
+    reference: AI Act art. 86
+    kind: text
+    required: review
+    when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: answers.affects_natural_persons, eq: true}]}
+    guidance: Personer, der berøres af en afgørelse baseret på output fra højrisiko-AI i bilag III, har ret til en klar og meningsfuld forklaring af AI-systemets rolle og de vigtigste elementer i afgørelsen.
+    value: "Vi har brugt AI-systemet {sys:name} som støtte i vurderingen. [[Systemets rolle: {a:decision_role}. ]]De vigtigste elementer i afgørelsen var [angiv]. En medarbejder har truffet den endelige afgørelse."

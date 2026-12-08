@@ -1,0 +1,128 @@
+id: ropa
+order: 20
+title: Input til fortegnelsen over behandlinger (art. 30)
+short: Art. 30-input
+reference: GDPR art. 30(1)
+id_prefix: ROPA
+description: >-
+  Fortegnelsen føres i Excel. Dokumentet samler én linje pr. AI-system med kolonnerne fra art. 30(1), så den kan
+  kopieres ind i regnearket eller eksporteres som CSV. Kolonnenavnene kan tilpasses jeres regneark her i filen.
+trigger: {fact: req.GDPR-ART30, eq: true}
+trigger_text: AI-systemet behandler personoplysninger
+satisfies: [GDPR-ART30]
+format: register
+workflow:
+  approved_label: Overført til fortegnelsen
+sections:
+  - id: activity
+    title: Behandlingsaktivitet
+    reference: Art. 30(1)
+    kind: line
+    required: review
+    value: "{sys:name}"
+  - id: ropa_ref
+    title: Fortegnelsesreference
+    reference: Art. 30(1)
+    kind: line
+    required: approve
+    guidance: Linjens id i jeres Excel-fortegnelse – udfyldes, når linjen er overført.
+    value: "{a:ropa_reference}"
+  - id: system_id
+    title: AI-system-id
+    reference: Intern
+    kind: line
+    value: "{sys:id}"
+  - id: controller
+    title: Dataansvarlig
+    reference: Art. 30(1)(a)
+    kind: line
+    required: review
+    value: "{org}"
+  - id: owner
+    title: Ansvarlig (systemejer)
+    reference: Art. 30(1)(a)
+    kind: line
+    value: "{a:system_owner}[[ – {a:business_unit}]]"
+  - id: purpose
+    title: Formål
+    reference: Art. 30(1)(b)
+    kind: line
+    required: review
+    value: "{a:purpose}"
+  - id: legal_basis
+    title: Behandlingsgrundlag
+    reference: Art. 6 og 9
+    kind: line
+    required: review
+    guidance: Fx art. 6(1)(b) (aftale) og art. 9(2)(f) / forsikringsaftalelovens regler for helbredsoplysninger. Fastlægges af DPO/Legal.
+    value:
+      - when: {fact: dpia.exists, eq: true}
+        text: "Se {dpia:id} afsnit 2"
+      - text: ""
+  - id: subjects
+    title: Kategorier af registrerede
+    reference: Art. 30(1)(c)
+    kind: line
+    required: review
+    value: "{a:data_subjects}[[ ({a:data_subject_count})]]"
+  - id: data
+    title: Kategorier af personoplysninger
+    reference: Art. 30(1)(c)
+    kind: line
+    required: review
+    value:
+      - when: {fact: gdpr.special_categories, eq: true}
+        text: "Almindelige personoplysninger og følsomme oplysninger (art. 9, fx helbred)"
+      - text: "Almindelige personoplysninger"
+  - id: recipients
+    title: Modtagere
+    reference: Art. 30(1)(d)
+    kind: line
+    required: review
+    value:
+      - when: {fact: dora.third_party, eq: true}
+        text: "[[Databehandler: {a:vendor}]]"
+      - text: "Ingen eksterne modtagere"
+  - id: transfers
+    title: Overførsel til tredjelande
+    reference: Art. 30(1)(e); kapitel V
+    kind: line
+    required: review
+    value:
+      - when: {fact: answers.hosting, eq: non_eu_cloud}
+        text: "Ja – cloud uden for EU/EØS[[ ({a:vendor})]]. Overførselsgrundlag skal angives."
+      - when: {fact: answers.hosting, in: [mixed, null]}
+        text: "Uafklaret – placering af data skal afklares"
+      - text: "Nej (behandles i EU/EØS)"
+  - id: retention
+    title: Slettefrister
+    reference: Art. 30(1)(f)
+    kind: line
+    required: review
+    guidance: Slettefrister for input-, output- og træningsdata.
+  - id: security
+    title: Sikkerhedsforanstaltninger
+    reference: Art. 30(1)(g); art. 32
+    kind: line
+    required: review
+    value: "Jf. informationssikkerhedspolitikken[[; foranstaltninger i {dpia:id} afsnit 5]]"
+  - id: automated
+    title: Automatiske afgørelser / profilering
+    reference: Art. 22; art. 13(2)(f)
+    kind: line
+    value:
+      - when: {fact: gdpr.art22, eq: true}
+        text: "Ja – fuldt automatiseret afgørelse (art. 22)"
+      - when: {fact: answers.profiling, eq: true}
+        text: "Profilering – beslutningsstøtte"
+      - text: "Nej"
+  - id: dpia
+    title: DPIA
+    reference: Art. 35
+    kind: line
+    value:
+      - when: {fact: dpia.exists, eq: true}
+        text: "{dpia:id} ({dpia:status})"
+      - when: {fact: gdpr.dpia_required, eq: true}
+        text: "Påkrævet – ikke udarbejdet"
+      - text: "Ikke påkrævet"

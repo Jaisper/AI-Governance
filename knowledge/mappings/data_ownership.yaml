@@ -55,6 +55,12 @@ decision_focus:
       dpia_id: record.dpia_id                     # selve DPIA'en ligger i governance-store
       dpia_status: record.dpia_status             # draft | dpo_review | approved
       dpia_review_due: record.dpia_review_due     # art. 35(11)
+      # Udløste dokumenter (specs/007-dokumenter) – kun status og id; indholdet bliver i governance-store
+      fria_id: record.artefact.fria.id
+      fria_status: record.artefact.fria.status    # draft | review | approved
+      exit_strategy_status: record.artefact.dora_exit.status
+      outsourcing_status: record.artefact.sii_outsourcing.status
+      art6_4_status: record.artefact.art6_4.status
     requirement_assessments: obligations   # én linje pr. gældende krav (krav-id, kontrol, status, evidens)
 
 aris:

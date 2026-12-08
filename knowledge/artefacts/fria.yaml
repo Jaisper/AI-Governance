@@ -1,0 +1,82 @@
+id: fria
+order: 10
+title: FRIA – konsekvensanalyse for grundlæggende rettigheder
+short: FRIA
+reference: AI Act art. 27
+id_prefix: FRIA
+description: >-
+  Idriftsættere af højrisiko-AI efter bilag III pkt. 5(b) og 5(c) skal vurdere virkningen på grundlæggende
+  rettigheder før første ibrugtagning og opdatere vurderingen ved ændringer (art. 27(2)). Indhold, der allerede
+  er dækket af DPIA'en, genbruges (art. 27(4)).
+trigger: {fact: req.AIA-ART27, eq: true}
+trigger_text: Højrisiko-AI efter bilag III pkt. 5(b)/5(c), som virksomheden anvender som idriftsætter
+satisfies: [AIA-ART27]
+format: document
+workflow:
+  review: Compliance
+sections:
+  - id: process
+    title: a) Processer, hvor systemet anvendes
+    reference: Art. 27(1)(a)
+    kind: text
+    required: review
+    guidance: Beskriv idriftsætterens processer, hvor systemet bruges, i overensstemmelse med det tilsigtede formål.
+    value: "{dpia:description}"
+    prefill: [description, purpose, use_cases, aris_processes, business_service]
+  - id: period
+    title: b) Periode og hyppighed
+    reference: Art. 27(1)(b)
+    kind: text
+    required: review
+    guidance: Hvor længe og hvor ofte systemet tænkes anvendt (fx ved hver ansøgning om tegning, løbende i hele dækningsperioden).
+    prefill: [lifecycle_stage, data_subject_count]
+  - id: persons
+    title: c) Berørte personer og grupper
+    reference: Art. 27(1)(c)
+    kind: text
+    required: review
+    guidance: Kategorier af fysiske personer og grupper, der kan blive berørt. Vær særligt opmærksom på sårbare grupper (fx personer med kronisk sygdom eller handicap, ældre, personer med begrænsede danskkundskaber).
+    prefill: [data_subjects, data_subject_count, insurance_lines]
+  - id: risks
+    title: d) Specifikke risici for skade
+    reference: Art. 27(1)(d); jf. art. 13
+    kind: text
+    required: review
+    guidance: >-
+      Risici for skade på de berørte personers grundlæggende rettigheder – ud over databeskyttelse også ikke-diskrimination
+      (fx helbred, handicap, køn, alder, etnicitet), adgang til forsikring og social sikring, menneskelig værdighed og
+      effektive retsmidler. Inddrag udbyderens oplysninger i brugsanvisningen (art. 13).
+    value: "{dpia:risks}"
+  - id: oversight
+    title: e) Menneskeligt tilsyn
+    reference: Art. 27(1)(e); art. 14 og 26(2)
+    kind: text
+    required: review
+    guidance: Gennemførelse af foranstaltninger for menneskeligt tilsyn i henhold til brugsanvisningen – hvem, kompetencer, beføjelse til at tilsidesætte output.
+    prefill: [human_oversight, decision_role]
+  - id: measures
+    title: f) Foranstaltninger hvis risici indtræffer
+    reference: Art. 27(1)(f)
+    kind: text
+    required: review
+    guidance: Foranstaltninger, hvis risiciene indtræffer, herunder intern governance og klagemekanismer (intern klageansvarlig, Ankenævnet for Forsikring).
+    value: "{dpia:measures}"
+    prefill: [fallback_procedure, monitoring]
+  - id: dpia_link
+    title: Sammenhæng med DPIA
+    reference: Art. 27(4)
+    kind: line
+    required: false
+    guidance: Henvisning til DPIA'en, som FRIA'en supplerer.
+    value:
+      - when: {fact: dpia.exists, eq: true}
+        text: "Supplerer {dpia:id} ({dpia:status})"
+      - text: "Ingen DPIA oprettet"
+  - id: notification
+    title: Underretning af markedsovervågningsmyndigheden
+    reference: Art. 27(3); art. 74(6)
+    kind: line
+    required: approve
+    guidance: >-
+      Dato og reference for underretningen med AI-kontorets skabelon. For finansielle virksomheder er
+      markedsovervågningsmyndigheden som udgangspunkt den finansielle tilsynsmyndighed (Finanstilsynet, art. 74(6)) – verificér.

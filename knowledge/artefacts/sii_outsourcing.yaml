@@ -1,0 +1,63 @@
+id: sii_outsourcing
+order: 60
+title: Outsourcingvurdering og underretning til Finanstilsynet
+short: Outsourcing
+reference: Solvens II art. 49; Delegeret forordning 2015/35 art. 274; EIOPA GL om outsourcing til cloud
+id_prefix: OUTS
+description: >-
+  Outsourcing af en kritisk eller vigtig funktion eller aktivitet kræver dokumenteret vurdering, aftale med de
+  påkrævede vilkår, tilsyn og exit – og Finanstilsynet skal underrettes, før aftalen indgås.
+trigger: {fact: req.PEN-SII-OUTS, eq: true}
+trigger_text: Ekstern leverandør understøtter en kritisk eller vigtig funktion
+satisfies: [PEN-SII-OUTS]
+format: document
+workflow:
+  review: Compliance (outsourcingansvarlig)
+sections:
+  - id: function
+    title: 1. Funktion og kritikalitet
+    reference: Art. 274(3)(a); EIOPA GL 60
+    kind: text
+    required: review
+    guidance: Hvilken funktion/aktivitet outsources, og hvorfor er den kritisk eller vigtig?
+    prefill: [business_service, purpose, supports_critical_function, key_function]
+  - id: provider
+    title: 2. Leverandør og due diligence
+    reference: Art. 274(3)(b)
+    kind: text
+    required: review
+    guidance: Leverandørens evne, kapacitet og godkendelser; interessekonflikter; finansiel styrke; underleverandører.
+    prefill: [vendor, sourcing, hosting, uses_gpai]
+  - id: contract
+    title: 3. Aftalevilkår
+    reference: Art. 274(4); DORA art. 30
+    kind: text
+    required: review
+    guidance: Kontrollér bl.a. tilsynets adgang og revisionsret, opsigelse, underleverandører, beredskab, fortrolighed og databeskyttelse, lokation af data, rapportering.
+    value: "[[Aftale: {a:ict_contract_reference}. ]]Gennemgang mod art. 274(4) og DORA art. 30(2)-(3): [ ] revisionsret og tilsynets adgang [ ] opsigelsesret og overgangsperiode [ ] underleverandører [ ] beredskab og test [ ] lokation af data [ ] fortrolighed og databeskyttelse [ ] rapportering og serviceniveauer"
+  - id: oversight
+    title: 4. Tilsyn og kontrol
+    reference: Art. 274(3)(c); Solvens II art. 49(1)
+    kind: text
+    required: review
+    guidance: Virksomheden bevarer ansvaret. Hvem overvåger leverancen, og hvordan (KPI'er, rapportering, nøglefunktionsindehaver)?
+    prefill: [key_function, monitoring, system_owner]
+  - id: exit
+    title: 5. Beredskab og exit
+    reference: Art. 274(3)(d)
+    kind: text
+    required: review
+    value: "[[Se exitstrategi {doc:dora_exit:id}. ]]"
+    prefill: [fallback_procedure]
+  - id: impact
+    title: 6. Påvirkning af kunder og governance
+    reference: Solvens II art. 49(2)
+    kind: text
+    required: review
+    guidance: Outsourcingen må ikke væsentligt forringe kvaliteten af governance-systemet, øge den operationelle risiko unødigt, hindre tilsynet eller forringe den løbende service over for forsikringstagerne.
+  - id: notification
+    title: Underretning til Finanstilsynet
+    reference: Solvens II art. 49(3); FIL
+    kind: line
+    required: approve
+    guidance: Dato og reference for underretningen – skal ske før aftalen indgås.

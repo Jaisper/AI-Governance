@@ -133,6 +133,24 @@ class Dpia(BaseModel):
     review_due: str | None = None
 
 
+ArtefactStatus = Literal["draft", "review", "approved"]
+
+
+class Artefact(BaseModel):
+    """Udløst compliance-dokument defineret i knowledge/artefacts/ (specs/007-dokumenter)."""
+    id: str
+    type: str
+    status: ArtefactStatus = "draft"
+    sections: dict[str, str] = Field(default_factory=dict)
+    reviewer: str = ""
+    review_note: str = ""
+    trigger_at_creation: list[str] = Field(default_factory=list)
+    created_at: str = Field(default_factory=utcnow)
+    approved_by: str | None = None
+    approved_at: str | None = None
+    review_due: str | None = None
+
+
 class Archival(BaseModel):
     """Arkivering i stedet for sletning – data og revisionsspor bevares (specs/005-arkivering)."""
     reason: str
@@ -150,6 +168,7 @@ class AISystem(BaseModel):
     external_refs: dict[str, str] = Field(default_factory=dict)
     archived: Archival | None = None
     dpia: Dpia | None = None
+    artefacts: dict[str, Artefact] = Field(default_factory=dict)
     created_at: str = Field(default_factory=utcnow)
     updated_at: str = Field(default_factory=utcnow)
 

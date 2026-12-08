@@ -67,3 +67,13 @@ def dpia_risks() -> dict[str, Any]:
 @lru_cache
 def timeline() -> list[dict[str, Any]]:
     return _load(knowledge_dir() / "regulations" / "timeline.yaml")["milestones"]
+
+
+@lru_cache
+def artefact_types() -> tuple[dict[str, Any], ...]:
+    """Dokumenttyper fra knowledge/artefacts/*.yaml, sorteret efter `order` (specs/007-dokumenter)."""
+    docs = [_load(p) for p in sorted((knowledge_dir() / "artefacts").glob("*.yaml"))]
+    ids = [d["id"] for d in docs]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"Dublerede dokumenttyper: {ids}")
+    return tuple(sorted(docs, key=lambda d: (d.get("order", 999), d["id"])))

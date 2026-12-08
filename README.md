@@ -24,6 +24,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/004-pages-demo/`](specs/004-pages-demo/) – browser-demo på GitHub Pages
 - [`specs/005-arkivering/`](specs/005-arkivering/) – slet/arkivér med bevaret revisionsspor
 - [`specs/006-dpia/`](specs/006-dpia/) – DPIA-screening og konsekvensanalyse
+- [`specs/007-dokumenter/`](specs/007-dokumenter/) – dokumentmotor: FRIA, art. 30-input, DORA-register og exit, kundetekster, outsourcing, art. 6(4)
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 
@@ -41,6 +42,8 @@ aigov sync <ID> --target decision_focus --apply
 aigov audit --verify                           # verificér revisionssporet
 aigov archive <ID> --reason "Dublet"           # slet = arkivér (historikken bevares); aigov restore <ID>
 aigov dpia <ID> [--create] [--out dpia.md]       # DPIA-screening, opret udkast, eksportér
+aigov doc <ID> [TYPE] [--create] [--csv] [--out f]  # udløste dokumenter: oversigt, opret, eksportér
+aigov register ropa --out fortegnelse.csv        # alle art. 30-linjer til Excel-fortegnelsen
 ```
 
 ### Webbrugerflade
@@ -88,6 +91,23 @@ og hver konklusion har hjemmel.
 **DPIA:** Hvert system screenes efter GDPR art. 35(3), EDPB's ni kriterier (to eller flere ⇒ DPIA) og AI Act art. 26(9).
 Er en DPIA påkrævet, kan et udkast oprettes med indholdet fra art. 35(7) – forudfyldt fra registreringen og med
 foreslåede risici – og føres gennem DPO-vurdering til godkendelse (se [`knowledge/gdpr/`](knowledge/gdpr/)).
+
+**Udløste dokumenter:** Klassifikationen udløser desuden de dokumenter, der skal udarbejdes, og forudfylder dem fra
+registreringen og DPIA'en. Typerne er defineret i YAML ([`knowledge/artefacts/`](knowledge/artefacts/)) – udløser,
+afsnit, forudfyldning, godkendelse og det krav, dokumentet opfylder – så Compliance kan vedligeholde dem:
+
+| Dokument | Udløses af | Format |
+|---|---|---|
+| FRIA (AI Act art. 27) | Højrisiko 5(b)/5(c) som idriftsætter | Dokument, genbruger DPIA'en (art. 27(4)) |
+| Input til art. 30-fortegnelsen | Personoplysninger | Linje til jeres Excel-fortegnelse (kopiér/CSV, samlet eksport) |
+| DORA-informationsregister (ITS 2024/2956) | Ekstern IKT-leverandør | Registerlinje |
+| Exitstrategi (DORA art. 28(8)) | Leverandør + kritisk/vigtig funktion | Dokument |
+| Kundetekster (AI Act art. 50/86, GDPR art. 13-14/22) | Chat, genereret indhold, afgørelser | Dokument med betingede afsnit |
+| Outsourcing og underretning (Solvens II art. 49) | Leverandør + kritisk/vigtig funktion | Dokument |
+| Undtagelse fra højrisiko (AI Act art. 6(4)) | Art. 6(3)-undtagelse anvendt | Dokument |
+
+Godkendelse sætter det tilknyttede krav til implementeret (når alle dokumenter for kravet er godkendt); Decision Focus
+får status og id – indholdet bliver i governance-store. Teknisk dokumentation (bilag IV) håndteres separat.
 
 Uafklarede svar behandles konservativt (fx uoplyste dækninger ⇒ 5(c); uafklaret arvelig information ⇒ kritisk FAL § 3 a-krav).
 Referencescenarierne ligger i [`examples/`](examples/).

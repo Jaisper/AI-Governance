@@ -17,5 +17,6 @@
 ## Struktur
 - `src/ai_governance/` – `classification.py` (regler), `obligations.py`, `store.py` (audit), `service.py`,
   `mapping.py`, `sync.py`, `views.py`, `web/` (`api.py` = al endpoint-logik, delt af FastAPI `app.py` og browser-demoen `demo.py`; vanilla JS, ingen build), `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
+- `knowledge/artefacts/` – udløste dokumenttyper (YAML; motor i `artefacts.py`, se README i mappen)
 - `examples/` – referencescenarier, som tests bygger på
 - `scripts/build_pages.py` – bygger GitHub Pages-demoen (nye API-ruter skal også i `_ROUTES` i `web/api.py` – testes)

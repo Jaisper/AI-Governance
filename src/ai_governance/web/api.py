@@ -10,6 +10,7 @@ import re
 from typing import Any, Callable
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from .. import artefacts as art_mod
 from .. import dpia as dpia_mod
 from .. import knowledge, views
 from ..connectors.base import ConnectorError
@@ -232,6 +233,75 @@ class GovernanceApi:
             raise ApiError(404, "Der er ikke oprettet en DPIA")
         return s.dpia.id, dpia_mod.render(s)
 
+    # ------------------------------------------------------------------ dokumenter (specs/007-dokumenter)
+    def documents(self, system_id: str) -> dict[str, Any]:
+        s = self.load(system_id)
+        return {"documents": art_mod.overview(s), "archived": bool(s.archived)}
+
+    def get_document(self, system_id: str, type_id: str) -> dict[str, Any]:
+        s = self.load(system_id)
+        try:
+            t = art_mod.get_type(type_id)
+        except KeyError as exc:
+            raise ApiError(404, str(exc).strip("'\""))
+        ctx = art_mod.context(s)
+        a = s.artefacts.get(type_id)
+        sections = [{**{k: v for k, v in sec.items() if k not in ("value", "when")},
+                     "suggestion": art_mod.suggest(sec, s, ctx)} for sec in art_mod.visible_sections(t, s, ctx)]
+        out = {
+            "type": {k: t.get(k) for k in ("id", "title", "short", "reference", "description", "trigger_text", "satisfies", "format")},
+            "review_role": (t.get("workflow") or {}).get("review"),
+            "statuses": art_mod.status_labels(t),
+            "steps": ["draft", "review", "approved"] if (t.get("workflow") or {}).get("review") else ["draft", "approved"],
+            "triggered": art_mod.is_triggered(t, s, ctx),
+            "sections": sections,
+            "artefact": a.model_dump() if a else None,
+            "next": {x: art_mod.problems_for(s, a, x) for x in art_mod.transitions(t)[a.status]} if a else {},
+            "archived": bool(s.archived),
+        }
+        if a and t.get("format") == "register":
+            header, values = art_mod.row(s, type_id)
+            out["row"] = {"header": header, "values": values, "tsv": art_mod.to_tsv(values),
+                          "tsv_with_header": art_mod.to_tsv(header) + "\n" + art_mod.to_tsv(values)}
+        return out
+
+    def _doc_call(self, fn, system_id: str, type_id: str, *args) -> dict[str, Any]:
+        self.writable(system_id)
+        try:
+            fn(system_id, type_id, *args)
+        except KeyError as exc:
+            raise ApiError(404, str(exc).strip("'\""))
+        except ValueError as exc:
+            raise ApiError(400, str(exc))
+        return self.get_document(system_id, type_id)
+
+    def create_document(self, system_id: str, type_id: str, actor: str) -> dict[str, Any]:
+        return self._doc_call(self.svc(actor).create_artefact, system_id, type_id)
+
+    def update_document(self, system_id: str, type_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        return self._doc_call(self.svc(actor).update_artefact, system_id, type_id, body)
+
+    def document_status(self, system_id: str, type_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        return self._doc_call(self.svc(actor).set_artefact_status, system_id, type_id,
+                              str(body.get("status") or ""), str(body.get("note") or ""))
+
+    def document_export(self, system_id: str, type_id: str, fmt: str) -> tuple[str, str]:
+        s = self.load(system_id)
+        try:
+            if fmt == "csv":
+                header, values = art_mod.row(s, type_id)
+                return f"{s.artefacts[type_id].id}.csv", art_mod.to_csv(header, [values])
+            return f"{s.artefacts[type_id].id}.md" if type_id in s.artefacts else "", art_mod.render(s, type_id)
+        except KeyError as exc:
+            raise ApiError(404, str(exc).strip("'\""))
+
+    def export_register(self, type_id: str) -> tuple[str, str]:
+        try:
+            t = art_mod.get_type(type_id)
+        except KeyError as exc:
+            raise ApiError(404, str(exc).strip("'\""))
+        return f"{t['id_prefix'].lower()}-alle.csv", art_mod.export_all(self.store.list(), type_id)
+
     # ------------------------------------------------------------------ dossier & revisionsspor
     def audit(self, system_id: str) -> dict[str, Any]:
         self.load(system_id)
@@ -282,6 +352,19 @@ _route("POST", "/api/systems/{system_id}/dpia")(lambda api, system_id, actor, **
 _route("PATCH", "/api/systems/{system_id}/dpia")(lambda api, system_id, body, actor, **_: api.update_dpia(system_id, body, actor))
 _route("POST", "/api/systems/{system_id}/dpia/status")(lambda api, system_id, body, actor, **_: api.dpia_status(system_id, body, actor))
 _route("GET", "/api/systems/{system_id}/dpia.md")(lambda api, system_id, **_: api.dpia_markdown(system_id)[1])
+_route("GET", "/api/systems/{system_id}/documents")(lambda api, system_id, **_: api.documents(system_id))
+_route("GET", "/api/systems/{system_id}/documents/{type_id}")(lambda api, system_id, type_id, **_: api.get_document(system_id, type_id))
+_route("POST", "/api/systems/{system_id}/documents/{type_id}")(
+    lambda api, system_id, type_id, actor, **_: api.create_document(system_id, type_id, actor))
+_route("PATCH", "/api/systems/{system_id}/documents/{type_id}")(
+    lambda api, system_id, type_id, body, actor, **_: api.update_document(system_id, type_id, body, actor))
+_route("POST", "/api/systems/{system_id}/documents/{type_id}/status")(
+    lambda api, system_id, type_id, body, actor, **_: api.document_status(system_id, type_id, body, actor))
+_route("GET", "/api/systems/{system_id}/documents/{type_id}/export.md")(
+    lambda api, system_id, type_id, **_: api.document_export(system_id, type_id, "md")[1])
+_route("GET", "/api/systems/{system_id}/documents/{type_id}/export.csv")(
+    lambda api, system_id, type_id, **_: api.document_export(system_id, type_id, "csv")[1])
+_route("GET", "/api/documents/{type_id}/export.csv")(lambda api, type_id, **_: api.export_register(type_id)[1])
 _route("GET", "/api/systems/{system_id}/audit")(lambda api, system_id, **_: api.audit(system_id))
 _route("GET", "/api/systems/{system_id}/report.md")(lambda api, system_id, **_: api.report(system_id)[1])
 _route("GET", "/api/audit/verify")(lambda api, **_: api.verify())

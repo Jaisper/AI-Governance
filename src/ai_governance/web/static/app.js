@@ -124,6 +124,7 @@ async function route() {
       if (tab === "integration") return await viewIntegration();
       if (tab === "dossier") return await viewDossier();
       if (tab === "dpia") return await viewDpia();
+      if (tab === "dok" && parts[3]) return await viewDoc(decodeURIComponent(parts[3]));
     }
     location.hash = "#/";
   } catch (e) {
@@ -218,7 +219,7 @@ function renderPortfolio() {
 // ------------------------------------------------------------------ systemramme
 function systemShell(active, body) {
   const page = active;
-  if (active === "dpia") active = "vurdering";
+  if (active === "dpia" || active === "dok") active = "vurdering";
   const st = S.state;
   const c = st.classification;
   const risk = assessedRisk(st);
@@ -254,7 +255,7 @@ function systemShell(active, body) {
         Systemet er skrivebeskyttet og indgår ikke i inventaret; dossier og revisionsspor er bevaret.</span>
       <button class="btn btn-sm" data-action="restore">Gendan</button></div>` : ""}
     ${risk === "prohibited" ? html`<div class="banner banner-bad" role="alert">⛔ Systemet indeholder forbudt AI-praksis (AI Act art. 5) og må ikke anvendes. Eskalér til AI-komitéen.</div>` : ""}
-    ${st.system.archived && !["dossier", "dpia"].includes(page) ? html`<div class="locked" inert>${body}</div>` : body}`;
+    ${st.system.archived && !["dossier", "dpia", "dok"].includes(page) ? html`<div class="locked" inert>${body}</div>` : body}`;
 }
 
 // ------------------------------------------------------------------ 2. registrering
@@ -559,6 +560,7 @@ function viewAssessment() {
       </dl>
     </div>
     ${f["gdpr.personal_data"] ? dpiaCard(st, f) : ""}
+    ${docsCard(st)}
 
     <div class="areas" role="tablist" aria-label="Regulatoriske områder">
       ${AREA_ORDER.map((a) => html`
@@ -854,6 +856,148 @@ async function dpiaStatus(target) {
   renderDpia();
 }
 
+// ------------------------------------------------------------------ dokumenter (specs/007-dokumenter)
+const DOC_STATUS = { draft: "Udkast", review: "Til gennemgang", approved: "Godkendt" };
+
+function docsCard(st) {
+  const docs = (st.documents || []).filter((d) => d.type !== "dpia");
+  if (!docs.length) return "";
+  const todo = docs.filter((d) => d.triggered && d.artefact?.status !== "approved").length;
+  return html`
+    <section class="card card-pad docs-card">
+      <div class="row"><h3>Dokumenter, der skal udarbejdes</h3><span class="spacer"></span>
+        <span class="small muted">${todo ? `${todo} af ${docs.length} mangler` : "Alle godkendt"}</span></div>
+      <p class="small muted" style="margin:4px 0 10px">Udløst af klassifikationen og forudfyldt fra registreringen${st.system.dpia ? " og DPIA'en" : ""}.</p>
+      <ul class="docs">${docs.map((d) => {
+        const a = d.artefact;
+        return html`<li class="${d.triggered ? "" : "stale"}">
+          <div class="dm"><div class="row"><b>${d.short}</b><span class="ref">${d.reference}</span>
+            ${d.format === "register" ? html`<span class="chip">Registerlinje</span>` : ""}</div>
+            <div class="tiny muted">${d.triggered ? d.trigger_text : "Udløses ikke længere af klassifikationen"}${a?.review_due ? ` · revurderes senest ${a.review_due}` : ""}</div></div>
+          ${a ? html`<span class="pill doc-${a.status}">${a.label}</span>` : html`<span class="pill pill-bad">Ikke oprettet</span>`}
+          <a class="btn btn-sm ${!a ? "btn-primary" : ""}" href="#/system/${st.system.id}/dok/${d.type}">${a ? "Åbn" : "Opret"}</a>
+        </li>`;
+      })}</ul>
+    </section>`;
+}
+
+async function viewDoc(type) {
+  S.docType = type;
+  S.doc = await api(`/api/systems/${S.sid}/documents/${type}`);
+  renderDoc();
+}
+
+function renderDoc() {
+  const st = S.state, D = S.doc, a = D.artefact, T = D.type;
+  const ro = !a || a.status === "approved" || D.archived;
+  const reg = T.format === "register";
+  const forward = a ? Object.keys(D.next).filter((t) => t !== "draft") : [];
+  const blockers = forward.flatMap((t) => D.next[t]);
+  const label = (t) => t === "review" ? `Send til gennemgang (${D.review_role})` : t === "approved" ? (reg ? `Markér: ${D.statuses.approved.toLowerCase()}` : `Godkend ${T.short}`)
+    : a.status === "approved" ? "Genåbn" : "Tilbage til udkast";
+  const reqMark = (s) => s.required === "approve" ? html`<span class="req" title="Påkrævet ved godkendelse"> * (ved godkendelse)</span>` : s.required ? html`<span class="req" title="Påkrævet"> *</span>` : "";
+  const field = (s) => {
+    const cur = a ? (a.sections[s.id] || "") : "";
+    const sug = s.suggestion || "";
+    const offer = a && !ro && sug && sug.trim() !== cur.trim();
+    const input = s.kind === "line"
+      ? html`<input class="text" value="${cur}" data-doc-section="${s.id}" ${ro ? raw("disabled") : ""} aria-label="${s.title}">`
+      : html`<textarea class="text" rows="${Math.min(14, Math.max(4, cur.split("\n").length + 1))}" data-doc-section="${s.id}" ${ro ? raw("disabled") : ""} aria-label="${s.title}">${cur}</textarea>`;
+    return html`
+      <div class="doc-field">
+        <div class="row"><b>${s.title}</b>${reqMark(s)}<span class="spacer"></span><span class="ref">${s.reference || ""}</span></div>
+        ${s.guidance ? html`<p class="tiny muted" style="margin:2px 0 6px">${s.guidance}</p>` : ""}
+        ${input}
+        ${offer ? html`<details class="sug"><summary>Forslag fra registreringen${st.system.dpia ? "/DPIA" : ""} afviger – vis</summary>
+          <pre>${sug}</pre><button class="btn btn-sm" data-action="doc-use" data-s="${s.id}">Brug forslag</button></details>` : ""}
+      </div>`;
+  };
+
+  main().innerHTML = systemShell("dok", html`
+    <div class="row" style="margin-bottom:12px"><a class="linkbtn small" href="#/system/${st.system.id}/vurdering">← Tilbage til vurdering</a></div>
+    <div class="card card-pad dpia-head">
+      <div class="row">
+        <div><h2>${T.title}</h2><div class="tiny muted">${T.reference} ${a ? html`· <span class="mono">${a.id}</span>` : ""}</div></div>
+        <span class="spacer"></span>
+        ${a && reg ? html`<button class="btn" data-action="doc-copy" title="Tabulatorsepareret – indsæt direkte i Excel">⧉ Kopiér linje</button>
+          <button class="btn" data-action="doc-copy" data-h="1">⧉ Kopiér med overskrifter</button>
+          <button class="btn" data-action="doc-csv">⬇ CSV</button>` : ""}
+        ${a ? html`<button class="btn" data-action="doc-md">⬇ Markdown</button>` : ""}
+        ${a && !D.archived ? Object.keys(D.next).map((t) => html`<button class="btn ${t === "draft" ? "" : "btn-primary"}" data-action="doc-status" data-v="${t}" ${D.next[t].length ? raw("disabled") : ""}>${label(t)}</button>`) : ""}
+      </div>
+      ${a ? html`<ol class="dpia-steps">${D.steps.map((s, i) => html`<li class="${s === a.status ? "cur" : D.steps.indexOf(a.status) > i ? "done" : ""}"><span>${i + 1}</span>${D.statuses[s]}</li>`)}</ol>` : ""}
+      ${a?.approved_at ? html`<p class="small">${D.statuses.approved} ${fmtTime(a.approved_at)} af <b>${a.approved_by}</b> · revurderes senest <b>${a.review_due}</b>${T.satisfies?.length ? ` · opfylder ${T.satisfies.join(", ")}` : ""}.</p>` : ""}
+      ${!D.triggered ? html`<div class="banner banner-warn" style="margin:12px 0 0">Dokumentet udløses ikke længere af systemets klassifikation. Det bevares som dokumentation.</div>` : ""}
+      ${blockers.length && !D.archived ? html`<div class="banner banner-warn" style="margin:12px 0 0;display:block"><b>Mangler før næste trin:</b>
+        <ul class="rules" style="margin-top:6px">${blockers.map((b) => html`<li>${b}</li>`)}</ul></div>` : ""}
+      <p class="small muted" style="margin-top:10px">${T.description}</p>
+      ${reg && a ? html`<p class="small" style="margin-top:6px">Hele inventaret: <button class="linkbtn" data-action="doc-csv-all">⬇ alle ${T.short}-linjer som CSV</button></p>` : ""}
+    </div>
+    ${!a ? (D.archived ? "" : html`
+      <div class="card card-pad dpia-cta">
+        <div><h3>Opret ${T.short}</h3>
+          <p class="small muted">${D.triggered ? `Udløses: ${T.trigger_text}.` : "Udløses ikke for dette system."} Udkastet forudfyldes fra registreringen${st.system.dpia ? " og DPIA'en" : ""} – ${D.sections.filter((s) => s.suggestion).length} af ${D.sections.length} felter.</p></div>
+        <button class="btn btn-primary" data-action="doc-create" ${D.triggered ? "" : raw("disabled")}>Opret ${T.short}</button>
+      </div>`) : html`
+      <section class="card card-pad dpia-sec ${reg ? "reg-grid" : ""}">${D.sections.map(field)}</section>
+      ${D.review_role ? html`<section class="card card-pad dpia-sec">
+        <div class="row"><h3>Gennemgang</h3><span class="spacer"></span><span class="ref">${D.review_role}</span></div>
+        <input class="text" placeholder="Gennemgået af (navn)" value="${a.reviewer}" data-doc-field="reviewer" ${ro ? raw("disabled") : ""} aria-label="Gennemgået af">
+        <textarea class="text" rows="3" style="margin-top:8px" placeholder="Bemærkninger og konklusion" data-doc-field="review_note" ${ro ? raw("disabled") : ""} aria-label="Bemærkninger">${a.review_note}</textarea>
+      </section>` : ""}`}
+  `).s;
+}
+
+let docQueue = Promise.resolve();
+function patchDoc(body) {
+  docQueue = docQueue.then(async () => {
+    const el = document.activeElement;
+    const sel = el?.dataset?.docSection ? `[data-doc-section="${el.dataset.docSection}"]` : el?.dataset?.docField ? `[data-doc-field="${el.dataset.docField}"]` : null;
+    try { S.doc = await api(`/api/systems/${S.sid}/documents/${S.docType}`, { method: "PATCH", body }); }
+    catch (e) { toast(e.message, true); }
+    renderDoc();
+    if (sel) $(sel)?.focus();
+  });
+  return docQueue;
+}
+
+async function docStatus(target) {
+  const D = S.doc, a = D.artefact, T = D.type;
+  let note = "";
+  if (target === "approved") {
+    const ok = await confirmModal({ title: `${D.statuses.approved}?`, ok: "Bekræft",
+      body: html`<p>${T.short} låses, og der fastsættes en revurderingsdato.${T.satisfies?.length ? ` ${T.satisfies.join(", ")} sættes til implementeret, når alle dokumenter for kravet er godkendt.` : ""}</p>` });
+    if (!ok) return;
+  } else if (target === "draft" && a.status === "approved") {
+    note = await confirmModal({ title: `Genåbn ${T.short}?`, ok: "Genåbn", body: html`<p>Godkendelsen bortfalder, og dokumentet skal godkendes igen.</p>`,
+      input: { label: "Hvorfor genåbnes dokumentet?", placeholder: "Fx ændret leverandør eller anvendelse", required: "Angiv en begrundelse" } });
+    if (!note) return;
+  }
+  try {
+    S.doc = await api(`/api/systems/${S.sid}/documents/${S.docType}/status`, { method: "POST", body: { status: target, note } });
+    S.state = await api(`/api/systems/${S.sid}`);
+    toast(`${T.short}: ${D.statuses[target]}`);
+  } catch (e) { toast(e.message, true); }
+  renderDoc();
+}
+
+function saveFile(content, name, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove();
+    return ok;
+  }
+}
+
 async function archiveSystem() {
   const st = S.state;
   const refs = Object.entries(st.system.external_refs || {});
@@ -904,6 +1048,7 @@ const ACTION = {
   "classification.recomputed": "Genklassificeret", "obligation.status": "Kravstatus ændret", "agent.session.ended": "Assistent-session afsluttet",
   "system.archived": "Arkiveret", "system.restored": "Gendannet",
   "dpia.created": "DPIA oprettet", "dpia.updated": "DPIA opdateret", "dpia.status": "DPIA-status ændret",
+  "artefact.created": "Dokument oprettet", "artefact.updated": "Dokument opdateret", "artefact.status": "Dokumentstatus ændret",
 };
 function actionLabel(a) {
   if (ACTION[a]) return ACTION[a];
@@ -914,6 +1059,8 @@ function actionLabel(a) {
 }
 function eventDetail(e) {
   const p = e.payload;
+  if (p.artefact_id) return p.new ? `${p.artefact_id}: ${DOC_STATUS[p.old] || p.old} → ${DOC_STATUS[p.new] || p.new}${p.note ? ` · ${p.note}` : ""}${p.obligations ? ` · ${p.obligations.map((o) => o.requirement).join(", ")} implementeret` : ""}`
+    : p.fields ? `${p.artefact_id}: ${p.fields.length} felt(er) ændret` : `${p.artefact_id}${p.triggered_by?.length ? ` – udløst af ${p.triggered_by.join(", ")}` : ""}`;
   if (p.dpia_id) return p.new ? `${DPIA_STATUS[p.old]} → ${DPIA_STATUS[p.new]}${p.note ? ` · ${p.note}` : ""}`
     : p.fields ? `${p.dpia_id}: ${p.fields.map((x) => DPIA_FIELD[x] || x).join(", ")}` : `${p.dpia_id} – ${p.proposed_risks?.length || 0} risici foreslået`;
   if (p.changes) return Object.entries(p.changes).map(([k, ch]) => `${qById(k)?.text || k}: ${ch.cleared ? "ryddet" : Array.isArray(ch.new) ? ch.new.join(", ") : ch.new}`).join(" · ");
@@ -1033,6 +1180,23 @@ document.addEventListener("click", async (ev) => {
     return renderDpia();
   }
   if (a === "dpia-status") return dpiaStatus(el.dataset.v);
+  if (a === "doc-create") {
+    try { S.doc = await api(`/api/systems/${S.sid}/documents/${S.docType}`, { method: "POST" }); S.state = await api(`/api/systems/${S.sid}`); toast(`${S.doc.type.short}: udkast oprettet`); }
+    catch (e) { toast(e.message, true); }
+    return renderDoc();
+  }
+  if (a === "doc-status") return docStatus(el.dataset.v);
+  if (a === "doc-use") {
+    const s = S.doc.sections.find((x) => x.id === el.dataset.s);
+    return patchDoc({ sections: { [s.id]: s.suggestion } });
+  }
+  if (a === "doc-copy") {
+    const ok = await copyText(el.dataset.h ? S.doc.row.tsv_with_header : S.doc.row.tsv);
+    return toast(ok ? "Kopieret – indsæt i regnearket" : "Kunne ikke kopiere", !ok);
+  }
+  if (a === "doc-md") return saveFile(await api(`/api/systems/${S.sid}/documents/${S.docType}/export.md`), `${S.doc.artefact.id}.md`, "text/markdown;charset=utf-8");
+  if (a === "doc-csv") return saveFile(await api(`/api/systems/${S.sid}/documents/${S.docType}/export.csv`), `${S.doc.artefact.id}.csv`, "text/csv;charset=utf-8");
+  if (a === "doc-csv-all") return saveFile(await api(`/api/documents/${S.docType}/export.csv`), `${S.docType}-alle.csv`, "text/csv;charset=utf-8");
   if (a === "dpia-risk-add" || a === "dpia-risk-del") {
     const risks = S.dpia.dpia.risks.map((r) => ({ ...r }));
     if (a === "dpia-risk-add") risks.push({ id: `custom-${Date.now().toString(36)}`, title: "Ny risiko", description: "", likelihood: 2, severity: 2, measures: "" });
@@ -1089,6 +1253,8 @@ document.addEventListener("change", async (ev) => {
     else if (el.checked) vals = vals.filter((v) => v !== "none");
     return saveAnswers({ [q.id]: vals.length ? vals : null });
   }
+  if (el.dataset.docSection) return patchDoc({ sections: { [el.dataset.docSection]: el.value } });
+  if (el.dataset.docField) return patchDoc({ [el.dataset.docField]: el.value });
   if (el.dataset.dpiaSection) return patchDpia({ sections: { [el.dataset.dpiaSection]: el.value } });
   if (el.dataset.dpiaField) return patchDpia({ [el.dataset.dpiaField]: el.value });
   if (el.dataset.dpiaRisk !== undefined) {

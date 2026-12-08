@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import config, knowledge
+from .artefacts import overview
 from .intake.engine import applicable_questions, missing_required
 from .mapping import TARGETS, build_payload, payload_hash
 from .models import AISystem
@@ -104,6 +105,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
             "archived": system.archived.model_dump() if system.archived else None,
             "dpia": {"id": system.dpia.id, "status": system.dpia.status, "review_due": system.dpia.review_due}
             if system.dpia else None,
+            "artefacts": {k: {"id": a.id, "status": a.status} for k, a in system.artefacts.items()},
         },
         "applicable": app_ids,
         "sections": sections,
@@ -112,6 +114,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
         "classification": c.model_dump() if c else None,
         "obligations": [{**o.model_dump(), "area": REGULATION_AREA.get(o.regulation, "sector")} for o in system.obligations],
         "sync": sync_status(store, system),
+        "documents": overview(system) if c else [],
         "next_step": "registrering" if missing or any(s["unconfirmed"] for s in sections) else "vurdering",
     }
 
