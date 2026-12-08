@@ -99,6 +99,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
             "id": system.id, "name": system.name, "version": system.version, "updated_at": system.updated_at,
             "answers": {k: a.model_dump() for k, a in system.answers.items()},
             "external_refs": system.external_refs,
+            "archived": system.archived.model_dump() if system.archived else None,
         },
         "applicable": app_ids,
         "sections": sections,
@@ -135,6 +136,7 @@ def summary(store: Store, system: AISystem) -> dict[str, Any]:
         "sync": st["sync"],
         "next_step": st["next_step"],
         "updated_at": system.updated_at,
+        "archived": system.archived.model_dump() if system.archived else None,
     }
 
 

@@ -63,13 +63,28 @@ def cmd_import(args) -> int:
 
 
 def cmd_list(args) -> int:
-    rows = _svc(args).store.list()
+    rows = [s for s in _svc(args).store.list() if bool(s.archived) == args.archived]
     print(f"{'ID':<14} {'Navn':<36} {'Risiko':<13} {'Niv.':<4} {'Åbne krav':>9}")
     for s in rows:
         c = s.classification
         open_n = sum(1 for o in s.obligations if o.status in ("open", "in_progress"))
         print(f"{s.id:<14} {s.name[:36]:<36} {(c.facts.get('ai_act.risk_class') if c else '-'):<13} "
               f"{(c.governance_tier if c else '-')!s:<4} {open_n:>9}")
+    return 0
+
+
+def cmd_archive(args) -> int:
+    s = _svc(args).archive(args.id, args.reason)
+    print(f"{s.id} arkiveret: {args.reason}")
+    if s.archived.external_refs:
+        print("Bemærk: posterne i målsystemerne lukkes ikke automatisk: " +
+              ", ".join(f"{k}={v}" for k, v in s.archived.external_refs.items()))
+    return 0
+
+
+def cmd_restore(args) -> int:
+    s = _svc(args).restore(args.id, args.note or "")
+    print(f"{s.id} gendannet")
     return 0
 
 
@@ -190,7 +205,17 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("file")
     x.add_argument("--id")
     x.set_defaults(fn=cmd_import)
-    sub.add_parser("list", help="Inventaroversigt").set_defaults(fn=cmd_list)
+    x = sub.add_parser("list", help="Inventaroversigt")
+    x.add_argument("--archived", action="store_true", help="Vis arkiverede systemer i stedet")
+    x.set_defaults(fn=cmd_list)
+    x = sub.add_parser("archive", help="Arkivér (slet) AI-system – historikken bevares")
+    x.add_argument("id")
+    x.add_argument("--reason", required=True)
+    x.set_defaults(fn=cmd_archive)
+    x = sub.add_parser("restore", help="Gendan arkiveret AI-system")
+    x.add_argument("id")
+    x.add_argument("--note")
+    x.set_defaults(fn=cmd_restore)
     for name, fn in (("show", cmd_show), ("classify", cmd_classify)):
         x = sub.add_parser(name)
         x.add_argument("id")
@@ -234,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return args.fn(args)
-    except KeyError as exc:
+    except (KeyError, ValueError) as exc:
         print(f"Fejl: {exc}", file=sys.stderr)
         return 1
 

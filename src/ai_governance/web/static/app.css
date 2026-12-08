@@ -369,3 +369,17 @@ select.status.s-not_applicable { color: var(--muted); }
 .demo-banner span { flex: 1; }
 @media (max-width: 700px) { .demo-banner { flex-wrap: wrap; padding: 8px 14px; } }
 @media print { .demo-banner { display: none; } }
+
+/* Arkivering (specs/005-arkivering) */
+.btn-danger { background: #b42318; border-color: #b42318; color: #fff; }
+.btn-danger:hover { background: #8f1c13; border-color: #8f1c13; }
+.btn-danger-ghost { color: #b42318; }
+.btn-danger-ghost:hover { background: #fdecea; color: #8f1c13; }
+.pill-archived { background: #eceef2; border-color: #cfd4dd; color: #475467; }
+.banner-archived { align-items: center; font-weight: 450; }
+.banner-archived span { flex: 1; }
+.locked { opacity: .55; filter: grayscale(.4); user-select: none; }
+.archived-row .sysname { color: var(--muted); }
+.m-label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 14px; }
+.modal textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); resize: vertical; }
+.m-err { color: #b42318; font-size: 13px; min-height: 18px; margin-top: 4px; }

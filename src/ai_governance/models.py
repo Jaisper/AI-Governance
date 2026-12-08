@@ -102,6 +102,14 @@ class Obligation(BaseModel):
     status: Literal["open", "in_progress", "implemented", "not_applicable"] = "open"
 
 
+class Archival(BaseModel):
+    """Arkivering i stedet for sletning – data og revisionsspor bevares (specs/005-arkivering)."""
+    reason: str
+    by: str
+    at: str = Field(default_factory=utcnow)
+    external_refs: dict[str, str] = Field(default_factory=dict)
+
+
 class AISystem(BaseModel):
     id: str
     version: int = 0
@@ -109,6 +117,7 @@ class AISystem(BaseModel):
     classification: Classification | None = None
     obligations: list[Obligation] = Field(default_factory=list)
     external_refs: dict[str, str] = Field(default_factory=dict)
+    archived: Archival | None = None
     created_at: str = Field(default_factory=utcnow)
     updated_at: str = Field(default_factory=utcnow)
 

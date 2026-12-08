@@ -177,6 +177,7 @@ function renderPortfolio() {
         ${Object.keys(RISK).map((r) => html`<button class="togglechip" aria-pressed="${f.risk === r}" data-action="pf-risk" data-v="${r}">${RISK[r].label}</button>`)}
         <span class="spacer"></span>
         <label class="small row"><input type="checkbox" data-input="pf-incomplete" ${f.incomplete ? raw("checked") : ""}> Kun ufuldstændige</label>
+        ${kpi.archived ? html`<label class="small row"><input type="checkbox" data-input="pf-archived" ${f.archived ? raw("checked") : ""}> Vis arkiverede (${kpi.archived})</label>` : ""}
       </div>
       <table class="grid">
         <thead><tr><th>System</th><th>Livscyklus</th><th>EU AI Act</th><th>DORA</th><th>DPIA</th><th>Niveau</th><th>Registrering</th><th>Krav</th><th title="ServiceNow · Decision Focus · ARIS">Integration</th></tr></thead>
@@ -196,7 +197,21 @@ function renderPortfolio() {
         ${shown.length === 0 ? html`<tr><td colspan="9" class="muted" style="text-align:center;padding:28px">Ingen systemer matcher filtrene.</td></tr>` : ""}
         </tbody>
       </table>
-    </div>`}`.s;
+    </div>`}
+    ${f.archived && S.portfolio.archived.length ? html`
+    <div class="card" style="margin-top:12px">
+      <div class="card-pad"><h3>Arkiverede systemer</h3><p class="small muted">Indgår ikke i nøgletal og krav. Data og revisionsspor er bevaret og kan gendannes.</p></div>
+      <table class="grid">
+        <thead><tr><th>System</th><th>Arkiveret</th><th>Begrundelse</th><th></th></tr></thead>
+        <tbody>${S.portfolio.archived.map((i) => html`
+          <tr class="click archived-row" data-action="open-system" data-id="${i.id}" tabindex="0">
+            <td><div class="sysname">${i.name}</div><div class="tiny muted">${i.id}</div></td>
+            <td class="small">${fmtTime(i.archived.at)}<div class="tiny muted">${i.archived.by}</div></td>
+            <td class="small">${i.archived.reason}</td>
+            <td><button class="btn btn-sm" data-action="restore" data-id="${i.id}">Gendan</button></td>
+          </tr>`)}</tbody>
+      </table>
+    </div>` : ""}`.s;
 }
 
 // ------------------------------------------------------------------ systemramme
@@ -219,8 +234,10 @@ function systemShell(active, body) {
       <h1>${st.system.name}</h1>
       ${riskBadge(risk)}
       ${c ? html`<span class="row small muted">Governance-niveau ${tierBadge(c.governance_tier)}</span>` : ""}
+      ${st.system.archived ? html`<span class="pill pill-archived">Arkiveret</span>` : ""}
       <span class="spacer"></span>
-      ${active === "registrering" ? html`<button class="btn" data-action="open-assistant">✦ Assistent</button>` : ""}
+      ${active === "registrering" && !st.system.archived ? html`<button class="btn" data-action="open-assistant">✦ Assistent</button>` : ""}
+      ${st.system.archived ? "" : html`<button class="btn btn-ghost btn-danger-ghost" data-action="archive" title="Fjern fra inventaret – historikken bevares">🗑 Slet/arkivér</button>`}
     </div>
     <nav class="flow" aria-label="Forløb">
       ${steps.map(([id, t, s, isDone], i) => html`
@@ -229,8 +246,12 @@ function systemShell(active, body) {
           <span><div class="t">${t}</div><div class="s">${s}</div></span>
         </a>`)}
     </nav>
+    ${st.system.archived ? html`<div class="banner banner-warn banner-archived" role="status">
+      <span>🗄 <b>Arkiveret</b> ${fmtTime(st.system.archived.at)} af ${st.system.archived.by}: „${st.system.archived.reason}“.
+        Systemet er skrivebeskyttet og indgår ikke i inventaret; dossier og revisionsspor er bevaret.</span>
+      <button class="btn btn-sm" data-action="restore">Gendan</button></div>` : ""}
     ${risk === "prohibited" ? html`<div class="banner banner-bad" role="alert">⛔ Systemet indeholder forbudt AI-praksis (AI Act art. 5) og må ikke anvendes. Eskalér til AI-komitéen.</div>` : ""}
-    ${body}`;
+    ${st.system.archived && active !== "dossier" ? html`<div class="locked" inert>${body}</div>` : body}`;
 }
 
 // ------------------------------------------------------------------ 2. registrering
@@ -648,20 +669,53 @@ function renderIntegration() {
     </div>`).s;
 }
 
-function confirmModal({ title, body, ok }) {
+function confirmModal({ title, body, ok, danger = false, input = null }) {
+  // input: { label, placeholder, required } – så resolves modalen med den indtastede tekst
   return new Promise((resolve) => {
     const root = $("#modal-root");
     root.innerHTML = html`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
-      <div class="mb"><h2 id="m-t">${title}</h2>${body}</div>
-      <div class="mf"><button class="btn" data-m="no">Annullér</button><button class="btn btn-primary" data-m="yes">${ok}</button></div></div></div>`.s;
+      <div class="mb"><h2 id="m-t">${title}</h2>${body}
+        ${input ? html`<label class="m-label" for="m-in">${input.label}</label>
+          <textarea id="m-in" rows="3" placeholder="${input.placeholder || ""}"></textarea><div class="m-err" role="alert"></div>` : ""}</div>
+      <div class="mf"><button class="btn" data-m="no">Annullér</button><button class="btn ${danger ? "btn-danger" : "btn-primary"}" data-m="yes">${ok}</button></div></div></div>`.s;
     const done = (v) => { root.innerHTML = ""; document.removeEventListener("keydown", onKey); resolve(v); };
     const onKey = (e) => { if (e.key === "Escape") done(false); };
     document.addEventListener("keydown", onKey);
-    root.querySelector('[data-m="yes"]').onclick = () => done(true);
+    root.querySelector('[data-m="yes"]').onclick = () => {
+      if (!input) return done(true);
+      const v = root.querySelector("#m-in").value.trim();
+      if (input.required && !v) { root.querySelector(".m-err").textContent = input.required; root.querySelector("#m-in").focus(); return; }
+      done(v);
+    };
     root.querySelector('[data-m="no"]').onclick = () => done(false);
     root.querySelector(".modal-bg").onclick = (e) => { if (e.target.classList.contains("modal-bg")) done(false); };
-    root.querySelector('[data-m="yes"]').focus();
+    const inp = root.querySelector("#m-in");
+    if (inp) inp.oninput = () => { root.querySelector(".m-err").textContent = ""; };
+    (inp || root.querySelector('[data-m="yes"]')).focus();
   });
+}
+
+async function archiveSystem() {
+  const st = S.state;
+  const refs = Object.entries(st.system.external_refs || {});
+  const reason = await confirmModal({
+    title: `Slet/arkivér „${st.system.name}“?`,
+    danger: true,
+    ok: "Arkivér",
+    body: html`<p>Systemet fjernes fra inventaret, nøgletal og krav og bliver skrivebeskyttet.
+        Svar, klassifikation og revisionsspor <b>bevares</b> (revisionssporet må aldrig slettes), og systemet kan gendannes.</p>
+      ${refs.length ? html`<div class="banner banner-warn" style="margin:12px 0 0">
+        <span>Systemet er synkroniseret til ${refs.map(([t]) => S.meta.targets[t]?.label || t).join(", ")}.
+          Posterne dér lukkes ikke automatisk – luk eller markér dem som udfaset i hvert system.</span></div>` : ""}`,
+    input: { label: "Begrundelse (registreres i revisionssporet)", placeholder: "Fx oprettet ved en fejl, dublet, projekt stoppet…", required: "Angiv en begrundelse" },
+  });
+  if (!reason) return;
+  try {
+    await api(`/api/systems/${S.sid}/archive`, { method: "POST", body: { confirm: true, reason } });
+    toast(`${st.system.name} er arkiveret`);
+    S.state = null;
+    location.hash = "#/";
+  } catch (e) { toast(e.message, true); }
 }
 
 async function doSync(target) {
@@ -689,6 +743,7 @@ async function doSync(target) {
 const ACTION = {
   "system.created": "Oprettet", "answers.recorded": "Svar registreret", "answers.confirmed": "Svar bekræftet",
   "classification.recomputed": "Genklassificeret", "obligation.status": "Kravstatus ændret", "agent.session.ended": "Assistent-session afsluttet",
+  "system.archived": "Arkiveret", "system.restored": "Gendannet",
 };
 function actionLabel(a) {
   if (ACTION[a]) return ACTION[a];
@@ -702,6 +757,8 @@ function eventDetail(e) {
   if (p.changes) return Object.entries(p.changes).map(([k, ch]) => `${qById(k)?.text || k}: ${ch.cleared ? "ryddet" : Array.isArray(ch.new) ? ch.new.join(", ") : ch.new}`).join(" · ");
   if (p.questions) return p.questions.map((q) => qById(q)?.text || q).join(", ");
   if (p.requirement) return `${p.requirement}: ${STATUS[p.old] || p.old} → ${STATUS[p.new] || p.new}`;
+  if (p.reason) return p.reason;
+  if (p.archived_reason !== undefined) return `Tidligere begrundelse: ${p.archived_reason}${p.note ? ` · ${p.note}` : ""}`;
   if (p.external_id) return `Ekstern id ${p.external_id}`;
   if (p.error) return p.error;
   return "";
@@ -807,6 +864,17 @@ document.addEventListener("click", async (ev) => {
   if (a === "owner") { S.ownerFilter = el.dataset.v || null; return viewAssessment(); }
   if (a === "sync") return doSync(el.dataset.target);
   if (a === "print") return window.print();
+  if (a === "archive") return archiveSystem();
+  if (a === "restore") {
+    ev.stopPropagation();
+    const id = el.dataset.id || S.sid;
+    try {
+      const st = await api(`/api/systems/${id}/restore`, { method: "POST", body: {} });
+      toast(`${st.system.name} er gendannet`);
+      if (S.sid === id) { S.state = st; route(); } else viewPortfolio();
+    } catch (e) { toast(e.message, true); }
+    return;
+  }
   if (a === "download-report") {
     const md = await api(`/api/systems/${S.sid}/report.md`);
     const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
@@ -847,6 +915,7 @@ document.addEventListener("change", async (ev) => {
     return viewAssessment();
   }
   if (el.dataset.input === "pf-incomplete") { S.pf.incomplete = el.checked; renderPortfolio(); }
+  if (el.dataset.input === "pf-archived") { S.pf.archived = el.checked; renderPortfolio(); }
 });
 
 document.addEventListener("input", (ev) => {

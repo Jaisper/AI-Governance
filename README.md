@@ -22,6 +22,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/002-web-ux/`](specs/002-web-ux/) – webbrugerflade og API
 - [`specs/003-pensionsselskab/`](specs/003-pensionsselskab/) – tilpasning til pensionsselskab
 - [`specs/004-pages-demo/`](specs/004-pages-demo/) – browser-demo på GitHub Pages
+- [`specs/005-arkivering/`](specs/005-arkivering/) – slet/arkivér med bevaret revisionsspor
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 
@@ -37,6 +38,7 @@ aigov report <ID> --out dossierer/<ID>.md      # samlet dossier
 aigov plan <ID>                                # hvad sendes til hvert målsystem
 aigov sync <ID> --target decision_focus --apply
 aigov audit --verify                           # verificér revisionssporet
+aigov archive <ID> --reason "Dublet"           # slet = arkivér (historikken bevares); aigov restore <ID>
 ```
 
 ### Webbrugerflade

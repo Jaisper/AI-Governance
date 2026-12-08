@@ -19,6 +19,12 @@ def render(system: AISystem) -> str:
         out += [f"- **AI Act-risikoklasse:** {c.facts.get('ai_act.risk_class')}",
                 f"- **Rolle:** {c.facts.get('ai_act.role')}",
                 f"- **Governance-niveau:** {c.governance_tier} (revurdering hver {c.review_interval_months}. måned)"]
+    if system.archived:
+        a = system.archived
+        out += ["", f"> **Arkiveret** {a.at} af {a.by}: {a.reason}"]
+        if a.external_refs:
+            out.append("> Poster i målsystemer på arkiveringstidspunktet: " + ", ".join(f"{SYSTEM_LABEL.get(k, k)} `{v}`" for k, v in a.external_refs.items()))
+        out.append("")
     if system.external_refs:
         out.append("- **Målsystemer:** " + ", ".join(f"{SYSTEM_LABEL.get(k, k)}: `{v}`" for k, v in system.external_refs.items()))
 

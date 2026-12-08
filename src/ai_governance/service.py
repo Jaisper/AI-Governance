@@ -7,9 +7,19 @@ from typing import Any
 from . import knowledge
 from .classification import classify
 from .intake.engine import normalise, stale_answers
-from .models import AISystem, Answer, AnswerSource
+from .models import AISystem, Answer, AnswerSource, Archival
 from .obligations import derive
 from .store import Store
+
+
+class ArchivedError(ValueError):
+    """Ændring forsøgt på et arkiveret system."""
+
+
+def _writable(system: AISystem) -> AISystem:
+    if system.archived:
+        raise ArchivedError(f"{system.id} er arkiveret – gendan systemet for at ændre det")
+    return system
 
 
 class GovernanceService:
@@ -29,7 +39,7 @@ class GovernanceService:
         notes: dict[str, str] | None = None,
     ) -> tuple[AISystem, list[str]]:
         """Registrér svar. Returnerer (system, fejl). Svar fra eksterne systemer er ubekræftede, indtil brugeren bekræfter."""
-        system = self.store.get(system_id)
+        system = _writable(self.store.get(system_id))
         qmap = knowledge.questionnaire().by_id()
         errors: list[str] = []
         changed: dict[str, Any] = {}
@@ -59,7 +69,7 @@ class GovernanceService:
         return system, errors
 
     def _confirm(self, system_id: str, question_ids: list[str]) -> AISystem:
-        system = self.store.get(system_id)
+        system = _writable(self.store.get(system_id))
         done = []
         for qid in question_ids:
             if qid in system.answers and not system.answers[qid].confirmed:
@@ -70,18 +80,43 @@ class GovernanceService:
         return system
 
     def _reclassify(self, system_id: str) -> AISystem:
-        system = self.store.get(system_id)
+        system = _writable(self.store.get(system_id))
         removed = self._recompute(system)
         return self.store.save(system, self.actor, "classification.recomputed", {"excluded_not_applicable": removed})
 
     def _set_obligation_status(self, system_id: str, requirement_id: str, status: str, note: str = "") -> AISystem:
-        system = self.store.get(system_id)
+        system = _writable(self.store.get(system_id))
         for ob in system.obligations:
             if ob.requirement_id == requirement_id:
                 old = ob.status
                 ob.status = status  # type: ignore[assignment]
                 return self.store.save(system, self.actor, "obligation.status", {"requirement": requirement_id, "old": old, "new": status, "note": note})
         raise KeyError(f"Kravet {requirement_id} gælder ikke for {system_id}")
+
+    def _archive(self, system_id: str, reason: str) -> AISystem:
+        reason = (reason or "").strip()
+        if not reason:
+            raise ValueError("Angiv en begrundelse for arkiveringen")
+        system = _writable(self.store.get(system_id))
+        system.archived = Archival(reason=reason, by=self.actor, external_refs=dict(system.external_refs))
+        return self.store.save(system, self.actor, "system.archived",
+                               {"reason": reason, "external_refs": system.archived.external_refs})
+
+    def _restore(self, system_id: str, note: str = "") -> AISystem:
+        system = self.store.get(system_id)
+        if not system.archived:
+            raise ValueError(f"{system_id} er ikke arkiveret")
+        previous = system.archived.reason
+        system.archived = None
+        return self.store.save(system, self.actor, "system.restored", {"note": note, "archived_reason": previous})
+
+    def archive(self, *a, **kw):
+        with self.store.lock:
+            return self._archive(*a, **kw)
+
+    def restore(self, *a, **kw):
+        with self.store.lock:
+            return self._restore(*a, **kw)
 
     def record_answers(self, *a, **kw):
         with self.store.lock:

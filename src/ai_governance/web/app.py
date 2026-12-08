@@ -90,6 +90,15 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
     def do_sync(system_id: str, target: str, request: Request, body: dict[str, Any] = Body(default={})) -> dict[str, Any]:
         return call(api.do_sync, system_id, target, body, actor(request))
 
+    # ------------------------------------------------------------------ arkivering
+    @app.post("/api/systems/{system_id}/archive")
+    def archive(system_id: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.archive, system_id, body, actor(request))
+
+    @app.post("/api/systems/{system_id}/restore")
+    def restore(system_id: str, request: Request, body: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+        return call(api.restore, system_id, body, actor(request))
+
     # ------------------------------------------------------------------ dossier & revisionsspor
     @app.get("/api/systems/{system_id}/audit")
     def audit(system_id: str) -> dict[str, Any]:

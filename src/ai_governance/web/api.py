@@ -53,12 +53,20 @@ class GovernanceApi:
         except KeyError:
             raise ApiError(404, f"AI-system {system_id} findes ikke")
 
+    def writable(self, system_id: str):
+        s = self.load(system_id)
+        if s.archived:
+            raise ApiError(409, "Systemet er arkiveret – gendan det for at foretage ændringer")
+        return s
+
     # ------------------------------------------------------------------ meta & portefølje
     def meta(self) -> dict[str, Any]:
         return views.meta()
 
     def list_systems(self) -> dict[str, Any]:
-        items = [views.summary(self.store, s) for s in self.store.list()]
+        all_items = [views.summary(self.store, s) for s in self.store.list()]
+        items = [i for i in all_items if not i["archived"]]
+        archived = [i for i in all_items if i["archived"]]
         kpi = {
             "total": len(items),
             "high_or_prohibited": sum(1 for i in items if i["risk_class"] in ("high", "prohibited")),
@@ -67,8 +75,9 @@ class GovernanceApi:
             "open_obligations": sum(i["obligations_total"] - i["obligations_done"] for i in items),
             "incomplete": sum(1 for i in items if i["next_step"] == "registrering"),
             "out_of_sync": sum(1 for i in items if any(v != "current" for v in i["sync"].values())),
+            "archived": len(archived),
         }
-        return {"kpi": kpi, "items": items}
+        return {"kpi": kpi, "items": items, "archived": archived}
 
     def create(self, actor: str) -> dict[str, Any]:
         return views.state(self.store, self.svc(actor).create())
@@ -78,12 +87,12 @@ class GovernanceApi:
 
     # ------------------------------------------------------------------ registrering
     def answers(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
-        self.load(system_id)
+        self.writable(system_id)
         system, errors = self.svc(actor).record_answers(system_id, body.get("answers") or {}, source="user")
         return {**views.state(self.store, system), "errors": errors}
 
     def confirm(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
-        self.load(system_id)
+        self.writable(system_id)
         return views.state(self.store, self.svc(actor).confirm(system_id, list(body.get("question_ids") or [])))
 
     def lookup(self, system: str, q: str) -> dict[str, Any]:
@@ -95,7 +104,7 @@ class GovernanceApi:
             raise ApiError(503, str(exc))
 
     def prefill(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
-        self.load(system_id)
+        self.writable(system_id)
         source = body.get("system")
         if source not in LOOKUP_SYSTEMS:
             raise ApiError(400, "Ukendt system")
@@ -108,7 +117,7 @@ class GovernanceApi:
 
     def chat(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
         from ..intake.agent import AgentUnavailable
-        self.load(system_id)
+        self.writable(system_id)
         try:
             session = self.sessions.get(system_id)
             if session is None:
@@ -123,7 +132,7 @@ class GovernanceApi:
 
     # ------------------------------------------------------------------ vurdering
     def obligation(self, system_id: str, requirement_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
-        self.load(system_id)
+        self.writable(system_id)
         status = body.get("status")
         if status not in STATUSES:
             raise ApiError(400, f"Ugyldig status. Gyldige: {sorted(STATUSES)}")
@@ -134,7 +143,7 @@ class GovernanceApi:
         return views.state(self.store, s)
 
     def requirements(self) -> dict[str, Any]:
-        systems = self.store.list()
+        systems = [s for s in self.store.list() if not s.archived]
         counts: dict[str, int] = {}
         for s in systems:
             for o in s.obligations:
@@ -149,7 +158,7 @@ class GovernanceApi:
         return views.integration(self.store, self.load(system_id))
 
     def do_sync(self, system_id: str, target: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
-        self.load(system_id)
+        self.writable(system_id)
         if target not in TARGETS:
             raise ApiError(400, "Ukendt målsystem")
         if not body.get("confirm"):
@@ -158,6 +167,25 @@ class GovernanceApi:
                  connector=None if self.connector_factory is get_connector else self.connector_factory(target))
         return {"action": r.action, "external_id": r.external_id, "message": r.message,
                 "integration": views.integration(self.store, self.store.get(system_id))}
+
+    # ------------------------------------------------------------------ arkivering (specs/005-arkivering)
+    def archive(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.writable(system_id)
+        if not body.get("confirm"):
+            raise ApiError(400, "Arkivering kræver bekræftelse")
+        try:
+            s = self.svc(actor).archive(system_id, str(body.get("reason") or ""))
+        except ValueError as exc:
+            raise ApiError(400, str(exc))
+        return views.state(self.store, s)
+
+    def restore(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.load(system_id)
+        try:
+            s = self.svc(actor).restore(system_id, str(body.get("note") or ""))
+        except ValueError as exc:
+            raise ApiError(409, str(exc))
+        return views.state(self.store, s)
 
     # ------------------------------------------------------------------ dossier & revisionsspor
     def audit(self, system_id: str) -> dict[str, Any]:
@@ -202,6 +230,8 @@ _route("GET", "/api/requirements")(lambda api, **_: api.requirements())
 _route("GET", "/api/systems/{system_id}/integration")(lambda api, system_id, **_: api.integration(system_id))
 _route("POST", "/api/systems/{system_id}/sync/{target}")(
     lambda api, system_id, target, body, actor, **_: api.do_sync(system_id, target, body, actor))
+_route("POST", "/api/systems/{system_id}/archive")(lambda api, system_id, body, actor, **_: api.archive(system_id, body, actor))
+_route("POST", "/api/systems/{system_id}/restore")(lambda api, system_id, body, actor, **_: api.restore(system_id, body, actor))
 _route("GET", "/api/systems/{system_id}/audit")(lambda api, system_id, **_: api.audit(system_id))
 _route("GET", "/api/systems/{system_id}/report.md")(lambda api, system_id, **_: api.report(system_id)[1])
 _route("GET", "/api/audit/verify")(lambda api, **_: api.verify())

@@ -27,6 +27,9 @@ def sync(store: Store, system_id: str, target: str, apply: bool = False, actor: 
     state = store.get_sync(system_id, target)
     ext = state["external_id"] if state else None
 
+    if system.archived:
+        return SyncResult(target, "failed", ext, payload, "Systemet er arkiveret – gendan det før synkronisering")
+
     if not apply:
         return SyncResult(target, "dry_run", ext, payload, "Ingen ændringer skrevet (brug --apply)")
     if state and state["payload_hash"] == digest:
