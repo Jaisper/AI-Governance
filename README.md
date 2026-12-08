@@ -1,4 +1,4 @@
-# AI Governance
+# AI Governance Control Tower
 
 AI-governance til et **dansk pensionsselskab**: ét samlet AI-inventar, der klassificerer hvert
 AI-system efter **EU AI Act, DORA, GDPR** og pensions-/forsikringsregulering (Solvens II, EIOPA's
