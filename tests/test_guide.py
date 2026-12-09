@@ -133,3 +133,45 @@ def test_pages_zip_contains_guide(tmp_path):
     mod.build_app_zip(dest)
     names = zipfile.ZipFile(dest).namelist()
     assert "docs/guide/01-kom-i-gang.md" in names
+
+
+def _anchors():
+    """Alle (afsnit, underafsnit) i vejledningen."""
+    out = set()
+    for s in guide.sections():
+        out.add(s["id"])
+        out |= {f'{s["id"]}/{x["id"]}' for x in s["subsections"]}
+    return out
+
+
+def test_card_and_field_links_point_to_existing_subsections():
+    """'?'-links i webfladen (gq, DOC_GUIDE) må ikke pege på afsnit, der ikke findes."""
+    from pathlib import Path
+    from ai_governance.web import api as api_mod
+    js = (Path(api_mod.__file__).parent / "static" / "app.js").read_text(encoding="utf-8")
+    sections = "|".join(s["id"] for s in guide.sections())
+    targets = set(re.findall(rf'"((?:{sections})/[a-z0-9-]+)"', js))
+    assert len(targets) >= 10
+    missing = targets - _anchors()
+    assert not missing, missing
+
+
+def test_question_guide_links_exist():
+    from ai_governance import knowledge
+    linked = [q for q in knowledge.questionnaire().questions if q.guide]
+    assert len(linked) >= 10
+    anchors = _anchors()
+    for q in linked:
+        assert q.guide in anchors, (q.id, q.guide)
+
+
+def test_index_assets_are_versioned():
+    from ai_governance.web.assets import asset_version, versioned
+    html = '<link rel="stylesheet" href="static/app.css"><script type="module" src="static/app.js"></script><script src="pyodide/pyodide.js"></script>'
+    out = versioned(html, "abc123")
+    assert 'href="static/app.css?v=abc123"' in out and 'src="static/app.js?v=abc123"' in out
+    assert 'src="pyodide/pyodide.js"' in out
+    from ai_governance.web import api as api_mod
+    from pathlib import Path
+    v = asset_version(Path(api_mod.__file__).parent / "static")
+    assert len(v) == 10

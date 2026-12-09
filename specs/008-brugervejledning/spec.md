@@ -28,6 +28,16 @@ dokumenterne. Ønsket: "Lav en samlet user guide. Nem at navigere i … AI-under
 - FR-5 Webfladen har siden `#/guide[/<afsnit>]` med indholdsfortegnelse, søgefelt, "Spørg vejledningen" og
   links fra skærmene ("?" Vejledning) til det relevante afsnit.
 - FR-6 Demoen (GitHub Pages) indeholder vejledningen.
+- FR-7 Kort og felter, hvor brugeren typisk spørger "hvad betyder det?", har et lille "?"-link direkte til
+  underafsnittet (`#/guide/<afsnit>/<underafsnit>`): risikoklasse, governance-niveau, krav, åbne punkter,
+  DPIA-screening og -status, udløste dokumenter, dokumentarbejdsgang, registerlinjer, FRIA-underretning,
+  ServiceNow-opslag og synkronisering. Ikke på hvert felt – feltniveau dækkes af hjælpetekst og "Hvorfor spørger vi?".
+- FR-8 Spørgsmål i `questionnaire.yaml` kan have `guide: <afsnit>/<underafsnit>`; så viser "Hvorfor spørger vi?"
+  "Læs mere i vejledningen →". Bruges kun, hvor vejledningen uddyber.
+- FR-9 Alle link-mål testes mod vejledningens overskrifter.
+- FR-10 `index.html` henter `app.js`/`app.css`/`demo.js` med `?v=<indholdshash>`, så en ny version ikke
+  kombineres med gamle filer fra browserens cache (fejl set på GitHub Pages: "der sker ikke noget ved tryk på
+  Brugervejledning", fordi en cachet app.js ikke kendte ruten).
 
 ## Ikke-funktionelle krav / constitution
 - Princip I: Svar fra vejledningen er forklaringer – de ændrer aldrig klassifikation eller data, og svaret

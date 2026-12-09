@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import shutil
@@ -20,6 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src" / "ai_governance" / "web" / "static"
+_spec = importlib.util.spec_from_file_location("aigov_assets", STATIC.parent / "assets.py")
+_assets = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_assets)
 PYODIDE_VERSION = "0.27.7"
 DEFAULT_PYODIDE = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSION}/full/"
 CORE = ["pyodide.js", "pyodide.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
@@ -80,6 +84,7 @@ def main() -> None:
     assert module in index, "index.html har ændret struktur"
     index = index.replace(module, '<script src="pyodide/pyodide.js"></script>\n  <script src="static/demo.js"></script>\n  ' + module)
     index = index.replace("<head>", '<head>\n  <meta name="robots" content="noindex">', 1)
+    index = _assets.versioned(index, _assets.asset_version(STATIC))  # ny app.js/app.css hentes altid efter deploy
     (out / "index.html").write_text(index, encoding="utf-8")
     (out / ".nojekyll").write_text("")
 

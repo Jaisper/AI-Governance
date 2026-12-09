@@ -11,12 +11,13 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..connectors.registry import get_connector
 from ..store import Store
 from .api import ApiError, GovernanceApi
+from .assets import asset_version, versioned
 
 STATIC = Path(__file__).parent / "static"
 
@@ -190,8 +191,10 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
     # ------------------------------------------------------------------ frontend
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
+    index_html = versioned((STATIC / "index.html").read_text(encoding="utf-8"), asset_version(STATIC))
+
     @app.get("/")
-    def index() -> FileResponse:
-        return FileResponse(STATIC / "index.html")
+    def index() -> HTMLResponse:
+        return HTMLResponse(index_html, headers={"Cache-Control": "no-cache"})
 
     return app

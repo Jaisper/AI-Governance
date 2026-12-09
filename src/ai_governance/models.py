@@ -30,6 +30,7 @@ class Question(BaseModel):
     help: str | None = None            # hvordan man svarer (eksempler)
     why: str | None = None             # hvorfor vi spørger – konsekvens for vurderingen
     reference: str | None = None       # hjemmel
+    guide: str | None = None           # "afsnit/underafsnit" i brugervejledningen (docs/guide)
     options: dict[str, str] | None = None
     option_help: dict[str, str] | None = None
     when: dict[str, Any] | None = None

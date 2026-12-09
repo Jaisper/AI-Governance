@@ -30,7 +30,9 @@ samtale og udfylder formularen for dig (kun i serverinstallationen).
 ## Hjælp, mens du arbejder
 - **Hjælpetekst** under hvert felt forklarer, hvad der menes.
 - **Hvorfor spørger vi?** viser formålet, lovhenvisningen og hvilke systemer svaret sendes til.
-- **? Vejledning** på hver skærm åbner det relevante afsnit af denne vejledning.
+- **? Vejledning** på hver skærm åbner det relevante afsnit af denne vejledning, og de små **?** ved fx
+  risikoklasse, governance-niveau, DPIA og dokumenter springer direkte til forklaringen.
+- **Læs mere i vejledningen →** står under "Hvorfor spørger vi?" ved de spørgsmål, hvor vejledningen uddyber.
 - **Spørg vejledningen** (i Brugervejledning) – skriv et spørgsmål med egne ord. Du får de relevante afsnit og,
   i serverinstallationen, et kort AI-svar med kildehenvisninger.
 

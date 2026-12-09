@@ -301,7 +301,7 @@ function renderRegistration() {
 
   const lookup = sec.id === "basis" ? html`
     <div class="lookup">
-      <div class="row"><span class="chip t-servicenow">ServiceNow</span><b class="small">Findes systemet allerede i CMDB? Hent oplysningerne i stedet for at taste dem.</b></div>
+      <div class="row"><span class="chip t-servicenow">ServiceNow</span><b class="small">Findes systemet allerede i CMDB? Hent oplysningerne i stedet for at taste dem.</b>${gq("registrering/hent-data-fra-servicenow", "Hentede svar skal bekræftes")}</div>
       <form class="row" style="margin-top:10px" data-form="lookup">
         <input name="q" placeholder="Søg på navn eller sys_id" aria-label="Søg i ServiceNow" value="${S.lookupQ || ""}">
         <button class="btn btn-sm" type="submit">Søg</button>
@@ -385,6 +385,7 @@ function renderQuestion(q) {
       ${open ? html`<div class="q-help" id="${name}-why">
         ${q.why ? html`<p>${q.why}</p>` : ""}
         <p class="tiny">${q.reference ? html`<span class="ref">${q.reference}</span> ` : ""}Indgår i ${q.informs.map((x) => S.meta.areas[x].label).join(", ")}${dests.length ? ` · sendes til ${dests.join(", ")}` : " · opbevares kun i governance-store"}.</p>
+        ${q.guide ? html`<p class="tiny"><a href="#/guide/${q.guide}">Læs mere i vejledningen →</a></p>` : ""}
       </div>` : ""}
       ${input}
       ${err ? html`<div class="q-err" role="alert">${err}</div>` : ""}
@@ -444,7 +445,7 @@ function renderPanel() {
           <div class="row">${AREA_ORDER.filter((a) => counts[a]).map((a) => html`<span class="chip area-${a}">${S.meta.areas[a].short} ${counts[a]}</span>`)}</div>
         </div>
       </div>
-      ${c?.open_points.length ? html`<div class="card card-pad" style="margin-top:12px"><h3>Åbne punkter</h3>
+      ${c?.open_points.length ? html`<div class="card card-pad" style="margin-top:12px"><h3>Åbne punkter ${gq("faq/hvorfor-giver-ved-ikke-strengere-krav", "Hvorfor giver \"ved ikke\" strengere krav?")}</h3>
         <ul class="open-points">${c.open_points.map((p) => html`<li class="${p.startsWith("FORBUDT") ? "bad" : ""}">${p}</li>`)}</ul></div>` : ""}
     </aside>`;
 }
@@ -557,13 +558,13 @@ function viewAssessment() {
     <div class="card verdict">
       <div class="big risk-${risk}">${RISK[risk]?.long}</div>
       <div>
-        <h2>${st.system.name} er vurderet som ${RISK[risk]?.phrase}</h2>
+        <h2>${st.system.name} er vurderet som ${RISK[risk]?.phrase} ${gq(risk === "high" ? "faq/hvorfor-er-mit-system-hoejrisiko" : "vurdering/risikoklasse-efter-eu-ai-act", "Risikoklasser efter EU AI Act")}</h2>
         <p class="muted">${riskReason?.reason} <span class="ref">${riskReason?.reference}</span></p>
         ${c.open_points.length ? html`<ul class="open-points" style="margin-top:10px">${c.open_points.map((p) => html`<li class="${p.startsWith("FORBUDT") ? "bad" : ""}">${p}</li>`)}</ul>` : ""}
       </div>
       <dl class="facts">
         <dt>Rolle</dt><dd>${ROLE[f["ai_act.role"]] || "–"}</dd>
-        <dt>Governance-niveau</dt><dd>${tierBadge(c.governance_tier)}</dd>
+        <dt>Governance-niveau ${gq("vurdering/governance-niveau", "Governance-niveau 1-3")}</dt><dd>${tierBadge(c.governance_tier)}</dd>
         <dt>Revurdering</dt><dd>hver ${c.review_interval_months}. måned</dd>
         <dt>DORA-kritisk</dt><dd>${factValue("dora.supports_cif", f)}</dd>
         <dt>DPIA</dt><dd>${factValue("gdpr.dpia_required", f)}</dd>
@@ -590,7 +591,7 @@ function viewAssessment() {
           <span><b>${factValue(r.fact, f)}</b> – ${r.reason}</span><span class="ref">${r.reference || ""}</span></li>`)}</ul>`}
     </div>
 
-    <div class="section-title"><h2>Krav</h2><span class="muted small">${list.length} krav</span><span class="spacer"></span>
+    <div class="section-title"><h2>Krav ${gq("vurdering/regulatorisk-billede-og-krav", "Krav og kravstatus")}</h2><span class="muted small">${list.length} krav</span><span class="spacer"></span>
       <span class="small muted">Ejes i:</span>
       <button class="togglechip" aria-pressed="${!S.ownerFilter}" data-action="owner" data-v="">Alle</button>
       ${owners.map((t) => html`<button class="togglechip" aria-pressed="${S.ownerFilter === t}" data-action="owner" data-v="${t}">${S.meta.targets[t].label}</button>`)}
@@ -664,6 +665,7 @@ function renderIntegration() {
   main().innerHTML = systemShell("integration", html`
     <div class="flowline">
       <span class="chip t-governance_store">Governance-store</span> er system of record. Hvert målsystem får <b>kun</b> de felter, det skal bruge – styret af datamappingen.
+      ${gq("integration/synkronisering", "Forhåndsvisning og synkronisering")}
     </div>
     ${st.next_step === "registrering" ? html`<div class="banner banner-warn">Registreringen er ikke færdig – data i målsystemerne vil være ufuldstændige.</div>` : ""}
     <div class="integ">
@@ -726,7 +728,7 @@ function dpiaCard(st, f) {
   return html`
     <div class="card card-pad dpia-card ${req && !d ? "todo" : ""}">
       <div>
-        <div class="row"><span class="chip area-gdpr">GDPR art. 35</span><h3>Konsekvensanalyse (DPIA)</h3>
+        <div class="row"><span class="chip area-gdpr">GDPR art. 35</span><h3>Konsekvensanalyse (DPIA) ${gq("dpia/screeningen", "DPIA-screeningen")}</h3>
           ${d ? html`<span class="pill dpia-${d.status}">${DPIA_STATUS[d.status]}</span>` : req ? html`<span class="pill pill-bad">Ikke oprettet</span>` : ""}</div>
         <p class="small" style="margin-top:6px">${req ? html`<b>Påkrævet</b>` : html`<b>Ikke påkrævet</b>`} – ${n} af 9 EDPB-kriterier opfyldt${mand ? " · obligatorisk efter art. 35(3)/AI Act art. 26(9)" : ""}${d?.review_due ? ` · revurderes senest ${d.review_due}` : ""}.</p>
       </div>
@@ -774,7 +776,7 @@ function renderDpia() {
         ${d ? html`<button class="btn" data-action="dpia-download">⬇ Download (Markdown)</button>` : ""}
         ${d && !D.archived ? Object.keys(D.next).map((t) => html`<button class="btn ${t === "draft" ? "" : "btn-primary"}" data-action="dpia-status" data-v="${t}" ${D.next[t].length ? raw("disabled") : ""}>${label(t)}</button>`) : ""}
       </div>
-      ${d ? html`<ol class="dpia-steps">${steps.map((s, i) => html`<li class="${s === d.status ? "cur" : steps.indexOf(d.status) > i ? "done" : ""}"><span>${i + 1}</span>${DPIA_STATUS[s]}</li>`)}</ol>` : ""}
+      ${d ? html`<div class="row" style="margin-top:12px"><span class="tiny muted">Arbejdsgang</span>${gq("dpia/status-og-godkendelse", "DPIA'ens status og godkendelse")}</div><ol class="dpia-steps">${steps.map((s, i) => html`<li class="${s === d.status ? "cur" : steps.indexOf(d.status) > i ? "done" : ""}"><span>${i + 1}</span>${DPIA_STATUS[s]}</li>`)}</ol>` : ""}
       ${d?.approved_at ? html`<p class="small">Godkendt ${fmtTime(d.approved_at)} af <b>${d.approved_by}</b> · revurderes senest <b>${d.review_due}</b> (art. 35(11)). GDPR-ART35 er sat til implementeret.</p>` : ""}
       ${blockers.length && !D.archived ? html`<div class="banner banner-warn" style="margin:12px 0 0;display:block"><b>Mangler før næste trin:</b>
         <ul class="rules" style="margin-top:6px">${blockers.map((b) => html`<li>${b}</li>`)}</ul></div>` : ""}
@@ -783,7 +785,7 @@ function renderDpia() {
     </div>
 
     <section class="card card-pad" style="margin-top:12px">
-      <div class="row"><h3>Screening – er en DPIA påkrævet?</h3><span class="spacer"></span><span class="ref">Art. 35(1) og (3); EDPB WP248 rev.01</span></div>
+      <div class="row"><h3>Screening – er en DPIA påkrævet? ${gq("dpia/screeningen", "Kriterierne i screeningen")}</h3><span class="spacer"></span><span class="ref">Art. 35(1) og (3); EDPB WP248 rev.01</span></div>
       ${!sc.personal_data ? html`<p class="muted" style="margin-top:8px">Systemet behandler ikke personoplysninger – en DPIA er ikke relevant.</p>` : html`
       <div class="dpia-verdict ${sc.required ? "req" : "ok"}">
         <b>${sc.required ? "DPIA er påkrævet" : "DPIA er ikke påkrævet"}</b>
@@ -875,7 +877,7 @@ function docsCard(st) {
   const todo = docs.filter((d) => d.triggered && d.artefact?.status !== "approved").length;
   return html`
     <section class="card card-pad docs-card">
-      <div class="row"><h3>Dokumenter, der skal udarbejdes</h3><span class="spacer"></span>
+      <div class="row"><h3>Dokumenter, der skal udarbejdes ${gq("dokumenter/dokumenttyper", "Hvilke dokumenter udløses hvornår")}</h3><span class="spacer"></span>
         <span class="small muted">${todo ? `${todo} af ${docs.length} mangler` : "Alle godkendt"}</span></div>
       <p class="small muted" style="margin:4px 0 10px">Udløst af klassifikationen og forudfyldt fra registreringen${st.system.dpia ? " og DPIA'en" : ""}.</p>
       <ul class="docs">${docs.map((d) => {
@@ -915,7 +917,7 @@ function renderDoc() {
       : html`<textarea class="text" rows="${Math.min(14, Math.max(4, cur.split("\n").length + 1))}" data-doc-section="${s.id}" ${ro ? raw("disabled") : ""} aria-label="${s.title}">${cur}</textarea>`;
     return html`
       <div class="doc-field">
-        <div class="row"><b>${s.title}</b>${reqMark(s)}<span class="spacer"></span><span class="ref">${s.reference || ""}</span></div>
+        <div class="row"><b>${s.title}</b>${reqMark(s)}${DOC_GUIDE[T.id]?.[s.id] ? gq(DOC_GUIDE[T.id][s.id], s.title) : ""}<span class="spacer"></span><span class="ref">${s.reference || ""}</span></div>
         ${s.guidance ? html`<p class="tiny muted" style="margin:2px 0 6px">${s.guidance}</p>` : ""}
         ${input}
         ${offer ? html`<details class="sug"><summary>Forslag fra registreringen${st.system.dpia ? "/DPIA" : ""} afviger – vis</summary>
@@ -935,13 +937,14 @@ function renderDoc() {
         ${a ? html`<button class="btn" data-action="doc-md">⬇ Markdown</button>` : ""}
         ${a && !D.archived ? Object.keys(D.next).map((t) => html`<button class="btn ${t === "draft" ? "" : "btn-primary"}" data-action="doc-status" data-v="${t}" ${D.next[t].length ? raw("disabled") : ""}>${label(t)}</button>`) : ""}
       </div>
-      ${a ? html`<ol class="dpia-steps">${D.steps.map((s, i) => html`<li class="${s === a.status ? "cur" : D.steps.indexOf(a.status) > i ? "done" : ""}"><span>${i + 1}</span>${D.statuses[s]}</li>`)}</ol>` : ""}
+      ${a ? html`<div class="row" style="margin-top:12px"><span class="tiny muted">Arbejdsgang</span>${gq("dokumenter/arbejdsgang", "Udkast, gennemgang og godkendelse")}</div><ol class="dpia-steps">${D.steps.map((s, i) => html`<li class="${s === a.status ? "cur" : D.steps.indexOf(a.status) > i ? "done" : ""}"><span>${i + 1}</span>${D.statuses[s]}</li>`)}</ol>` : ""}
       ${a?.approved_at ? html`<p class="small">${D.statuses.approved} ${fmtTime(a.approved_at)} af <b>${a.approved_by}</b> · revurderes senest <b>${a.review_due}</b>${T.satisfies?.length ? ` · opfylder ${T.satisfies.join(", ")}` : ""}.</p>` : ""}
       ${!D.triggered ? html`<div class="banner banner-warn" style="margin:12px 0 0">Dokumentet udløses ikke længere af systemets klassifikation. Det bevares som dokumentation.</div>` : ""}
       ${blockers.length && !D.archived ? html`<div class="banner banner-warn" style="margin:12px 0 0;display:block"><b>Mangler før næste trin:</b>
         <ul class="rules" style="margin-top:6px">${blockers.map((b) => html`<li>${b}</li>`)}</ul></div>` : ""}
       <p class="small muted" style="margin-top:10px">${T.description}</p>
-      ${reg && a ? html`<p class="small" style="margin-top:6px">Hele inventaret: <button class="linkbtn" data-action="doc-csv-all">⬇ alle ${T.short}-linjer som CSV</button></p>` : ""}
+      ${reg && a ? html`<p class="small" style="margin-top:6px">Hele inventaret: <button class="linkbtn" data-action="doc-csv-all">⬇ alle ${T.short}-linjer som CSV</button>
+        ${gq(T.id === "dora_roi" ? "dokumenter/dora-informationsregistret" : "dokumenter/fortegnelsen-over-behandlinger-art-30", "Sådan overføres linjen til registret")}</p>` : ""}
     </div>
     ${!a ? (D.archived ? "" : html`
       <div class="card card-pad dpia-cta">
@@ -1155,7 +1158,11 @@ const slugify = (t) => t.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe")
 const GUIDE_FOR = { inventar: "inventar", krav: "inventar", registrering: "registrering", vurdering: "vurdering", dpia: "dpia",
   dok: "dokumenter", integration: "integration", dossier: "dossier" };
 const guideLink = (page, label = "Vejledning") => GUIDE_FOR[page]
-  ? html`<a class="btn btn-ghost btn-sm guide-link" href="#/guide/${GUIDE_FOR[page]}" title="Åbn brugervejledningen om denne skærm"><span class="q" aria-hidden="true">?</span>${label}</a>` : "";
+  ? html`<a class="btn btn-ghost btn-sm guide-link" href="#/guide/${GUIDE_FOR[page]}" title="Åbn brugervejledningen om denne skærm"><span class="gq" aria-hidden="true">?</span>${label}</a>` : "";
+// Lille "?" ved et kort/felt → underafsnit i vejledningen ("afsnit/underafsnit"; testes mod docs/guide)
+const gq = (target, what) => html`<a class="gq" href="#/guide/${target}" title="${what} – læs mere i vejledningen" aria-label="Vejledning: ${what}">?</a>`;
+// Dokumentfelter med et uddybende afsnit i vejledningen
+const DOC_GUIDE = { fria: { notification: "dokumenter/fria-underretning" } };
 const GUIDE_EXAMPLES = ["Hvornår skal jeg lave en FRIA?", "Hvordan får jeg art. 30-linjen over i Excel?",
   "Hvorfor giver \"ved ikke\" strengere krav?", "Hvad sendes til Decision Focus?"];
 

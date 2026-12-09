@@ -138,6 +138,7 @@ questions:
     help: "SaaS: I tilgår tjenesten hos leverandøren. Open source tilpasset internt: I henter en model og træner eller tilpasser den selv."
     why: "Afgør jeres rolle: udvikler I selv, er I udbyder med langt flere AI Act-krav. Køber I, er der en IKT-tredjepartsleverandør efter DORA og evt. outsourcing efter Solvens II."
     reference: "AI Act art. 3(3)-(4); DORA art. 28"
+    guide: dokumenter/dora-informationsregistret
     option_help:
       in_house: "I er udbyder efter AI Act"
       open_source: "I er som regel udbyder, når I tilpasser modellen"
@@ -169,6 +170,7 @@ questions:
     help: "Ja, hvis I fx fine-tuner, træner videre på egne data eller bruger systemet til andet end leverandørens angivne formål. Almindelig konfiguration og prompts er normalt ikke en væsentlig ændring."
     why: "En væsentlig ændring eller et nyt formål kan gøre jer til udbyder af systemet med udbyderens forpligtelser."
     reference: "AI Act art. 25(1)"
+    guide: faq/vi-bruger-en-model-fra-en-leverandoer-fx-en-gpai-model-er-vi-saa-udbyder
     type: bool
     when: {fact: sourcing, in: [purchased, saas, open_source]}
     required: true
@@ -180,6 +182,7 @@ questions:
     help: "Fx et værktøj, der tilbydes andre pensionskasser, eller som stilles til rådighed for koncernselskaber under jeres navn."
     why: "Den, der stiller et AI-system til rådighed under eget navn, er udbyder efter AI Act."
     reference: "AI Act art. 3(3), art. 25(1)(a)"
+    guide: faq/vi-bruger-en-model-fra-en-leverandoer-fx-en-gpai-model-er-vi-saa-udbyder
     type: bool
     required: true
 
@@ -190,6 +193,7 @@ questions:
     help: "Ja, hvis løsningen bygger på en stor sprogmodel eller anden general-purpose model – også når den tilgås via leverandørens produkt eller et API."
     why: "GPAI-baserede løsninger kræver opmærksomhed på gennemsigtighed, leverandørens dokumentation og dataoverførsel, og API-tjenesten er en IKT-tredjepartsydelse."
     reference: "AI Act art. 3(63), art. 53; DORA art. 28"
+    guide: faq/vi-bruger-en-model-fra-en-leverandoer-fx-en-gpai-model-er-vi-saa-udbyder
     type: bool
     required: true
 
@@ -247,6 +251,7 @@ questions:
     help: "Vælg alle områder, systemet bruges i – også understøttende. 'Andet' kan kombineres med de øvrige."
     why: "Anvendelsen er det vigtigste for risikoklassen: tegning af liv- og sundhedsdækninger er højrisiko (bilag III 5(c)). Den udløser også sektorkrav som FAL § 3 a, IDD og hvidvask."
     reference: "AI Act art. 6(2), bilag III"
+    guide: vurdering/risikoklasse-efter-eu-ai-act
     option_help:
       underwriting_life_health: "Højrisiko (bilag III 5(c))"
       remote_biometric_id: "Højrisiko (bilag III 1(a))"
@@ -390,6 +395,7 @@ questions:
     help: "Gælder ikke, hvis systemet profilerer. Vælg 'Ingen af disse', hvis I er i tvivl."
     why: "Bruges kun til at vurdere, om et bilag III-system alligevel ikke er højrisiko. Anvendes undtagelsen, skal vurderingen dokumenteres før ibrugtagning, og systemet registreres i EU-databasen."
     reference: "AI Act art. 6(3)-(4), art. 49(2)"
+    guide: faq/hvorfor-er-mit-system-hoejrisiko
     option_help:
       narrow_procedural: "Fx sortering eller udtræk af data, der ikke påvirker vurderingen"
       improves_human_result: "Fx sproglig forbedring af en allerede skrevet vurdering"
@@ -412,6 +418,7 @@ questions:
     help: "Fx chatbot, stemmeassistent eller automatiske svar til kunder eller medarbejdere."
     why: "Personer skal oplyses om, at de interagerer med AI. Udløser kundetekster."
     reference: "AI Act art. 50(1)"
+    guide: faq/er-en-chatbot-paa-hjemmesiden-hoejrisiko
     type: bool
     required: true
 
@@ -433,6 +440,7 @@ questions:
     help: "Ja – også hvis data er pseudonymiseret (fx kundenummer) eller kun indgår i træning eller logs."
     why: "Afgør om GDPR gælder: fortegnelse, behandlingsgrundlag, DPIA-screening og databehandleraftale."
     reference: "GDPR art. 4(1)-(2)"
+    guide: dpia/screeningen
     type: bool
     required: true
 
@@ -443,6 +451,7 @@ questions:
     help: "Helbred omfatter fx diagnoser, sygemeldinger, medicin og lægeerklæringer – også oplysninger, som kan udledes af data."
     why: "Følsomme oplysninger kræver et grundlag i art. 9(2), skærpet sikkerhed og tæller i DPIA-screeningen."
     reference: "GDPR art. 9 og 10"
+    guide: dpia/screeningen
     type: bool
     when: {fact: personal_data, eq: true}
     required: true
@@ -472,6 +481,7 @@ questions:
     help: "Et skøn er nok – tæl personer, ikke poster."
     why: "Behandling i stort omfang er et af EDPB's kriterier for DPIA. 'Ved ikke' behandles som stort omfang."
     reference: "GDPR art. 35(3)(b); EDPB WP248"
+    guide: dpia/screeningen
     option_help:
       unknown: "Behandles som stort omfang"
     type: choice
@@ -511,6 +521,7 @@ questions:
     help: "Linjens id i jeres fortegnelse (Excel). Lad feltet stå tomt, hvis behandlingen ikke er registreret – så kan I lave et art. 30-input under Vurdering."
     why: "Kobler AI-systemet til behandlingsaktiviteten, så fortegnelsen og AI-inventaret kan afstemmes."
     reference: "GDPR art. 30"
+    guide: dokumenter/fortegnelsen-over-behandlinger-art-30
     type: text
     when: {fact: personal_data, eq: true}
     required: false
@@ -525,6 +536,7 @@ questions:
     help: "CI-navn eller sys_id. Brug 'Hent fra ServiceNow' for at finde det og hente oplysninger automatisk."
     why: "Undgår dubletter i CMDB'en og kobler AI-oplysningerne til hændelser, ændringer og afhængigheder."
     reference: "DORA art. 8(1)"
+    guide: integration/hvad-sendes-hvorhen
     type: text
     required: false
     prefill: {system: servicenow, field: sys_id}
@@ -549,6 +561,7 @@ questions:
     help: "I et pensionsselskab typisk udbetaling af pensioner, præmieopkrævning, skadesbehandling, investering og kundernes depotoversigt."
     why: "Kritiske eller vigtige funktioner udløser skærpede DORA-krav (test, kontraktvilkår, exitstrategi) og outsourcingregler efter Solvens II. 'Ved ikke' behandles som ja."
     reference: "DORA art. 3(22); Solvens II art. 49"
+    guide: vurdering/governance-niveau
     option_help:
       unknown: "Behandles som ja, indtil det er afklaret"
     type: choice
@@ -590,6 +603,7 @@ questions:
     help: "Proces-id eller navn i ARIS, fx 'P-TEG-020 Helbredsvurdering'. Adskil flere med komma."
     why: "Placerer systemet i procesmodellen, så kontrolpunkterne for menneskeligt tilsyn kan modelleres og testes."
     reference: "Solvens II art. 41; AI Act art. 26(1)"
+    guide: integration/hvad-sendes-hvorhen
     type: text
     required: true
     prefill: {system: aris, field: process_ids}

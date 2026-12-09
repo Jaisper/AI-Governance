@@ -8,3 +8,6 @@
 - [X] T7 UI: `#/guide`, TOC, søgning, "Spørg vejledningen", kontekstlinks
 - [X] T8 Tests
 - [X] T9 README-link; verifikation i browser (server + demo)
+- [X] T10 "?"-links fra kort og felter til underafsnit (FR-7)
+- [X] T11 `guide:` på udvalgte spørgsmål → "Læs mere" (FR-8)
+- [X] T12 Cache-busting af frontend-filer (FR-10)
