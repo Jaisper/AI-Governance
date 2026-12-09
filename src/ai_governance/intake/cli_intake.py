@@ -14,9 +14,12 @@ def _ask(q, current, read: Callable[[str], str], write: Callable[[str], None]) -
     write(f"\n[{q.section}] {q.text}" + (" *" if q.required else ""))
     if q.help:
         write(f"  ℹ {q.help}")
+    if q.why:
+        write(f"  Hvorfor: {q.why}" + (f" ({q.reference})" if q.reference else ""))
     if q.options:
         for i, (k, label) in enumerate(q.options.items(), 1):
-            write(f"  {i}. {label}  ({k})")
+            extra = (q.option_help or {}).get(k)
+            write(f"  {i}. {label}  ({k})" + (f" – {extra}" if extra else ""))
         if q.type == "multichoice":
             write("  Flere valg adskilles med komma.")
     elif q.type == "bool":

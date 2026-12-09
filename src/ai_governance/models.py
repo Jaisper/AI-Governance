@@ -27,8 +27,11 @@ class Question(BaseModel):
     text: str
     type: QuestionType
     required: bool = False
-    help: str | None = None
+    help: str | None = None            # hvordan man svarer (eksempler)
+    why: str | None = None             # hvorfor vi spørger – konsekvens for vurderingen
+    reference: str | None = None       # hjemmel
     options: dict[str, str] | None = None
+    option_help: dict[str, str] | None = None
     when: dict[str, Any] | None = None
     prefill: Prefill | None = None
     sync_to: list[Target] = Field(default_factory=list)

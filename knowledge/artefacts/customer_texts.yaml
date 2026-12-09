@@ -36,6 +36,7 @@ sections:
     value: "Indholdet er udarbejdet med hjælp fra kunstig intelligens[[ ({sys:name})]] og gennemgået af {org}."
   - id: privacy_notice
     title: Tilføjelse til privatlivspolitikken
+    guidance: "Tekst til privatlivspolitikken: formål, kategorier af oplysninger, modtagere, profilering og rettigheder. Tilpas sproget til kunderne."
     reference: GDPR art. 13-14; art. 13(2)(f)
     kind: text
     required: review

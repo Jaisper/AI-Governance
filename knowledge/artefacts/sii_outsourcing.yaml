@@ -44,6 +44,7 @@ sections:
     prefill: [key_function, monitoring, system_owner]
   - id: exit
     title: 5. Beredskab og exit
+    guidance: "Beredskab hvis leverandøren svigter, og plan for at hjemtage eller flytte funktionen. Henvis til exitstrategien."
     reference: Art. 274(3)(d)
     kind: text
     required: review

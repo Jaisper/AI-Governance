@@ -17,12 +17,14 @@ workflow:
 sections:
   - id: annex
     title: 1. Bilag III-anvendelse
+    guidance: "Hvilket punkt i bilag III systemets anvendelse falder under."
     reference: Art. 6(2); bilag III
     kind: line
     required: review
     value: "Bilag III pkt. {f:ai_act.annex_iii}"
   - id: condition
     title: 2. Anvendt betingelse i art. 6(3)
+    guidance: "Hvilken af betingelserne i art. 6(3)(a)-(d) der anvendes – fra registreringen."
     reference: Art. 6(3)(a)-(d)
     kind: line
     required: review
@@ -36,6 +38,7 @@ sections:
     prefill: [description, purpose, decision_role]
   - id: profiling
     title: 4. Profilering
+    guidance: "Undtagelsen kan aldrig anvendes, hvis systemet profilerer fysiske personer."
     reference: Art. 6(3), sidste afsnit
     kind: line
     required: review
@@ -45,6 +48,7 @@ sections:
       - text: "Profilering er ikke afkræftet – undtagelsen kan ikke anvendes"
   - id: human_role
     title: 5. Menneskets rolle
+    guidance: "Hvordan mennesket træffer beslutningen, og hvordan systemets bidrag er begrænset."
     reference: Art. 6(3)
     kind: text
     required: review

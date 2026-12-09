@@ -17,23 +17,27 @@ workflow:
 sections:
   - id: contract_ref
     title: Aftalereference (B_02.02)
+    guidance: "Aftalens id i informationsregistret (B_02.01/B_02.02). Udfyldes senest ved registrering."
     reference: ITS 2024/2956 B_02.02
     kind: line
     required: approve
     value: "{a:ict_contract_reference}"
   - id: provider
     title: Leverandør (B_05.01)
+    guidance: "Leverandørens juridiske navn som i aftalen."
     reference: B_05.01
     kind: line
     required: review
     value: "{a:vendor}"
   - id: provider_lei
     title: Leverandørens LEI/identifikationskode (B_05.01)
+    guidance: "LEI-kode, eller anden identifikationskode (fx CVR) hvis leverandøren ikke har LEI."
     reference: B_05.01
     kind: line
     required: approve
   - id: service_type
     title: Type af IKT-tjeneste (B_02.02)
+    guidance: "Kode fra ITS'ens taksonomi over IKT-tjenester (S01-S19), fx cloud-, data- eller analysetjeneste."
     reference: B_02.02; bilag IV (S01-S19)
     kind: line
     required: review
@@ -45,12 +49,14 @@ sections:
       - text: ""
   - id: function
     title: Understøttet funktion (B_06.01)
+    guidance: "Den forretningsfunktion, tjenesten understøtter – som i registrets funktionsoversigt (B_06.01)."
     reference: B_06.01
     kind: line
     required: review
     value: "{a:business_service}"
   - id: criticality
     title: Kritisk eller vigtig funktion (B_06.01)
+    guidance: "Om funktionen er kritisk eller vigtig. 'Ikke afklaret' skal afklares før indberetning."
     reference: B_06.01; art. 3(22)
     kind: line
     required: review
@@ -62,6 +68,7 @@ sections:
       - text: "Nej"
   - id: data_storage
     title: Opbevaring af data (B_02.02)
+    guidance: "Opbevarer leverandøren data som led i tjenesten?"
     reference: B_02.02
     kind: line
     value:
@@ -70,12 +77,14 @@ sections:
       - text: ""
   - id: location
     title: Lokation for behandling (B_02.02)
+    guidance: "Land/region hvor data behandles og opbevares."
     reference: B_02.02
     kind: line
     required: review
     value: "{a:hosting}"
   - id: sensitivity
     title: Datafølsomhed (B_02.02)
+    guidance: "Datafølsomhed: høj ved helbredsoplysninger, middel ved øvrige personoplysninger."
     reference: B_02.02
     kind: line
     value:
@@ -92,6 +101,7 @@ sections:
     guidance: Let / vanskelig / umulig at erstatte – og hvorfor.
   - id: exit_plan
     title: Exitplan findes (B_07.01)
+    guidance: "Om der findes en exitstrategi – opdateres automatisk fra exitstrategi-dokumentet."
     reference: B_07.01; art. 28(8)
     kind: line
     value:
@@ -104,6 +114,7 @@ sections:
       - text: "Ikke påkrævet"
   - id: system_id
     title: AI-system-id
+    guidance: "AI-inventarets id – til afstemning mellem registret og inventaret."
     reference: Intern
     kind: line
     value: "{sys:id}"

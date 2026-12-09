@@ -446,3 +446,9 @@ select.status.s-not_applicable { color: var(--muted); }
 .sug summary { cursor: pointer; color: var(--primary); }
 .sug pre { white-space: pre-wrap; font-family: inherit; background: var(--surface-2, #f4f6fa); padding: 8px 10px; border-radius: 6px; margin: 6px 0; }
 @media (max-width: 800px) { .docs li { flex-wrap: wrap; } .reg-grid { grid-template-columns: 1fr; } }
+
+/* Hjælpetekster */
+.q-hint { font-size: 13px; color: var(--ink-2); margin: -2px 0 8px; }
+.q-help p { margin: 0 0 4px; }
+.q-help p:last-child { margin: 0; }
+.opt-help { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 400; }

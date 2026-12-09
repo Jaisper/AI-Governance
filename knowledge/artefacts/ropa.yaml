@@ -16,6 +16,7 @@ workflow:
 sections:
   - id: activity
     title: Behandlingsaktivitet
+    guidance: "Navnet på behandlingsaktiviteten, som den skal stå i fortegnelsen – som udgangspunkt systemets navn."
     reference: Art. 30(1)
     kind: line
     required: review
@@ -29,22 +30,26 @@ sections:
     value: "{a:ropa_reference}"
   - id: system_id
     title: AI-system-id
+    guidance: "AI-inventarets id – gør det muligt at afstemme fortegnelsen med inventaret."
     reference: Intern
     kind: line
     value: "{sys:id}"
   - id: controller
     title: Dataansvarlig
+    guidance: "Den dataansvarlige virksomhed (fra indstillingerne). Angiv evt. fælles dataansvar."
     reference: Art. 30(1)(a)
     kind: line
     required: review
     value: "{org}"
   - id: owner
     title: Ansvarlig (systemejer)
+    guidance: "Systemejer og forretningsenhed, som er kontaktpunkt for behandlingen."
     reference: Art. 30(1)(a)
     kind: line
     value: "{a:system_owner}[[ – {a:business_unit}]]"
   - id: purpose
     title: Formål
+    guidance: "Formålet med behandlingen – hentet fra registreringen. Skal være udtrykkeligt og afgrænset (art. 5(1)(b))."
     reference: Art. 30(1)(b)
     kind: line
     required: review
@@ -61,12 +66,14 @@ sections:
       - text: ""
   - id: subjects
     title: Kategorier af registrerede
+    guidance: "Grupper af registrerede og omtrentligt antal – hentet fra registreringen."
     reference: Art. 30(1)(c)
     kind: line
     required: review
     value: "{a:data_subjects}[[ ({a:data_subject_count})]]"
   - id: data
     title: Kategorier af personoplysninger
+    guidance: "Kategorier af oplysninger. Angiv konkret, fx 'helbredsoplysninger fra helbredserklæring', 'CPR-nr.', 'dækningsoplysninger'."
     reference: Art. 30(1)(c)
     kind: line
     required: review
@@ -76,6 +83,7 @@ sections:
       - text: "Almindelige personoplysninger"
   - id: recipients
     title: Modtagere
+    guidance: "Databehandlere og andre modtagere, fx leverandør, underleverandører, genforsikring, myndigheder."
     reference: Art. 30(1)(d)
     kind: line
     required: review
@@ -85,6 +93,7 @@ sections:
       - text: "Ingen eksterne modtagere"
   - id: transfers
     title: Overførsel til tredjelande
+    guidance: "Overføres data til lande uden for EU/EØS? Angiv i så fald land og grundlag (fx tilstrækkelighedsafgørelse eller standardkontraktbestemmelser)."
     reference: Art. 30(1)(e); kapitel V
     kind: line
     required: review
@@ -102,12 +111,14 @@ sections:
     guidance: Slettefrister for input-, output- og træningsdata.
   - id: security
     title: Sikkerhedsforanstaltninger
+    guidance: "Generel beskrivelse af tekniske og organisatoriske sikkerhedsforanstaltninger – en henvisning er tilstrækkelig."
     reference: Art. 30(1)(g); art. 32
     kind: line
     required: review
     value: "Jf. informationssikkerhedspolitikken[[; foranstaltninger i {dpia:id} afsnit 5]]"
   - id: automated
     title: Automatiske afgørelser / profilering
+    guidance: "Træffes der automatiske afgørelser eller foretages profilering? Bruges til oplysningspligten."
     reference: Art. 22; art. 13(2)(f)
     kind: line
     value:
@@ -118,6 +129,7 @@ sections:
       - text: "Nej"
   - id: dpia
     title: DPIA
+    guidance: "Reference til DPIA'en og dens status."
     reference: Art. 35
     kind: line
     value:

@@ -48,3 +48,11 @@ def test_requirement_ids_unique_and_complete():
     assert len(reqs) >= 40
     for r in reqs:
         assert r.reference and r.control and r.evidence
+
+
+def test_every_question_explains_itself():
+    """Hjælpetekst (hvordan), begrundelse (hvorfor) og hjemmel på alle spørgsmål."""
+    from ai_governance import knowledge
+    for q in knowledge.questionnaire().questions:
+        assert q.help and q.why and q.reference, q.id
+        assert set(q.option_help or {}) <= set(q.options or {}), q.id

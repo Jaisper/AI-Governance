@@ -341,9 +341,9 @@ function renderQuestion(q) {
   const name = `q-${q.id}`;
   let input;
   if (q.type === "text") {
-    input = html`<input class="text" id="${name}" data-q="${q.id}" value="${v ?? ""}" autocomplete="off">`;
+    input = html`<input class="text" id="${name}" ${q.help ? raw(`aria-describedby="${name}-hint"`) : ""} data-q="${q.id}" value="${v ?? ""}" autocomplete="off">`;
   } else if (q.type === "longtext") {
-    input = html`<textarea class="text" id="${name}" data-q="${q.id}">${v ?? ""}</textarea>`;
+    input = html`<textarea class="text" id="${name}" ${q.help ? raw(`aria-describedby="${name}-hint"`) : ""} data-q="${q.id}">${v ?? ""}</textarea>`;
   } else if (q.type === "bool") {
     input = html`<div class="seg" role="group" aria-labelledby="${name}-l">
       <button type="button" data-action="set-bool" data-q="${q.id}" data-v="true" aria-pressed="${v === true}">Ja</button>
@@ -354,15 +354,17 @@ function renderQuestion(q) {
     const sel = multi ? new Set(v || []) : new Set(v != null ? [v] : []);
     if (!multi && opts.length <= 3) {
       input = html`<div class="seg" role="group" aria-labelledby="${name}-l">${opts.map(([k, l]) =>
-        html`<button type="button" data-action="set-choice" data-q="${q.id}" data-v="${k}" aria-pressed="${sel.has(k)}">${l}</button>`)}</div>`;
+        html`<button type="button" data-action="set-choice" data-q="${q.id}" data-v="${k}" aria-pressed="${sel.has(k)}" ${q.option_help?.[k] ? raw(`title="${esc(q.option_help[k])}"`) : ""}>${l}</button>`)}</div>
+        ${opts.some(([k]) => q.option_help?.[k]) ? html`<div class="tiny muted" style="margin-top:4px">${opts.filter(([k]) => q.option_help?.[k]).map(([k, l]) => `${l}: ${q.option_help[k]}`).join(" · ")}</div>` : ""}`;
     } else {
       input = html`<div class="opts" role="group" aria-labelledby="${name}-l">${opts.map(([k, l]) => html`
         <label class="opt ${sel.has(k) ? "on" : ""} ${q.id === "prohibited_practices" && k !== "none" ? "danger" : ""}">
           <input type="${multi ? "checkbox" : "radio"}" name="${name}" data-q="${q.id}" data-opt="${k}" ${sel.has(k) ? raw("checked") : ""}>
-          <span>${l}</span></label>`)}</div>`;
+          <span>${l}${q.option_help?.[k] ? html`<small class="opt-help">${q.option_help[k]}</small>` : ""}</span></label>`)}</div>`;
     }
   }
-  const why = q.help || `Bruges til ${q.informs.map((x) => S.meta.areas[x].label).join(", ")}.`;
+  const open = !!S.help?.[q.id];
+  const dests = q.destinations.map((d) => S.meta.targets[d]?.label || d);
   return html`
     <div class="q ${unconfirmed ? "unconfirmed" : ""} ${err ? "error" : ""} ${S.appeared.has(q.id) ? "appear" : ""}" data-qwrap="${q.id}">
       <div class="q-tools">
@@ -373,9 +375,13 @@ function renderQuestion(q) {
       <div class="q-meta">
         ${q.informs.map((x) => areaChip(x))}
         ${q.destinations.length ? q.destinations.map(destChip) : html`<span class="chip chip-dest t-governance_store" title="Opbevares kun i governance-store">Kun governance-store</span>`}
-        ${q.help ? "" : html`<button class="linkbtn tiny" data-action="toggle-help" data-q="${q.id}" aria-expanded="${!!S.help?.[q.id]}">Hvorfor spørger vi?</button>`}
+        <button class="linkbtn tiny" data-action="toggle-help" data-q="${q.id}" aria-expanded="${open}" aria-controls="${name}-why">${open ? "Skjul" : "Hvorfor spørger vi?"}</button>
       </div>
-      ${S.help?.[q.id] || q.help ? html`<div class="q-help">${why}</div>` : ""}
+      ${q.help ? html`<div class="q-hint" id="${name}-hint">${q.help}</div>` : ""}
+      ${open ? html`<div class="q-help" id="${name}-why">
+        ${q.why ? html`<p>${q.why}</p>` : ""}
+        <p class="tiny">${q.reference ? html`<span class="ref">${q.reference}</span> ` : ""}Indgår i ${q.informs.map((x) => S.meta.areas[x].label).join(", ")}${dests.length ? ` · sendes til ${dests.join(", ")}` : " · opbevares kun i governance-store"}.</p>
+      </div>` : ""}
       ${input}
       ${err ? html`<div class="q-err" role="alert">${err}</div>` : ""}
       ${unconfirmed ? html`<div class="q-src">⚠ ${a.source === "agent_inferred" ? "Foreslået af assistenten" : `Hentet fra ${SOURCE[a.source] || a.source}`} – kontrollér og bekræft.

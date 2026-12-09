@@ -109,6 +109,8 @@ afsnit, forudfyldning, godkendelse og det krav, dokumentet opfylder – så Comp
 Godkendelse sætter det tilknyttede krav til implementeret (når alle dokumenter for kravet er godkendt); Decision Focus
 får status og id – indholdet bliver i governance-store. Teknisk dokumentation (bilag IV) håndteres separat.
 
+Alle spørgsmål har en hjælpetekst (hvordan man svarer), en begrundelse under "Hvorfor spørger vi?" med hjemmel og – hvor det giver mening – forklaringer til svarmulighederne. De ligger i `knowledge/intake/questionnaire.yaml` (`help`, `why`, `reference`, `option_help`) og bruges også af assistenten.
+
 Uafklarede svar behandles konservativt (fx uoplyste dækninger ⇒ 5(c); uafklaret arvelig information ⇒ kritisk FAL § 3 a-krav).
 Referencescenarierne ligger i [`examples/`](examples/).
 

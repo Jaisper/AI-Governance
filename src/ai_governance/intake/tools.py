@@ -63,7 +63,7 @@ for _t in TOOL_DEFINITIONS:
 def _question_view(q) -> dict[str, Any]:
     return {k: v for k, v in {
         "id": q.id, "section": q.section, "text": q.text, "type": q.type, "required": q.required,
-        "help": q.help, "options": q.options, "prefill_source": q.prefill.system if q.prefill else None,
+        "help": q.help, "why": q.why, "reference": q.reference, "options": q.options, "option_help": q.option_help, "prefill_source": q.prefill.system if q.prefill else None,
     }.items() if v is not None}
 
 

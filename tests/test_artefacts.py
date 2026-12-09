@@ -250,3 +250,11 @@ def test_documents_api(tmp_path, load_example):
     assert c.patch(f"/api/systems/{sid}/documents/ropa", json={"sections": {"retention": "x"}}).status_code == 409
     assert c.get(f"/api/systems/{sid}/documents/ropa").status_code == 200       # læsbart efter arkivering
     assert c.get("/api/documents/ropa/export.csv").text.count("\r\n") == 1      # arkiverede udelades
+
+
+def test_every_document_field_has_guidance():
+    for t in A.types().values():
+        for s in t["sections"]:
+            assert s.get("guidance"), (t["id"], s["id"])
+    for s in knowledge.dpia_template()["sections"]:
+        assert s.get("guidance"), s["id"]

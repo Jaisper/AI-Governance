@@ -17,6 +17,7 @@ workflow:
 sections:
   - id: scope
     title: 1. Tjeneste, leverandør og funktion
+    guidance: "Hvilken tjeneste og leverandør exitstrategien gælder for, og hvilken funktion den understøtter."
     reference: Art. 28(8)
     kind: text
     required: review
@@ -49,6 +50,7 @@ sections:
     prefill: [training_data_sources, special_categories]
   - id: fallback
     title: 6. Midlertidig drift og manuel fallback
+    guidance: "Hvordan funktionen holdes kørende under en overgang – manuel proces og menneskeligt tilsyn."
     reference: Art. 11
     kind: text
     required: review
