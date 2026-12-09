@@ -21,9 +21,11 @@ from .api import ApiError, GovernanceApi
 STATIC = Path(__file__).parent / "static"
 
 
-def create_app(db_path: str | None = None, connector_factory=get_connector, agent_factory=None) -> FastAPI:
+def create_app(db_path: str | None = None, connector_factory=get_connector, agent_factory=None,
+               guide_answerer=None) -> FastAPI:
     app = FastAPI(title="AI Governance", docs_url="/api/docs", redoc_url=None)
-    api = GovernanceApi(Store(db_path), connector_factory=connector_factory, agent_factory=agent_factory)
+    api = GovernanceApi(Store(db_path), connector_factory=connector_factory, agent_factory=agent_factory,
+                        guide_answerer=guide_answerer)
 
     def actor(request: Request) -> str:
         return request.headers.get("X-Remote-User") or os.environ.get("AIGOV_ACTOR") or "web"
@@ -171,6 +173,15 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
         sid, md = call(api.report, system_id)
         return PlainTextResponse(md, media_type="text/markdown; charset=utf-8",
                                  headers={"Content-Disposition": f'attachment; filename="{sid}-dossier.md"'})
+
+    # ------------------------------------------------------------------ brugervejledning
+    @app.get("/api/guide")
+    def guide() -> dict[str, Any]:
+        return api.guide()
+
+    @app.post("/api/guide/ask")
+    def guide_ask(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.guide_ask, body)
 
     @app.get("/api/audit/verify")
     def verify() -> dict[str, Any]:

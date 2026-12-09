@@ -49,6 +49,10 @@ def no_agent(service: GovernanceService, system_id: str) -> Any:
     raise AgentUnavailable("Claude-assistenten kræver en serverinstallation med API-adgang og er slået fra i demoen")
 
 
+def no_guide_ai(question: str) -> Any:
+    raise AgentUnavailable("AI-svar kræver en serverinstallation med API-adgang og er slået fra i demoen – søgeresultaterne nedenfor virker")
+
+
 def seed(store: Store) -> None:
     """Referencescenarierne + et ufærdigt system, så alle trin i flowet kan ses."""
     svc = GovernanceService(store, actor="demo-seed")
@@ -86,7 +90,7 @@ class Demo:
         store = Store(self.db_path)
         if not store.list():
             seed(store)
-        self.api = GovernanceApi(store, connector_factory=DemoConnector, agent_factory=no_agent)
+        self.api = GovernanceApi(store, connector_factory=DemoConnector, agent_factory=no_agent, guide_answerer=no_guide_ai)
 
     def handle(self, method: str, url: str, body_json: str | None = None) -> str:
         body = json.loads(body_json) if body_json else None

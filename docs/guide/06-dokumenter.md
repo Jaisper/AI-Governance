@@ -1,0 +1,46 @@
+# Dokumenter
+
+Ud over DPIA'en udløser svarene en række dokumenter. De vises under **Dokumenter, der skal udarbejdes** på
+vurderingen med status og hvorfor de er udløst. Felterne er forudfyldt ud fra registreringen, og hvert felt har
+en vejledning.
+
+## Dokumenttyper
+| Dokument | Udløses når | Grundlag |
+|---|---|---|
+| **FRIA** – konsekvensanalyse for grundlæggende rettigheder | Højrisiko-AI efter bilag III pkt. 5 c (liv/sundhed) | AI Act art. 27 |
+| **Input til fortegnelsen (art. 30)** | Systemet behandler personoplysninger | GDPR art. 30 |
+| **Linje i DORA-informationsregistret** | Ekstern IKT-leverandør indgår | DORA art. 28(3), ITS om informationsregistret |
+| **Exitstrategi for IKT-tjeneste** | Ekstern leverandør og kritisk/vigtig funktion | DORA art. 28(8) |
+| **Tekster til kunder og andre berørte** | Gennemsigtighedspligt, art. 22-afgørelser, forklaringsret | AI Act art. 50 og 86, GDPR art. 13-14 og 22 |
+| **Outsourcingvurdering** | Udlagt kritisk/vigtig funktion | Solvens II art. 49, FIL |
+| **Dokumentation af undtagelse fra højrisiko** | Bilag III-system, hvor art. 6(3)-undtagelsen bruges | AI Act art. 6(4) |
+
+Teknisk dokumentation (bilag IV) håndteres separat og er ikke en del af løsningen.
+
+## Fortegnelsen over behandlinger (art. 30)
+Selve fortegnelsen ligger i selskabets **Excel-fortegnelse**. Løsningen laver en færdig **linje** hertil:
+- **⧉ Kopiér linje** (eller **Kopiér med overskrifter**) – indsæt direkte i Excel (tabulatorsepareret).
+- **⬇ CSV** – linjen som fil, eller **alle linjer** for hele inventaret (semikolon-separeret, åbner korrekt i dansk Excel).
+
+Når linjen er overført, markeres dokumentet **Overført til fortegnelsen**.
+
+## DORA-informationsregistret
+Linjen indeholder felterne fra ITS-skabelonerne (B_02.02, B_05.01, B_06.01, B_07.01) og eksporteres på samme
+måde som art. 30-linjen.
+
+## Arbejdsgang
+**Udkast → Til gennemgang → Godkendt** (gennemgang kun, hvor dokumenttypen kræver det, fx FRIA hos Compliance).
+Ændres svarene, så dokumentet ikke længere er udløst, bevares det som dokumentation med en markering. Når alle dokumenter for et krav er
+godkendt, sættes kravet automatisk til **Implementeret**.
+
+## Forslag og forudfyldning
+Knappen **Brug forslag** indsætter løsningens forslag i et felt ud fra svarene (fx berørte persongrupper,
+kategorier af oplysninger). Gennemgå altid forslaget – det er et udgangspunkt, ikke en konklusion.
+
+## Eksport
+Hvert dokument kan hentes med **⬇ Markdown** (til Word/SharePoint) og registerlinjer som CSV. Dokumentstatus sendes til
+Decision Focus (fx FRIA-status, exitstrategi-status).
+
+## FRIA – underretning
+Efter art. 27(3) skal markedsovervågningsmyndigheden underrettes om resultatet. Feltet "Underretning" skal
+udfyldes før godkendelse. Hvilken myndighed (forventeligt Finanstilsynet, art. 74(6)) er markeret "verificér".

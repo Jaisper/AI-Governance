@@ -1,0 +1,25 @@
+# AI-inventaret
+
+Forsiden (**Inventar** i topmenuen) viser alle aktive AI-systemer med regulatorisk status og integrationsstatus.
+
+## Nøgletal
+Øverst ses antal AI-systemer, højrisiko/forbudte, DORA-kritiske, åbne krav, ufuldstændige registreringer og
+systemer, der ikke er ajour i målsystemerne. Et forbudt system markeres med rødt.
+
+## Risikoprofil efter EU AI Act
+Fordelingen på **Forbudt**, **Højrisiko**, **Begrænset risiko**, **Minimal risiko** og **Ikke AI**. Systemer
+uden færdig registrering vises som "Ikke vurderet" – risikoklassen vises først, når de afgørende svar er givet.
+
+## Listen
+Kolonnerne viser system, livscyklus, risikoklasse (EU AI Act), DORA-kritikalitet, om DPIA er påkrævet,
+governance-niveau (1-3), hvor færdig registreringen er, kravfremdrift og synkroniseringsstatus pr. målsystem
+(SN = ServiceNow, DF = Decision Focus, AR = ARIS). Søg på system, ejer eller enhed, filtrér på risikoklasse,
+eller vælg **Kun ufuldstændige**. Klik på et system for at fortsætte dér, hvor det mangler.
+
+## Kravbibliotek
+**Kravbibliotek** i topmenuen viser alle krav i vidensbasen – med reference, kontrol, evidens og hvilket
+system der ejer kravet – og hvilke AI-systemer kravet gælder for.
+
+## Arkiverede systemer
+Sæt kryds i **Vis arkiverede** for at se arkiverede systemer. De indgår ikke i nøgletal og krav, men kan gendannes.
+Se [Slet/arkivér og gendan](09-arkivering.md).

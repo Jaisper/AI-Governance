@@ -14,6 +14,12 @@ relevante data i:
 
 Hvad der sendes hvorhen, styres udelukkende af [`knowledge/mappings/data_ownership.yaml`](knowledge/mappings/data_ownership.yaml).
 
+## Brugervejledning
+[**docs/guide/**](docs/guide/README.md) – fra registrering til dossier, roller, dokumenter, FAQ og ordliste.
+I appen under **Brugervejledning** med indholdsfortegnelse, søgning, links fra hver skærm og **Spørg vejledningen**:
+et kort svar fra Claude, der kun bygger på vejledningen og henviser til afsnittene (kun i serverinstallationen –
+i demoen virker søgningen).
+
 ## Spec-driven
 Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-strukturen:
 
@@ -25,6 +31,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/005-arkivering/`](specs/005-arkivering/) – slet/arkivér med bevaret revisionsspor
 - [`specs/006-dpia/`](specs/006-dpia/) – DPIA-screening og konsekvensanalyse
 - [`specs/007-dokumenter/`](specs/007-dokumenter/) – dokumentmotor: FRIA, art. 30-input, DORA-register og exit, kundetekster, outsourcing, art. 6(4)
+- [`specs/008-brugervejledning/`](specs/008-brugervejledning/) – samlet brugervejledning med søgning og "Spørg vejledningen" (Claude)
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 

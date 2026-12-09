@@ -58,6 +58,8 @@ def build_app_zip(dest: Path) -> None:
         for folder, pattern in (("knowledge", "**/*.yaml"), ("examples", "*.yaml")):
             for p in sorted((ROOT / folder).glob(pattern)):
                 z.write(p, p.relative_to(ROOT).as_posix())
+        for p in sorted((ROOT / "docs" / "guide").glob("*.md")):
+            z.write(p, p.relative_to(ROOT).as_posix())
         z.write(ROOT / "config" / "settings.example.yaml", "config/settings.example.yaml")
 
 

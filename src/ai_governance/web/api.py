@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from .. import artefacts as art_mod
 from .. import dpia as dpia_mod
-from .. import knowledge, views
+from .. import guide, knowledge, views
 from ..connectors.base import ConnectorError
 from ..connectors.registry import get_connector
 from ..mapping import TARGETS
@@ -39,10 +39,12 @@ def _default_agent_factory(service: GovernanceService, system_id: str) -> Any:
 
 class GovernanceApi:
     def __init__(self, store: Store, connector_factory: Callable[[str], Any] = get_connector,
-                 agent_factory: Callable[..., Any] | None = None):
+                 agent_factory: Callable[..., Any] | None = None,
+                 guide_answerer: Callable[[str], dict[str, Any]] | None = None):
         self.store = store
         self.connector_factory = connector_factory
         self.agent_factory = agent_factory or _default_agent_factory
+        self.guide_answerer = guide_answerer or guide.default_answerer()
         self.sessions: dict[str, Any] = {}
 
     # ------------------------------------------------------------------ hjælpere
@@ -312,6 +314,25 @@ class GovernanceApi:
         s = self.load(system_id)
         return s.id, render(s)
 
+    # ------------------------------------------------------------------ brugervejledning
+    def guide(self) -> dict[str, Any]:
+        return {"sections": guide.sections()}
+
+    def guide_ask(self, body: dict[str, Any]) -> dict[str, Any]:
+        """Søgning (altid) + AI-svar med vejledningen som eneste grundlag (når Claude er tilgængelig og ai≠false)."""
+        from ..intake.agent import AgentUnavailable
+        q = str(body.get("question", "")).strip()[:500]
+        if not q:
+            raise ApiError(400, "Skriv et spørgsmål")
+        out: dict[str, Any] = {"question": q, "hits": guide.search(q)}
+        if body.get("ai", True) is False:
+            return out
+        try:
+            out["ai"] = self.guide_answerer(q)
+        except AgentUnavailable as exc:
+            out["ai"] = {"available": False, "reason": str(exc)}
+        return out
+
     def verify(self) -> dict[str, Any]:
         ok, msg = self.store.verify_audit_chain()
         return {"ok": ok, "message": msg}
@@ -367,6 +388,8 @@ _route("GET", "/api/systems/{system_id}/documents/{type_id}/export.csv")(
 _route("GET", "/api/documents/{type_id}/export.csv")(lambda api, type_id, **_: api.export_register(type_id)[1])
 _route("GET", "/api/systems/{system_id}/audit")(lambda api, system_id, **_: api.audit(system_id))
 _route("GET", "/api/systems/{system_id}/report.md")(lambda api, system_id, **_: api.report(system_id)[1])
+_route("GET", "/api/guide")(lambda api, **_: api.guide())
+_route("POST", "/api/guide/ask")(lambda api, body, **_: api.guide_ask(body))
 _route("GET", "/api/audit/verify")(lambda api, **_: api.verify())
 
 

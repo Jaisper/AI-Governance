@@ -45,3 +45,7 @@ aris:
 agent:
   model: claude-opus-5-5
   effort: medium
+
+# "Spørg vejledningen" (specs/008): model arves fra agent, hvis ikke sat
+guide:
+  effort: low

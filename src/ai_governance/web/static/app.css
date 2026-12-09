@@ -357,6 +357,53 @@ select.status.s-not_applicable { color: var(--muted); }
 .toast.show { opacity: 1; transform: translateX(-50%); }
 .toast.bad { background: var(--bad); }
 
+/* ---------------------------------------------------------------- brugervejledning (specs/008) */
+.guide-link { gap: 6px; }
+.guide-link .q { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 12px; }
+.guide { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; align-items: start; }
+.g-toc { position: sticky; top: 76px; padding: 12px; max-height: calc(100vh - 96px); overflow: auto; }
+.g-toc .search { width: 100%; min-width: 0; margin-bottom: 10px; }
+.g-toc nav { display: flex; flex-direction: column; }
+.g-toc nav > a { display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-weight: 550; }
+.g-toc nav > a:hover { background: var(--surface-2); }
+.g-toc nav > a.active { background: var(--primary-soft); color: var(--heading); }
+.g-toc .n { color: var(--muted); font-size: 12px; min-width: 16px; text-align: right; }
+.g-sub { display: flex; flex-direction: column; margin: 2px 0 6px 32px; border-left: 2px solid var(--primary-soft-line); }
+.g-sub a { padding: 3px 10px; font-size: 13px; color: var(--muted); text-decoration: none; }
+.g-sub a:hover { color: var(--primary); }
+.g-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.guide-doc { line-height: 1.6; max-width: 900px; }
+.guide-doc h1 { margin: 4px 0 12px; }
+.guide-doc h2 { margin: 26px 0 8px; padding-top: 6px; scroll-margin-top: 80px; }
+.guide-doc h3 { margin: 18px 0 6px; scroll-margin-top: 80px; }
+.guide-doc p, .guide-doc ul, .guide-doc ol { margin: 0 0 10px; }
+.guide-doc ul, .guide-doc ol, .g-ai ul, .g-ai ol { padding-left: 22px; }
+.guide-doc li { margin: 3px 0; }
+.guide-doc code, .g-ai code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+.tablewrap { overflow-x: auto; margin: 6px 0 14px; }
+.md-table td, .md-table th { vertical-align: top; font-size: 14px; }
+.g-intoc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.g-intoc a { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); text-decoration: none; }
+.g-intoc a:hover { background: var(--primary-soft); color: var(--primary); }
+.g-pager { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+.g-ask { border-left: 4px solid var(--accent); }
+.g-ask form .text { flex: 1; }
+.g-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.g-answer { margin-top: 14px; }
+.g-ai { background: var(--primary-soft); border: 1px solid var(--primary-soft-line); border-radius: 8px; padding: 12px 14px; line-height: 1.55; }
+.g-ai p { margin: 0 0 8px; }
+.g-hits { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.g-hits a { text-decoration: none; }
+.g-hits a:hover b { text-decoration: underline; }
+.g-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.g-card { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
+.g-card:hover { border-color: var(--primary); box-shadow: 0 2px 10px rgba(0, 60, 50, .08); }
+.g-card b { color: var(--heading); font-size: 16px; }
+@media (max-width: 800px) {
+  .guide { grid-template-columns: 1fr; }
+  .g-toc { position: static; max-height: none; }
+}
+
 @media (max-width: 1200px) {
   .reg { grid-template-columns: 220px minmax(0, 1fr); }
   .reg .panel { grid-column: 1 / -1; position: static; }
@@ -375,6 +422,7 @@ select.status.s-not_applicable { color: var(--muted); }
   .mainnav { display: none; }
 }
 @media print {
+  .g-toc, .g-ask, .g-pager,
   .topbar, .flow, .btn, .drawer { display: none !important; }
   body, main { background: #fff; }
 }
