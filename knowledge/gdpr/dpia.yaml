@@ -46,9 +46,16 @@ criteria:
     when: {any: [{fact: answers.data_subjects, contains: employees}, {fact: answers.use_cases, contains_any: [claims_disability, claims_health]}]}
   - id: innovative_technology
     title: Ny teknologi
-    description: Brug af AI/maskinlæring betragtes som innovativ teknologi med potentielt ukendte konsekvenser for de registrerede.
+    description: >-
+      AI/maskinlæring, der bruges om eller over for enkeltpersoner, betragtes som innovativ teknologi med potentielt
+      ukendte konsekvenser for de registrerede. AI, hvis output ikke påvirker enkeltpersoner (fx modeller på
+      segmentniveau), tæller ikke – træning på personoplysninger vurderes i stedet under de øvrige kriterier.
+      Fortolkningen skal godkendes af DPO. Uoplyst påvirkning behandles som påvirkning.
     reference: WP248 kriterium 8; EDPB-udtalelse 28/2024 om AI-modeller
-    when: {fact: ai_act.in_scope, eq: true}
+    when:
+      all:
+        - {fact: ai_act.in_scope, eq: true}
+        - {fact: answers.affects_natural_persons, in: [true, null]}
   - id: prevents_rights
     title: Forhindrer udøvelse af rettigheder eller adgang til ydelser
     description: Behandlingen kan afgøre, om personen får en forsikring, dækning eller udbetaling.

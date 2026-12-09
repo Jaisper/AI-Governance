@@ -22,7 +22,7 @@ def test_underwriting_is_mandatory_dpia(load_example):
 
 
 def test_one_criterion_is_screening_only(make_system, load_example):
-    s = make_system(load_example("levetidsmodel.yaml") | {"data_subject_count": "small"})
+    s = make_system(load_example("pensionsraadgiver-chat.yaml") | {"data_subject_count": "small"})
     f = s.classification.facts
     assert f["gdpr.dpia_criteria"] == ["innovative_technology"]
     assert f["gdpr.dpia_required"] is False
@@ -31,9 +31,24 @@ def test_one_criterion_is_screening_only(make_system, load_example):
 
 
 def test_two_criteria_trigger_dpia(load_example):
-    f = facts(load_example("levetidsmodel.yaml"))  # stort omfang + AI
+    f = facts(load_example("pensionsraadgiver-chat.yaml"))  # stort omfang + AI over for kunder
     assert f["gdpr.dpia_criteria"] == ["large_scale", "innovative_technology"]
     assert f["gdpr.dpia_required"] is True
+
+
+def test_ai_without_individual_effect_is_not_new_technology(make_system, load_example):
+    """Levetidsmodellen giver output på segmentniveau – kun 'stort omfang' tæller; screeningen dokumenteres."""
+    s = make_system(load_example("levetidsmodel.yaml"))
+    f = s.classification.facts
+    assert f["gdpr.dpia_criteria"] == ["large_scale"]
+    assert f["gdpr.dpia_required"] is False
+    assert "GDPR-DPIA-SCREEN" in {o.requirement_id for o in s.obligations}
+
+
+def test_unanswered_effect_counts_as_new_technology(load_example):
+    a = load_example("levetidsmodel.yaml")
+    a.pop("affects_natural_persons")
+    assert "innovative_technology" in facts(a)["gdpr.dpia_criteria"]
 
 
 def test_unknown_volume_is_conservative(load_example):

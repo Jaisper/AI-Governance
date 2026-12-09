@@ -38,3 +38,8 @@ Hidtil blev `gdpr.dpia_required` afledt af få, hardkodede udløsere. Nu:
 
 ## Afgrænsning
 Datatilsynets liste over behandlinger, der altid kræver DPIA, skal verificeres af DPO og tilføjes som kriterier (markeret i YAML).
+
+## Ændring (2026-12-09): kriteriet "ny teknologi" indsnævret
+AI tæller kun som ny teknologi (WP248 kriterium 8), når output bruges om eller over for enkeltpersoner
+(`affects_natural_persons` er ja eller ubesvaret). Modeller på segmentniveau (fx levetidsmodellen) opfylder derfor
+ikke kriteriet alene ved at være AI. Fortolkningen skal bekræftes af DPO.
