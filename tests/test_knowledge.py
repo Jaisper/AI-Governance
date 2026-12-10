@@ -56,3 +56,33 @@ def test_every_question_explains_itself():
     for q in knowledge.questionnaire().questions:
         assert q.help and q.why and q.reference, q.id
         assert set(q.option_help or {}) <= set(q.options or {}), q.id
+
+
+def test_requirement_sources_link_to_eurlex():
+    """Kravbiblioteket linker til retsakterne under hjemmel (knowledge/regulations/sources.yaml)."""
+    import re
+    from ai_governance import knowledge
+    src = knowledge.sources()
+    celexes = [a["celex"] for a in src["acts"]]
+    assert len(celexes) == len(set(celexes))
+    for a in src["acts"]:
+        assert re.fullmatch(r"[0-9]{5}[A-Z]{1,2}[0-9]{4}", a["celex"]), a["id"]
+        for p in a.get("patterns", []):
+            re.compile(p)
+    without = []
+    for r in knowledge.requirements():
+        links = knowledge.requirement_sources(r)
+        assert len({l["id"] for l in links}) == len(links)
+        for l in links:
+            assert l["url"].startswith("https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:")
+        if r.regulation in ("EU AI Act", "DORA", "GDPR"):
+            assert links and links[0]["id"] == {"EU AI Act": "ai_act", "DORA": "dora", "GDPR": "gdpr"}[r.regulation], r.id
+        if not links:
+            without.append(r.id)
+    # Kun krav med alene dansk lov/EIOPA som hjemmel er uden link
+    assert set(without) <= {"PEN-EIOPA-AI", "PEN-FAL3A-CHECK", "PEN-FAL3A", "PEN-CLAIMS"}, without
+    by_id = {r.id: r for r in knowledge.requirements()}
+    ids = lambda rid: [l["id"] for l in knowledge.requirement_sources(by_id[rid])]
+    assert ids("PEN-SII-OUTS") == ["solvency2", "solvency2_delegated"]
+    assert ids("DORA-ART28") == ["dora", "dora_its_register"]
+    assert ids("PEN-HR") == ["ai_act"]

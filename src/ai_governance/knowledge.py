@@ -29,6 +29,26 @@ def questionnaire() -> Questionnaire:
 
 
 @lru_cache
+def sources() -> dict[str, Any]:
+    return _load(knowledge_dir() / "regulations" / "sources.yaml")
+
+
+def requirement_sources(req: Requirement) -> list[dict[str, str]]:
+    """Links til de retsakter, et krav bygger på (kravets egen regulering + retsakter nævnt i `reference`)."""
+    import re
+    src = sources()
+    hits: list[tuple[int, dict[str, Any]]] = []
+    for act in src["acts"]:
+        positions = [m.start() for p in act.get("patterns", []) for m in [re.search(p, req.reference)] if m]
+        if act.get("primary") == req.regulation:
+            hits.append((-1, act))
+        elif positions:
+            hits.append((min(positions), act))
+    hits.sort(key=lambda h: h[0])
+    return [{"id": a["id"], "label": a["label"], "url": src["url"].format(celex=a["celex"])} for _, a in hits]
+
+
+@lru_cache
 def requirements() -> tuple[Requirement, ...]:
     reqs: list[Requirement] = []
     for path in sorted((knowledge_dir() / "regulations").glob("*.yaml")):

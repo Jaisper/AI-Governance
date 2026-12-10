@@ -367,6 +367,9 @@ table.lib .c-applies { width: 150px; }
 table.lib td.mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 table.lib .ref { white-space: normal; display: inline; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 1.7; }
 table.lib .bar { flex: 1; min-width: 40px; }
+.src-links { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.src-links a { font-size: 12px; color: var(--primary); text-decoration: none; line-height: 1.35; }
+.src-links a:hover { text-decoration: underline; }
 
 /* ---------------------------------------------------------------- brugervejledning (specs/008) */
 .gq { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 6px; border-radius: 50%; vertical-align: 2px;

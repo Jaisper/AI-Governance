@@ -1,0 +1,55 @@
+# Retsakter, som kravbiblioteket linker til under "Hjemmel" (EUR-Lex, dansk sprogversion).
+# Et krav får et link, når retsakten er kravets egen regulering (`primary`), eller når et af `patterns`
+# (regulære udtryk) står i kravets `reference`. Linket åbner hele retsakten – find artiklen i
+# indholdsfortegnelsen eller med Ctrl+F. Danske love og EIOPA-dokumenter linkes ikke endnu
+# (retsinformation.dk skifter adresse ved hver ny lovbekendtgørelse).
+url: "https://eur-lex.europa.eu/legal-content/DA/TXT/?uri=CELEX:{celex}"
+
+acts:
+  - id: ai_act
+    label: AI Act – forordning (EU) 2024/1689
+    celex: "32024R1689"
+    primary: EU AI Act
+    patterns: ['\bAI Act\b']
+  - id: dora
+    label: DORA – forordning (EU) 2022/2554
+    celex: "32022R2554"
+    primary: DORA
+    patterns: ['\bDORA\b']
+  - id: dora_rts_incidents
+    label: RTS om klassifikation af IKT-hændelser – (EU) 2024/1772
+    celex: "32024R1772"
+    patterns: ['2024/1772']
+  - id: dora_its_register
+    label: ITS om informationsregistret – (EU) 2024/2956
+    celex: "32024R2956"
+    patterns: ['2024/2956']
+  - id: gdpr
+    label: GDPR – forordning (EU) 2016/679
+    celex: "32016R0679"
+    primary: GDPR
+    patterns: ['\bGDPR\b']
+  - id: solvency2
+    label: Solvens II – direktiv 2009/138/EF
+    celex: "32009L0138"
+    patterns: ['Solvens II']
+  - id: solvency2_delegated
+    label: Solvens II, delegeret forordning (EU) 2015/35
+    celex: "32015R0035"
+    patterns: ['2015/35\b']
+  - id: idd
+    label: IDD – direktiv (EU) 2016/97
+    celex: "32016L0097"
+    patterns: ['\bIDD\b', '2016/97']
+  - id: idd_pog
+    label: IDD, delegeret forordning (EU) 2017/2358 (POG)
+    celex: "32017R2358"
+    patterns: ['2017/2358']
+  - id: amlr
+    label: AMLR – forordning (EU) 2024/1624
+    celex: "32024R1624"
+    patterns: ['2024/1624']
+  - id: test_achats
+    label: EU-Domstolen C-236/09 (Test-Achats)
+    celex: "62009CJ0236"
+    patterns: ['C-236/09']

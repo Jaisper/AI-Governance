@@ -19,6 +19,8 @@ eller vælg **Kun ufuldstændige**. Klik på et system for at fortsætte dér, h
 ## Kravbibliotek
 **Kravbibliotek** i topmenuen viser alle krav i vidensbasen – med reference, kontrol, evidens og hvilket
 system der ejer kravet – og hvilke AI-systemer kravet gælder for.
+Under hjemmel linker **↗** til den fulde retsakt på EUR-Lex (dansk udgave) – find artiklen med
+indholdsfortegnelsen eller Ctrl+F. Danske love og EIOPA-dokumenter er endnu ikke linket.
 
 ## Arkiverede systemer
 Sæt kryds i **Vis arkiverede** for at se arkiverede systemer. De indgår ikke i nøgletal og krav, men kan gendannes.

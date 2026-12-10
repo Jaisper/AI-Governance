@@ -154,7 +154,7 @@ class GovernanceApi:
                 counts[o.requirement_id] = counts.get(o.requirement_id, 0) + 1
         return {"systems": len(systems), "items": [
             {**r.model_dump(exclude={"applies_when"}), "area": views.REGULATION_AREA.get(r.regulation, "sector"),
-             "applies_to": counts.get(r.id, 0)} for r in knowledge.requirements()
+             "applies_to": counts.get(r.id, 0), "sources": knowledge.requirement_sources(r)} for r in knowledge.requirements()
         ]}
 
     # ------------------------------------------------------------------ integration
