@@ -232,6 +232,14 @@ questions:
     help: "Vælg 'Ingen af disse', hvis ingen passer. Ét enkelt ja betyder, at systemet ikke må anvendes."
     why: "Forbudte praksisser har gældt siden 2. februar 2025 og kan ikke afbødes med kontroller. Svaret skal være entydigt, før systemet kan vurderes."
     reference: "AI Act art. 5"
+    option_help:
+      social_scoring: "Art. 5(1)(c): personer vurderes over tid ud fra social adfærd eller personlige egenskaber, og scoren giver skadelig eller uforholdsmæssig behandling i en anden sammenhæng. Almindelig risikovurdering til det formål, data er indsamlet til, er ikke social scoring."
+      manipulation: "Art. 5(1)(a): skjulte, manipulerende eller vildledende teknikker, der væsentligt ændrer folks beslutninger og kan skade dem betydeligt."
+      exploit_vulnerability: "Art. 5(1)(b): fx at presse ældre eller økonomisk sårbare kunder til en beslutning, der kan skade dem betydeligt."
+      emotion_workplace: "Art. 5(1)(f): systemet aflæser følelser hos medarbejdere eller studerende ud fra ansigt, stemme eller kropssprog – fx stemmeanalyse af kundeservicemedarbejderes humør eller analyse af jobkandidater i videointerview. Undtaget: medicinske og sikkerhedsmæssige formål. Tekstbaseret stemningsanalyse og analyse af kunders følelser er ikke forbudt (kunder: vælg 'Følelsesgenkendelse' under anvendelsesområder)."
+      biometric_categorisation: "Art. 5(1)(g): personer kategoriseres ud fra biometriske data for at udlede race, politisk holdning, fagforeningsmedlemskab, religion eller seksuel orientering."
+      face_scraping: "Art. 5(1)(e): ansigtsgenkendelsesdatabaser opbygges ved at hente ansigtsbilleder bredt fra internettet eller videoovervågning."
+      crime_prediction: "Art. 5(1)(d): risiko for at en person begår en strafbar handling vurderes alene ud fra profilering eller personlighedstræk. Svindel- og hvidvaskmodeller, der bygger på objektive forhold som konkrete transaktioner, er normalt ikke omfattet."
     type: multichoice
     required: true
     options:
@@ -255,7 +263,7 @@ questions:
     option_help:
       underwriting_life_health: "Højrisiko (bilag III 5(c))"
       remote_biometric_id: "Højrisiko (bilag III 1(a))"
-      emotion_recognition: "Højrisiko (bilag III 1(c))"
+      emotion_recognition: "Højrisiko (bilag III 1(c)) – aflæsning af fx kunders følelser ud fra stemme eller ansigt; kunderne skal informeres (art. 50(3)). På arbejdsplads/uddannelse er det forbudt (art. 5(1)(f))."
       recruitment_hr: "Højrisiko (bilag III 4(a))"
       employee_monitoring: "Højrisiko (bilag III 4(b))"
       customer_chat: "Gennemsigtighedskrav (art. 50)"
