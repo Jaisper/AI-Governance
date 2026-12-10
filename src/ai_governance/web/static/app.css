@@ -357,6 +357,17 @@ select.status.s-not_applicable { color: var(--muted); }
 .toast.show { opacity: 1; transform: translateX(-50%); }
 .toast.bad { background: var(--bad); }
 
+/* ---------------------------------------------------------------- kravbibliotek */
+table.lib { table-layout: fixed; min-width: 860px; }
+table.lib td { vertical-align: top; }
+table.lib .c-id { width: 165px; }
+table.lib .c-ref { width: 240px; }
+table.lib .c-owner { width: 170px; }
+table.lib .c-applies { width: 150px; }
+table.lib td.mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table.lib .ref { white-space: normal; display: inline; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 1.7; }
+table.lib .bar { flex: 1; min-width: 40px; }
+
 /* ---------------------------------------------------------------- brugervejledning (specs/008) */
 .gq { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 6px; border-radius: 50%; vertical-align: 2px;
   background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; line-height: 1; text-decoration: none; }

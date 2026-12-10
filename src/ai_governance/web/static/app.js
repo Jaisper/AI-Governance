@@ -1135,10 +1135,13 @@ function renderLibrary() {
       <span class="spacer"></span>${guideLink("krav")}<input class="search" type="search" placeholder="Søg krav…" value="${S.libQ}" data-input="lib-q" aria-label="Søg krav"></div>
     ${AREA_ORDER.map((a) => { const list = items.filter((r) => r.area === a); return list.length ? html`
       <div class="section-title">${areaChip(a, false)}<span class="muted small">${list.length} krav</span></div>
-      <div class="card"><table class="grid"><thead><tr><th style="width:130px">Id</th><th>Krav</th><th>Hjemmel</th><th>Ejes i</th><th style="width:110px">Gælder for</th></tr></thead><tbody>
+      <div class="card" style="overflow-x:auto"><table class="grid lib">
+        <colgroup><col class="c-id"><col><col class="c-ref"><col class="c-owner"><col class="c-applies"></colgroup>
+        <thead><tr><th>Id</th><th>Krav</th><th>Hjemmel</th><th>Ejes i</th><th>Gælder for</th></tr></thead><tbody>
         ${list.map((r) => html`<tr><td class="mono">${r.id}</td><td><b>${r.title}</b><div class="small muted">${r.summary}</div></td>
           <td><span class="ref">${r.reference}</span></td><td>${destChip(r.system_of_record)}</td>
-          <td>${r.applies_to} / ${S.lib.systems} systemer</td></tr>`)}
+          <td title="${r.applies_to} af ${S.lib.systems} aktive AI-systemer i inventaret">
+            <div class="row" style="flex-wrap:nowrap">${bar(S.lib.systems ? r.applies_to / S.lib.systems : 0, false)}<span class="small ${r.applies_to ? "" : "muted"}" style="white-space:nowrap">${r.applies_to} af ${S.lib.systems}</span></div></td></tr>`)}
       </tbody></table></div>` : ""; })}`.s;
 }
 
