@@ -90,6 +90,8 @@ p { margin: 0; }
   padding: 10px 28px; background: var(--brand); color: #fff;
 }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
+.brand:hover, .brand:focus-visible { color: #fff; }
+.brand:hover .brand-sub { opacity: .85; }
 .brand-mark { color: var(--accent); display: inline-flex; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-sub { font-weight: 500; font-size: 12px; opacity: .7; letter-spacing: .02em; }
