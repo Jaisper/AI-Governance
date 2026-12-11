@@ -5,7 +5,7 @@ milestones:
   - {date: "2024-08-01", regulation: EU AI Act, event: Ikrafttræden}
   - {date: "2025-01-17", regulation: DORA, event: DORA finder anvendelse}
   - {date: "2025-02-02", regulation: EU AI Act, event: Forbudt praksis (art. 5) og AI-færdigheder (art. 4)}
-  - {date: "2025-08-02", regulation: EU AI Act, event: GPAI-forpligtelser, governance og sanktioner}
+  - {date: "2025-08-02", regulation: EU AI Act, event: "GPAI-forpligtelser, governance og sanktioner"}
   - {date: "2026-08-02", regulation: EU AI Act, event: "Højrisiko (bilag III), art. 50 og øvrige forpligtelser", verify: true}
   - {date: "2027-07-10", regulation: AMLR, event: "Hvidvaskforordningen (EU) 2024/1624 anvendes (omfatter livsforsikring)"}
   - {date: "2027-08-02", regulation: EU AI Act, event: "Højrisiko i produkter (bilag I)", verify: true}
