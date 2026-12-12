@@ -95,6 +95,14 @@ og hver konklusion har hjemmel.
 | Levetids-/hensættelsesmodel | AI Act minimal – men aktuarfunktion, datakvalitet (Solvens II art. 48/82), ORSA, modelrisiko |
 | Alle AI-systemer | Solvens II-governance (art. 41) og EIOPA's AI-principper |
 
+**Konservativ klassifikation (specs/009):** Risikovurdering ved tegning af liv-/sundhedsforsikring og HR er i sig
+selv profilering, så art. 6(3)-undtagelsen kan ikke bruges; undtagelsen kræver desuden leverandørens art. 6(4)-
+dokumentation, når selskabet kun er idriftsætter. Anvendelsen krydstjekkes mod forbuddene i art. 5, og ubesvarede
+spørgsmål giver aldrig et grønt resultat (risikoklassen er "ikke fastlagt", personoplysninger og art. 22 antages, og
+synkronisering kræver en færdig registrering). Fortolkningerne ligger i
+[`knowledge/rules/classification.yaml`](knowledge/rules/classification.yaml) og er bedste faglige vurdering – ikke
+juridisk valideret.
+
 **DPIA:** Hvert system screenes efter GDPR art. 35(3), EDPB's ni kriterier (to eller flere ⇒ DPIA) og AI Act art. 26(9).
 Er en DPIA påkrævet, kan et udkast oprettes med indholdet fra art. 35(7) – forudfyldt fra registreringen og med
 foreslåede risici – og føres gennem DPO-vurdering til godkendelse (se [`knowledge/gdpr/`](knowledge/gdpr/)).

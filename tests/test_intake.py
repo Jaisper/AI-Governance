@@ -51,7 +51,7 @@ def test_external_answers_unconfirmed_until_confirmed(svc):
 
 def test_out_of_order_answer_kept_but_excluded(svc):
     s = svc.create()
-    svc.record_answers(s.id, {"vendor": "Leverandør A"})  # før sourcing
+    svc.record_answers(s.id, {"vendor": "Leverandør A", "external_services": False})  # før sourcing
     sys_ = svc.store.get(s.id)
     assert "vendor" in sys_.answers
     assert sys_.classification.facts["dora.third_party"] is False

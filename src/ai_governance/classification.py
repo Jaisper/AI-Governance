@@ -10,6 +10,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import knowledge
+from .conditions import evaluate
+from .dpia import context as answer_context
 from .dpia import screen as dpia_screen
 from .models import Classification, Rationale
 
@@ -47,6 +50,8 @@ def classify(answers: dict[str, Any]) -> Classification:
     use_cases = set(_as_list(answers.get("use_cases")))
     techniques = set(_as_list(answers.get("techniques")))
     prohibited = set(_as_list(answers.get("prohibited_practices"))) - {"none"}
+    rules = knowledge.classification_rules()
+    gating_missing = [q for q in rules["risk_gating"] if not _as_list(answers.get(q))]
 
     # ---------------- AI Act: scope ----------------
     if not techniques:
@@ -103,8 +108,34 @@ def classify(answers: dict[str, Any]) -> Classification:
     facts["ai_act.annex_iii"] = annex
     derogation_opts = set(_as_list(answers.get("annex_iii_derogation"))) - {"none"}
     profiling = answers.get("profiling")
-    if profiling is None and annex:
+    ip = rules["inherent_profiling"]
+    inherent = sorted(set(annex) & set(ip["annex"]))
+    if inherent:
+        setf("ai_act.inherent_profiling", True, f"Bilag III pkt. {', '.join(inherent)}: {ip['reason']}", ip["reference"])
+        if profiling is False:
+            open_points.append(f"Svaret 'ingen profilering' er tilsidesat: bilag III pkt. {', '.join(inherent)} er i sig selv "
+                               "profilering, så art. 6(3)-undtagelsen kan ikke anvendes.")
+        profiling = True
+    elif profiling is None and annex:
         open_points.append("Profilering er ikke oplyst – undtagelse efter art. 6(3) kan ikke vurderes.")
+
+    # Art. 6(3)-(4) er udbyderens vurdering: en idriftsætter kan kun støtte sig på leverandørens dokumentation.
+    provider_doc = answers.get("provider_art6_4")
+    derogation_possible = bool(annex and derogation_opts and profiling is False)
+    if derogation_possible and not facts["ai_act.is_provider"] and provider_doc is not True:
+        derogation_possible = False
+        open_points.append("Art. 6(3)-undtagelsen er udbyderens vurdering: leverandørens dokumenterede vurdering (art. 6(4)) "
+                           "og registrering i EU-databasen (art. 49(2)) foreligger ikke – systemet behandles som højrisiko.")
+
+    # Krydstjek af anvendelsen mod forbuddene i art. 5 (knowledge/rules/classification.yaml)
+    ctx = answer_context(facts, answers)
+    crosscheck_hits = []
+    for rule in rules.get("prohibition_crosschecks", []):
+        if evaluate(rule["when"], ctx):
+            if rule.get("exception") and evaluate(rule["exception"], ctx):
+                open_points.append(rule["exception_open_point"])
+            else:
+                crosscheck_hits.append(rule)
 
     derogation = False
     if not in_scope:
@@ -113,8 +144,17 @@ def classify(answers: dict[str, Any]) -> Classification:
     elif prohibited:
         risk = "prohibited"
         reason, ref = f"Forbudt praksis angivet: {', '.join(sorted(prohibited))}.", "Art. 5"
+    elif crosscheck_hits:
+        risk = "prohibited"
+        reason = " ".join(r["reason"] for r in crosscheck_hits)
+        ref = "; ".join(r["reference"] for r in crosscheck_hits)
+    elif gating_missing:
+        risk = "undetermined"
+        reason = "Risikoklassen kan ikke fastlægges, før forbudte praksisser og anvendelsesområder er besvaret."
+        ref = "Art. 5, art. 6"
+        open_points.append("Risikoklassen er ikke fastlagt – besvar forbudte praksisser og anvendelsesområder.")
     elif annex:
-        if derogation_opts and profiling is False:
+        if derogation_possible:
             derogation = True
             risk = "limited" if _transparency(answers) else "minimal"
             reason = f"Bilag III ({', '.join(annex)}), men art. 6(3)-betingelse opfyldt ({', '.join(sorted(derogation_opts))}) og ingen profilering. Skal dokumenteres."
@@ -124,8 +164,12 @@ def classify(answers: dict[str, Any]) -> Classification:
             reason = f"Anvendelse omfattet af bilag III pkt. {', '.join(annex)}."
             if "5c" in annex:
                 reason += " Helbreds-/risikovurdering ved tegning af liv-, TAE-, kritisk sygdom- eller sundhedsdækning."
-            if profiling:
+            if inherent:
+                reason += " Anvendelsen er i sig selv profilering – art. 6(3)-undtagelsen kan ikke anvendes."
+            elif profiling:
                 reason += " Systemet profilerer – art. 6(3)-undtagelsen kan ikke anvendes."
+            elif derogation_opts:
+                reason += " Art. 6(3)-undtagelsen kan ikke anvendes uden udbyderens dokumentation."
             ref = "Art. 6(2), bilag III"
     elif _transparency(answers):
         risk = "limited"
@@ -138,6 +182,9 @@ def classify(answers: dict[str, Any]) -> Classification:
     setf("ai_act.risk_class", risk, reason, ref)
     setf("ai_act.art6_3_derogation", derogation, "Undtagelse fra højrisiko anvendt." if derogation else "Ingen undtagelse anvendt.", "Art. 6(3)")
     facts["ai_act.transparency_obligation"] = bool(in_scope and _transparency(answers))
+    if in_scope and None in (answers.get("interacts_with_persons"), answers.get("generates_content")):
+        open_points.append("Det er ikke oplyst, om systemet interagerer med personer eller genererer indhold – "
+                           "gennemsigtighedspligt (art. 50) antages.")
     facts["ai_act.serious_incident_reporting"] = risk == "high"
 
     # ---------------- DORA ----------------
@@ -150,22 +197,43 @@ def classify(answers: dict[str, Any]) -> Classification:
     else:
         setf("dora.supports_cif", cif == "yes", "Oplyst af forretningen.", "DORA art. 3(22)")
         facts["dora.cif_unknown"] = False
-    third = sourcing in ("purchased", "saas") or bool(answers.get("uses_gpai") and sourcing != "in_house") or bool(answers.get("vendor"))
-    if answers.get("uses_gpai") and sourcing == "in_house" and not answers.get("vendor"):
-        open_points.append("GPAI-model anvendes – angiv leverandør, hvis modellen tilgås som ekstern tjeneste (DORA art. 28).")
-    setf("dora.third_party", third, "Ekstern IKT-leverandør indgår." if third else "Ingen ekstern IKT-leverandør oplyst.", "DORA art. 28")
+    ext = answers.get("external_services")
+    third = sourcing in ("purchased", "saas") or bool(answers.get("vendor")) or ext is True
+    if third:
+        third_reason = "Ekstern IKT-leverandør indgår."
+    elif ext is None:
+        third = True
+        third_reason = "Ikke oplyst, om systemet kalder eksterne tjenester eller modeller – IKT-tredjepartsleverandør antages."
+        open_points.append("Det er ikke oplyst, om systemet kalder eksterne tjenester eller AI-modeller (external_services) – "
+                           "IKT-tredjepartsleverandør antages (DORA art. 28).")
+    else:
+        third_reason = "Ingen ekstern IKT-leverandør eller tjeneste."
+    setf("dora.third_party", third, third_reason, "DORA art. 28")
 
     # ---------------- GDPR ----------------
-    pd = bool(answers.get("personal_data"))
-    setf("gdpr.personal_data", pd, "Behandler personoplysninger." if pd else "Ingen personoplysninger oplyst.", "GDPR art. 4(1)")
-    art22 = bool(
-        answers.get("affects_natural_persons")
-        and answers.get("decision_role") == "fully_automated"
-        and answers.get("legal_or_similar_effect")
-    )
-    setf("gdpr.art22", art22, "Fuldt automatiseret afgørelse med betydelig virkning." if art22 else "Ikke en art. 22-afgørelse.", "GDPR art. 22")
-    special = bool(pd and answers.get("special_categories"))
-    setf("gdpr.special_categories", special, "Behandler følsomme oplysninger (fx helbred)." if special else "Ingen følsomme oplysninger oplyst.", "GDPR art. 9")
+    pd_answer = answers.get("personal_data")
+    pd = pd_answer is not False
+    if pd_answer is None:
+        setf("gdpr.personal_data", True, "Ikke oplyst – personoplysninger antages.", "GDPR art. 4(1)")
+        open_points.append("Det er ikke oplyst, om systemet behandler personoplysninger – det antages.")
+    else:
+        setf("gdpr.personal_data", pd, "Behandler personoplysninger." if pd else "Ingen personoplysninger.", "GDPR art. 4(1)")
+    affects, d_role, effect = (answers.get("affects_natural_persons"), answers.get("decision_role"),
+                               answers.get("legal_or_similar_effect"))
+    art22 = affects is not False and d_role in ("fully_automated", None) and effect is not False
+    if art22 and None in (affects, d_role, effect):
+        art22_reason = "Ikke afklaret, om der træffes fuldt automatiserede afgørelser med betydelig virkning – antages."
+        open_points.append("Afklar berørte personer, afgørelsesrolle og virkning – en automatisk afgørelse (GDPR art. 22) antages.")
+    else:
+        art22_reason = "Fuldt automatiseret afgørelse med betydelig virkning." if art22 else "Ikke en art. 22-afgørelse."
+    setf("gdpr.art22", art22, art22_reason, "GDPR art. 22")
+    special_answer = answers.get("special_categories")
+    special = pd and special_answer is not False
+    if special and special_answer is None:
+        setf("gdpr.special_categories", True, "Ikke oplyst – følsomme oplysninger antages.", "GDPR art. 9")
+        open_points.append("Det er ikke oplyst, om systemet behandler følsomme oplysninger (fx helbred) – det antages.")
+    else:
+        setf("gdpr.special_categories", special, "Behandler følsomme oplysninger (fx helbred)." if special else "Ingen følsomme oplysninger.", "GDPR art. 9")
     # DPIA-screening: regler i knowledge/gdpr/dpia.yaml (art. 35(3), EDPB WP248, AI Act art. 26(9))
     sc = dpia_screen(facts, answers)
     facts["gdpr.dpia_criteria"] = sc["met"]
@@ -225,7 +293,7 @@ def classify(answers: dict[str, Any]) -> Classification:
     )
 
     # ---------------- Governance-niveau ----------------
-    if risk in ("prohibited", "high") or facts["dora.supports_cif"]:
+    if risk in ("prohibited", "high", "undetermined") or facts["dora.supports_cif"]:
         tier, months = 1, 12
     elif risk == "limited" or facts["gdpr.dpia_required"] or facts["fin.decision_model"] or (third and pd):
         tier, months = 2, 24
@@ -239,4 +307,6 @@ def classify(answers: dict[str, Any]) -> Classification:
 
 def _transparency(answers: dict[str, Any]) -> bool:
     uc = set(_as_list(answers.get("use_cases")))
-    return bool(answers.get("interacts_with_persons") or answers.get("generates_content") or "emotion_recognition" in uc)
+    # Ubesvaret tæller som ja (konservativt, specs/009)
+    return bool(answers.get("interacts_with_persons") is not False or answers.get("generates_content") is not False
+                or "emotion_recognition" in uc)

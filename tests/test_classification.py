@@ -42,7 +42,9 @@ def test_prohibited_practice(load_example):
 
 
 def test_art6_3_derogation_without_profiling(load_example):
-    a = load_example("tae-helbredsvurdering.yaml") | {"profiling": False, "annex_iii_derogation": ["preparatory"]}
+    # Udbyder (intern udvikling), bilag III uden indbygget profilering (1c over for kunder)
+    a = load_example("tae-helbredsvurdering.yaml") | {"use_cases": ["emotion_recognition"], "profiling": False,
+                                                      "annex_iii_derogation": ["preparatory"]}
     c = classify(a)
     assert c.facts["ai_act.risk_class"] in ("minimal", "limited")
     assert c.facts["ai_act.art6_3_derogation"] is True

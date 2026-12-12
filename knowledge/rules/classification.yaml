@@ -1,0 +1,33 @@
+# Fortolkningsregler til klassifikationen (specs/009-revisionsfund-fase0).
+# Bedste faglige vurdering – ikke juridisk valideret. Vedligeholdes af Compliance; ændringer kræver tests.
+# Betingelser evalueres mod klassifikationsfakta og svar som `answers.<id>` (se conditions.py).
+
+# Bilag III-punkter, hvor anvendelsen i sig selv er profilering (vurdering af personlige forhold).
+# Konsekvens: art. 6(3)-undtagelsen kan ikke anvendes, uanset svaret på `profiling`.
+inherent_profiling:
+  annex: ["4a", "4b", "5c"]
+  reference: "AI Act art. 6(3), sidste afsnit; GDPR art. 4(4); betragtning 53"
+  reason: >-
+    Risikovurdering og prisfastsættelse af personer (5c) og vurdering af ansøgere og medarbejdere (4a/4b)
+    er vurdering af personlige forhold og dermed profilering.
+
+# Anvendelsesområder, der kan udgøre en forbudt praksis, selv om forbuddet ikke er krydset af.
+prohibition_crosschecks:
+  - id: emotion_workplace
+    practice: emotion_workplace
+    reference: "AI Act art. 5(1)(f)"
+    reason: Følelsesgenkendelse, der rammer medarbejdere eller jobkandidater, er forbudt på arbejdspladsen.
+    when:
+      all:
+        - {fact: answers.use_cases, contains: emotion_recognition}
+        - any:
+            - {fact: answers.use_cases, contains_any: [employee_monitoring, recruitment_hr]}
+            - {fact: answers.data_subjects, contains: employees}
+    # Undtagelsen i art. 5(1)(f) (medicinske eller sikkerhedsmæssige grunde)
+    exception: {fact: answers.emotion_medical_safety, eq: true}
+    exception_open_point: >-
+      Følelsesgenkendelse over for medarbejdere er kun lovlig af medicinske eller sikkerhedsmæssige grunde
+      (art. 5(1)(f)) – undtagelsen skal godkendes af Legal/Compliance, før systemet tages i brug.
+
+# Spørgsmål, der skal være besvaret, før risikoklassen efter AI Act kan fastlægges.
+risk_gating: [prohibited_practices, use_cases]

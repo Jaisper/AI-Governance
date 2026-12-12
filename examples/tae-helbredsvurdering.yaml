@@ -9,6 +9,7 @@ answers:
   lifecycle_stage: production
   techniques: [machine_learning]
   sourcing: in_house
+  external_services: false
   markets_under_own_name: false
   uses_gpai: false
   hosting: on_prem

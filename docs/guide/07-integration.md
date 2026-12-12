@@ -17,7 +17,8 @@ Integrationsskærmen viser for hvert system præcis hvilke felter og værdier de
 2. Klik **Synkronisér til …** for det enkelte system og bekræft. Handlingen registreres i revisionssporet.
 3. Status vises som **Ajour**, **Ændret siden sidste sync** eller **Ikke synkroniseret** – også på inventaret.
 
-Er registreringen ikke færdig, vises en advarsel: data i målsystemerne vil være ufuldstændige.
+Synkronisering kræver en **færdig og bekræftet registrering**: mangler et påkrævet svar, eller er et hentet
+svar ikke bekræftet, afvises synkroniseringen, så et ufærdigt billede ikke når målsystemerne.
 
 ## I demoen
 Integrationerne er simulerede: intet sendes, men du ser, hvad der ville blive sendt.

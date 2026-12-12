@@ -47,6 +47,7 @@
   --r-limited: #c27c00;
   --r-minimal: #2c7a3a;
   --r-out_of_scope: #6b7280;
+  --r-undetermined: #5b5f97;
 
   --ok: #2c7a3a;
   --warn: #b26b00;
@@ -146,6 +147,7 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px 28px 80px; }
 .risk { --c: var(--r-out_of_scope); }
 .risk-prohibited { --c: var(--r-prohibited); } .risk-high { --c: var(--r-high); } .risk-limited { --c: var(--r-limited); }
 .risk-minimal { --c: var(--r-minimal); } .risk-out_of_scope { --c: var(--r-out_of_scope); }
+.risk-undetermined { --c: var(--r-undetermined); }
 .badge-risk { font-size: 12.5px; padding: 3px 10px; }
 .tier { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; font-weight: 700; font-size: 13px; color: #fff; background: var(--ink-2); }
 .tier-1 { background: var(--bad); } .tier-2 { background: var(--warn); } .tier-3 { background: var(--ok); }

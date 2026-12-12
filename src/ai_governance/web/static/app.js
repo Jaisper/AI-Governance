@@ -53,6 +53,7 @@ const RISK = {
   high: { label: "Højrisiko", long: "Højrisiko-AI", phrase: "højrisiko-AI", text: "Omfattet af bilag III – fulde krav til risikostyring, data, tilsyn og dokumentation." },
   limited: { label: "Begrænset risiko", long: "Begrænset risiko", phrase: "AI med begrænset risiko", text: "Gennemsigtighedsforpligtelser efter art. 50." },
   minimal: { label: "Minimal risiko", long: "Minimal risiko", phrase: "AI med minimal risiko", text: "Ingen særlige AI Act-krav ud over AI-færdigheder (art. 4)." },
+  undetermined: { label: "Ikke fastlagt", long: "Risikoklasse ikke fastlagt", phrase: "ikke fastlagt – der mangler svar", text: "Forbudte praksisser og anvendelsesområder skal besvares, før risikoklassen kan fastlægges. Indtil da gælder governance-niveau 1." },
   out_of_scope: { label: "Ikke AI", long: "Ikke et AI-system", phrase: "ikke et AI-system", text: "Uden for AI Act – men stadig et IKT-aktiv efter DORA." },
 };
 const ROLE = { provider_and_deployer: "Udbyder og idriftsætter", deployer: "Idriftsætter", "n/a": "–" };
@@ -658,8 +659,8 @@ function renderIntegration() {
           ${d.rules?.length ? html`<p class="small" style="margin-top:10px"><b>${t === "aris" ? "Modelleringskrav" : "Driftsregler"}</b></p><ul class="rules">${d.rules.map((r) => html`<li>${r}</li>`)}</ul>` : ""}
           ${S.syncErr?.[t] ? html`<div class="errbox">${S.syncErr[t]}</div>` : ""}
         </div>
-        <div class="ft"><button class="btn ${d.status === "current" ? "" : "btn-primary"}" style="width:100%" data-action="sync" data-target="${t}" ${d.status === "current" ? raw("disabled") : ""}>
-          ${d.status === "current" ? "✓ Ajour" : `Synkronisér til ${d.label}`}</button></div>
+        <div class="ft"><button class="btn ${d.status === "current" || st.next_step === "registrering" ? "" : "btn-primary"}" style="width:100%" data-action="sync" data-target="${t}" ${d.status === "current" || st.next_step === "registrering" ? raw("disabled") : ""}>
+          ${d.status === "current" ? "✓ Ajour" : st.next_step === "registrering" ? "Afventer færdig registrering" : `Synkronisér til ${d.label}`}</button></div>
       </section>`;
   };
   main().innerHTML = systemShell("integration", html`
@@ -667,7 +668,7 @@ function renderIntegration() {
       <span class="chip t-governance_store">Governance-store</span> er system of record. Hvert målsystem får <b>kun</b> de felter, det skal bruge – styret af datamappingen.
       ${gq("integration/synkronisering", "Forhåndsvisning og synkronisering")}
     </div>
-    ${st.next_step === "registrering" ? html`<div class="banner banner-warn">Registreringen er ikke færdig – data i målsystemerne vil være ufuldstændige.</div>` : ""}
+    ${st.next_step === "registrering" ? html`<div class="banner banner-warn">Registreringen er ikke færdig – der kan først synkroniseres, når alle påkrævede svar er givet og bekræftet. Forhåndsvisningen nedenfor viser, hvad der vil blive sendt. <a href="#/system/${st.system.id}/registrering">Færdiggør registreringen</a></div>` : ""}
     <div class="integ">
       ${["servicenow", "decision_focus", "aris"].map(col)}
       <section class="card tcol t-governance_store">

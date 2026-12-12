@@ -85,6 +85,12 @@ def dpia_risks() -> dict[str, Any]:
 
 
 @lru_cache
+def classification_rules() -> dict[str, Any]:
+    """Fortolkningsregler til klassifikationen (specs/009)."""
+    return _load(knowledge_dir() / "rules" / "classification.yaml")
+
+
+@lru_cache
 def timeline() -> list[dict[str, Any]]:
     return _load(knowledge_dir() / "regulations" / "timeline.yaml")["milestones"]
 

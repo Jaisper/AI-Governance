@@ -5,13 +5,15 @@ notes: >
   Forordning (EU) 2024/1689. For finansielle virksomheder er den kompetente markedsovervågningsmyndighed
   som udgangspunkt den finansielle tilsynsmyndighed (art. 74(6)) – i Danmark Finanstilsynet.
   Art. 17(4) og art. 26(5) giver lempelser, hvor eksisterende krav til intern ledelse og styring
-  efter finansiel regulering anses for at opfylde dele af kravene. Anvendelsesdatoer: se timeline.yaml.
+  efter finansiel regulering anses for at opfylde dele af kravene. Anvendelsesdatoer: se timeline.yaml –
+  ændret ved forordning (EU) 2026/1744 (Digital Omnibus on AI); højrisikokrav for bilag III gælder efter
+  sekundære kilder fra 2. december 2027 (verificér mod EU-Tidende).
 
 requirements:
   - id: AIA-ART4
     reference: Art. 4
     title: AI-færdigheder (AI literacy)
-    summary: Personale og andre, der driver eller anvender AI-systemer på virksomhedens vegne, skal have tilstrækkelige AI-færdigheder.
+    summary: Virksomheden skal træffe foranstaltninger, der understøtter AI-færdigheder hos personale og andre, der driver eller anvender AI-systemer på dens vegne. Art. 4 er ændret ved forordning (EU) 2026/1744 (lempet ordlyd – verificér). Kravet om kompetent menneskeligt tilsyn med højrisiko-AI (art. 26) er uændret.
     applies_when: {fact: ai_act.in_scope, eq: true}
     control: Rollebaseret AI-træningsprogram med registrering af gennemførelse for ejere, brugere og udviklere af systemet.
     evidence: [Træningsplan, Gennemførelseslog pr. rolle]

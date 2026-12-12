@@ -1,6 +1,9 @@
 # Integrationer
 
-## ServiceNow (klar)
+Synkronisering kræver en færdig og bekræftet registrering (specs/009) – et ufærdigt billede (fx risikoklasse
+"undetermined") sendes ikke.
+
+## ServiceNow (klar til opkobling – ikke testet mod en rigtig instans)
 Table API. Opret følgende felter på `cmdb_ci_business_app` (eller ret tabel i settings):
 
 | Felt | Type | Indhold |

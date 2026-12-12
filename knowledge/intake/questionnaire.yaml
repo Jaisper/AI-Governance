@@ -150,6 +150,17 @@ questions:
       saas: SaaS/cloudtjeneste
       open_source: Open source-model tilpasset internt
 
+  - id: external_services
+    section: teknologi
+    informs: [dora, gdpr]
+    text: Kalder systemet eksterne tjenester eller AI-modeller hos en leverandør (fx en sprogmodel via API)?
+    help: "Ja, hvis systemet – også et internt udviklet – sender data til eller henter svar fra en tjeneste uden for virksomheden, fx Azure OpenAI, Anthropic eller en anden cloud-API."
+    why: "En ekstern tjeneste er en IKT-tredjepartsleverandør efter DORA (informationsregistret) og typisk databehandler efter GDPR – også når selve systemet er udviklet internt."
+    reference: "DORA art. 28(3); GDPR art. 28"
+    guide: dokumenter/dora-informationsregistret
+    type: bool
+    required: true
+
   - id: vendor
     section: teknologi
     informs: [dora, gdpr]
@@ -158,7 +169,7 @@ questions:
     why: "Leverandøren skal i DORA-informationsregistret, risikovurderes og er typisk databehandler efter GDPR."
     reference: "DORA art. 28(3); GDPR art. 28"
     type: text
-    when: {fact: sourcing, in: [purchased, saas, open_source]}
+    when: {any: [{fact: sourcing, in: [purchased, saas, open_source]}, {fact: external_services, eq: true}]}
     required: true
     prefill: {system: servicenow, field: vendor}
     sync_to: [servicenow, decision_focus]
@@ -287,6 +298,17 @@ questions:
       emotion_recognition: Følelsesgenkendelse (uden for arbejdsplads)
       internal_productivity: Intern produktivitet (kodning, tekst, søgning)
       other: Andet
+
+  - id: emotion_medical_safety
+    section: anvendelse
+    informs: [ai_act]
+    text: Bruges følelsesgenkendelsen udelukkende af medicinske eller sikkerhedsmæssige grunde?
+    help: "Fx registrering af træthed hos en chauffør af sikkerhedshensyn. Svar nej, hvis formålet er kvalitet, salg, trivsel eller performance."
+    why: "Følelsesgenkendelse over for medarbejdere og jobkandidater er forbudt, medmindre det sker af medicinske eller sikkerhedsmæssige grunde. Undtagelsen skal godkendes af Legal/Compliance."
+    reference: "AI Act art. 5(1)(f)"
+    type: bool
+    when: {fact: use_cases, contains: emotion_recognition}
+    required: true
 
   - id: insurance_lines
     section: anvendelse
@@ -418,6 +440,20 @@ questions:
       improves_human_result: Forbedrer resultatet af en allerede afsluttet menneskelig aktivitet
       detects_patterns: Opdager beslutningsmønstre/afvigelser uden at erstatte menneskelig vurdering
       preparatory: Udfører en forberedende opgave til en vurdering
+
+  - id: provider_art6_4
+    section: anvendelse
+    informs: [ai_act]
+    text: Har leverandøren dokumenteret, at systemet ikke er højrisiko (art. 6(4)), og registreret det i EU-databasen?
+    help: "Bed leverandøren om deres art. 6(4)-vurdering og registreringsnummeret i EU-databasen. Svar nej, hvis I ikke har dem."
+    why: "Undtagelsen fra højrisiko er udbyderens vurdering. Som idriftsætter kan I kun støtte jer på leverandørens dokumenterede vurdering – ellers behandles systemet som højrisiko."
+    reference: "AI Act art. 6(3)-(4), art. 49(2)"
+    type: bool
+    when:
+      all:
+        - {fact: sourcing, in: [purchased, saas]}
+        - {fact: annex_iii_derogation, contains_any: [narrow_procedural, improves_human_result, detects_patterns, preparatory]}
+    required: true
 
   - id: interacts_with_persons
     section: anvendelse

@@ -6,6 +6,7 @@ from typing import Any
 
 from .connectors.base import Connector, ConnectorError
 from .connectors.registry import get_connector
+from .intake.engine import open_questions
 from .mapping import build_payload, payload_hash
 from .store import Store
 
@@ -32,6 +33,12 @@ def sync(store: Store, system_id: str, target: str, apply: bool = False, actor: 
 
     if not apply:
         return SyncResult(target, "dry_run", ext, payload, "Ingen ændringer skrevet (brug --apply)")
+    pending = not_ready(system)
+    if pending:
+        # specs/009: et ufærdigt eller ubekræftet billede må ikke nå målsystemerne
+        return SyncResult(target, "failed", ext, payload,
+                          f"Registreringen er ikke færdig – {len(pending)} påkrævede svar mangler eller er ubekræftede "
+                          f"({', '.join(pending[:5])}{' …' if len(pending) > 5 else ''})")
     if state and state["payload_hash"] == digest:
         return SyncResult(target, "skipped_unchanged", ext, payload, "Payload uændret siden sidste sync")
 
@@ -48,3 +55,8 @@ def sync(store: Store, system_id: str, target: str, apply: bool = False, actor: 
         system.external_refs[target] = new_id
         store.save(system, actor, f"sync.{target}", {"external_id": new_id, "payload_hash": digest})
     return SyncResult(target, "updated" if ext else "created", new_id, payload)
+
+
+def not_ready(system) -> list[str]:
+    """Påkrævede spørgsmål, der mangler svar, eller hvor svaret ikke er bekræftet af et menneske."""
+    return [q.id for q in open_questions(system, include_unconfirmed=True) if q.required]

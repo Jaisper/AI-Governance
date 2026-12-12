@@ -21,6 +21,9 @@ forklaring under hvert valg.
 ## "Ved ikke"
 Ved du ikke svaret, så vælg "Ved ikke" frem for at gætte. Løsningen er **konservativ**: et ubesvaret
 spørgsmål tolkes til den strengeste rimelige konsekvens og vises som **åbent punkt** i vurderingen, indtil det er afklaret.
+Eksempler: er det ikke besvaret, om systemet behandler personoplysninger, antages det; er det uklart, om der
+træffes automatiske afgørelser, antages GDPR art. 22; og er forbudte praksisser eller anvendelsesområder ikke
+besvaret, er risikoklassen **ikke fastlagt**.
 
 ## Hent data fra ServiceNow
 I Identifikation kan du søge på navn eller `sys_id` og hente kendte oplysninger fra CMDB. Hentede svar er

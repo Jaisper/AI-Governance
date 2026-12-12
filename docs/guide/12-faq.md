@@ -7,8 +7,10 @@ konsekvens og vises som åbent punkt. Når du afklarer svaret, genberegnes vurde
 ## Hvorfor er mit system højrisiko?
 Se begrundelsen under **Risikoprofil** på vurderingen. Typisk skyldes det, at systemet bruges til
 risikovurdering og prisfastsættelse ved liv- eller sundhedsforsikring (bilag III, pkt. 5 c), eller til
-kreditvurdering eller HR. Hvis systemet kun udfører en snæver, forberedende opgave, kan art. 6(3)-undtagelsen
-være relevant – den skal dokumenteres.
+HR. Hvis systemet kun udfører en snæver, forberedende opgave, kan art. 6(3)-undtagelsen være relevant – den
+skal dokumenteres. Den kan dog ikke bruges ved tegning af liv- og sundhedsforsikring eller i HR, fordi
+vurderingen af personen i sig selv er profilering, og har I købt systemet, kræver den leverandørens
+dokumentation.
 
 ## Hvornår skal jeg lave en DPIA?
 Når screeningen viser, at to eller flere kriterier er opfyldt, eller et kriterie, der altid udløser en DPIA.

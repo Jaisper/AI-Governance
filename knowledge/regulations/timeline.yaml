@@ -1,11 +1,16 @@
-# Anvendelsesdatoer. Felter markeret verify: true skal bekræftes af Compliance,
-# fordi lovgivningen er i bevægelse (fx Kommissionens "Digital Omnibus"-forslag fra nov. 2025,
-# der foreslår at udskyde højrisikoforpligtelserne).
+# Anvendelsesdatoer. Felter markeret verify: true skal bekræftes af Compliance mod EU-Tidende.
+#
+# Opdateret 12.12.2026 (specs/009) efter forordning (EU) 2026/1744 ("Digital Omnibus on AI"), som ændrer
+# AI Act's anvendelsesdatoer. Kilde: sekundære kilder (advokat- og fagartikler) – EUR-Lex-teksten kunne ikke
+# læses fra udviklingsmiljøet. Indholdet af de nye forbud pr. 2.12.2026 er IKKE verificeret.
 milestones:
   - {date: "2024-08-01", regulation: EU AI Act, event: Ikrafttræden}
   - {date: "2025-01-17", regulation: DORA, event: DORA finder anvendelse}
   - {date: "2025-02-02", regulation: EU AI Act, event: Forbudt praksis (art. 5) og AI-færdigheder (art. 4)}
   - {date: "2025-08-02", regulation: EU AI Act, event: "GPAI-forpligtelser, governance og sanktioner"}
-  - {date: "2026-08-02", regulation: EU AI Act, event: "Højrisiko (bilag III), art. 50 og øvrige forpligtelser", verify: true}
+  - {date: "2026-07-27", regulation: EU AI Act, event: "Digital Omnibus (forordning (EU) 2026/1744) træder i kraft – udskyder højrisikokrav og ændrer art. 4", verify: true, source: "Sekundære kilder; EU-Tidende ikke læst"}
+  - {date: "2026-08-02", regulation: EU AI Act, event: "Gennemsigtighedsforpligtelser (art. 50) – ikke udskudt", verify: true, source: "Sekundære kilder"}
+  - {date: "2026-12-02", regulation: EU AI Act, event: "Nye forbud i art. 5 og art. 50(2)-mærkning for systemer, der allerede er på markedet (indhold skal verificeres)", verify: true, source: "Én sekundær kilde"}
   - {date: "2027-07-10", regulation: AMLR, event: "Hvidvaskforordningen (EU) 2024/1624 anvendes (omfatter livsforsikring)"}
-  - {date: "2027-08-02", regulation: EU AI Act, event: "Højrisiko i produkter (bilag I)", verify: true}
+  - {date: "2027-12-02", regulation: EU AI Act, event: "Højrisiko (bilag III) – udskudt fra 2.8.2026 ved forordning (EU) 2026/1744", verify: true, source: "Sekundære kilder"}
+  - {date: "2028-08-02", regulation: EU AI Act, event: "Højrisiko i produkter (bilag I) – udskudt fra 2.8.2027", verify: true, source: "Sekundære kilder"}

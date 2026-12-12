@@ -82,11 +82,13 @@ def test_triggers_follow_classification(make_system, load_example):
 
 
 def test_derogation_triggers_art6_4(make_system, load_example):
-    s = make_system(load_example("tae-helbredsvurdering.yaml") | {"annex_iii_derogation": ["preparatory"], "profiling": False})
+    # Bilag III-anvendelse uden indbygget profilering (5c kan ikke undtages, specs/009)
+    s = make_system(load_example("tae-helbredsvurdering.yaml") | {
+        "use_cases": ["emotion_recognition"], "annex_iii_derogation": ["preparatory"], "profiling": False})
     assert s.classification.facts["ai_act.art6_3_derogation"] is True
     assert "art6_4" in types_for(s) and "fria" not in types_for(s)
     a = A.create(s, "art6_4")
-    assert a.sections["annex"] == "Bilag III pkt. 5c"
+    assert a.sections["annex"] == "Bilag III pkt. 1c"
     assert a.sections["profiling"].startswith("Bekræftet")
 
 

@@ -17,6 +17,7 @@
 ## Struktur
 - `src/ai_governance/` – `classification.py` (regler), `obligations.py`, `store.py` (audit), `service.py`,
   `mapping.py`, `sync.py`, `views.py`, `web/` (`api.py` = al endpoint-logik, delt af FastAPI `app.py` og browser-demoen `demo.py`; vanilla JS, ingen build), `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
+- `knowledge/rules/classification.yaml` – fortolkningsregler til klassifikationen (indbygget profilering, krydstjek mod art. 5, spørgsmål der skal besvares før risikoklassen fastlægges; specs/009)
 - `knowledge/artefacts/` – udløste dokumenttyper (YAML; motor i `artefacts.py`, se README i mappen)
 - `docs/guide/` – brugervejledningen (markdown; vises i appen via `guide.py`, se specs/008) – opdatér den, når flowet ændres
 - `examples/` – referencescenarier, som tests bygger på

@@ -28,6 +28,9 @@ def test_demo_full_flow_and_persistence(tmp_path):
     st, s = call(d, "PATCH", f"/api/systems/{sid}/answers", {"answers": {"use_cases": ["underwriting_life_health"], "insurance_lines": ["disability"]}})
     assert st == 200 and "5c" in json.dumps(s)
     st, r = call(d, "POST", f"/api/systems/{sid}/sync/servicenow", {"confirm": True})
+    assert st == 200 and r["action"] == "failed" and "ikke færdig" in r["message"]  # specs/009
+    done = next(i["id"] for i in call(d, "GET", "/api/systems")[1]["items"] if i["name"] == "Levetidsmodel 2026")
+    st, r = call(d, "POST", f"/api/systems/{done}/sync/servicenow", {"confirm": True})
     assert st == 200 and r["external_id"].startswith("demo:servicenow-")
     st, md = call(d, "GET", f"/api/systems/{sid}/report.md")
     assert st == 200 and md.startswith("# AI-dossier")

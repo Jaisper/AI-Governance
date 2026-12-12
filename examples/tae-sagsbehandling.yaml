@@ -9,6 +9,7 @@ answers:
   lifecycle_stage: pilot
   techniques: [generative_llm]
   sourcing: saas
+  external_services: true
   vendor: Eksempel AI-leverandør ApS
   modifies_purchased_system: false
   markets_under_own_name: false
