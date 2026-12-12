@@ -129,6 +129,7 @@ def public_profiles() -> list[dict[str, Any]]:
         {
             "id": p["id"], "title": p["title"], "summary": p["summary"], "recheck_months": p["recheck_months"],
             "ask": p["ask"], "checks": p["checks"], "platform_answers": p["platform_answers"],
+            "pass_answers": p["pass_answers"], "answer_notes": p.get("answer_notes") or {},
             "coverage": coverage(p),
         }
         for p in knowledge.fasttrack_profiles()

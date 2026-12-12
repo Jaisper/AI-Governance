@@ -147,9 +147,9 @@ class GovernanceService:
             auto.update(profile["pass_answers"])
             # Kobl agenten til platformens behandlingsaktivitet m.m. (fx ropa_reference)
             auto.update({c["answer"]: c["reference"] for c in ft_mod.coverage(profile) if c.get("answer") and c["reference"]})
-        note = profile.get("answer_note")
+        notes = {k: (profile.get("answer_notes") or {}).get(k) or profile.get("answer_note") for k in auto}
         system, errs = self._record_answers(system.id, auto, source="fasttrack", confirmed=True,
-                                            notes={k: note for k in auto} if note else None)
+                                            notes={k: v for k, v in notes.items() if v})
         if errs:  # profilen passer ikke til spørgeskemaet – en fejl i vidensbasen
             raise ValueError(f"Fasttrack-profilen {profile_id} er ugyldig: {'; '.join(errs)}")
         return self._finish_fasttrack(system, profile, checks, passed, reasons, "fasttrack.passed" if passed else "fasttrack.referred")

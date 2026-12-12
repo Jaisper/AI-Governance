@@ -20,6 +20,12 @@ vælge **Fasttrack** under **+ Registrér AI-system**. Det tager typisk 3-5 minu
 som alle andre systemer – typisk *begrænset risiko* med krav om at oplyse brugerne om, at de taler med en AI.
 Kravene skal stadig håndteres under **Vurdering**. Svarene står med kilden *Fasttrack* i dossieret.
 
+Derfor står *Behandler systemet personoplysninger* til **Ja** i trin 4, selv om du har svaret nej til kunde- og
+følsomme data: agenten behandler medarbejdernes egne spørgsmål, navn, bruger-id og loggede samtaler. Det er
+platformens behandling og dækkes af platformens behandlingsaktivitet og DPIA – du skal ikke gøre noget for den
+enkelte agent. Hvert svar viser mærket **Fasttrack** og begrundelsen, og listen kan ses i fasttrack-formularen under
+*Svarer du nej til alle stopspørgsmål …*.
+
 **Ja eller ved ikke** til ét stopspørgsmål: agenten sendes videre til den fulde registrering med en
 begrundelse. Dine svar og platformens svar er gemt, så du fortsætter, hvor du slap.
 

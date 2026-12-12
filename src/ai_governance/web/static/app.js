@@ -417,6 +417,7 @@ function renderQuestion(q) {
       </div>` : ""}
       ${input}
       ${err ? html`<div class="q-err" role="alert">${err}</div>` : ""}
+      ${a?.source === "fasttrack" && !unconfirmed ? html`<div class="q-ft"><span class="pill pill-ft">Fasttrack</span> ${a.note || "Udfyldt af fasttracket."}</div>` : ""}
       ${unconfirmed ? html`<div class="q-src">⚠ ${a.source === "agent_inferred" ? "Foreslået af assistenten" : `Hentet fra ${SOURCE[a.source] || a.source}`} – kontrollér og bekræft.
         <button class="btn btn-sm" data-action="confirm" data-q="${q.id}">Bekræft</button></div>` : ""}
     </div>`;
@@ -1294,6 +1295,9 @@ function renderFastTrack() {
         <h3>3. Udfyldt for platformen</h3>
         <p class="small muted" style="margin:4px 0 8px">Ens for alle agenter på platformen og fastlagt af IT og Compliance. Passer det ikke på din agent, så vælg den fulde registrering.</p>
         <table class="fields">${Object.entries(p.platform_answers).map(([k, v]) => html`<tr><td>${qById(k)?.text ?? k}</td><td>${fmtAnswer(k, v)}</td></tr>`)}</table>
+        <details class="ft-pass"><summary class="small"><b>Svarer du nej til alle stopspørgsmål, registreres desuden ${Object.keys(p.pass_answers).length} svar</b> – fx at agenten behandler medarbejdernes personoplysninger. Se hvorfor</summary>
+          <table class="fields">${Object.entries(p.pass_answers).map(([k, v]) => html`<tr><td>${qById(k)?.text ?? k}</td><td>${fmtAnswer(k, v)}${p.answer_notes[k] ? html`<div class="tiny muted" style="font-weight:400">${p.answer_notes[k]}</div>` : ""}</td></tr>`)}</table>
+        </details>
         ${p.coverage.length ? html`<p class="small" style="margin-top:10px"><b>Dækket én gang for hele platformen</b> – du skal ikke lave dem for din agent:</p>
           <ul class="small ft-cov">${p.coverage.map((c) => html`<li>${coveredText(c)}</li>`)}</ul>` : ""}
       </section>`}

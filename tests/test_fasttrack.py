@@ -213,3 +213,14 @@ def test_api_routes(tmp_path):
 def test_fasttrack_model_roundtrip():
     ft = FastTrack(profile="copilot_studio", outcome="passed", checks=ALL_NO)
     assert FastTrack.model_validate(ft.model_dump()) == ft
+
+
+def test_fasttrack_answers_carry_their_reason(svc):
+    """Svar, som fasttracket udfylder, viser hvorfor – fx personoplysninger trods nej til kundedata."""
+    s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
+    assert s.answers["personal_data"].value is True
+    assert "medarbejdernes" in s.answers["personal_data"].note
+    for qid in PROFILE["pass_answers"]:
+        assert s.answers[qid].note, qid
+    for qid in PROFILE["answer_notes"]:
+        assert qid in PROFILE["pass_answers"] or qid in PROFILE["platform_answers"], qid
