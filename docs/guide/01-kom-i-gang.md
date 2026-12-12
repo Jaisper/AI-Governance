@@ -17,7 +17,9 @@ forsikringsaftaleloven, hvidvaskloven). Resultatet sendes automatisk videre til 
 Trinene vises øverst på hvert system. Du kan altid hoppe frem og tilbage; vurderingen opdateres for hvert svar.
 
 ## Sådan registrerer du dit første system
-1. Klik **+ Registrér AI-system** øverst til højre.
+1. Klik **+ Registrér AI-system** øverst til højre, og vælg **Andet AI-system** (fuld registrering). Er det en
+   agent, du selv har bygget i Copilot Studio, så vælg **Fasttrack** – se
+   [Fasttrack for Copilot Studio-agenter](03-registrering.md).
 2. Udfyld **Identifikation** (navn, beskrivelse, formål, ejer). Har systemet allerede et CI i ServiceNow,
    kan du søge det frem og hente kendte oplysninger.
 3. Gå trinene igennem med **Næste →**. Er du i tvivl, så klik **Hvorfor spørger vi?** ved spørgsmålet, eller

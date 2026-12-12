@@ -51,3 +51,7 @@ vigtigt. Den regulatoriske vurdering laves aldrig af AI, men af faste regler.
 Ja. Siderne tilpasser sig skærmen: tabeller vises som kort, og menuen (Inventar, Kravbibliotek,
 Brugervejledning) ligger under logoet. Registrering af et nyt system er lettest på en computer, men opslag,
 status og godkendelser fungerer fint på telefon og tablet.
+
+## Skal jeg registrere en agent, jeg selv har bygget i Copilot Studio?
+Ja – alle AI-systemer skal i inventaret. Brug **Fasttrack** under **+ Registrér AI-system**; det tager få
+minutter for en intern agent. Se [Fasttrack for Copilot Studio-agenter](03-registrering.md).

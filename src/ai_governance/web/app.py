@@ -50,6 +50,19 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
     def create(request: Request) -> dict[str, Any]:
         return api.create(actor(request))
 
+    # ------------------------------------------------------------------ fasttrack (specs/010-fasttrack)
+    @app.get("/api/fasttrack")
+    def fasttrack_profiles() -> dict[str, Any]:
+        return api.fasttrack_profiles()
+
+    @app.post("/api/fasttrack/{profile_id}")
+    def start_fasttrack(profile_id: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.start_fasttrack, profile_id, body, actor(request))
+
+    @app.post("/api/systems/{system_id}/fasttrack/recheck")
+    def recheck_fasttrack(system_id: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.recheck_fasttrack, system_id, body, actor(request))
+
     @app.get("/api/systems/{system_id}")
     def get_system(system_id: str) -> dict[str, Any]:
         return call(api.get_system, system_id)

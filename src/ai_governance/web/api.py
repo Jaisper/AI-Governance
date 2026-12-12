@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from .. import artefacts as art_mod
 from .. import dpia as dpia_mod
+from .. import fasttrack as ft_mod
 from .. import guide, knowledge, views
 from ..connectors.base import ConnectorError
 from ..connectors.registry import get_connector
@@ -88,6 +89,25 @@ class GovernanceApi:
 
     def get_system(self, system_id: str) -> dict[str, Any]:
         return views.state(self.store, self.load(system_id))
+
+    # ------------------------------------------------------------------ fasttrack (specs/010-fasttrack)
+    def fasttrack_profiles(self) -> dict[str, Any]:
+        return {"profiles": ft_mod.public_profiles()}
+
+    def start_fasttrack(self, profile_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        try:
+            system = self.svc(actor).start_fasttrack(profile_id, body.get("answers") or {}, body.get("checks") or {})
+        except ft_mod.FastTrackError as exc:
+            raise ApiError(400, str(exc))
+        return views.state(self.store, system)
+
+    def recheck_fasttrack(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        self.writable(system_id)
+        try:
+            system = self.svc(actor).recheck_fasttrack(system_id, body.get("checks") or {})
+        except ft_mod.FastTrackError as exc:
+            raise ApiError(400, str(exc))
+        return views.state(self.store, system)
 
     # ------------------------------------------------------------------ registrering
     def answers(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
@@ -354,6 +374,10 @@ def _route(method: str, pattern: str):
 _route("GET", "/api/meta")(lambda api, **_: api.meta())
 _route("GET", "/api/systems")(lambda api, **_: api.list_systems())
 _route("POST", "/api/systems")(lambda api, actor, **_: api.create(actor))
+_route("GET", "/api/fasttrack")(lambda api, **_: api.fasttrack_profiles())
+_route("POST", "/api/fasttrack/{profile_id}")(lambda api, profile_id, body, actor, **_: api.start_fasttrack(profile_id, body, actor))
+_route("POST", "/api/systems/{system_id}/fasttrack/recheck")(
+    lambda api, system_id, body, actor, **_: api.recheck_fasttrack(system_id, body, actor))
 _route("GET", "/api/systems/{system_id}")(lambda api, system_id, **_: api.get_system(system_id))
 _route("PATCH", "/api/systems/{system_id}/answers")(lambda api, system_id, body, actor, **_: api.answers(system_id, body, actor))
 _route("POST", "/api/systems/{system_id}/confirm")(lambda api, system_id, body, actor, **_: api.confirm(system_id, body, actor))

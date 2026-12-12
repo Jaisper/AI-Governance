@@ -3,6 +3,34 @@
 Registreringen er delt i seks trin. Venstre side viser trinene og hvor mange svar der mangler; højre side viser
 **Regulatorisk billede**, som opdateres for hvert svar.
 
+## Fasttrack for Copilot Studio-agenter
+Har du selv bygget en agent i Microsoft Copilot Studio til intern brug i dit team eller din afdeling, kan du
+vælge **Fasttrack** under **+ Registrér AI-system**. Det tager typisk 3-5 minutter:
+
+1. **Om agenten** – navn, beskrivelse, formål, enhed, ejer og livscyklus.
+2. **Stopspørgsmål** – otte spørgsmål med *ja*, *nej* eller *ved ikke*: bruges den af eksterne, indgår den i
+   beslutninger om personer, bruges den i HR eller til at aflæse følelser, har den adgang til kundedata eller
+   følsomme oplysninger, kan den handle på egen hånd, er en kritisk funktion afhængig af den, og bruges den
+   af flere afdelinger?
+3. **Udfyldt for platformen** – svar, der er ens for alle Copilot Studio-agenter (leverandør Microsoft, SaaS,
+   generativ AI osv.). De er fastlagt af IT og Compliance og vises, så du kan se, hvad der antages.
+
+**Nej til alle** stopspørgsmål: agenten registreres færdig. Fasttracket udfylder resten med forsigtige svar
+(fx at agenten behandler medarbejderoplysninger og chatter med personer) og vurderes med **de samme regler**
+som alle andre systemer – typisk *begrænset risiko* med krav om at oplyse brugerne om, at de taler med en AI.
+Kravene skal stadig håndteres under **Vurdering**. Svarene står med kilden *Fasttrack* i dossieret.
+
+**Ja eller ved ikke** til ét stopspørgsmål: agenten sendes videre til den fulde registrering med en
+begrundelse. Dine svar og platformens svar er gemt, så du fortsætter, hvor du slap.
+
+**Gentjek:** Ejeren gentjekker stopspørgsmålene hvert år (**Gentjek nu** på systemets side). Ændres et svar,
+som fasttracket har udfyldt – fx anvendelsesområdet – bortfalder fasttracket, og systemet følger det normale
+forløb. Svarer man *ja* ved et gentjek, skal fasttrackets svar gennemgås og bekræftes i registreringen igen.
+
+**DPIA:** Medarbejdere tæller som sårbare registrerede, og generativ AI som ny teknologi, så DPIA-screeningen
+giver typisk *påkrævet*. GDPR art. 35(1) tillader én fælles DPIA for ensartede behandlinger. Har Compliance
+angivet en fælles platforms-DPIA i fasttrack-profilen, markeres kravet som opfyldt med henvisning til den.
+
 ## Trinene
 | Trin | Hvad du beskriver | Bruges især til |
 |---|---|---|

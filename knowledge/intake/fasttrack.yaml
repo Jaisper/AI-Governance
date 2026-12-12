@@ -1,0 +1,99 @@
+# Fasttrack – kort registrering af lavrisiko-agenter, som medarbejdere selv bygger (specs/010-fasttrack).
+#
+# Fasttracket forkorter kun registreringen. Klassifikationen er den samme som i det normale forløb:
+# svarene nedenfor skrives som almindelige svar og kører gennem classification.py.
+#
+# Pr. profil:
+#   ask:              spørgsmål fra questionnaire.yaml, som brugeren besvarer i fasttracket
+#   checks:           stopspørgsmål (ja / nej / ved ikke). "Nej" til alle = fasttrack. "Ja" eller "ved ikke"
+#                     til ét af dem = det normale forløb (konservativ ved usikkerhed, constitution III)
+#   platform_answers: svar, der er ens for alle agenter på platformen. Fastlægges af IT/Compliance og vises
+#                     til brugeren, før de gemmes. Skrives altid, også når agenten henvises til normalt forløb
+#   pass_answers:     svar, der følger af "nej" til alle stopspørgsmål. Skrives kun ved fasttrack.
+#                     Ændres et af dem senere, bortfalder fasttracket (systemet behandles som normalt)
+#   recheck_months:   hvornår ejeren skal gentjekke stopspørgsmålene
+#   answer_note:      note på svar skrevet af fasttracket (vises i dossier og revisionsspor)
+#   shared_dpia:      valgfri fælles DPIA for platformen (GDPR art. 35(1), 2. pkt.). Med en reference markeres
+#                     GDPR-ART35 som implementeret ved fasttrack. Uden reference gælder DPIA-kravet som normalt
+version: 1
+profiles:
+  - id: copilot_studio
+    title: Copilot Studio-agent
+    summary: >-
+      Til agenter, som medarbejdere selv bygger i Microsoft Copilot Studio til intern brug i et team eller en
+      afdeling – fx en agent, der svarer på spørgsmål ud fra et SharePoint-site. Tager typisk 3-5 minutter.
+    recheck_months: 12
+    answer_note: "Fasttrack: Copilot Studio-agent"
+    shared_dpia:
+      reference: null        # fx "DPIA-2026-014 Microsoft Copilot-platformen" – udfyldes af Compliance/DPO
+      requirement: GDPR-ART35
+    ask: [system_name, description, purpose, business_unit, system_owner, lifecycle_stage]
+    checks:
+      - id: external_users
+        text: Kan personer uden for virksomheden bruge agenten – kunder, medlemmer, samarbejdspartnere eller offentligheden?
+        help: Fx publiceret på hjemmesiden, i Teams med eksterne gæster eller i en kundeportal.
+        reason: Agenten bruges uden for virksomheden – gennemsigtighed (AI Act art. 50) og kundedata skal vurderes.
+        reference: AI Act art. 50; GDPR art. 13-14
+      - id: decisions_about_persons
+        text: Bruges agentens svar til at træffe eller forberede beslutninger om bestemte personer?
+        help: Fx tegning, pris, skader, udbetaling, kreditvurdering, ansættelse, forfremmelse eller medarbejdervurdering.
+        reason: Agenten indgår i beslutninger om personer – højrisiko (bilag III) og GDPR art. 22 skal vurderes.
+        reference: AI Act art. 6 og bilag III; GDPR art. 22
+      - id: hr_monitoring_emotion
+        text: Bruges agenten i HR, til at overvåge medarbejdere eller til at aflæse følelser eller stemning hos personer?
+        reason: HR, overvågning og følelsesgenkendelse kan være højrisiko eller forbudt praksis.
+        reference: AI Act art. 5(1)(f); bilag III, punkt 4
+      - id: customer_data
+        text: Har agenten adgang til kunde- eller medlemsdata – fx policer, sager, depoter eller kontaktoplysninger?
+        help: Tæl både vidensgrundlaget (SharePoint, Dataverse, connectors) og det, brugerne forventes at skrive.
+        reason: Agenten behandler kundedata – behandlingsgrundlag, fortegnelse og evt. DPIA skal vurderes.
+        reference: GDPR art. 6, 30 og 35
+      - id: sensitive_data
+        text: Har agenten adgang til helbredsoplysninger, CPR-numre eller andre følsomme oplysninger?
+        reason: Følsomme oplysninger kræver særligt behandlingsgrundlag og typisk en DPIA.
+        reference: GDPR art. 9 og 35; databeskyttelsesloven § 11
+      - id: takes_actions
+        text: Kan agenten handle på egen hånd – fx skrive i systemer, sende mails, oprette sager eller køre flows, der ændrer data?
+        help: Handlinger (actions), Power Automate-flows og connectors, der skriver data, tæller med. Læseadgang gør ikke.
+        reason: Agenten kan handle selvstændigt – menneskeligt tilsyn, adgangsstyring og fallback skal vurderes.
+        reference: AI Act art. 26; DORA art. 9
+      - id: critical_function
+        text: Går en kritisk eller vigtig forretningsfunktion i stå, hvis agenten forsvinder?
+        reason: Agenten kan understøtte en kritisk eller vigtig funktion efter DORA.
+        reference: DORA art. 3(22) og art. 28
+      - id: wide_audience
+        text: Bruges agenten af flere afdelinger eller hele virksomheden?
+        reason: Bred anvendelse – omfang, uddannelse af brugere og drift skal vurderes i det normale forløb.
+        reference: AI Act art. 4 og art. 26
+    platform_answers:
+      techniques: [generative_llm]
+      sourcing: saas
+      external_services: true
+      vendor: Microsoft (Copilot Studio / Azure OpenAI)
+      modifies_purchased_system: false
+      markets_under_own_name: false
+      uses_gpai: true
+      develops_gpai: false
+      # IT bekræfter tenantens dataplacering (EU Data Boundary). Ændres her, hvis det ikke gælder.
+      hosting: eu_cloud
+      key_function: none
+      business_service: Medarbejderproduktivitet (Microsoft 365)
+    pass_answers:
+      prohibited_practices: [none]
+      use_cases: [internal_productivity]
+      affects_natural_persons: true        # medarbejdere læser og bruger svarene (konservativt)
+      decision_role: no_decision
+      legal_or_similar_effect: false
+      profiling: false
+      interacts_with_persons: true         # agenten er en chat – gennemsigtighed efter art. 50
+      generates_content: false
+      personal_data: true                  # brugernes spørgsmål og medarbejderdata i vidensgrundlaget (konservativt)
+      special_categories: false
+      data_subjects: [employees]
+      data_subject_count: small
+      data_combination: false
+      supports_critical_function: "no"
+      aris_processes: Ingen – intern produktivitetsagent (fasttrack)
+      human_oversight: >-
+        Brugeren vurderer selv agentens svar, før de bruges. Agenten træffer ingen beslutninger og kan ikke
+        handle selvstændigt. Ejeren kan slå agenten fra i Copilot Studio.

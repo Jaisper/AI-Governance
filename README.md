@@ -62,6 +62,11 @@ Flowet følger governance-processen: **Registrering → Vurdering → Integratio
 Hvert spørgsmål viser hvilke reguleringer det påvirker og hvilke systemer svaret lander i, og panelet
 "Regulatorisk billede" opdateres for hvert svar. Se [skærmbilleder](docs/skaermbilleder/).
 
+**Fasttrack** (specs/010): agenter, som medarbejdere selv bygger i Copilot Studio, registreres på 3-5 minutter
+med otte stopspørgsmål. "Nej" til alle udfylder resten med forsigtige svar; "ja" eller "ved ikke" sender agenten
+til den fulde registrering. Klassifikationen er den samme – fasttracket forkorter kun registreringen.
+Profilerne ligger i `knowledge/intake/fasttrack.yaml`.
+
 | Inventar | Registrering |
 |---|---|
 | ![](docs/skaermbilleder/1-inventar.png) | ![](docs/skaermbilleder/2-registrering.png) |

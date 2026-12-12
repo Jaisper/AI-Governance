@@ -6,10 +6,11 @@ from typing import Any
 
 from . import artefacts as art_mod
 from . import dpia as dpia_mod
+from . import fasttrack as ft_mod
 from . import knowledge
 from .classification import classify
 from .intake.engine import normalise, stale_answers
-from .models import AISystem, Answer, AnswerSource, Archival, DpiaRisk, utcnow
+from .models import AISystem, Answer, AnswerSource, Archival, DpiaRisk, FastTrack, utcnow
 from .obligations import derive
 from .store import Store
 
@@ -111,6 +112,79 @@ class GovernanceService:
         previous = system.archived.reason
         system.archived = None
         return self.store.save(system, self.actor, "system.restored", {"note": note, "archived_reason": previous})
+
+    # ------------------------------------------------------------------ fasttrack (specs/010-fasttrack)
+    def _start_fasttrack(self, profile_id: str, answers: dict[str, Any], checks: dict[str, Any]) -> AISystem:
+        """Opret et system via fasttrack. Alt valideres, før systemet oprettes."""
+        try:
+            profile = knowledge.fasttrack_profile(profile_id)
+        except KeyError:
+            raise ft_mod.FastTrackError(f"Ukendt fasttrack-profil: {profile_id}")
+        checks = ft_mod.normalise_checks(profile, checks)
+        qmap = knowledge.questionnaire().by_id()
+        extra = sorted(set(answers) - set(profile["ask"]))
+        if extra:
+            raise ft_mod.FastTrackError(f"Spørgsmål uden for fasttracket: {', '.join(extra)}")
+        errors = []
+        for qid in profile["ask"]:
+            raw = answers.get(qid)
+            if raw is None or (isinstance(raw, (str, list)) and not raw):
+                if qmap[qid].required:
+                    errors.append(f"{qmap[qid].text} mangler")
+                continue
+            try:
+                normalise(qmap[qid], raw)
+            except ValueError as exc:
+                errors.append(str(exc))
+        if errors:
+            raise ft_mod.FastTrackError("; ".join(errors))
+
+        passed, reasons = ft_mod.evaluate(profile, checks)
+        system = self.store.new_system(self.actor)
+        self._record_answers(system.id, {k: v for k, v in answers.items() if v not in (None, "", [])}, source="user")
+        auto = dict(profile["platform_answers"])
+        if passed:
+            auto.update(profile["pass_answers"])
+        note = profile.get("answer_note")
+        system, errs = self._record_answers(system.id, auto, source="fasttrack", confirmed=True,
+                                            notes={k: note for k in auto} if note else None)
+        if errs:  # profilen passer ikke til spørgeskemaet – en fejl i vidensbasen
+            raise ValueError(f"Fasttrack-profilen {profile_id} er ugyldig: {'; '.join(errs)}")
+        return self._finish_fasttrack(system, profile, checks, passed, reasons, "fasttrack.passed" if passed else "fasttrack.referred")
+
+    def _recheck_fasttrack(self, system_id: str, checks: dict[str, Any]) -> AISystem:
+        system = _writable(self.store.get(system_id))
+        st = ft_mod.status(system)
+        if st is None:
+            raise ft_mod.FastTrackError("Systemet er ikke registreret via fasttrack")
+        if st["state"] != "active":
+            raise ft_mod.FastTrackError("Fasttracket gælder ikke længere – systemet følger det normale forløb")
+        profile = knowledge.fasttrack_profile(system.fasttrack.profile)
+        checks = ft_mod.normalise_checks(profile, checks)
+        passed, reasons = ft_mod.evaluate(profile, checks)
+        if not passed:
+            # Forudsætningerne holder ikke længere: fasttrackets svar skal gennemgås i det normale forløb
+            for qid in profile["pass_answers"]:
+                if qid in system.answers:
+                    system.answers[qid].confirmed = False
+        return self._finish_fasttrack(system, profile, checks, passed, reasons, "fasttrack.rechecked")
+
+    def _finish_fasttrack(self, system: AISystem, profile: dict[str, Any], checks: dict[str, str],
+                          passed: bool, reasons: list[str], event: str) -> AISystem:
+        system.fasttrack = FastTrack(
+            profile=profile["id"], outcome="passed" if passed else "referred", checks=checks, reasons=reasons,
+            by=self.actor, recheck_due=dpia_mod.review_due(profile["recheck_months"]) if passed else None)
+        self._recompute(system)
+        shared = (profile.get("shared_dpia") or {})
+        shared_note = None
+        if passed and shared.get("reference"):
+            for o in system.obligations:
+                if o.requirement_id == shared.get("requirement", "GDPR-ART35") and o.status == "open":
+                    o.status = "implemented"
+                    shared_note = f"Dækket af fælles DPIA {shared['reference']} (GDPR art. 35(1), 2. pkt.)"
+        return self.store.save(system, self.actor, event, {
+            "profile": profile["id"], "outcome": system.fasttrack.outcome, "checks": checks, "reasons": reasons,
+            "recheck_due": system.fasttrack.recheck_due, "shared_dpia": shared_note})
 
     # ------------------------------------------------------------------ DPIA (specs/006-dpia)
     def _create_dpia(self, system_id: str) -> AISystem:
@@ -254,6 +328,14 @@ class GovernanceService:
     def set_artefact_status(self, *a, **kw):
         with self.store.lock:
             return self._set_artefact_status(*a, **kw)
+
+    def start_fasttrack(self, *a, **kw):
+        with self.store.lock:
+            return self._start_fasttrack(*a, **kw)
+
+    def recheck_fasttrack(self, *a, **kw):
+        with self.store.lock:
+            return self._recheck_fasttrack(*a, **kw)
 
     def create_dpia(self, *a, **kw):
         with self.store.lock:

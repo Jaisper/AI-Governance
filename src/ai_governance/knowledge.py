@@ -29,6 +29,19 @@ def questionnaire() -> Questionnaire:
 
 
 @lru_cache
+def fasttrack_profiles() -> tuple[dict[str, Any], ...]:
+    """Fasttrack-profiler (specs/010-fasttrack)."""
+    return tuple(_load(knowledge_dir() / "intake" / "fasttrack.yaml")["profiles"])
+
+
+def fasttrack_profile(profile_id: str) -> dict[str, Any]:
+    for p in fasttrack_profiles():
+        if p["id"] == profile_id:
+            return p
+    raise KeyError(profile_id)
+
+
+@lru_cache
 def sources() -> dict[str, Any]:
     return _load(knowledge_dir() / "regulations" / "sources.yaml")
 

@@ -59,7 +59,7 @@ const RISK = {
 const ROLE = { provider_and_deployer: "Udbyder og idriftsætter", deployer: "Idriftsætter", "n/a": "–" };
 const STATUS = { open: "Åben", in_progress: "I gang", implemented: "Implementeret", not_applicable: "Ikke relevant" };
 const SYNC = { never: "Ikke synkroniseret", current: "Ajour", changed: "Ændret siden sidste sync" };
-const SOURCE = { user: "Bruger", import: "Import", servicenow: "ServiceNow", aris: "ARIS", decision_focus: "Decision Focus", agent_inferred: "Assistent" };
+const SOURCE = { user: "Bruger", fasttrack: "Fasttrack", import: "Import", servicenow: "ServiceNow", aris: "ARIS", decision_focus: "Decision Focus", agent_inferred: "Assistent" };
 const LIFECYCLE = { idea: "Idé", development: "Udvikling", pilot: "Pilot", production: "Produktion", retired: "Udfaset" };
 const AREA_ORDER = ["ai_act", "dora", "gdpr", "sector"];
 const AREA_DESC = {
@@ -104,8 +104,8 @@ const fmtTime = (iso) => iso ? new Date(iso).toLocaleString("da-DK", { dateStyle
 // ------------------------------------------------------------------ tilstand
 const S = { meta: null, sid: null, state: null, prev: null, errors: {}, justSaved: null, appeared: new Set(), integ: null, area: "all", ownerFilter: null, chat: [], chatBusy: false };
 const qById = (id) => S.meta.questions.find((q) => q.id === id);
-// Risikoklassen vises først, når de afgørende svar er givet (konservativ ved usikkerhed)
-const assessedRisk = (st) => st.system.answers.use_cases && st.system.answers.prohibited_practices ? st.classification?.facts["ai_act.risk_class"] : null;
+// Mangler de afgørende svar, giver klassifikationen "undetermined" (Ikke fastlagt) – specs/009
+const assessedRisk = (st) => st.classification?.facts["ai_act.risk_class"] ?? null;
 
 // ------------------------------------------------------------------ router
 async function route() {
@@ -117,6 +117,7 @@ async function route() {
     if (!parts.length) return await viewPortfolio();
     if (parts[0] === "krav") return await viewLibrary();
     if (parts[0] === "guide") return await viewGuide(parts[1], parts[2]);
+    if (parts[0] === "fasttrack" && parts[1]) return await viewFastTrack(decodeURIComponent(parts[1]));
     if (parts[0] === "system" && parts[1]) {
       const sid = decodeURIComponent(parts[1]);
       if (S.sid !== sid) { S.sid = sid; S.state = null; S.prev = null; S.chat = []; S.errors = {}; closeDrawer(); }
@@ -128,6 +129,7 @@ async function route() {
       if (tab === "dossier") return await viewDossier();
       if (tab === "dpia") return await viewDpia();
       if (tab === "dok" && parts[3]) return await viewDoc(decodeURIComponent(parts[3]));
+      if (tab === "gentjek") return await viewFastTrack(S.state.system.fasttrack?.profile, S.state);
     }
     location.hash = "#/";
   } catch (e) {
@@ -189,7 +191,7 @@ function renderPortfolio() {
         <thead><tr><th>System</th><th>Livscyklus</th><th>EU AI Act</th><th>DORA</th><th>DPIA</th><th>Niveau</th><th>Registrering</th><th>Krav</th><th title="ServiceNow · Decision Focus · ARIS">Integration</th></tr></thead>
         <tbody>${shown.map((i) => html`
           <tr class="click" data-action="open-system" data-id="${i.id}" tabindex="0">
-            <td><div class="sysname">${i.name}</div><div class="tiny muted">${[i.business_unit, i.owner].filter(Boolean).join(" · ") || i.id}</div></td>
+            <td><div class="sysname">${i.name}${i.fasttrack === "active" ? html` <span class="pill pill-ft" title="Registreret via fasttrack">Fasttrack</span>` : ""}</div><div class="tiny muted">${[i.business_unit, i.owner].filter(Boolean).join(" · ") || i.id}</div></td>
             <td data-label="Livscyklus">${LIFECYCLE[i.lifecycle] || "–"}</td>
             <td data-label="EU AI Act">${riskBadge(i.risk_class)}</td>
             <td data-label="DORA">${i.dora_cif_unknown ? html`<span class="pill pill-warn">Uafklaret</span>` : i.dora_cif ? html`<span class="chip area-dora">Kritisk</span>` : html`<span class="muted">–</span>`}</td>
@@ -259,6 +261,7 @@ function systemShell(active, body) {
       <span>🗄 <b>Arkiveret</b> ${fmtTime(st.system.archived.at)} af ${st.system.archived.by}: „${st.system.archived.reason}“.
         Systemet er skrivebeskyttet og indgår ikke i inventaret; dossier og revisionsspor er bevaret.</span>
       <button class="btn btn-sm" data-action="restore">Gendan</button></div>` : ""}
+    ${fastTrackBanner(st, page)}
     ${risk === "prohibited" ? html`<div class="banner banner-bad" role="alert">⛔ Systemet indeholder forbudt AI-praksis (AI Act art. 5) og må ikke anvendes. Eskalér til AI-komitéen.</div>` : ""}
     ${st.system.archived && !["dossier", "dpia", "dok"].includes(page) ? html`<div class="locked" inert>${body}</div>` : body}`;
 }
@@ -1151,6 +1154,9 @@ function renderLibrary() {
 
 // ------------------------------------------------------------------ handlinger
 async function newSystem() {
+  const choice = await chooseRegistration();
+  if (!choice) return;
+  if (choice !== "full") { location.hash = `#/fasttrack/${choice}`; return; }
   const st = await api("/api/systems", { method: "POST" });
   S.sid = st.system.id;
   S.state = st;
@@ -1158,12 +1164,138 @@ async function newSystem() {
   location.hash = `#/system/${st.system.id}/registrering/basis`;
 }
 
+// ------------------------------------------------------------------ fasttrack (specs/010-fasttrack)
+const CHECK_LABEL = { yes: "Ja", no: "Nej", unknown: "Ved ikke" };
+async function ftProfiles() {
+  if (!S.ftProfiles) S.ftProfiles = (await api("/api/fasttrack")).profiles;
+  return S.ftProfiles;
+}
+
+async function chooseRegistration() {
+  const profiles = await ftProfiles();
+  return new Promise((resolve) => {
+    const root = $("#modal-root");
+    root.innerHTML = html`<div class="modal-bg"><div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="m-t">
+      <div class="mb"><h2 id="m-t">Registrér AI-system</h2>
+        <div class="choices">
+          ${profiles.map((p) => html`<button class="choice" data-m="${p.id}"><span class="pill pill-ft">Fasttrack · 3-5 min.</span>
+            <b>${p.title}</b><span class="small muted">${p.summary}</span></button>`)}
+          <button class="choice" data-m="full"><span class="pill">Fuld registrering · 10-20 min.</span>
+            <b>Andet AI-system</b><span class="small muted">Købte systemer, egne modeller, kundevendte løsninger og alt, der indgår i beslutninger om personer.</span></button>
+        </div>
+        <p class="tiny muted" style="margin-top:12px">I tvivl? Start med fasttracket – passer agenten ikke, bliver du sendt videre til den fulde registrering, og dine svar gemmes.</p></div>
+      <div class="mf"><button class="btn" data-m="">Annullér</button></div></div></div>`.s;
+    const done = (v) => { root.innerHTML = ""; document.removeEventListener("keydown", onKey); resolve(v); };
+    const onKey = (e) => { if (e.key === "Escape") done(null); };
+    document.addEventListener("keydown", onKey);
+    $$("[data-m]", root).forEach((b) => { b.onclick = () => done(b.dataset.m || null); });
+    root.querySelector(".modal-bg").onclick = (e) => { if (e.target.classList.contains("modal-bg")) done(null); };
+    root.querySelector(".choice").focus();
+  });
+}
+
+function fmtAnswer(qid, v) {
+  const q = qById(qid);
+  if (typeof v === "boolean") return v ? "Ja" : "Nej";
+  if (Array.isArray(v)) return v.map((x) => q?.options?.[x] ?? x).join(", ");
+  return q?.options?.[v] ?? v;
+}
+
+async function viewFastTrack(profileId, recheckState = null) {
+  S.sid = recheckState ? S.sid : null;
+  const p = (await ftProfiles()).find((x) => x.id === profileId);
+  if (!p) { location.hash = "#/"; return; }
+  S.ft = { profile: p, recheck: recheckState, error: null, values: {} };
+  renderFastTrack();
+  window.scrollTo(0, 0);
+}
+
+function renderFastTrack() {
+  const { profile: p, recheck, error, values } = S.ft;
+  const prev = { ...(recheck?.system.fasttrack?.checks || {}), ...(values.checks || {}) };
+  const val = (qid) => values[qid] ?? "";
+  const field = (qid) => {
+    const q = qById(qid);
+    const id = `ft-${qid}`;
+    const label = html`<label class="ft-label" for="${id}">${q.text}${q.required ? "" : html` <span class="muted small">(valgfrit)</span>`}</label>`;
+    const hint = q.help ? html`<div class="small muted ft-hint">${q.help}</div>` : "";
+    if (q.type === "choice") return html`<div class="ft-field">${label}<select class="text" id="${id}" name="${qid}"><option value="">Vælg…</option>
+      ${Object.entries(q.options).map(([k, l]) => html`<option value="${k}" ${val(qid) === k ? raw("selected") : ""}>${l}</option>`)}</select>${hint}</div>`;
+    if (q.type === "longtext") return html`<div class="ft-field">${label}<textarea class="text" id="${id}" name="${qid}" rows="3">${val(qid)}</textarea>${hint}</div>`;
+    return html`<div class="ft-field">${label}<input class="text" id="${id}" name="${qid}" autocomplete="off" value="${val(qid)}">${hint}</div>`;
+  };
+  const body = html`
+    <form data-form="fasttrack" class="stack" novalidate>
+      ${recheck ? "" : html`<section class="card card-pad"><h3>1. Om agenten</h3>${p.ask.map(field)}</section>`}
+      <section class="card card-pad">
+        <h3>${recheck ? "Gentjek" : "2. Stopspørgsmål"}</h3>
+        <p class="small muted" style="margin:4px 0 6px">Svar ja eller ved ikke, hvis du er i tvivl – så sendes agenten til den fulde registrering. Det er ikke en fejl, bare en grundigere vurdering.</p>
+        ${p.checks.map((c, i) => html`<fieldset class="ft-check">
+          <legend>${i + 1}. ${c.text}</legend>${c.help ? html`<div class="small muted ft-hint">${c.help}</div>` : ""}
+          <div class="seg">${["no", "yes", "unknown"].map((v) => html`<label><input type="radio" name="check-${c.id}" value="${v}" ${prev[c.id] === v ? raw("checked") : ""}><span>${CHECK_LABEL[v]}</span></label>`)}</div>
+        </fieldset>`)}
+      </section>
+      ${recheck ? "" : html`<section class="card card-pad">
+        <h3>3. Udfyldt for platformen</h3>
+        <p class="small muted" style="margin:4px 0 8px">Ens for alle agenter på platformen og fastlagt af IT og Compliance. Passer det ikke på din agent, så vælg den fulde registrering.</p>
+        <table class="fields">${Object.entries(p.platform_answers).map(([k, v]) => html`<tr><td>${qById(k)?.text ?? k}</td><td>${fmtAnswer(k, v)}</td></tr>`)}</table>
+        ${p.shared_dpia ? html`<p class="small" style="margin-top:8px">DPIA: dækket af den fælles platforms-DPIA <b>${p.shared_dpia}</b>, når agenten holder sig inden for fasttracket.</p>` : ""}
+      </section>`}
+      ${error ? html`<div class="banner banner-warn" role="alert">${error}</div>` : ""}
+      <div class="row"><button class="btn btn-primary" type="submit">${recheck ? "Gem gentjek" : "Registrér agent"}</button>
+        <a class="btn btn-ghost" href="${recheck ? `#/system/${recheck.system.id}/vurdering` : "#/"}">Annullér</a></div>
+    </form>`;
+  main().innerHTML = html`
+    <div class="crumbs"><a href="#/">AI-inventar</a> / ${recheck ? html`<a href="#/system/${recheck.system.id}/vurdering">${recheck.system.name}</a> / Gentjek` : "Fasttrack"}</div>
+    <div class="page-head"><div><h1>${recheck ? `Gentjek: ${recheck.system.name}` : `Fasttrack: ${p.title}`}</h1>
+      <p class="muted">${recheck ? "Gælder forudsætningerne for fasttracket stadig? Besvar stopspørgsmålene igen." : p.summary}</p></div>
+      <span class="spacer"></span>${guideLink("fasttrack")}</div>
+    <div class="ft-wrap">${body}</div>`.s;
+}
+
+async function submitFastTrack(f) {
+  const { profile: p, recheck } = S.ft;
+  const fd = new FormData(f);
+  const checks = Object.fromEntries(p.checks.map((c) => [c.id, fd.get(`check-${c.id}`)]).filter(([, v]) => v));
+  S.ft.values = { ...Object.fromEntries(p.ask.map((q) => [q, fd.get(q) ?? ""])), checks };
+  try {
+    let st;
+    if (recheck) st = await api(`/api/systems/${recheck.system.id}/fasttrack/recheck`, { method: "POST", body: { checks } });
+    else st = await api(`/api/fasttrack/${p.id}`, { method: "POST", body: { answers: Object.fromEntries(p.ask.map((q) => [q, (fd.get(q) || "").trim()])), checks } });
+    S.sid = st.system.id; S.state = st; S.prev = null; S.errors = {}; S.chat = []; S.ftProfiles = null;
+    const ft = st.system.fasttrack;
+    toast(ft.state === "active" ? (recheck ? "Gentjek gemt" : "Agenten er registreret via fasttrack") : "Henvist til den fulde registrering");
+    location.hash = `#/system/${st.system.id}/${st.next_step}`;
+    window.scrollTo(0, 0);
+  } catch (e) {
+    S.ft.error = e.message;
+    renderFastTrack();
+    $(".banner-warn")?.scrollIntoView({ block: "center" });
+  }
+}
+
+function fastTrackBanner(st, page) {
+  const ft = st.system.fasttrack;
+  if (!ft || st.system.archived || page === "gentjek") return "";
+  if (ft.state === "referred") return html`<div class="banner banner-warn ft-banner" role="status"><div>
+    <b>Henvist fra fasttracket til den fulde registrering</b> (${ft.title}, ${fmtTime(ft.at)}). Begrundelse:
+    <ul>${ft.reasons.map((r) => html`<li>${r}</li>`)}</ul>
+    De faste platformsvar er gemt – besvar resten i registreringen.</div></div>`;
+  if (ft.state === "lapsed") return html`<div class="banner banner-warn ft-banner" role="status"><div>
+    <b>Fasttracket er bortfaldet</b>, fordi svar, det byggede på, er ændret (${ft.broken.map((q) => qById(q)?.text ?? q).join("; ")}).
+    Systemet følger nu det normale forløb.</div></div>`;
+  return html`<div class="banner ${ft.recheck_overdue ? "banner-warn" : "banner-ok"} ft-banner" role="status">
+    <span><b>Registreret via fasttrack</b> (${ft.title}). ${ft.recheck_overdue ? html`<b>Gentjek overskredet</b> – fristen var ${ft.recheck_due}.` : `Gentjek senest ${ft.recheck_due}.`}
+      Klassifikation og krav er de samme som i den fulde registrering.</span>
+    <a class="btn btn-sm" href="#/system/${st.system.id}/gentjek">Gentjek nu</a></div>`;
+}
+
 // ------------------------------------------------------------------ brugervejledning (specs/008)
 const slugify = (t) => t.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa")
   .normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // Skærm → afsnit i vejledningen
 const GUIDE_FOR = { inventar: "inventar", krav: "inventar", registrering: "registrering", vurdering: "vurdering", dpia: "dpia",
-  dok: "dokumenter", integration: "integration", dossier: "dossier" };
+  dok: "dokumenter", integration: "integration", dossier: "dossier", fasttrack: "registrering/fasttrack-for-copilot-studio-agenter", gentjek: "registrering/fasttrack-for-copilot-studio-agenter" };
 const guideLink = (page, label = "Vejledning") => GUIDE_FOR[page]
   ? html`<a class="btn btn-ghost btn-sm guide-link" href="#/guide/${GUIDE_FOR[page]}" title="Åbn brugervejledningen om denne skærm"><span class="gq" aria-hidden="true">?</span>${label}</a>` : "";
 // Lille "?" ved et kort/felt → underafsnit i vejledningen ("afsnit/underafsnit"; testes mod docs/guide)
@@ -1486,6 +1618,10 @@ document.addEventListener("submit", async (ev) => {
     try { S.lookupHits = (await api(`/api/lookup/servicenow?q=${encodeURIComponent(S.lookupQ)}`)).candidates; }
     catch (e) { S.lookupErr = e.status === 503 ? `ServiceNow er ikke forbundet i dette miljø (${e.message}). Udfyld manuelt.` : e.message; }
     renderRegistration();
+  }
+  if (f.dataset.form === "fasttrack") {
+    ev.preventDefault();
+    return submitFastTrack(f);
   }
   if (f.dataset.form === "guide-ask") {
     ev.preventDefault();

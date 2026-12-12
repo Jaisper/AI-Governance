@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 QuestionType = Literal["text", "longtext", "bool", "choice", "multichoice"]
 Target = Literal["servicenow", "decision_focus", "aris", "governance_store"]
 Area = Literal["inventory", "ai_act", "dora", "gdpr", "sector"]
-AnswerSource = Literal["user", "agent_inferred", "servicenow", "aris", "decision_focus", "import"]
+AnswerSource = Literal["user", "agent_inferred", "servicenow", "aris", "decision_focus", "import", "fasttrack"]
 
 
 def utcnow() -> str:
@@ -163,6 +163,17 @@ class Archival(BaseModel):
     external_refs: dict[str, str] = Field(default_factory=dict)
 
 
+class FastTrack(BaseModel):
+    """Registrering via fasttrack (specs/010-fasttrack)."""
+    profile: str
+    outcome: Literal["passed", "referred"]
+    checks: dict[str, Literal["yes", "no", "unknown"]]
+    reasons: list[str] = Field(default_factory=list)
+    at: str = Field(default_factory=utcnow)
+    by: str = ""
+    recheck_due: str | None = None
+
+
 class AISystem(BaseModel):
     id: str
     version: int = 0
@@ -173,6 +184,7 @@ class AISystem(BaseModel):
     archived: Archival | None = None
     dpia: Dpia | None = None
     artefacts: dict[str, Artefact] = Field(default_factory=dict)
+    fasttrack: FastTrack | None = None
     created_at: str = Field(default_factory=utcnow)
     updated_at: str = Field(default_factory=utcnow)
 

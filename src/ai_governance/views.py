@@ -5,6 +5,7 @@ from typing import Any
 
 from . import config, knowledge
 from .artefacts import overview
+from .fasttrack import status as ft_status
 from .intake.engine import applicable_questions, missing_required
 from .mapping import TARGETS, build_payload, payload_hash
 from .models import AISystem
@@ -106,6 +107,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
             "dpia": {"id": system.dpia.id, "status": system.dpia.status, "review_due": system.dpia.review_due}
             if system.dpia else None,
             "artefacts": {k: {"id": a.id, "status": a.status} for k, a in system.artefacts.items()},
+            "fasttrack": ft_status(system),
         },
         "applicable": app_ids,
         "sections": sections,
@@ -132,6 +134,7 @@ def summary(store: Store, system: AISystem) -> dict[str, Any]:
         "lifecycle": system.answers["lifecycle_stage"].value if "lifecycle_stage" in system.answers else None,
         # Mangler de afgørende svar, er klassen "undetermined" (Ikke fastlagt) – samme som i vurderingen
         "risk_class": facts.get("ai_act.risk_class"),
+        "fasttrack": (st["system"]["fasttrack"] or {}).get("state"),
         "dora_cif": facts.get("dora.supports_cif"),
         "dora_cif_unknown": facts.get("dora.cif_unknown"),
         "dpia": facts.get("gdpr.dpia_required"),
