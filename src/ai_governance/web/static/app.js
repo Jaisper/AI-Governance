@@ -618,6 +618,11 @@ function viewAssessment() {
     </div>`).s;
 }
 
+function obCoverage(o) {
+  const cv = (S.state?.system.fasttrack?.coverage || []).find((c) => c.requirement === o.requirement_id);
+  return cv ? html`<div class="ev">${coveredPill(cv)}<span>${coveredText(cv)}</span></div>` : "";
+}
+
 const renderObligation = (o) => html`
         <div class="obl ${o.severity === "critical" ? "crit" : ""}">
           <div>
@@ -625,6 +630,7 @@ const renderObligation = (o) => html`
             <div class="row" style="margin-top:4px"><span class="ref">${o.regulation} · ${o.reference}</span></div>
             <p class="ctl">${o.control}</p>
             <div class="ev"><span class="muted">Evidens:</span>${o.evidence.map((e) => html`<span class="pill">${e}</span>`)}</div>
+            ${obCoverage(o)}
           </div>
           <div class="side">
             <select class="status s-${o.status}" data-action-change="status" data-req="${o.requirement_id}" aria-label="Status for ${o.requirement_id}">
@@ -724,7 +730,21 @@ const DPIA_FIELD = { risks: "risikovurdering", dpo_name: "DPO", dpo_advice: "DPO
   "sections.measures": "foranstaltninger", "sections.data_subjects_views": "de registreredes synspunkter" };
 const LEVEL = { 1: "Lav", 2: "Middel", 3: "Høj", 4: "Meget høj" };
 
+// Platformsdækning for fasttrack-agenter (specs/010): dokumentet laves én gang for platformen, ikke pr. agent
+const coveredPill = (cv) => cv.reference ? html`<span class="pill pill-ft" title="${cv.basis}">Dækket af platformen</span>`
+  : html`<span class="pill pill-warn" title="${cv.basis}">Afventer platformen</span>`;
+const coveredText = (cv) => cv.reference ? html`${cv.label}: <b>${cv.reference}</b>` : html`${cv.label} – angives af Compliance (gælder alle agenter)`;
+
 function dpiaCard(st, f) {
+  const cv = (st.documents || []).find((x) => x.type === "dpia")?.covered;
+  if (cv && !st.system.dpia) return html`
+    <div class="card card-pad dpia-card">
+      <div>
+        <div class="row"><span class="chip area-gdpr">GDPR art. 35</span><h3>Konsekvensanalyse (DPIA) ${gq("registrering/fasttrack-for-copilot-studio-agenter", "Fasttrack og fælles DPIA")}</h3>${coveredPill(cv)}</div>
+        <p class="small" style="margin-top:6px">${coveredText(cv)}. Agenten er registreret via fasttrack og ligger inden for platformens behandling – der skal ikke laves en DPIA for den enkelte agent.</p>
+      </div>
+      <a class="btn" href="#/system/${st.system.id}/dpia">Se screening</a>
+    </div>`;
   const d = st.system.dpia;
   const req = f["gdpr.dpia_required"];
   const n = (f["gdpr.dpia_criteria"] || []).length;
@@ -878,20 +898,20 @@ const DOC_STATUS = { draft: "Udkast", review: "Til gennemgang", approved: "Godke
 function docsCard(st) {
   const docs = (st.documents || []).filter((d) => d.type !== "dpia");
   if (!docs.length) return "";
-  const todo = docs.filter((d) => d.triggered && d.artefact?.status !== "approved").length;
+  const todo = docs.filter((d) => d.triggered && !d.covered && d.artefact?.status !== "approved").length;
   return html`
     <section class="card card-pad docs-card">
       <div class="row"><h3>Dokumenter, der skal udarbejdes ${gq("dokumenter/dokumenttyper", "Hvilke dokumenter udløses hvornår")}</h3><span class="spacer"></span>
-        <span class="small muted">${todo ? `${todo} af ${docs.length} mangler` : "Alle godkendt"}</span></div>
+        <span class="small muted">${todo ? `${todo} af ${docs.length} mangler` : "Intet mangler"}</span></div>
       <p class="small muted" style="margin:4px 0 10px">Udløst af klassifikationen og forudfyldt fra registreringen${st.system.dpia ? " og DPIA'en" : ""}.</p>
       <ul class="docs">${docs.map((d) => {
         const a = d.artefact;
         return html`<li class="${d.triggered ? "" : "stale"}">
           <div class="dm"><div class="row"><b>${d.short}</b><span class="ref">${d.reference}</span>
             ${d.format === "register" ? html`<span class="chip">Registerlinje</span>` : ""}</div>
-            <div class="tiny muted">${d.triggered ? d.trigger_text : "Udløses ikke længere af klassifikationen"}${a?.review_due ? ` · revurderes senest ${a.review_due}` : ""}</div></div>
-          ${a ? html`<span class="pill doc-${a.status}">${a.label}</span>` : html`<span class="pill pill-bad">Ikke oprettet</span>`}
-          <a class="btn btn-sm ${!a ? "btn-primary" : ""}" href="#/system/${st.system.id}/dok/${d.type}">${a ? "Åbn" : "Opret"}</a>
+            <div class="tiny muted">${!a && d.covered ? coveredText(d.covered) : d.triggered ? d.trigger_text : "Udløses ikke længere af klassifikationen"}${a?.review_due ? ` · revurderes senest ${a.review_due}` : ""}</div></div>
+          ${a ? html`<span class="pill doc-${a.status}">${a.label}</span>` : d.covered ? coveredPill(d.covered) : html`<span class="pill pill-bad">Ikke oprettet</span>`}
+          ${!a && d.covered ? "" : html`<a class="btn btn-sm ${!a ? "btn-primary" : ""}" href="#/system/${st.system.id}/dok/${d.type}">${a ? "Åbn" : "Opret"}</a>`}
         </li>`;
       })}</ul>
     </section>`;
@@ -1239,7 +1259,8 @@ function renderFastTrack() {
         <h3>3. Udfyldt for platformen</h3>
         <p class="small muted" style="margin:4px 0 8px">Ens for alle agenter på platformen og fastlagt af IT og Compliance. Passer det ikke på din agent, så vælg den fulde registrering.</p>
         <table class="fields">${Object.entries(p.platform_answers).map(([k, v]) => html`<tr><td>${qById(k)?.text ?? k}</td><td>${fmtAnswer(k, v)}</td></tr>`)}</table>
-        ${p.shared_dpia ? html`<p class="small" style="margin-top:8px">DPIA: dækket af den fælles platforms-DPIA <b>${p.shared_dpia}</b>, når agenten holder sig inden for fasttracket.</p>` : ""}
+        ${p.coverage.length ? html`<p class="small" style="margin-top:10px"><b>Dækket én gang for hele platformen</b> – du skal ikke lave dem for din agent:</p>
+          <ul class="small ft-cov">${p.coverage.map((c) => html`<li>${coveredText(c)}</li>`)}</ul>` : ""}
       </section>`}
       ${error ? html`<div class="banner banner-warn" role="alert">${error}</div>` : ""}
       <div class="row"><button class="btn btn-primary" type="submit">${recheck ? "Gem gentjek" : "Registrér agent"}</button>

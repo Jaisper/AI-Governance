@@ -6,3 +6,4 @@
 - [X] T4 UI: valgmodal, fasttrack-side, statuskort, mærke i inventaret
 - [X] T5 Tests
 - [X] T6 Brugervejledning, README, CLAUDE.md
+- [X] T7 Platformsdækning af DPIA og art. 30 (FR-6, fejlrettelse)

@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from . import knowledge
+from . import config, knowledge
 from .models import AISystem
 
 CHECK_VALUES = ("yes", "no", "unknown")
@@ -58,6 +58,51 @@ def broken_answers(system: AISystem, profile: dict[str, Any]) -> list[str]:
     return out
 
 
+def coverage_refs(profile_id: str) -> dict[str, str | None]:
+    """Organisationens referencer til platformsdækningen (config/settings.yaml → fasttrack.<profil>)."""
+    cfg = config.section("fasttrack").get(profile_id) or {}
+    return {k: (str(v).strip() or None) if v else None for k, v in cfg.items()}
+
+
+def coverage(profile: dict[str, Any]) -> list[dict[str, Any]]:
+    refs = coverage_refs(profile["id"])
+    return [{**c, "reference": refs.get(c["key"])} for c in profile.get("platform_coverage") or []]
+
+
+def _state(system: AISystem, profile: dict[str, Any] | None) -> tuple[str, list[str]]:
+    ft = system.fasttrack
+    broken = broken_answers(system, profile) if profile and ft.outcome == "passed" else []
+    return ("referred" if ft.outcome == "referred" else "lapsed" if broken else "active"), broken
+
+
+def apply_coverage(system: AISystem) -> list[str]:
+    """Markér platformsdækkede krav som implementeret, mens fasttracket er aktivt – og fjern markeringen igen,
+    når det ikke længere er det. Returnerer de krav, der blev ændret."""
+    ft = system.fasttrack
+    if ft is None:
+        return []
+    try:
+        profile = knowledge.fasttrack_profile(ft.profile)
+    except KeyError:
+        return []
+    state, _ = _state(system, profile)
+    want = {c["requirement"] for c in coverage(profile) if c["reference"] and c.get("requirement")} if state == "active" else set()
+    changed, covered = [], set()
+    for o in system.obligations:
+        rid = o.requirement_id
+        if rid in want and o.status == "open":
+            o.status = "implemented"
+            changed.append(rid)
+            covered.add(rid)
+        elif rid in ft.covered and rid in want:
+            covered.add(rid)
+        elif rid in ft.covered and o.status == "implemented":
+            o.status = "open"   # dækningen gælder ikke længere – kun krav, platformen selv har markeret
+            changed.append(rid)
+    ft.covered = sorted(covered)
+    return changed
+
+
 def status(system: AISystem) -> dict[str, Any] | None:
     ft = system.fasttrack
     if ft is None:
@@ -66,8 +111,7 @@ def status(system: AISystem) -> dict[str, Any] | None:
         profile = knowledge.fasttrack_profile(ft.profile)
     except KeyError:
         profile = None
-    broken = broken_answers(system, profile) if profile and ft.outcome == "passed" else []
-    state = "referred" if ft.outcome == "referred" else "lapsed" if broken else "active"
+    state, broken = _state(system, profile)
     overdue = bool(state == "active" and ft.recheck_due and ft.recheck_due < date.today().isoformat())
     return {
         **ft.model_dump(),
@@ -75,6 +119,7 @@ def status(system: AISystem) -> dict[str, Any] | None:
         "state": state,
         "broken": broken,
         "recheck_overdue": overdue,
+        "coverage": coverage(profile) if profile and state == "active" else [],
     }
 
 
@@ -84,7 +129,7 @@ def public_profiles() -> list[dict[str, Any]]:
         {
             "id": p["id"], "title": p["title"], "summary": p["summary"], "recheck_months": p["recheck_months"],
             "ask": p["ask"], "checks": p["checks"], "platform_answers": p["platform_answers"],
-            "shared_dpia": (p.get("shared_dpia") or {}).get("reference"),
+            "coverage": coverage(p),
         }
         for p in knowledge.fasttrack_profiles()
     ]

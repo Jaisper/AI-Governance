@@ -145,6 +145,8 @@ class GovernanceService:
         auto = dict(profile["platform_answers"])
         if passed:
             auto.update(profile["pass_answers"])
+            # Kobl agenten til platformens behandlingsaktivitet m.m. (fx ropa_reference)
+            auto.update({c["answer"]: c["reference"] for c in ft_mod.coverage(profile) if c.get("answer") and c["reference"]})
         note = profile.get("answer_note")
         system, errs = self._record_answers(system.id, auto, source="fasttrack", confirmed=True,
                                             notes={k: note for k in auto} if note else None)
@@ -175,16 +177,10 @@ class GovernanceService:
             profile=profile["id"], outcome="passed" if passed else "referred", checks=checks, reasons=reasons,
             by=self.actor, recheck_due=dpia_mod.review_due(profile["recheck_months"]) if passed else None)
         self._recompute(system)
-        shared = (profile.get("shared_dpia") or {})
-        shared_note = None
-        if passed and shared.get("reference"):
-            for o in system.obligations:
-                if o.requirement_id == shared.get("requirement", "GDPR-ART35") and o.status == "open":
-                    o.status = "implemented"
-                    shared_note = f"Dækket af fælles DPIA {shared['reference']} (GDPR art. 35(1), 2. pkt.)"
         return self.store.save(system, self.actor, event, {
             "profile": profile["id"], "outcome": system.fasttrack.outcome, "checks": checks, "reasons": reasons,
-            "recheck_due": system.fasttrack.recheck_due, "shared_dpia": shared_note})
+            "recheck_due": system.fasttrack.recheck_due,
+            "platform_coverage": {c["requirement"]: c["reference"] for c in ft_mod.coverage(profile)} if passed else {}})
 
     # ------------------------------------------------------------------ DPIA (specs/006-dpia)
     def _create_dpia(self, system_id: str) -> AISystem:
@@ -383,4 +379,5 @@ class GovernanceService:
         values = {k: a.value for k, a in system.answers.items() if k not in excluded}
         system.classification = classify(values)
         system.obligations = derive(system.classification, system.obligations)
+        ft_mod.apply_coverage(system)  # platformsdækning ved aktivt fasttrack (specs/010)
         return excluded

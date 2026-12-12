@@ -27,9 +27,22 @@ begrundelse. Dine svar og platformens svar er gemt, så du fortsætter, hvor du 
 som fasttracket har udfyldt – fx anvendelsesområdet – bortfalder fasttracket, og systemet følger det normale
 forløb. Svarer man *ja* ved et gentjek, skal fasttrackets svar gennemgås og bekræftes i registreringen igen.
 
-**DPIA:** Medarbejdere tæller som sårbare registrerede, og generativ AI som ny teknologi, så DPIA-screeningen
-giver typisk *påkrævet*. GDPR art. 35(1) tillader én fælles DPIA for ensartede behandlinger. Har Compliance
-angivet en fælles platforms-DPIA i fasttrack-profilen, markeres kravet som opfyldt med henvisning til den.
+**DPIA, fortegnelse, informationsregister og AI-oplysning dækkes af platformen – ikke af din agent.** Screeningen giver typisk
+*DPIA påkrævet* (medarbejdere tæller som sårbare registrerede, og generativ AI som ny teknologi), og agenten
+behandler personoplysninger, så art. 30 gælder. Men det er platformens behandling, og den dækkes én gang:
+
+- **DPIA:** GDPR art. 35(1), 2. pkt. tillader én konsekvensanalyse for ensartede behandlinger med ensartede
+  risici. Stopspørgsmålene sikrer, at agenten ligger inden for platformens behandling.
+- **Art. 30:** fortegnelsen føres pr. behandlingsaktivitet. Agenten kobles til platformens aktivitet
+  (fx "Medarbejderes brug af Copilot") og får ikke sin egen linje.
+- **DORA-informationsregistret** føres pr. aftale. Agenten bruger den eksisterende Microsoft-aftale.
+- **Oplysning om AI (AI Act art. 50):** platformens agentskabelon viser en fast tekst om, at man taler med en
+  AI. Brug skabelonen, så er kravet dækket.
+
+Referencerne angives af Compliance/DPO i `config/settings.yaml` (`fasttrack.copilot_studio`). Er de angivet,
+står kravene som implementeret med henvisning (**Dækket af platformen**). Mangler de, står kravene som
+**Afventer platformen** – du skal ikke selv oprette noget. Bortfalder fasttracket, gælder dækningen ikke
+længere, og kravene åbnes igen.
 
 ## Trinene
 | Trin | Hvad du beskriver | Bruges især til |

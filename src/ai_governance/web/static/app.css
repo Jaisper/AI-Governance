@@ -508,6 +508,7 @@ table.lib .bar { flex: 1; min-width: 40px; }
 .ft-banner ul { margin: 6px 0; padding-left: 20px; }
 .pill-ft { background: #e6f4f0; border-color: #b8ddd4; color: #0b5a4c; font-weight: 650; }
 .modal-wide { width: 620px; }
+.ft-cov { margin: 4px 0 0; padding-left: 20px; }
 .choices { display: grid; gap: 10px; margin-top: 8px; }
 .choice { display: grid; gap: 6px; justify-items: start; text-align: left; font: inherit; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; cursor: pointer; color: var(--ink); }
 .choice:hover, .choice:focus-visible { border-color: var(--primary); background: var(--primary-soft); outline: none; }

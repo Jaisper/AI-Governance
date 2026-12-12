@@ -172,6 +172,7 @@ class FastTrack(BaseModel):
     at: str = Field(default_factory=utcnow)
     by: str = ""
     recheck_due: str | None = None
+    covered: list[str] = Field(default_factory=list)   # krav, som platformsdækningen har markeret som implementeret
 
 
 class AISystem(BaseModel):

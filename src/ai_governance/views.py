@@ -98,6 +98,12 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
                          "complete": len(done) == len(req) and not unconfirmed, "unconfirmed": unconfirmed})
     completeness = (total_done / total_req) if total_req else 0.0
     c = system.classification
+    ft = ft_status(system)
+    docs = overview(system) if c else []
+    cov = {x["document"]: x for x in (ft or {}).get("coverage", [])}
+    for d in docs:  # dokumenter, som platformen dækker for fasttrack-agenter (specs/010)
+        if d["type"] in cov:
+            d["covered"] = {k: cov[d["type"]][k] for k in ("label", "reference", "basis")}
     return {
         "system": {
             "id": system.id, "name": system.name, "version": system.version, "updated_at": system.updated_at,
@@ -107,7 +113,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
             "dpia": {"id": system.dpia.id, "status": system.dpia.status, "review_due": system.dpia.review_due}
             if system.dpia else None,
             "artefacts": {k: {"id": a.id, "status": a.status} for k, a in system.artefacts.items()},
-            "fasttrack": ft_status(system),
+            "fasttrack": ft,
         },
         "applicable": app_ids,
         "sections": sections,
@@ -116,7 +122,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
         "classification": c.model_dump() if c else None,
         "obligations": [{**o.model_dump(), "area": REGULATION_AREA.get(o.regulation, "sector")} for o in system.obligations],
         "sync": sync_status(store, system),
-        "documents": overview(system) if c else [],
+        "documents": docs,
         "next_step": "registrering" if missing or any(s["unconfirmed"] for s in sections) else "vurdering",
     }
 

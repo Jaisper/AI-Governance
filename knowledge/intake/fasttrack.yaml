@@ -13,8 +13,11 @@
 #                     Ændres et af dem senere, bortfalder fasttracket (systemet behandles som normalt)
 #   recheck_months:   hvornår ejeren skal gentjekke stopspørgsmålene
 #   answer_note:      note på svar skrevet af fasttracket (vises i dossier og revisionsspor)
-#   shared_dpia:      valgfri fælles DPIA for platformen (GDPR art. 35(1), 2. pkt.). Med en reference markeres
-#                     GDPR-ART35 som implementeret ved fasttrack. Uden reference gælder DPIA-kravet som normalt
+#   platform_coverage: krav, der opfyldes én gang for hele platformen – ikke pr. agent. Referencerne (fx DPIA-id og
+#                     behandlingsaktivitet i fortegnelsen) er organisationsspecifikke og angives i config/settings.yaml
+#                     under `fasttrack.<profil>.<key>`. Med reference markeres kravet som implementeret; uden reference
+#                     står kravet åbent som "afventer platformen" – brugeren bliver ikke bedt om at lave dokumentet selv.
+#                     Dækningen gælder kun, mens fasttracket er aktivt
 version: 1
 profiles:
   - id: copilot_studio
@@ -24,9 +27,36 @@ profiles:
       afdeling – fx en agent, der svarer på spørgsmål ud fra et SharePoint-site. Tager typisk 3-5 minutter.
     recheck_months: 12
     answer_note: "Fasttrack: Copilot Studio-agent"
-    shared_dpia:
-      reference: null        # fx "DPIA-2026-014 Microsoft Copilot-platformen" – udfyldes af Compliance/DPO
-      requirement: GDPR-ART35
+    platform_coverage:
+      - key: dpia
+        requirement: GDPR-ART35
+        document: dpia
+        label: Fælles DPIA for platformen
+        basis: >-
+          GDPR art. 35(1), 2. pkt.: én konsekvensanalyse kan omfatte flere ensartede behandlinger med ensartede
+          høje risici. Stopspørgsmålene sikrer, at agenten ligger inden for platformens behandling.
+      - key: ropa
+        requirement: GDPR-ART30
+        document: ropa
+        answer: ropa_reference
+        label: Platformens behandlingsaktivitet i fortegnelsen
+        basis: >-
+          GDPR art. 30(1): fortegnelsen føres pr. behandlingsaktivitet. Agenten indgår i platformens aktivitet
+          (medarbejderes brug af Copilot) og får ikke sin egen linje.
+      - key: dora_roi
+        requirement: DORA-ART28
+        document: dora_roi
+        label: Microsoft-aftalen i informationsregistret
+        basis: >-
+          DORA art. 28(3): informationsregistret føres pr. kontraktlig aftale om IKT-tjenester. Agenten bruger den
+          eksisterende Microsoft-aftale; due diligence og exitstrategi hører til aftalen, ikke til agenten.
+      - key: ai_notice
+        requirement: AIA-ART50
+        document: customer_texts
+        label: Platformens standardtekst om, at man taler med en AI
+        basis: >-
+          AI Act art. 50(1): personer skal informeres om, at de interagerer med et AI-system. Platformens
+          agentskabelon viser en fast standardtekst; agenten skal bruge skabelonen.
     ask: [system_name, description, purpose, business_unit, system_owner, lifecycle_stage]
     checks:
       - id: external_users

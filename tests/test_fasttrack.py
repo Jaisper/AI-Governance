@@ -125,18 +125,75 @@ def test_audit_trail_records_checks(svc):
     assert svc.store.verify_audit_chain()[0]
 
 
-def test_shared_dpia_marks_requirement(tmp_path, monkeypatch):
-    profile = {**PROFILE, "shared_dpia": {"reference": "DPIA-2026-014", "requirement": "GDPR-ART35"}}
-    monkeypatch.setattr(knowledge, "fasttrack_profile", lambda pid: profile)
-    svc = GovernanceService(Store(str(tmp_path / "t.db")), actor="tester")
-    s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
-    assert next(o for o in s.obligations if o.requirement_id == "GDPR-ART35").status == "implemented"
-    assert "DPIA-2026-014" in audit(svc.store, s.id)[-1]["payload"]["shared_dpia"]
+REFS = {"dpia": "DPIA-2026-014", "ropa": "BA-112", "dora_roi": "C-0042", "ai_notice": "Skabelon v1"}
 
 
-def test_without_shared_dpia_the_requirement_stays_open(svc):
+@pytest.fixture
+def refs(monkeypatch):
+    """Platformens referencer (config/settings.yaml → fasttrack.copilot_studio)."""
+    from ai_governance import fasttrack as ft
+    holder = dict(REFS)
+    monkeypatch.setattr(ft, "coverage_refs", lambda pid: holder)
+    return holder
+
+
+def _ob(s, rid):
+    return next(o for o in s.obligations if o.requirement_id == rid)
+
+
+def test_typical_agent_triggers_dpia_and_art30_at_platform_level(svc, refs):
+    """Reglerne er uændrede: DPIA (2 EDPB-kriterier) og art. 30 udløses – men dækkes af platformen."""
     s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
-    assert next(o for o in s.obligations if o.requirement_id == "GDPR-ART35").status == "open"
+    f = s.classification.facts
+    assert f["gdpr.dpia_required"] is True and set(f["gdpr.dpia_criteria"]) == {"vulnerable_subjects", "innovative_technology"}
+    assert _ob(s, "GDPR-ART35").status == "implemented" and _ob(s, "GDPR-ART30").status == "implemented"
+    assert s.fasttrack.covered == ["AIA-ART50", "DORA-ART28", "GDPR-ART30", "GDPR-ART35"]
+    assert s.answers["ropa_reference"].value == "BA-112" and s.answers["ropa_reference"].source == "fasttrack"
+    payload = audit(svc.store, s.id)[-1]["payload"]
+    assert payload["platform_coverage"] == {"GDPR-ART35": "DPIA-2026-014", "GDPR-ART30": "BA-112",
+                                            "DORA-ART28": "C-0042", "AIA-ART50": "Skabelon v1"}
+
+
+def test_documents_are_marked_covered_not_to_be_created(svc, refs):
+    from ai_governance import views
+    st = views.state(svc.store, svc.start_fasttrack("copilot_studio", BASIS, ALL_NO))
+    docs = {d["type"]: d for d in st["documents"]}
+    assert docs["dpia"]["covered"]["reference"] == "DPIA-2026-014"
+    assert docs["ropa"]["covered"]["reference"] == "BA-112"
+    # Ingen dokumenter skal oprettes for en agent med "nej" til alle stopspørgsmål
+    assert all(d.get("covered") for d in st["documents"] if d["triggered"]), [d["type"] for d in st["documents"]]
+
+
+def test_without_references_requirements_await_the_platform(svc, refs):
+    refs.clear()
+    from ai_governance import views
+    s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
+    assert _ob(s, "GDPR-ART35").status == "open" and _ob(s, "GDPR-ART30").status == "open"
+    assert "ropa_reference" not in s.answers
+    docs = {d["type"]: d for d in views.state(svc.store, s)["documents"]}
+    assert docs["dpia"]["covered"]["reference"] is None  # "afventer platformen" – ikke "opret selv"
+
+
+def test_coverage_is_withdrawn_when_fasttrack_lapses(svc, refs):
+    s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
+    s, _ = svc.record_answers(s.id, {"special_categories": True})   # nu følsomme oplysninger
+    assert _ob(s, "GDPR-ART35").status == "open" and _ob(s, "GDPR-ART30").status == "open"
+    assert s.fasttrack.covered == []
+    from ai_governance import views
+    assert all("covered" not in d for d in views.state(svc.store, s)["documents"])
+
+
+def test_referred_agent_gets_no_coverage(svc, refs):
+    s = svc.start_fasttrack("copilot_studio", BASIS, {**ALL_NO, "customer_data": "yes"})
+    assert s.fasttrack.covered == [] and "ropa_reference" not in s.answers
+
+
+def test_manual_status_is_not_reverted_by_coverage(svc, refs):
+    refs.clear()
+    s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
+    s = svc.set_obligation_status(s.id, "GDPR-ART30", "implemented")   # sat af en person
+    s, _ = svc.record_answers(s.id, {"special_categories": True})
+    assert _ob(s, "GDPR-ART30").status == "implemented"
 
 
 def test_api_routes(tmp_path):
