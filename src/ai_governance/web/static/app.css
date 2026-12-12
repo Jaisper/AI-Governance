@@ -506,6 +506,7 @@ table.lib .bar { flex: 1; min-width: 40px; }
 .ft-banner { align-items: center; font-weight: 450; }
 .ft-banner > span, .ft-banner > div { flex: 1; }
 .ft-banner ul { margin: 6px 0; padding-left: 20px; }
+.pill-assumed { background: #f1f0fb; border-color: #cfcdeb; color: #4a4785; font-weight: 600; font-size: 11.5px; }
 .pill-ft { background: #e6f4f0; border-color: #b8ddd4; color: #0b5a4c; font-weight: 650; }
 .modal-wide { width: 620px; }
 .ft-cov { margin: 4px 0 0; padding-left: 20px; }

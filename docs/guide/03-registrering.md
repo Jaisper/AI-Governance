@@ -66,6 +66,10 @@ Eksempler: er det ikke besvaret, om systemet behandler personoplysninger, antage
 træffes automatiske afgørelser, antages GDPR art. 22; og er forbudte praksisser eller anvendelsesområder ikke
 besvaret, er risikoklassen **ikke fastlagt**.
 
+Antagelser vises med mærket **antaget** i *Regulatorisk billede* og i vurderingen – de er ikke svar, og intet
+er udfyldt for dig. Mens registreringen ikke er færdig, er DPIA og dokumenter **foreløbige**: du bliver bedt om
+at besvare spørgsmålene, ikke om at oprette dokumenter, der måske slet ikke er nødvendige.
+
 ## Hent data fra ServiceNow
 I Identifikation kan du søge på navn eller `sys_id` og hente kendte oplysninger fra CMDB. Hentede svar er
 markeret med kilden og er **ubekræftede**, indtil du har bekræftet dem – ubekræftede svar tæller som manglende.

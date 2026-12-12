@@ -94,6 +94,30 @@ function factValue(key, facts) {
   if (v === false) return "Nej";
   return v == null ? "–" : String(v);
 }
+// Fakta, der bygger på ubesvarede spørgsmål, er antagelser (specs/009) – de må ikke ligne svar.
+// Strenge antagelser vises som "Ja · antaget"; øvrige standardværdier som "–" (afventer svar).
+const FACT_DEPS = {
+  "ai_act.role": ["sourcing", "modifies_purchased_system", "markets_under_own_name"],
+  "ai_act.uses_gpai": ["uses_gpai"],
+  "ai_act.transparency_obligation": ["interacts_with_persons", "generates_content"],
+  "dora.supports_cif": ["supports_critical_function"],
+  "dora.third_party": ["sourcing", "external_services"],
+  "gdpr.personal_data": ["personal_data"],
+  "gdpr.art22": ["affects_natural_persons", "decision_role", "legal_or_similar_effect"],
+  "gdpr.dpia_required": ["personal_data", "special_categories", "data_subjects", "data_subject_count"],
+};
+function factMissing(key, st) {
+  const deps = FACT_DEPS[key] || [];
+  return deps.filter((q) => (st.applicable || []).includes(q) && !st.system.answers[q]);
+}
+function factShown(key, facts, st) {
+  const v = factValue(key, facts);
+  if (!st || !factMissing(key, st).length) return v;
+  if (key === "dora.supports_cif" && facts["dora.cif_unknown"]) return v;   // "Uafklaret" siger det selv
+  if (facts?.[key] === true)
+    return html`${v} <span class="pill pill-assumed" title="Ikke besvaret endnu – den strengeste fortolkning antages, til spørgsmålet er besvaret">antaget</span>`;
+  return html`<span class="muted" title="Afventer svar">–</span>`;
+}
 const areaChip = (a, short = true) => html`<span class="chip area-${a}">${short ? S.meta.areas[a].short : S.meta.areas[a].label}</span>`;
 const destChip = (t) => html`<span class="chip chip-dest t-${t}">${S.meta.targets[t].label}</span>`;
 const riskBadge = (r) => r ? html`<span class="chip solid badge-risk risk-${r}">${RISK[r]?.label ?? r}</span>` : html`<span class="pill">Ikke vurderet</span>`;
@@ -436,7 +460,7 @@ function renderPanel() {
           return html`<div class="area-block">
             <h4>${areaChip(a, false)}<span class="spacer"></span>${pending ? html`<span class="pill pill-warn">${pending} svar mangler</span>` : html`<span class="pill pill-ok">Afklaret</span>`}</h4>
             <dl class="kv">${FACTS[a].filter(([k]) => k !== "ai_act.risk_class").map(([k, l]) =>
-              html`<dt>${l}</dt><dd class="${changed(k) ? "flash" : ""}">${factValue(k, facts)}</dd>`)}</dl></div>`;
+              html`<dt>${l}</dt><dd class="${changed(k) ? "flash" : ""}">${factShown(k, facts, S.state)}</dd>`)}</dl></div>`;
         })}
         <div class="area-block">
           <h4>${areaChip("sector", false)}</h4>
@@ -567,11 +591,11 @@ function viewAssessment() {
         ${c.open_points.length ? html`<ul class="open-points" style="margin-top:10px">${c.open_points.map((p) => html`<li class="${p.startsWith("FORBUDT") ? "bad" : ""}">${p}</li>`)}</ul>` : ""}
       </div>
       <dl class="facts">
-        <dt>Rolle</dt><dd>${ROLE[f["ai_act.role"]] || "–"}</dd>
+        <dt>Rolle</dt><dd>${factMissing("ai_act.role", st).length ? html`<span class="muted">–</span>` : ROLE[f["ai_act.role"]] || "–"}</dd>
         <dt>Governance-niveau ${gq("vurdering/governance-niveau", "Governance-niveau 1-3")}</dt><dd>${tierBadge(c.governance_tier)}</dd>
         <dt>Revurdering</dt><dd>hver ${c.review_interval_months}. måned</dd>
-        <dt>DORA-kritisk</dt><dd>${factValue("dora.supports_cif", f)}</dd>
-        <dt>DPIA</dt><dd>${factValue("gdpr.dpia_required", f)}</dd>
+        <dt>DORA-kritisk</dt><dd>${factShown("dora.supports_cif", f, st)}</dd>
+        <dt>DPIA</dt><dd>${factShown("gdpr.dpia_required", f, st)}</dd>
       </dl>
     </div>
     ${f["gdpr.personal_data"] ? dpiaCard(st, f) : ""}
@@ -592,7 +616,7 @@ function viewAssessment() {
     <div class="card">
       ${area === "sector" ? html`<ul class="concl">${SECTOR_FLAGS.map(([k, l]) => html`<li><span class="f">${l}</span><span>${f[k] ? "Aktiveret af anvendelse/svar" : "Ikke relevant"}</span><span>${f[k] ? html`<span class="pill pill-ok">Ja</span>` : html`<span class="muted">–</span>`}</span></li>`)}</ul>`
         : html`<ul class="concl">${rationale.map((r) => html`<li><span class="f">${FACT_LABEL[r.fact] || r.fact}</span>
-          <span><b>${factValue(r.fact, f)}</b> – ${r.reason}</span><span class="ref">${r.reference || ""}</span></li>`)}</ul>`}
+          <span><b>${factShown(r.fact, f, st)}</b> – ${r.reason}</span><span class="ref">${r.reference || ""}</span></li>`)}</ul>`}
     </div>
 
     <div class="section-title"><h2>Krav ${gq("vurdering/regulatorisk-billede-og-krav", "Krav og kravstatus")}</h2><span class="muted small">${list.length} krav</span><span class="spacer"></span>
@@ -747,6 +771,15 @@ function dpiaCard(st, f) {
     </div>`;
   const d = st.system.dpia;
   const req = f["gdpr.dpia_required"];
+  const pend = factMissing("gdpr.dpia_required", st);
+  if (req && !d && pend.length) return html`
+    <div class="card card-pad dpia-card">
+      <div>
+        <div class="row"><span class="chip area-gdpr">GDPR art. 35</span><h3>Konsekvensanalyse (DPIA) ${gq("dpia/screeningen", "DPIA-screeningen")}</h3><span class="pill pill-assumed">Foreløbig</span></div>
+        <p class="small" style="margin-top:6px">DPIA <b>antages</b> påkrævet, fordi ${pend.length} spørgsmål om personoplysninger ikke er besvaret endnu. Besvar dem først – så afgøres det, om der skal laves en DPIA.</p>
+      </div>
+      <a class="btn" href="#/system/${st.system.id}/registrering/data">Besvar spørgsmålene</a>
+    </div>`;
   const n = (f["gdpr.dpia_criteria"] || []).length;
   const mand = (f["gdpr.dpia_mandatory_basis"] || []).length;
   return html`
@@ -898,20 +931,22 @@ const DOC_STATUS = { draft: "Udkast", review: "Til gennemgang", approved: "Godke
 function docsCard(st) {
   const docs = (st.documents || []).filter((d) => d.type !== "dpia");
   if (!docs.length) return "";
+  const prelim = st.next_step === "registrering";   // udløst af antagelser, til registreringen er færdig
   const todo = docs.filter((d) => d.triggered && !d.covered && d.artefact?.status !== "approved").length;
   return html`
     <section class="card card-pad docs-card">
       <div class="row"><h3>Dokumenter, der skal udarbejdes ${gq("dokumenter/dokumenttyper", "Hvilke dokumenter udløses hvornår")}</h3><span class="spacer"></span>
-        <span class="small muted">${todo ? `${todo} af ${docs.length} mangler` : "Intet mangler"}</span></div>
-      <p class="small muted" style="margin:4px 0 10px">Udløst af klassifikationen og forudfyldt fra registreringen${st.system.dpia ? " og DPIA'en" : ""}.</p>
+        <span class="small muted">${prelim ? "Foreløbig liste" : todo ? `${todo} af ${docs.length} mangler` : "Intet mangler"}</span></div>
+      <p class="small muted" style="margin:4px 0 10px">${prelim ? html`Listen er foreløbig: nogle dokumenter er udløst af antagelser, fordi svar mangler. Den bliver endelig, når <a href="#/system/${st.system.id}/registrering">registreringen</a> er færdig.`
+        : html`Udløst af klassifikationen og forudfyldt fra registreringen${st.system.dpia ? " og DPIA'en" : ""}.`}</p>
       <ul class="docs">${docs.map((d) => {
         const a = d.artefact;
         return html`<li class="${d.triggered ? "" : "stale"}">
           <div class="dm"><div class="row"><b>${d.short}</b><span class="ref">${d.reference}</span>
             ${d.format === "register" ? html`<span class="chip">Registerlinje</span>` : ""}</div>
             <div class="tiny muted">${!a && d.covered ? coveredText(d.covered) : d.triggered ? d.trigger_text : "Udløses ikke længere af klassifikationen"}${a?.review_due ? ` · revurderes senest ${a.review_due}` : ""}</div></div>
-          ${a ? html`<span class="pill doc-${a.status}">${a.label}</span>` : d.covered ? coveredPill(d.covered) : html`<span class="pill pill-bad">Ikke oprettet</span>`}
-          ${!a && d.covered ? "" : html`<a class="btn btn-sm ${!a ? "btn-primary" : ""}" href="#/system/${st.system.id}/dok/${d.type}">${a ? "Åbn" : "Opret"}</a>`}
+          ${a ? html`<span class="pill doc-${a.status}">${a.label}</span>` : d.covered ? coveredPill(d.covered) : prelim ? html`<span class="pill pill-assumed">Foreløbig</span>` : html`<span class="pill pill-bad">Ikke oprettet</span>`}
+          ${!a && d.covered ? "" : html`<a class="btn btn-sm ${!a && !prelim ? "btn-primary" : ""}" href="#/system/${st.system.id}/dok/${d.type}">${a ? "Åbn" : "Opret"}</a>`}
         </li>`;
       })}</ul>
     </section>`;
