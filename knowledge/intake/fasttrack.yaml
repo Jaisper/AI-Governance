@@ -42,9 +42,12 @@ profiles:
       personal_data: >-
         Ja, selv om agenten ikke bruger kunde- eller følsomme data: den behandler medarbejdernes egne spørgsmål,
         navn og bruger-id, og samtalerne logges. Det er platformens behandling og dækkes af platformens
-        behandlingsaktivitet og DPIA – der skal ikke gøres noget for den enkelte agent.
+        behandlingsaktivitet (art. 30) – der skal ikke gøres noget for den enkelte agent.
       special_categories: Nej – stopspørgsmål 5 (helbred, CPR-numre og andre følsomme oplysninger).
-      data_subjects: Kun medarbejdere – agenten bruges ikke af eksterne og har ikke adgang til kundedata (stopspørgsmål 1 og 4).
+      data_subjects: >-
+        Kun medarbejdere – agenten bruges ikke af eksterne og har ikke adgang til kundedata (stopspørgsmål 1 og 4).
+        De tæller ikke som sårbare registrerede i DPIA-screeningen, fordi agenten ikke handler om dem som
+        medarbejdere (stopspørgsmål 2 og 3).
       data_subject_count: Under 1.000 – agenten bruges i ét team eller én afdeling (stopspørgsmål 8).
       data_combination: Nej – ingen kunde-, register- eller følsomme data (stopspørgsmål 4 og 5).
       supports_critical_function: Nej – stopspørgsmål 7.

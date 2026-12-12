@@ -7,7 +7,9 @@ sandsynligvis indebærer en høj risiko for de registreredes rettigheder.
 Løsningen screener automatisk efter Datatilsynets/EDPB's kriterier, bl.a.:
 - evaluering eller scoring, automatiske afgørelser med retsvirkning (art. 22)
 - følsomme oplysninger (fx helbred), behandling i stort omfang, sammenkøring af datasæt
-- sårbare registrerede, systematisk overvågning
+- sårbare registrerede (fx syge og personer med nedsat erhvervsevne – og medarbejdere, når behandlingen handler
+  om dem som medarbejdere, fx rekruttering eller overvågning; ikke når de blot bruger et værktøj), systematisk
+  overvågning
 - **ny teknologi** – AI-systemer, der påvirker enkeltpersoner (en model, der kun arbejder på aggregerede data,
   udløser ikke dette kriterie alene)
 

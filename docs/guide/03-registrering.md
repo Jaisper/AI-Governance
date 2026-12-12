@@ -22,7 +22,7 @@ Kravene skal stadig håndteres under **Vurdering**. Svarene står med kilden *Fa
 
 Derfor står *Behandler systemet personoplysninger* til **Ja** i trin 4, selv om du har svaret nej til kunde- og
 følsomme data: agenten behandler medarbejdernes egne spørgsmål, navn, bruger-id og loggede samtaler. Det er
-platformens behandling og dækkes af platformens behandlingsaktivitet og DPIA – du skal ikke gøre noget for den
+platformens behandling og dækkes af platformens behandlingsaktivitet – du skal ikke gøre noget for den
 enkelte agent. Hvert svar viser mærket **Fasttrack** og begrundelsen, og listen kan ses i fasttrack-formularen under
 *Svarer du nej til alle stopspørgsmål …*.
 
@@ -33,12 +33,15 @@ begrundelse. Dine svar og platformens svar er gemt, så du fortsætter, hvor du 
 som fasttracket har udfyldt – fx anvendelsesområdet – bortfalder fasttracket, og systemet følger det normale
 forløb. Svarer man *ja* ved et gentjek, skal fasttrackets svar gennemgås og bekræftes i registreringen igen.
 
-**DPIA, fortegnelse, informationsregister og AI-oplysning dækkes af platformen – ikke af din agent.** Screeningen giver typisk
-*DPIA påkrævet* (medarbejdere tæller som sårbare registrerede, og generativ AI som ny teknologi), og agenten
+**DPIA:** En typisk agent kræver ingen DPIA. Screeningen finder ét EDPB-kriterium (generativ AI som ny
+teknologi), og der skal to til. Medarbejdere, der blot bruger agenten, tæller ikke som sårbare registrerede –
+det gør de kun, når behandlingen handler om dem som medarbejdere (rekruttering, overvågning, evaluering), og det
+udelukker stopspørgsmål 2 og 3. Udløses en DPIA alligevel, dækkes den af platformens DPIA (GDPR art. 35(1),
+2. pkt. tillader én konsekvensanalyse for ensartede behandlinger).
+
+**Fortegnelse, informationsregister og AI-oplysning dækkes af platformen – ikke af din agent.** Agenten
 behandler personoplysninger, så art. 30 gælder. Men det er platformens behandling, og den dækkes én gang:
 
-- **DPIA:** GDPR art. 35(1), 2. pkt. tillader én konsekvensanalyse for ensartede behandlinger med ensartede
-  risici. Stopspørgsmålene sikrer, at agenten ligger inden for platformens behandling.
 - **Art. 30:** fortegnelsen føres pr. behandlingsaktivitet. Agenten kobles til platformens aktivitet
   (fx "Medarbejderes brug af Copilot") og får ikke sin egen linje.
 - **DORA-informationsregistret** føres pr. aftale. Agenten bruger den eksisterende Microsoft-aftale.

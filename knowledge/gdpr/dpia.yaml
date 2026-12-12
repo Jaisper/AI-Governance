@@ -41,9 +41,17 @@ criteria:
     when: {fact: answers.data_combination, eq: true}
   - id: vulnerable_subjects
     title: Sårbare registrerede
-    description: Fx medarbejdere (ulige magtforhold), syge og personer med nedsat erhvervsevne, ældre eller børn.
+    description: >-
+      Syge og personer med nedsat erhvervsevne, ældre eller børn – og medarbejdere, når behandlingen handler om dem
+      som medarbejdere (rekruttering, opgavefordeling, overvågning eller evaluering), fordi magtforholdet er ulige.
+      Medarbejdere, der blot bruger et værktøj i deres arbejde, tæller ikke. Fortolkningen skal godkendes af DPO.
     reference: WP248 kriterium 7
-    when: {any: [{fact: answers.data_subjects, contains: employees}, {fact: answers.use_cases, contains_any: [claims_disability, claims_health]}]}
+    when:
+      any:
+        - {fact: answers.use_cases, contains_any: [claims_disability, claims_health]}
+        - all:
+            - {fact: answers.data_subjects, contains: employees}
+            - {fact: answers.use_cases, contains_any: [recruitment_hr, employee_monitoring]}
   - id: innovative_technology
     title: Ny teknologi
     description: >-

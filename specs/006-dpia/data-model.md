@@ -27,3 +27,9 @@ implementeret og `review_due` = nu + systemets revurderingsinterval.
 
 ## Målsystemer
 Decision Focus-aktivet får `dpia_required`, `dpia_id`, `dpia_status`, `dpia_review_due`. Selve DPIA'en bliver i governance-store.
+
+## Fortolkning: sårbare registrerede (WP248 kriterium 7) – ændret 12.12.2026
+Medarbejdere tæller kun som sårbare, når behandlingen handler om dem som medarbejdere
+(`use_cases` ∋ `recruitment_hr` eller `employee_monitoring`). Medarbejdere, der blot bruger et værktøj, tæller
+ikke. Syge og personer med nedsat erhvervsevne (`claims_disability`, `claims_health`) tæller altid.
+Tidligere udløste `data_subjects` ∋ `employees` kriteriet alene. Fortolkningen skal godkendes af DPO.

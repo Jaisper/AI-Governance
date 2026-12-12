@@ -141,13 +141,15 @@ def _ob(s, rid):
     return next(o for o in s.obligations if o.requirement_id == rid)
 
 
-def test_typical_agent_triggers_dpia_and_art30_at_platform_level(svc, refs):
-    """Reglerne er uændrede: DPIA (2 EDPB-kriterier) og art. 30 udløses – men dækkes af platformen."""
+def test_typical_agent_needs_no_dpia_and_art30_is_covered_by_platform(svc, refs):
+    """Medarbejdere, der blot bruger agenten, er ikke sårbare registrerede: kun 1 EDPB-kriterium, ingen DPIA.
+    Art. 30 udløses stadig – men dækkes af platformens behandlingsaktivitet."""
     s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
     f = s.classification.facts
-    assert f["gdpr.dpia_required"] is True and set(f["gdpr.dpia_criteria"]) == {"vulnerable_subjects", "innovative_technology"}
-    assert _ob(s, "GDPR-ART35").status == "implemented" and _ob(s, "GDPR-ART30").status == "implemented"
-    assert s.fasttrack.covered == ["AIA-ART50", "DORA-ART28", "GDPR-ART30", "GDPR-ART35"]
+    assert f["gdpr.dpia_required"] is False and f["gdpr.dpia_criteria"] == ["innovative_technology"]
+    assert "GDPR-ART35" not in {o.requirement_id for o in s.obligations}
+    assert _ob(s, "GDPR-ART30").status == "implemented"
+    assert s.fasttrack.covered == ["AIA-ART50", "DORA-ART28", "GDPR-ART30"]
     assert s.answers["ropa_reference"].value == "BA-112" and s.answers["ropa_reference"].source == "fasttrack"
     payload = audit(svc.store, s.id)[-1]["payload"]
     assert payload["platform_coverage"] == {"GDPR-ART35": "DPIA-2026-014", "GDPR-ART30": "BA-112",
@@ -158,7 +160,6 @@ def test_documents_are_marked_covered_not_to_be_created(svc, refs):
     from ai_governance import views
     st = views.state(svc.store, svc.start_fasttrack("copilot_studio", BASIS, ALL_NO))
     docs = {d["type"]: d for d in st["documents"]}
-    assert docs["dpia"]["covered"]["reference"] == "DPIA-2026-014"
     assert docs["ropa"]["covered"]["reference"] == "BA-112"
     # Ingen dokumenter skal oprettes for en agent med "nej" til alle stopspørgsmål
     assert all(d.get("covered") for d in st["documents"] if d["triggered"]), [d["type"] for d in st["documents"]]
@@ -168,10 +169,10 @@ def test_without_references_requirements_await_the_platform(svc, refs):
     refs.clear()
     from ai_governance import views
     s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
-    assert _ob(s, "GDPR-ART35").status == "open" and _ob(s, "GDPR-ART30").status == "open"
+    assert _ob(s, "GDPR-ART30").status == "open"
     assert "ropa_reference" not in s.answers
     docs = {d["type"]: d for d in views.state(svc.store, s)["documents"]}
-    assert docs["dpia"]["covered"]["reference"] is None  # "afventer platformen" – ikke "opret selv"
+    assert docs["ropa"]["covered"]["reference"] is None  # "afventer platformen" – ikke "opret selv"
 
 
 def test_coverage_is_withdrawn_when_fasttrack_lapses(svc, refs):

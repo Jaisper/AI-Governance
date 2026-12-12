@@ -25,8 +25,9 @@ almindelige svar og klassificeres af samme regler som alle andre systemer (const
   systemet vises som "Fasttrack bortfaldet" og behandles som et normalt system.
 - **FR-5 Gentjek.** Ved fasttrack sættes en gentjek-dato (`recheck_months`). Ejeren kan gentjekke ved at
   besvare stopspørgsmålene igen; gentjek efter fristen vises som overskredet.
-- **FR-6 Platformsdækning (DPIA, art. 30, DORA-register, AI-oplysning).** Klassifikationen er uændret: en typisk agent udløser DPIA
-  (EDPB-kriterierne sårbare registrerede + ny teknologi) og art. 30. Men behandlingen er platformens, ikke
+- **FR-6 Platformsdækning (DPIA, art. 30, DORA-register, AI-oplysning).** Klassifikationen er uændret: en typisk agent udløser art. 30
+  (og DPIA, hvis screeningen kræver det – efter indsnævringen af kriteriet sårbare registrerede 12.12.2026 gør den
+  det normalt ikke). Men behandlingen er platformens, ikke
   agentens, og dækkes én gang: én DPIA for ensartede behandlinger (GDPR art. 35(1), 2. pkt.) og én
   behandlingsaktivitet i fortegnelsen (art. 30 føres pr. aktivitet). Tilsvarende for DORA-informations-
   registret (føres pr. aftale, art. 28(3)) og oplysning om AI (art. 50(1), platformens agentskabelon). Profilen angiver dækningen

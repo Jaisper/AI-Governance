@@ -69,6 +69,21 @@ def test_rules_only_system_with_small_scale(load_example):
     assert facts(a)["gdpr.dpia_criteria"] == []
 
 
+@pytest.mark.parametrize("use_cases, vulnerable", [
+    (["internal_productivity"], False),        # medarbejderen bruger blot værktøjet
+    (["recruitment_hr"], True),                # behandlingen handler om medarbejderen
+    (["employee_monitoring"], True),
+])
+def test_employees_are_vulnerable_only_when_processing_concerns_them(load_example, use_cases, vulnerable):
+    a = load_example("pensionsraadgiver-chat.yaml") | {"data_subjects": ["employees"], "use_cases": use_cases}
+    assert ("vulnerable_subjects" in facts(a)["gdpr.dpia_criteria"]) is vulnerable
+
+
+def test_sick_and_disabled_customers_are_vulnerable(load_example):
+    a = load_example("pensionsraadgiver-chat.yaml") | {"data_subjects": ["customers"], "use_cases": ["claims_disability"]}
+    assert "vulnerable_subjects" in facts(a)["gdpr.dpia_criteria"]
+
+
 def test_screening_reference_and_criteria_count():
     rules = knowledge.dpia_rules()
     assert len(rules["criteria"]) == 9 and rules["threshold"] == 2
