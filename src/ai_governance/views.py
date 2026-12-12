@@ -130,8 +130,8 @@ def summary(store: Store, system: AISystem) -> dict[str, Any]:
         "owner": system.answers["system_owner"].value if "system_owner" in system.answers else None,
         "business_unit": system.answers["business_unit"].value if "business_unit" in system.answers else None,
         "lifecycle": system.answers["lifecycle_stage"].value if "lifecycle_stage" in system.answers else None,
-        # Risikoklassen vises først, når de afgørende svar er givet (konservativ ved usikkerhed)
-        "risk_class": facts.get("ai_act.risk_class") if {"use_cases", "prohibited_practices"} <= set(system.answers) else None,
+        # Mangler de afgørende svar, er klassen "undetermined" (Ikke fastlagt) – samme som i vurderingen
+        "risk_class": facts.get("ai_act.risk_class"),
         "dora_cif": facts.get("dora.supports_cif"),
         "dora_cif_unknown": facts.get("dora.cif_unknown"),
         "dpia": facts.get("gdpr.dpia_required"),

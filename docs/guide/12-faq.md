@@ -46,3 +46,8 @@ Nej, men du kan arkivere det. Se [Slet/arkivér og gendan](09-arkivering.md).
 ## Kan jeg stole på AI-svarene?
 AI-svar i vejledningen bygger kun på vejledningens tekst og henviser til kilden – læs afsnittet, hvis svaret er
 vigtigt. Den regulatoriske vurdering laves aldrig af AI, men af faste regler.
+
+## Kan jeg bruge AI Control Tower på mobilen?
+Ja. Siderne tilpasser sig skærmen: tabeller vises som kort, og menuen (Inventar, Kravbibliotek,
+Brugervejledning) ligger under logoet. Registrering af et nyt system er lettest på en computer, men opslag,
+status og godkendelser fungerer fint på telefon og tablet.

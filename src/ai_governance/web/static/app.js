@@ -185,19 +185,19 @@ function renderPortfolio() {
         <label class="small row"><input type="checkbox" data-input="pf-incomplete" ${f.incomplete ? raw("checked") : ""}> Kun ufuldstændige</label>
         ${kpi.archived ? html`<label class="small row"><input type="checkbox" data-input="pf-archived" ${f.archived ? raw("checked") : ""}> Vis arkiverede (${kpi.archived})</label>` : ""}
       </div>
-      <table class="grid">
+      <table class="grid stack-sm inv">
         <thead><tr><th>System</th><th>Livscyklus</th><th>EU AI Act</th><th>DORA</th><th>DPIA</th><th>Niveau</th><th>Registrering</th><th>Krav</th><th title="ServiceNow · Decision Focus · ARIS">Integration</th></tr></thead>
         <tbody>${shown.map((i) => html`
           <tr class="click" data-action="open-system" data-id="${i.id}" tabindex="0">
             <td><div class="sysname">${i.name}</div><div class="tiny muted">${[i.business_unit, i.owner].filter(Boolean).join(" · ") || i.id}</div></td>
-            <td>${LIFECYCLE[i.lifecycle] || "–"}</td>
-            <td>${riskBadge(i.risk_class)}</td>
-            <td>${i.dora_cif_unknown ? html`<span class="pill pill-warn">Uafklaret</span>` : i.dora_cif ? html`<span class="chip area-dora">Kritisk</span>` : html`<span class="muted">–</span>`}</td>
-            <td>${i.dpia ? html`<span class="chip area-gdpr">Påkrævet</span>` : html`<span class="muted">–</span>`}</td>
-            <td>${tierBadge(i.tier)}</td>
-            <td><div class="row" style="flex-wrap:nowrap">${bar(i.completeness, i.completeness >= 1)}<span class="tiny muted">${Math.round(i.completeness * 100)}%</span></div></td>
-            <td><div class="row" style="flex-wrap:nowrap">${bar(i.obligations_total ? i.obligations_done / i.obligations_total : 0, true)}<span class="tiny muted">${i.obligations_done}/${i.obligations_total}</span></div></td>
-            <td><span class="dots">${[["servicenow", "SN"], ["decision_focus", "DF"], ["aris", "AR"]].map(([t, a]) =>
+            <td data-label="Livscyklus">${LIFECYCLE[i.lifecycle] || "–"}</td>
+            <td data-label="EU AI Act">${riskBadge(i.risk_class)}</td>
+            <td data-label="DORA">${i.dora_cif_unknown ? html`<span class="pill pill-warn">Uafklaret</span>` : i.dora_cif ? html`<span class="chip area-dora">Kritisk</span>` : html`<span class="muted">–</span>`}</td>
+            <td data-label="DPIA">${i.dpia ? html`<span class="chip area-gdpr">Påkrævet</span>` : html`<span class="muted">–</span>`}</td>
+            <td data-label="Niveau">${tierBadge(i.tier)}</td>
+            <td data-label="Registrering"><div class="row" style="flex-wrap:nowrap">${bar(i.completeness, i.completeness >= 1)}<span class="tiny muted">${Math.round(i.completeness * 100)}%</span></div></td>
+            <td data-label="Krav"><div class="row" style="flex-wrap:nowrap">${bar(i.obligations_total ? i.obligations_done / i.obligations_total : 0, true)}<span class="tiny muted">${i.obligations_done}/${i.obligations_total}</span></div></td>
+            <td data-label="Integration"><span class="dots">${[["servicenow", "SN"], ["decision_focus", "DF"], ["aris", "AR"]].map(([t, a]) =>
               html`<span class="dot ${i.sync[t]}" title="${S.meta.targets[t].label}: ${SYNC[i.sync[t]]}">${a}</span>`)}</span></td>
           </tr>`)}
         ${shown.length === 0 ? html`<tr><td colspan="9" class="muted" style="text-align:center;padding:28px">Ingen systemer matcher filtrene.</td></tr>` : ""}
@@ -1137,14 +1137,14 @@ function renderLibrary() {
       <span class="spacer"></span>${guideLink("krav")}<input class="search" type="search" placeholder="Søg krav…" value="${S.libQ}" data-input="lib-q" aria-label="Søg krav"></div>
     ${AREA_ORDER.map((a) => { const list = items.filter((r) => r.area === a); return list.length ? html`
       <div class="section-title">${areaChip(a, false)}<span class="muted small">${list.length} krav</span></div>
-      <div class="card" style="overflow-x:auto"><table class="grid lib">
+      <div class="card" style="overflow-x:auto"><table class="grid lib stack-sm">
         <colgroup><col class="c-id"><col><col class="c-ref"><col class="c-owner"><col class="c-applies"></colgroup>
         <thead><tr><th>Id</th><th>Krav</th><th>Hjemmel</th><th>Ejes i</th><th>Gælder for</th></tr></thead><tbody>
         ${list.map((r) => html`<tr><td class="mono">${r.id}</td><td><b>${r.title}</b><div class="small muted">${r.summary}</div></td>
-          <td><span class="ref">${r.reference}</span>
+          <td data-label="Hjemmel"><span class="ref">${r.reference}</span>
             ${r.sources.length ? html`<div class="src-links">${r.sources.map((s) => html`<a href="${s.url}" target="_blank" rel="noopener" title="Åbn retsakten på EUR-Lex (dansk)">${s.label}<span aria-hidden="true"> ↗</span></a>`)}</div>` : ""}</td>
-          <td>${destChip(r.system_of_record)}</td>
-          <td title="${r.applies_to} af ${S.lib.systems} aktive AI-systemer i inventaret">
+          <td data-label="Ejes i">${destChip(r.system_of_record)}</td>
+          <td data-label="Gælder for" title="${r.applies_to} af ${S.lib.systems} aktive AI-systemer i inventaret">
             <div class="row" style="flex-wrap:nowrap">${bar(S.lib.systems ? r.applies_to / S.lib.systems : 0, false)}<span class="small ${r.applies_to ? "" : "muted"}" style="white-space:nowrap">${r.applies_to} af ${S.lib.systems}</span></div></td></tr>`)}
       </tbody></table></div>` : ""; })}`.s;
 }
