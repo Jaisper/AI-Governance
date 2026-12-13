@@ -1,20 +1,20 @@
 # Sporbarhedsmatrice
 
-Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `13623a36fbeb`.
+Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `1366db5e1d07`.
 
 Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det udløses. Den er ikke en juridisk validering: krav markeret *ikke verificeret* eller *afventer juridisk vurdering* skal gennemgås af Legal.
 
 ## Oversigt
 
-- 77 krav
+- 82 krav
 - Dansk ret (bindende): 8
-- EU-ret (bindende): 65
+- EU-ret (bindende): 70
 - Intern politik: 1
 - Tilsynspraksis: 2
 - Tilsynspraksis (analogt): 1
 - Afventer juridisk vurdering: 8
 - Ikke verificeret: 13
-- Verificeret i primærkilde: 56
+- Verificeret i primærkilde: 61
 
 ## Krav
 
@@ -42,6 +42,7 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | **AIA-SCOPE-REVIEW** Afklaring af om systemet er et AI-system | EU AI Act Art. 3(1) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | – | – | `ai_act.scope_review_needed eq True` | test_classification |
 | **AIA-ART6-4** Dokumentation af undtagelse fra højrisiko | EU AI Act Art. 6(3)-(4), art. 49(2) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `ai_act.art6_3_status in [claimed, approved]` | test_legal_remediation |
 | **AIA-ART9** Risikostyringssystem for højrisiko-AI (udbyder) | EU AI Act Art. 9 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | test_classification, test_integration, test_legal_remediation, test_lifecycle |
+| **AIA-ART9-9** Hensyn til børn og sårbare grupper i risikostyringen (udbyder) | EU AI Act Art. 9(9) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True ∧ subjects.minors eq True)` | test_gdpr_completeness |
 | **AIA-ART10** Data og datastyring (udbyder) | EU AI Act Art. 10 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | – |
 | **AIA-ART11** Teknisk dokumentation (udbyder) | EU AI Act Art. 11, bilag IV | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | – |
 | **AIA-ART12-P** Automatisk logning i systemets design (udbyder) | EU AI Act Art. 12, art. 19 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | – |
@@ -76,6 +77,10 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | **GDPR-ART22** Automatiske individuelle afgørelser | GDPR Art. 22, art. 13-15 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.art22 eq True` | – |
 | **GDPR-ART22-4** Automatiske afgørelser på grundlag af følsomme oplysninger | GDPR Art. 22(4); art. 9(2)(a) og (g); databeskyttelsesloven § 7, stk. 4 | EU-ret (bindende) | Afventer juridisk vurdering (2026-12-12) – Art. 22(4) og databeskyttelsesloven § 7 er læst i primærkilden; anvendelsen på tegning og skadesbehandling kræver juridisk vurdering (U-5). | 2018-05-25 | – | `(gdpr.art22 eq True ∧ gdpr.special_categories eq True)` | – |
 | **GDPR-ART28** Databehandleraftale | GDPR Art. 28 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `(gdpr.personal_data eq True ∧ dora.third_party eq True)` | test_audit_phase0, test_classification |
+| **GDPR-ART13-14** Oplysningspligt over for de registrerede | GDPR Art. 13-14 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.personal_data eq True` | test_gdpr_completeness |
+| **GDPR-ART25** Databeskyttelse gennem design og standardindstillinger | GDPR Art. 25 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.personal_data eq True` | test_gdpr_completeness |
+| **GDPR-ART32** Behandlingssikkerhed | GDPR Art. 32 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.personal_data eq True` | test_gdpr_completeness |
+| **GDPR-ART33-34** Brud på persondatasikkerheden | GDPR Art. 33-34 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.personal_data eq True` | test_gdpr_completeness |
 | **PEN-SII-GOV** AI i selskabets governance-system | Pension og forsikring Solvens II art. 41; FIL § 71; ledelsesbekendtgørelsen for forsikringsselskaber | EU-ret (bindende) | Ikke verificeret | – | – | `ai_act.in_scope eq True` | test_classification |
 | **PEN-EIOPA-AI** EIOPA-forventninger til AI i forsikringsværdikæden | Pension og forsikring EIOPA Opinion on AI governance and risk management, EIOPA-BoS-25-360 (6.8.2025), afsnit 2-3 | Tilsynspraksis | Verificeret i primærkilde (2026-12-12) – Udtalelsen er rettet til de nationale tilsynsmyndigheder; pkt. 2.6 udelukker forbudte og højrisikosystemer. | – | – | `(ai_act.in_scope eq True ∧ use.insurance_value_chain eq True ∧ ai_act.risk_class in [minimal, limited, undetermined])` | test_classification, test_knowledge, test_legal_remediation |
 | **PEN-SII-RISK** Risikostyring og ORSA | Pension og forsikring Solvens II art. 44 og art. 45 (ORSA) | EU-ret (bindende) | Ikke verificeret | – | – | `(ai_act.risk_class eq high ∨ dora.supports_cif eq True ∨ fin.decision_model eq True)` | test_classification |
@@ -142,7 +147,7 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | 3 – EDPB-kriterium | sensitive_data | WP248 kriterium 4 | `gdpr.special_categories eq True` |
 | 3 – EDPB-kriterium | large_scale | WP248 kriterium 5 | `dpia.large_scale eq True` |
 | 3 – EDPB-kriterium | matching_datasets | WP248 kriterium 6 | `answers.data_combination eq True` |
-| 3 – EDPB-kriterium | vulnerable_subjects | WP248 kriterium 7 | `(answers.use_cases contains_any [claims_disability, claims_health] ∨ answers.data_subjects contains employees)` |
+| 3 – EDPB-kriterium | vulnerable_subjects | WP248 kriterium 7 | `(answers.use_cases contains_any [claims_disability, claims_health] ∨ answers.data_subjects contains employees ∨ subjects.minors eq True)` |
 | 3 – EDPB-kriterium | innovative_technology | WP248 kriterium 8 | `(ai_act.in_scope eq True ∧ answers.affects_natural_persons in [True, None] ∧ (answers.technology_maturity in [new_to_org, novel, unknown, None] ∨ answers.techniques contains generative_llm))` |
 | 3 – EDPB-kriterium | prevents_rights | WP248 kriterium 9 | `(answers.legal_or_similar_effect in [True, None] ∧ answers.affects_natural_persons ne False ∧ answers.use_cases contains_any [underwriting_life_health, claims_disability, claims_health])` |
 | 4 – intern politik | policy_high_risk_ai | Intern AI-politik; AI Act art. 26(9) forudsætter, at DPIA-pligten følger af GDPR | `ai_act.risk_class eq high` |

@@ -78,6 +78,13 @@ risks:
     severity: 3
     measures: Databehandleraftale; overførselsgrundlag (art. 46) og TIA; EU-hosting; ingen leverandørtræning på data.
     when: {any: [{fact: dora.third_party, eq: true}, {fact: answers.hosting, in: [non_eu_cloud, mixed]}]}
+  - id: minors
+    title: Utilstrækkelig beskyttelse af børn
+    description: Børn er mindre bevidste om risici og rettigheder. Fejl, profilering eller uklar information kan ramme dem hårdere, fx som begunstigede eller i børneforsikringer.
+    likelihood: 2
+    severity: 3
+    measures: Begræns behandlingen af børns oplysninger; tydelig information rettet mod forældre/værge og barnet; ingen profilering til markedsføring; særskilt test af output for sager med børn.
+    when: {fact: subjects.minors, eq: true}
   - id: employee_monitoring
     title: Uforholdsmæssig medarbejderovervågning
     description: Overvågning eller vurdering af medarbejdere kan være uproportional og påvirke arbejdsmiljø og ansættelse.

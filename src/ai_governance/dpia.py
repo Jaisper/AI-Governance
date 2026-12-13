@@ -191,6 +191,8 @@ def render(system: AISystem) -> str:
         out += ["", f"Den dataansvarliges beslutning ({dec.decided_by}, {dec.decided_at[:10]}): "
                 + ("DPIA udføres." if dec.outcome == "dpia_required" else "ikke sandsynligvis høj risiko.")
                 + f" Begrundelse: {dec.rationale} DPO'ens rådgivning: {dec.dpo_advice}"]
+        titles = {c["id"]: c["title"] for c in sc["criteria"]}
+        out += [f"- {titles.get(k, k)}: {v}" for k, v in dec.criteria_rationale.items()]
     for s in tpl[:3]:
         out += ["", f"## {s['title']}", f"*{s['reference']}*", "", d.sections.get(s["id"], "").strip() or "_Ikke udfyldt_"]
     out += ["", "## 4. Risikovurdering", "*Art. 35(7)(c) – sandsynlighed × konsekvens, skala 1-4 (intern metode)*", "",

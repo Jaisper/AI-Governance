@@ -127,17 +127,41 @@ def definition_hash(req: Requirement) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
-@lru_cache
-@lru_cache
-def rule_version() -> str:
-    """Hash af hele vidensbasen (alle YAML-filer under knowledge/). Gemmes på hver klassifikation (specs/011 FR-3).
-    Caches pr. proces – vidensbasen ændres ikke under kørsel (specs/012 FR-2)."""
+# Redaktionelle nøgler: vises for brugeren, men ændrer ikke reglerne (specs/013 FR-3). Skabeloner (`sections`) og
+# svarmulighedernes tekster hører også hertil. Alt andet – betingelser, ids, kildetyper, referencer, datoer, kontroller
+# og evidens – er normativt.
+EDITORIAL_KEYS = frozenset({"help", "why", "guide", "guidance", "option_help", "text", "title", "short", "description",
+                            "trigger_text", "notes", "verification_note", "label", "summary", "message", "measures",
+                            "sections"})
+
+
+def normative(node: Any) -> Any:
+    """Vidensbasen uden redaktionel tekst – grundlaget for regelversionen."""
+    if isinstance(node, dict):
+        out = {}
+        for k, v in node.items():
+            if k in EDITORIAL_KEYS:
+                continue
+            out[str(k)] = sorted(map(str, v)) if k == "options" and isinstance(v, dict) else normative(v)
+        return out
+    if isinstance(node, list):
+        return [normative(x) for x in node]
+    return node
+
+
+def rule_version_of(root: Path) -> str:
     h = hashlib.sha256()
-    root = knowledge_dir()
     for p in sorted(root.rglob("*.yaml")):
         h.update(p.relative_to(root).as_posix().encode())
-        h.update(p.read_bytes())
+        h.update(json.dumps(normative(_load(p)), sort_keys=True, ensure_ascii=False, default=str).encode())
     return h.hexdigest()[:12]
+
+
+@lru_cache
+def rule_version() -> str:
+    """Hash af vidensbasens normative indhold (specs/013 FR-3): betingelser og krav, ikke hjælpetekster eller
+    formatering. Gemmes på hver klassifikation (specs/011 FR-3); se knowledge/CHANGELOG.md. Caches pr. proces."""
+    return rule_version_of(knowledge_dir())
 
 
 @lru_cache

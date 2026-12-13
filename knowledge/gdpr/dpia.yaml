@@ -95,13 +95,15 @@ criteria:
     description: >-
       WP248 nævner bl.a. ansatte, børn, psykisk syge, asylansøgere, ældre og patienter – personer, der på grund af et
       ulige magtforhold ikke frit kan modsætte sig behandlingen. Medarbejdere tæller derfor altid, når deres oplysninger
-      behandles. Syge og personer med nedsat erhvervsevne tæller ved skadesbehandling.
+      behandles. Syge og personer med nedsat erhvervsevne tæller ved skadesbehandling. Børn tæller, når de kan berøres
+      (fx som begunstigede, medforsikrede eller i børneforsikringer).
     reference: WP248 kriterium 7
     weight: normal
     when:
       any:
         - {fact: answers.use_cases, contains_any: [claims_disability, claims_health]}
         - {fact: answers.data_subjects, contains: employees}
+        - {fact: subjects.minors, eq: true}
   - id: innovative_technology
     title: Innovativ anvendelse eller ny teknologi
     description: >-
@@ -216,7 +218,7 @@ national_list:
     when: {fact: answers.breach_physical_harm, eq: true}
 
 # Svar, der er afgørende for screeningen. Er et af dem ukendt, kan vurderingen ikke være "ikke indikeret".
-decisive_answers: [special_categories, data_subject_count, share_of_customer_base, affects_natural_persons, legal_or_similar_effect, profiling, data_combination, location_data, breach_physical_harm, technology_maturity, monitors_public_area]
+decisive_answers: [minors_affected, special_categories, data_subject_count, share_of_customer_base, affects_natural_persons, legal_or_similar_effect, profiling, data_combination, location_data, breach_physical_harm, technology_maturity, monitors_public_area]
 
 policy:
   - id: policy_high_risk_ai

@@ -130,6 +130,8 @@ class Decision(BaseModel):
     reference: str = ""                      # fx EU-databasens registreringsnummer
     dpo_advice: str = ""
     dpo_name: str = ""                       # DPO'en, der har rådgivet (specs/012 FR-4)
+    # Begrundelse pr. opfyldt WP248-kriterium, når en formodning om DPIA fraviges (specs/013 FR-5)
+    criteria_rationale: dict[str, str] = Field(default_factory=dict)
     decided_by: str
     decided_at: str = Field(default_factory=utcnow)
     basis: dict[str, Any] = Field(default_factory=dict)   # det, beslutningen bygger på – ændres det, bortfalder den

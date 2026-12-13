@@ -24,6 +24,7 @@ answers:
   personal_data: true
   special_categories: false
   data_subjects: [customers]
+  minors_affected: "no"
   data_subject_count: large
   share_of_customer_base: whole
   processing_duration: recurring

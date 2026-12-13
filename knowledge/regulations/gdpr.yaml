@@ -96,3 +96,56 @@ requirements:
     control: Databehandleraftale og evt. TIA på plads.
     evidence: [DBA, TIA]
     system_of_record: decision_focus
+
+  - id: GDPR-ART13-14
+    reference: Art. 13-14
+    title: Oplysningspligt over for de registrerede
+    summary: >-
+      De registrerede skal have information om behandlingen i AI-systemet: formål, retsgrundlag, modtagere, opbevaring,
+      rettigheder og kilde, hvis oplysningerne ikke er indsamlet hos dem selv (art. 14). Ved automatiske afgørelser
+      også meningsfuld information om logikken (art. 13(2)(f) og 14(2)(g)).
+    applies_when: {fact: gdpr.personal_data, eq: true}
+    control: Privatlivsmeddelelsen dækker behandlingen i AI-systemet og er opdateret, før systemet tages i brug.
+    evidence: [Privatlivsmeddelelse, Kundetekster]
+    system_of_record: aris
+    interpretation: specs/013 FR-2
+
+  - id: GDPR-ART25
+    reference: Art. 25
+    title: Databeskyttelse gennem design og standardindstillinger
+    summary: >-
+      Den dataansvarlige skal både ved fastlæggelsen af midlerne og under behandlingen gennemføre passende tekniske og
+      organisatoriske foranstaltninger (fx pseudonymisering og dataminimering), og som standard kun behandle de
+      oplysninger, der er nødvendige for det enkelte formål.
+    applies_when: {fact: gdpr.personal_data, eq: true}
+    control: Dataminimering og privacy by default er vurderet i design og konfiguration (træning, prompts, logning, opbevaring).
+    evidence: [Designvurdering, Konfiguration af logning og opbevaring]
+    system_of_record: decision_focus
+    interpretation: specs/013 FR-2
+
+  - id: GDPR-ART32
+    reference: Art. 32
+    title: Behandlingssikkerhed
+    summary: >-
+      Passende tekniske og organisatoriske foranstaltninger, der sikrer et sikkerhedsniveau, som passer til risikoen –
+      herunder fortrolighed, integritet, tilgængelighed og robusthed samt regelmæssig test af foranstaltningernes
+      effektivitet. Kobles med DORA's krav til IKT-risikostyring.
+    applies_when: {fact: gdpr.personal_data, eq: true}
+    control: Sikkerhedsvurdering af AI-systemet (adgangsstyring, kryptering, logning, test) dokumenteret og koblet til IKT-risikostyringen.
+    evidence: [Sikkerhedsvurdering, Testresultater]
+    system_of_record: decision_focus
+    interpretation: specs/013 FR-2
+
+  - id: GDPR-ART33-34
+    reference: Art. 33-34
+    title: Brud på persondatasikkerheden
+    summary: >-
+      Et brud skal anmeldes til Datatilsynet uden unødig forsinkelse og om muligt senest 72 timer efter, at den
+      dataansvarlige er blevet bekendt med det, medmindre bruddet sandsynligvis ikke indebærer en risiko (art. 33(1)).
+      Alle brud dokumenteres (art. 33(5)). Indebærer bruddet sandsynligvis en høj risiko, underrettes de registrerede
+      uden unødig forsinkelse (art. 34(1)). En AI-hændelse kan samtidig være en hændelse efter AI Act og DORA.
+    applies_when: {fact: gdpr.personal_data, eq: true}
+    control: Hændelsesprocessen for AI-systemet omfatter vurdering af brud på persondatasikkerheden og anmeldelse inden for 72 timer.
+    evidence: [Hændelsesprocedure, Brudlog]
+    system_of_record: servicenow
+    interpretation: specs/013 FR-2

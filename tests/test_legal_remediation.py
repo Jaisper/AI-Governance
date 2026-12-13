@@ -136,12 +136,17 @@ def test_rejected_derogation_keeps_high_risk(uw):
     assert classify(a, {"art6_3": dec}).facts["ai_act.risk_class"] == "high"
 
 
-def test_service_refuses_provider_approval_without_eu_registration(svc, make_system, uw):
+def test_provider_approval_without_eu_registration_leaves_open_point(svc, make_system, uw):
+    """specs/013 FR-4 (R3-09): det er uafklaret, hvornår art. 49(2)-registreringen kan ske (U-1). Godkendelsen kræver
+    derfor ikke referencen, men et åbent punkt til Legal står, indtil den er registreret."""
     s = make_system(_derog(uw))
-    with pytest.raises(ValueError, match="EU-databasen"):
-        svc.record_decision(s.id, "art6_3", "approved", "Begrundet")
+    s = svc.record_decision(s.id, "art6_3", "approved", "Begrundet")
+    c = s.classification
+    assert c.facts["ai_act.art6_3_status"] == "approved"
+    assert any(i.id == "art49_registration_pending" for i in c.issues) and c.status == "pending_legal_review"
     s = svc.record_decision(s.id, "art6_3", "approved", "Begrundet", reference="EU-DB-9")
     assert s.classification.facts["ai_act.art6_3_status"] == "approved"
+    assert not any(i.id == "art49_registration_pending" for i in s.classification.issues)
     assert list(svc.store.events(s.id))[-1]["action"] == "decision.recorded"
 
 

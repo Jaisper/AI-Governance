@@ -35,6 +35,7 @@ answers:
   special_data_types: [health]
   art9_basis: [legal_claims]
   data_subjects: [customers, third_parties]
+  minors_affected: "no"
   data_subject_count: medium
   share_of_customer_base: significant
   processing_duration: continuous

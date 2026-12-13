@@ -115,7 +115,8 @@ class GovernanceService:
         raise KeyError(f"Kravet {requirement_id} gælder ikke for {system_id}")
 
     def _record_decision(self, system_id: str, kind: str, outcome: str, rationale: str,
-                         reference: str = "", dpo_advice: str = "", dpo_name: str = "") -> AISystem:
+                         reference: str = "", dpo_advice: str = "", dpo_name: str = "",
+                         criteria_rationale: dict[str, str] | None = None) -> AISystem:
         """Registrér en styret menneskelig beslutning (art. 6(3)/(4) eller DPIA-screening, FR-2/FR-4).
 
         Beslutningen bindes til det grundlag, den træffes på; ændres svarene, bortfalder den automatisk."""
@@ -136,8 +137,6 @@ class GovernanceService:
             if facts.get("ai_act.art6_3_status") not in ("claimed", "approved", "rejected"):
                 raise ValueError("Art. 6(3)-undtagelsen er ikke gjort gældende med et fuldstændigt grundlag – "
                                  "der er intet at godkende")
-            if outcome == "approved" and facts.get("ai_act.is_provider") and not reference:
-                raise ValueError("Angiv registreringen i EU-databasen (art. 49(2)) – den er en forudsætning for undtagelsen")
             basis = facts["ai_act.art6_3_basis"]
         elif kind == "art111_2":
             if facts.get("ai_act.art111_2_status") not in ("claimed", "confirmed", "rejected"):
@@ -156,12 +155,24 @@ class GovernanceService:
             if same_person(self.actor, dpo_name):
                 raise ValueError("DPO'en rådgiver, men træffer ikke beslutningen – den træffes af den dataansvarlige (art. 35(2), art. 39)")
             basis = facts["gdpr.dpia_basis"]
+            if outcome == "no_high_risk" and facts.get("gdpr.dpia_assessment") == "presumed_required":
+                crit = {k: " ".join(str(v or "").split()) for k, v in (criteria_rationale or {}).items()}
+                missing = [c for c in basis["criteria"] if not crit.get(c)]
+                if missing:
+                    titles = {c["id"]: c["title"] for c in knowledge.dpia_rules()["criteria"]}
+                    raise ValueError("Screeningen formoder, at en DPIA er påkrævet (WP248). Begrund for hvert opfyldt kriterium, "
+                                     "hvorfor det ikke medfører høj risiko: " + ", ".join(titles.get(c, c) for c in missing))
+                criteria_rationale = {c: crit[c] for c in basis["criteria"]}
+            else:
+                criteria_rationale = {}
         system.decisions[kind] = Decision(kind=kind, outcome=outcome, rationale=rationale, reference=reference,
                                           dpo_advice=dpo_advice, dpo_name=dpo_name, decided_by=self.actor, basis=basis,
-                                          rule_version=c.rule_version)
+                                          rule_version=c.rule_version, criteria_rationale=criteria_rationale or {})
         self._recompute(system)
         detail: dict[str, Any] = {"kind": kind, "outcome": outcome, "rationale": rationale, "reference": reference,
                                   "dpo_advice": dpo_advice, "dpo_name": dpo_name, "basis": basis, "rule_version": c.rule_version}
+        if criteria_rationale:
+            detail["criteria_rationale"] = criteria_rationale
         if kind == "dpia_screening":
             for ob in system.obligations:
                 if ob.requirement_id == "GDPR-DPIA-SCREEN" and ob.status != "implemented":

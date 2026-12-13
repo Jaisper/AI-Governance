@@ -820,6 +820,22 @@ questions:
       employers: Arbejdsgivere og deres medarbejdere (firmapension)
       third_parties: Tredjeparter (fx læger, behandlere)
 
+  - id: minors_affected
+    section: data
+    informs: [gdpr, ai_act]
+    text: Kan systemet berøre børn under 18 år (fx som begunstigede, medforsikrede, i børneforsikringer eller som brugere)?
+    help: "Svar ja, hvis børn indgår blandt de registrerede eller kan blive påvirket af output – også hvis det kun er få."
+    why: "Børn er sårbare registrerede (EDPB WP248, kriterium 7), og udbydere af højrisiko-AI skal i risikostyringen tage stilling til, om systemet kan påvirke personer under 18 år negativt (AI Act art. 9(9)). 'Ved ikke' behandles som ja."
+    reference: "GDPR betragtning 38 og art. 8; EDPB WP248 rev.01, kriterium 7; AI Act art. 9(9)"
+    guide: dpia/screeningen
+    type: choice
+    when: {any: [{fact: personal_data, eq: true}, {fact: affects_natural_persons, eq: true}]}
+    required: true
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
+
   - id: data_subject_count
     section: data
     informs: [gdpr]

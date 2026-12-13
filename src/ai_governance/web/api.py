@@ -38,6 +38,13 @@ def _default_agent_factory(service: GovernanceService, system_id: str) -> Any:
     return AgentSession(service, system_id)
 
 
+def _str_dict(value: Any) -> dict[str, str]:
+    """Et objekt med tekstværdier fra en request-body – alt andet ignoreres."""
+    if not isinstance(value, dict):
+        return {}
+    return {str(k): str(v) for k, v in value.items() if isinstance(v, (str, int, float))}
+
+
 class GovernanceApi:
     def __init__(self, store: Store, connector_factory: Callable[[str], Any] = get_connector,
                  agent_factory: Callable[..., Any] | None = None,
@@ -178,7 +185,8 @@ class GovernanceApi:
         try:
             s = self.svc(actor).record_decision(system_id, kind, str(body.get("outcome") or ""),
                                                 str(body.get("rationale") or ""), str(body.get("reference") or ""),
-                                                str(body.get("dpo_advice") or ""), str(body.get("dpo_name") or ""))
+                                                str(body.get("dpo_advice") or ""), str(body.get("dpo_name") or ""),
+                                                criteria_rationale=_str_dict(body.get("criteria_rationale")))
         except ValueError as exc:
             raise ApiError(400, str(exc))
         return views.state(self.store, s)

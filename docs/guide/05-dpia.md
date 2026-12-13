@@ -12,8 +12,8 @@ Screeningen har fire lag, og hvert lag vises for sig:
 2. **Datatilsynets liste (art. 35(4))** – fx ny teknologi eller lokationsdata sammen med ét andet kriterium. Så er
    en DPIA også **påkrævet**.
 3. **EDPB's ni kriterier (WP248)** – fx evaluering eller scoring, følsomme oplysninger, stort omfang,
-   sammenkøring, **sårbare registrerede** (syge, personer med nedsat erhvervsevne og **medarbejdere** på grund af
-   det ulige magtforhold) og **ny teknologi** (fx generativ AI; en model, der har været brugt længe til samme
+   sammenkøring, **sårbare registrerede** (syge, personer med nedsat erhvervsevne, **børn under 18 år** og
+   **medarbejdere** på grund af det ulige magtforhold) og **ny teknologi** (fx generativ AI; en model, der har været brugt længe til samme
    formål, tæller ikke automatisk). To eller flere kriterier betyder, at en DPIA **formodes påkrævet**. Ét
    kriterium betyder, at det **kræver vurdering**.
 4. **Intern politik** – fx DPIA for alle højrisiko-AI-systemer med personoplysninger. Det er ikke et lovkrav og
@@ -23,6 +23,10 @@ Er DPIA'en ikke påkrævet efter lag 1-2, træffer **den dataansvarlige** beslut
 (knappen **Træf beslutning** på vurderingen). Beslutningen gemmes med begrundelse og DPO'ens rådgivning i
 revisionssporet. Ændres svarene, så screeningen ændres, bortfalder beslutningen og skal træffes igen. Indtil
 beslutningen er truffet, lægges en DPIA til grund, når to eller flere kriterier er opfyldt.
+
+**Fraviger du formodningen** (to eller flere kriterier, men "ikke sandsynligvis høj risiko"), skal du begrunde for
+**hvert opfyldt kriterium**, hvorfor det ikke medfører høj risiko. Felterne vises i beslutningen, når du vælger
+det udfald. Begrundelserne gemmes på beslutningen og står i DPIA-dokumentet og dossieret.
 
 ## Udarbejd DPIA'en
 Klik **Opret DPIA** på vurderingen. Skabelonen følger art. 35(7): beskrivelse af behandlingen, nødvendighed og

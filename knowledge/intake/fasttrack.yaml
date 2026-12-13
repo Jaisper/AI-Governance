@@ -57,6 +57,7 @@ profiles:
         Kun medarbejdere – agenten bruges ikke af eksterne og har ikke adgang til kundedata (stopspørgsmål 1 og 4).
         Medarbejdere er sårbare registrerede efter EDPB WP248 (ulige magtforhold), så sammen med ny teknologi
         kræver platformen en DPIA (Datatilsynets liste pkt. 4). Den dækkes af platformens fælles DPIA.
+      minors_affected: Nej – agenten bruges kun af medarbejdere og har ikke adgang til kundedata (stopspørgsmål 1 og 4).
       data_subject_count: Under 1.000 – agenten bruges i ét team eller én afdeling (stopspørgsmål 8).
       data_combination: Nej – ingen kunde-, register- eller følsomme data (stopspørgsmål 4 og 5).
       supports_critical_function: Nej – stopspørgsmål 7.
@@ -176,6 +177,7 @@ profiles:
       personal_data: true                  # brugernes spørgsmål og medarbejderdata i vidensgrundlaget (konservativt)
       special_categories: false
       data_subjects: [employees]
+      minors_affected: "no"
       data_subject_count: small
       data_combination: false
       supports_critical_function: "no"

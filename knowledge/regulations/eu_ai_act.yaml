@@ -132,6 +132,19 @@ requirements:
     applies_from: "2027-12-02"
     transitional: aia_111_2
 
+  - id: AIA-ART9-9
+    reference: Art. 9(9)
+    title: Hensyn til børn og sårbare grupper i risikostyringen (udbyder)
+    summary: >-
+      Udbyderen skal i risikostyringssystemet tage stilling til, om højrisikosystemet i lyset af dets formål sandsynligvis
+      vil påvirke personer under 18 år og i givet fald andre sårbare grupper negativt.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}, {fact: subjects.minors, eq: true}]}
+    control: Risikovurderingen omfatter en særskilt vurdering af påvirkningen af børn under 18 år.
+    evidence: [Risikovurdering med vurdering af børn]
+    system_of_record: decision_focus
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
   - id: AIA-ART10
     reference: Art. 10
     title: Data og datastyring (udbyder)

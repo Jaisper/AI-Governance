@@ -33,6 +33,7 @@ answers:
   special_data_types: [health]
   art9_basis: [explicit_consent]
   data_subjects: [customers, employers]
+  minors_affected: "no"
   data_subject_count: large
   share_of_customer_base: significant
   processing_duration: continuous

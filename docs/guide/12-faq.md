@@ -36,7 +36,17 @@ og DPO har bekræftet dem.
 ## Hvornår skal jeg lave en DPIA?
 Altid, når loven kræver det (art. 35(3)) eller behandlingen står på Datatilsynets liste. To eller flere af
 EDPB's kriterier betyder, at en DPIA formodes påkrævet. Ellers træffer den dataansvarlige en dokumenteret
-beslutning efter DPO'ens rådgivning. Husk, at medarbejdere tæller som sårbare registrerede. Se [DPIA](05-dpia.md).
+beslutning efter DPO'ens rådgivning. Husk, at medarbejdere og børn tæller som sårbare registrerede. Se [DPIA](05-dpia.md).
+
+## Hvorfor spørges der om børn?
+Børn indgår i pension og forsikring som begunstigede, medforsikrede og i børneforsikringer. De er sårbare
+registrerede efter EDPB's retningslinjer, og udbydere af højrisiko-AI skal i risikostyringen tage stilling til,
+om systemet kan påvirke personer under 18 år negativt (AI Act art. 9(9)). "Ved ikke" behandles som ja.
+
+## Hvad gør vi ved en hændelse med et AI-system?
+Pligterne afhænger af rollen og systemet: AI Act art. 73 (udbyder) eller art. 26(5) (idriftsætter) ved alvorlige
+hændelser med højrisiko-AI, altid DORA-klassifikation – og behandler systemet personoplysninger, også GDPR art.
+33-34 (Datatilsynet inden 72 timer). Se [Integration](07-integration.md).
 
 ## Hvornår skal jeg lave en FRIA?
 Når systemet er højrisiko efter bilag III pkt. 5 c (risikovurdering og prisfastsættelse ved liv- og

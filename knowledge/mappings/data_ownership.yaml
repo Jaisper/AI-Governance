@@ -29,12 +29,13 @@ servicenow:
     u_ai_hosting: answers.hosting
     u_ai_governance_tier: record.governance_tier
     u_ai_incident_reporting: facts.ai_act.incident_rule      # provider_art73 | deployer_art26_5 | dora_only (knowledge/rules/incidents.yaml)
+    u_ai_gdpr_breach_track: facts.gdpr.personal_data         # true: hændelser vurderes også efter GDPR art. 33-34 (72 timer)
     u_ai_classification_status: record.classification_status
   relations:
     - {type: "Depends on::Used by", to: answers.business_service}
   operational_rules:
     - Ændringer i model, træningsdata eller tærskler kræver change request med AI-governance-godkendelse.
-    - "Alvorlige hændelser følger reglen i u_ai_incident_reporting (udbyder: art. 73; idriftsætter: underret først udbyderen, art. 26(5)) og DORA art. 17-19."
+    - "Alvorlige hændelser følger reglen i u_ai_incident_reporting (udbyder: art. 73; idriftsætter: underret først udbyderen, art. 26(5)) og DORA art. 17-19. Behandler systemet personoplysninger (u_ai_gdpr_breach_track), vurderes hændelsen også som brud på persondatasikkerheden (GDPR art. 33-34: Datatilsynet inden 72 timer)."
 
 decision_focus:
   purpose: Risici, kontroller og compliance-vurderinger pr. krav (GRC).

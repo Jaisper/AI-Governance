@@ -46,6 +46,25 @@ rules:
     label: "Ikke højrisiko: håndteres som IKT-hændelse efter DORA"
     reference: DORA art. 17-19
     duties: []
+# Parallelt spor, når systemet behandler personoplysninger (specs/013 FR-2). En hændelse kan både være en alvorlig
+# hændelse efter AI Act, en IKT-hændelse efter DORA og et brud på persondatasikkerheden efter GDPR art. 33-34.
+gdpr_breach:
+  label: "Personoplysninger: vurdér, om hændelsen er et brud på persondatasikkerheden (GDPR art. 33-34)"
+  reference: GDPR art. 33-34
+  duties:
+    - id: gdpr_assess_breach
+      text: Vurdér straks sammen med DPO'en, om hændelsen er et brud på persondatasikkerheden (art. 4(12)), og dokumentér vurderingen og bruddet (art. 33(5)).
+      deadline_days: 0
+      reference: GDPR art. 33(5)
+    - id: gdpr_notify_authority
+      text: Anmeld bruddet til Datatilsynet uden unødig forsinkelse og om muligt senest 72 timer efter kendskab, medmindre det sandsynligvis ikke indebærer en risiko for de registrerede.
+      deadline_hours: 72
+      reference: GDPR art. 33(1)
+    - id: gdpr_notify_subjects
+      when: gdpr_high_risk
+      text: Indebærer bruddet sandsynligvis en høj risiko, underrettes de registrerede uden unødig forsinkelse (art. 34(1)).
+      deadline_days: 0
+      reference: GDPR art. 34(1)
 dora:
   text: Klassificér hændelsen efter DORA (RTS 2024/1772) og indberet større IKT-hændelser til Finanstilsynet (DORA art. 19).
   reference: DORA art. 17-19

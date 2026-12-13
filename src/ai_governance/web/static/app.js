@@ -874,6 +874,9 @@ async function decide(kind) {
   const opts = a63 ? [["approved", "Godkend undtagelsen (art. 6(4)-vurderingen er dokumenteret)"], ["rejected", "Afvis – systemet er højrisiko"]]
     : t111 ? [["confirmed", "Bekræft – systemet er taget i brug før 2.12.2027, og designet ændres ikke væsentligt"], ["rejected", "Afvis – højrisikokravene gælder"]]
     : [["dpia_required", "Der skal udføres en DPIA"], ["no_high_risk", "Behandlingen indebærer sandsynligvis ikke høj risiko"]];
+  // Formodning om DPIA (WP248: to eller flere kriterier): fravalg kræver begrundelse pr. kriterium (specs/013 FR-5)
+  const presumed = kind === "dpia_screening" && f["gdpr.dpia_assessment"] === "presumed_required";
+  const crit = presumed ? (await api(`/api/systems/${S.sid}/dpia`)).screening.criteria.filter((c) => c.met) : [];
   const root = $("#modal-root");
   root.innerHTML = html`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
     <div class="mb"><h2 id="m-t">${a63 ? "Beslutning om art. 6(3)-undtagelsen" : t111 ? "Beslutning om overgangsreglen (art. 111(2))" : "Den dataansvarliges DPIA-beslutning"}</h2>
@@ -882,7 +885,11 @@ async function decide(kind) {
         : html`Screeningen: <b>${ASSESSMENT[f["gdpr.dpia_assessment"]]}</b>. Beslutningen bindes til screeningen og bortfalder, hvis den ændres. DPO'ens rådgivning skal registreres (art. 35(2)).`}</p>
       ${opts.map(([v, l], i) => html`<label class="row small" style="margin-top:6px"><input type="radio" name="m-out" value="${v}" ${i === 0 ? raw("checked") : ""}> ${l}</label>`)}
       <label class="m-label" for="m-rat">Begrundelse</label><textarea id="m-rat" rows="3"></textarea>
-      ${a63 ? html`<label class="m-label" for="m-ref">Registrering i EU-databasen (art. 49(2))${f["ai_act.is_provider"] ? " – påkrævet ved godkendelse" : ""}</label><input id="m-ref" class="text">`
+      ${presumed ? html`<div id="m-crit" hidden>
+          <div class="banner banner-warn small" style="margin-top:10px">Screeningen formoder, at en DPIA er påkrævet (EDPB WP248: to eller flere kriterier). Fraviger du formodningen, skal du for hvert opfyldt kriterium begrunde, hvorfor det ikke medfører høj risiko.</div>
+          ${crit.map((c) => html`<label class="m-label" for="m-crit-${c.id}">${c.title} <span class="ref">${c.reference}</span></label><textarea id="m-crit-${c.id}" data-crit="${c.id}" rows="2"></textarea>`)}
+        </div>` : ""}
+      ${a63 ? html`<label class="m-label" for="m-ref">Registrering i EU-databasen (art. 49(2))${f["ai_act.is_provider"] ? " – kan tilføjes senere; indtil da står et åbent punkt" : ""}</label><input id="m-ref" class="text">`
         : t111 ? ""
         : html`<label class="m-label" for="m-dpo-name">DPO'ens navn</label><input id="m-dpo-name" class="text">
           <label class="m-label" for="m-dpo">DPO'ens rådgivning</label><textarea id="m-dpo" rows="3"></textarea>`}
@@ -890,14 +897,19 @@ async function decide(kind) {
     <div class="mf"><button class="btn" data-m="no">Annullér</button><button class="btn btn-primary" data-m="yes">Registrér beslutning</button></div></div></div>`.s;
   const close = () => { root.innerHTML = ""; };
   root.querySelector('[data-m="no"]').onclick = close;
+  const critBox = root.querySelector("#m-crit");
+  if (critBox) root.querySelectorAll('input[name="m-out"]').forEach((r) => {
+    r.onchange = () => { critBox.hidden = root.querySelector('input[name="m-out"]:checked').value !== "no_high_risk"; };
+  });
   root.querySelector('[data-m="yes"]').onclick = async () => {
     const body = { outcome: root.querySelector('input[name="m-out"]:checked').value, rationale: $("#m-rat").value.trim(),
       reference: $("#m-ref")?.value.trim() || "", dpo_advice: $("#m-dpo")?.value.trim() || "",
-      dpo_name: $("#m-dpo-name")?.value.trim() || "" };
+      dpo_name: $("#m-dpo-name")?.value.trim() || "",
+      criteria_rationale: Object.fromEntries([...root.querySelectorAll("[data-crit]")].map((x) => [x.dataset.crit, x.value.trim()])) };
     try {
       S.state = await api(`/api/systems/${S.sid}/decisions/${kind}`, { method: "POST", body });
       close(); toast("Beslutningen er registreret"); viewAssessment();
-    } catch (e) { root.querySelector(".m-err").textContent = e.message; }
+    } catch (e) { const m = root.querySelector(".m-err"); m.textContent = e.message; m.scrollIntoView({ block: "nearest" }); }
   };
   $("#m-rat").focus();
 }
@@ -1255,7 +1267,7 @@ function actionLabel(a) {
 }
 function eventDetail(e) {
   const p = e.payload;
-  if (e.action === "decision.recorded") return `${DECISION[p.kind] || p.kind}: ${DECISION[p.outcome] || p.outcome} · ${p.rationale}${p.dpo_advice ? ` · DPO${p.dpo_name ? ` (${p.dpo_name})` : ""}: ${p.dpo_advice}` : ""}`;
+  if (e.action === "decision.recorded") return `${DECISION[p.kind] || p.kind}: ${DECISION[p.outcome] || p.outcome} · ${p.rationale}${p.dpo_advice ? ` · DPO${p.dpo_name ? ` (${p.dpo_name})` : ""}: ${p.dpo_advice}` : ""}${p.criteria_rationale ? ` · begrundet for ${Object.keys(p.criteria_rationale).length} kriterier` : ""}`;
   if (e.action === "approval.needs_review") return `Grundlaget er ændret siden godkendelsen: ${p.documents.map((d) => d === "dpia" ? "DPIA" : d.toUpperCase()).join(", ")}`;
   if (e.action === "classification.reassessed") return `${(p.reasons || []).join(" ")} (regelversion ${p.rule_version?.old} → ${p.rule_version?.new})`;
   if (p.artefact_id) return p.new ? `${p.artefact_id}: ${DOC_STATUS[p.old] || p.old} → ${DOC_STATUS[p.new] || p.new}${p.note ? ` · ${p.note}` : ""}${p.obligations ? ` · ${p.obligations.map((o) => o.requirement).join(", ")} implementeret` : ""}`

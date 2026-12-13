@@ -120,6 +120,12 @@ genbekræftes*, når svarene ændres. Vurderinger markeres *Forældede*, når re
 anvendelsesdato indtræder, og genberegnes med `aigov reassess` (og ved serverstart). Overgangsreglen i art. 111(2)
 kræver faktisk ibrugtagning og Legals bekræftelse.
 
+**GDPR-fuldstændighed (specs/013):** Børn under 18 er sårbare registrerede (WP248) og indgår i udbyderens
+risikostyring (AI Act art. 9(9)). Krav om oplysningspligt (art. 13-14), privacy by design (art. 25),
+behandlingssikkerhed (art. 32) og brud (art. 33-34) – brud er også et parallelt hændelsesspor (72 timer).
+Regelversionen afspejler kun normative ændringer og er beskrevet i [`knowledge/CHANGELOG.md`](knowledge/CHANGELOG.md).
+Fravalg af en formodet DPIA kræver begrundelse pr. kriterium.
+
 **DPIA:** Hvert system screenes i fire lag: GDPR art. 35(3), Datatilsynets liste efter art. 35(4), EDPB's ni
 kriterier (to eller flere ⇒ DPIA formodes påkrævet; ellers den dataansvarliges dokumenterede beslutning) og intern
 politik (fx højrisiko-AI).

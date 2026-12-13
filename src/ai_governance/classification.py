@@ -245,6 +245,10 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
             dec = decisions.get("art6_3")
             if dec and dec.basis == d_basis:
                 d_status = "approved" if dec.outcome == "approved" else "rejected"
+                if d_status == "approved" and facts["ai_act.is_provider"] and not (dec.reference or "").strip():
+                    flag("Registreringen i EU-databasen (art. 49(2)) afventer. Det er uafklaret, hvornår registreringen kan og skal "
+                         "ske, fordi højrisikoreglerne først gælder fra 2. december 2027 (U-1). Registrér referencen på "
+                         "beslutningen, når den foreligger.", "legal_review", "art49_registration_pending", "Art. 49(2); art. 113")
             else:
                 d_status = "claimed"
                 if dec:
@@ -469,6 +473,17 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
         flag("Det er ikke oplyst, om systemet behandler følsomme oplysninger (fx helbred) – det antages.")
     else:
         setf("gdpr.special_categories", special, "Behandler følsomme oplysninger (fx helbred)." if special else "Ingen følsomme oplysninger.", "GDPR art. 9")
+    # Børn under 18 (specs/013 FR-1): WP248 kriterium 7 og AI Act art. 9(9). "Ved ikke" og manglende svar antages som ja.
+    minors_answer = answers.get("minors_affected")
+    if not (pd or affects is True):
+        setf("subjects.minors", False, "Ikke relevant – ingen personoplysninger, og output påvirker ikke personer.", "AI Act art. 9(9); WP248 kriterium 7")
+    elif minors_answer in UNKNOWN:
+        setf("subjects.minors", True, "Ikke afklaret, om børn under 18 år kan berøres – det antages.", "AI Act art. 9(9); WP248 kriterium 7")
+        flag("Afklar, om systemet kan berøre børn under 18 år (minors_affected) – det antages.")
+    else:
+        minors = minors_answer == "yes"
+        setf("subjects.minors", minors, "Børn under 18 år kan berøres." if minors else "Børn under 18 år berøres ikke.",
+             "AI Act art. 9(9); WP248 kriterium 7")
     if facts["gdpr.art22"] and special:
         flag("Automatisk afgørelse med følsomme oplysninger: art. 22(4) kræver udtrykkeligt samtykke (art. 9(2)(a)) eller væsentlige "
              "samfundsinteresser (art. 9(2)(g)), som i Danmark kræver Datatilsynets tilladelse for private (databeskyttelsesloven § 7, stk. 4).",
@@ -499,6 +514,9 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
         reason = (f"Den dataansvarlige ({dec.decided_by}, {dec.decided_at[:10]}) har efter DPO'ens rådgivning besluttet, at "
                   + ("der skal udføres en DPIA." if dpia_required else "behandlingen ikke sandsynligvis medfører høj risiko.")
                   + f" Screeningen viste: {_ASSESSMENT_LABEL[sc['assessment']]}.")
+        if not dpia_required and sc["assessment"] == "presumed_required":
+            reason += (" Beslutningen fraviger EDPB's formodning om, at en DPIA er påkrævet (WP248: to eller flere kriterier) – "
+                       "begrundelsen for hvert opfyldt kriterium fremgår af beslutningen.")
     else:
         if dec:
             flag("Den dataansvarliges DPIA-beslutning er bortfaldet, fordi screeningen er ændret – den skal træffes igen.",

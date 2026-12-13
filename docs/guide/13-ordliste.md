@@ -21,7 +21,7 @@
 | **Art. 6(3)-undtagelse** | Undtagelse fra højrisiko for bilag III-systemer, der ikke udgør en væsentlig risiko. Skal godkendes af Legal/Compliance |
 | **Overgangsregel (art. 111(2))** | Højrisikosystemer i brug før 2.12.2027 er kun omfattet, hvis designet ændres væsentligt |
 | **Kildetype** | Om et krav bygger på EU-ret, dansk ret, tilsynspraksis (evt. analogt) eller intern politik |
-| **Regelversion** | Fingeraftryk af vidensbasen, som vurderingen er lavet med |
+| **Regelversion** | Fingeraftryk af vidensbasens regler (ikke hjælpetekster), som vurderingen er lavet med. Hver version er beskrevet i vidensbasens CHANGELOG |
 | **Datatilsynets liste** | Liste over behandlinger, der altid kræver DPIA (GDPR art. 35(4)) |
 | **Den dataansvarlige** | Den, der bestemmer formål og midler for behandlingen – træffer DPIA-beslutningen; DPO'en rådgiver |
 | **Governance-niveau** | Løsningens niveau 1-3 for, hvor tæt et system følges |

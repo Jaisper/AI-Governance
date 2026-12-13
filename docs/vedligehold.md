@@ -23,8 +23,15 @@ Tilføj under `requirements:` i relevant fil i `knowledge/regulations/`:
 ```
 
 Fælles værdier kan stå under `defaults:` øverst i filen. Kildetypen skal være korrekt: intern politik og
-tilsynspraksis må aldrig fremstå som lov (specs/011 FR-12). Ændres et krav, ændres regelversionen, og systemer
-med status sat mod den gamle tekst markeres "skal genbekræftes".
+tilsynspraksis må aldrig fremstå som lov (specs/011 FR-12). Ændres et kravs tekst, markeres systemer med status
+sat mod den gamle tekst "skal genbekræftes".
+
+**Regelversion og CHANGELOG (specs/013):** Regelversionen er et hash af vidensbasens normative indhold
+(betingelser, ids, kildetyper, referencer, datoer, kontroller og evidens). Hjælpetekster, titler, beskrivelser,
+skabeloner og formatering ændrer den ikke (`EDITORIAL_KEYS` i `knowledge.py`). Ændres versionen, skal en linje
+tilføjes øverst i [`knowledge/CHANGELOG.md`](../knowledge/CHANGELOG.md) – det testes. Find den nye version med
+`python -c "from ai_governance import knowledge; print(knowledge.rule_version())"`, og kør `aigov reassess` efter
+udrulning.
 
 Kør `python scripts/build_traceability.py` bagefter – `docs/traceability.md` skal være ajour (testes).
 

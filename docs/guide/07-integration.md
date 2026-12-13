@@ -24,7 +24,9 @@ hvis svarene er **modstridende**, og hvis **vurderingen er forældet** – genbe
 sendes status `needs_review`.
 
 ServiceNow får også vurderingens status og hændelsesreglen (udbyder: art. 73; idriftsætter: underret først
-udbyderen, art. 26(5); altid DORA-klassifikation). Decision Focus får for hvert krav, om det gælder nu eller fra
+udbyderen, art. 26(5); altid DORA-klassifikation). Behandler systemet personoplysninger, markeres det også, at en
+hændelse skal vurderes som **brud på persondatasikkerheden** (GDPR art. 33-34: anmeldelse til Datatilsynet inden
+72 timer og underretning af de registrerede ved høj risiko). Decision Focus får for hvert krav, om det gælder nu eller fra
 en senere dato, og kildetypen.
 
 ## I demoen

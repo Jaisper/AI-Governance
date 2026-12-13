@@ -1,0 +1,13 @@
+# Vidensbasens regelversioner
+
+Regelversionen (`knowledge.rule_version()`) er et hash af vidensbasens **normative** indhold: betingelser, ids,
+kildetyper, referencer, datoer, kontroller og evidens. Hjælpetekster, titler, beskrivelser, skabeloner og formatering
+indgår ikke (se `EDITORIAL_KEYS` i `src/ai_governance/knowledge.py`). En ny version gør gemte vurderinger forældede,
+og de genberegnes med `aigov reassess` (specs/012).
+
+Tilføj en linje øverst, hver gang versionen ændres. `tests/test_gdpr_completeness.py` kontrollerer, at den aktuelle
+version står her.
+
+| Version | Dato | Ændring |
+|---|---|---|
+| `1366db5e1d07` | 2026-12-13 | specs/013: regelversionen beregnes kun af normativt indhold. Nyt spørgsmål om børn under 18 (WP248 kriterium 7, AI Act art. 9(9)); krav GDPR-ART13-14, -ART25, -ART32, -ART33-34 og AIA-ART9-9; GDPR-brud som parallelt hændelsesspor; art. 49(2)-registrering kan afvente. |

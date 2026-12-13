@@ -30,6 +30,9 @@ da behandles systemet som højrisiko. Godkendelsen bortfalder, hvis de svar, den
 - Kan output påvirke beslutningens udfald væsentligt, eller er det uafklaret, kan undtagelsen ikke bruges.
 - Undtagelsen er **udbyderens** vurdering. Har I købt systemet, kræver den leverandørens dokumenterede
   vurdering (art. 6(4)) og registrering i EU-databasen. Er I selv udbyder, skal I registrere systemet (art. 49(2)).
+  Det er uafklaret, hvornår registreringen kan ske, fordi højrisikoreglerne først gælder fra 2. december 2027.
+  Legal kan derfor godkende undtagelsen uden referencen. Så står et åbent punkt, indtil referencen er registreret
+  på beslutningen.
 
 ## Vurderingens status
 Øverst ses vurderingens status, datoen og regelversionen:

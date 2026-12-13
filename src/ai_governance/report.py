@@ -73,6 +73,7 @@ def render(system: AISystem) -> str:
             out.append(f"- **{d.kind}**: {d.outcome} – {d.decided_by}, {d.decided_at[:10]}. {d.rationale}"
                        + (f" Reference: {d.reference}." if d.reference else "")
                        + (f" DPO'ens rådgivning: {d.dpo_advice}" if d.dpo_advice else ""))
+            out += [f"  - {k}: {v}" for k, v in d.criteria_rationale.items()]
 
     missing = missing_required(system)
     if c and (c.open_points or missing):

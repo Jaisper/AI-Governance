@@ -22,6 +22,8 @@
 - `knowledge/rules/incidents.yaml` – rollebestemte hændelsesregler (art. 73 / art. 26(5) / DORA); motor i `incidents.py` (specs/011)
 - Krav i `knowledge/regulations/*.yaml` har kildetype, verifikation og anvendelsesdato (specs/011). Kør
   `python scripts/build_traceability.py` efter ændringer – `docs/traceability.md` testes for at være ajour
+- Regelversionen hasher kun normativt indhold (`EDITORIAL_KEYS` i `knowledge.py`). Ændres den, tilføj en linje i
+  `knowledge/CHANGELOG.md` (testes, specs/013)
 - `knowledge/intake/fasttrack.yaml` – fasttrack-profiler (fx Copilot Studio-agenter): stopspørgsmål og faste svar; motor i `fasttrack.py`, samme klassifikation som alle andre (specs/010)
 - `knowledge/artefacts/` – udløste dokumenttyper (YAML; motor i `artefacts.py`, se README i mappen)
 - `docs/guide/` – brugervejledningen (markdown; vises i appen via `guide.py`, se specs/008) – opdatér den, når flowet ændres
