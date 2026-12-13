@@ -105,6 +105,15 @@ def cmd_classify(args) -> int:
     return 0
 
 
+def cmd_reassess(args) -> int:
+    """Genberegn forældede vurderinger (specs/012 FR-2) – fx dagligt eller efter en ændring af vidensbasen."""
+    done = _svc(args).reassess()
+    for d in done:
+        print(f"{d['id']} {d['name']}: " + " ".join(d["reasons"]))
+    print(f"{len(done)} vurdering(er) genberegnet")
+    return 0
+
+
 def cmd_status(args) -> int:
     _svc(args).set_obligation_status(args.id, args.requirement, args.status, args.note or "")
     print(f"{args.requirement}: {args.status}")
@@ -276,6 +285,7 @@ def build_parser() -> argparse.ArgumentParser:
         x = sub.add_parser(name)
         x.add_argument("id")
         x.set_defaults(fn=fn)
+    sub.add_parser("reassess", help="Genberegn forældede vurderinger (datoer, vidensbase, godkendelser)").set_defaults(fn=cmd_reassess)
     x = sub.add_parser("status", help="Opdatér kravstatus")
     x.add_argument("id")
     x.add_argument("requirement")

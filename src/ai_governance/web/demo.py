@@ -90,6 +90,7 @@ class Demo:
         store = Store(self.db_path)
         if not store.list():
             seed(store)
+        GovernanceService(store, actor="system").reassess()   # specs/012 FR-2: fx efter en passeret dato
         self.api = GovernanceApi(store, connector_factory=DemoConnector, agent_factory=no_agent, guide_answerer=no_guide_ai)
 
     def handle(self, method: str, url: str, body_json: str | None = None) -> str:

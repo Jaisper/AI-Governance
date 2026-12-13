@@ -13,8 +13,9 @@ Dossieret er dokumentation for selskabets egen vurdering – ikke en juridisk go
 ## Revisionsspor
 Alle ændringer – svar, bekræftelser, kravstatus, dokumenter, synkroniseringer, arkivering – skrives til et
 **append-only, hash-kædet** revisionsspor med aktør, tidspunkt og før/efter-værdi. Beslutninger logges som
-*decision.recorded* med det grundlag, de bygger på. Sporet kan ikke ændres eller
-slettes. **Verificér revisionsspor** kontrollerer, at kæden er intakt.
+*decision.recorded* med det grundlag, de bygger på. Genberegninger logges som *classification.reassessed*
+(årsag samt gammel og ny regelversion), og bortfaldne godkendelser som *approval.needs_review*. Sporet kan ikke
+ændres eller slettes. **Verificér revisionsspor** kontrollerer, at kæden er intakt.
 
 ## Periodisk gennemgang
 Governance-niveauet bestemmer, hvor ofte systemet skal gennemgås (12, 24 eller 36 måneder). Dokumenter har også

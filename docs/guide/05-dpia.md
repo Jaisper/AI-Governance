@@ -35,6 +35,8 @@ en høj restscore giver en advarsel, men afgør ikke selv, om restrisikoen er h�
 
 ## Status og godkendelse
 **Udkast → Til DPO-vurdering → Godkendt**. DPO'ens navn og rådgivning skal registreres før godkendelse.
+Det gælder også beslutningen i screeningen ("DPIA påkrævet"/"ikke påkrævet"): angiv navnet på den DPO, der har
+rådgivet (art. 35(2)). Navnet sammenlignes uden hensyn til store/små bogstaver og mellemrum.
 **DPO'en rådgiver, men godkender ikke**: DPIA'en godkendes af den dataansvarlige, og løsningen afviser en
 godkendelse fra den person, der er angivet som DPO.
 
@@ -42,6 +44,12 @@ Før godkendelse angiver den dataansvarlige, om **restrisikoen er høj**, og beg
 rødt banner: Datatilsynet skal høres, før behandlingen påbegyndes (art. 36), og høringens reference/j.nr.
 registreres. Er svarene i registreringen indbyrdes modstridende, kan DPIA'en ikke godkendes. DPIA'en kan hentes
 som markdown.
+
+### Godkendelsen bortfalder, når grundlaget ændres
+En godkendelse er knyttet til det grundlag, den blev givet på (screeningen og de forudfyldte svar). Ændres
+svarene bagefter, markeres DPIA'en **Skal genbekræftes**, et åbent punkt oprettes, og vurderingen står som
+*Afventer juridisk vurdering*, indtil DPIA'en er gennemgået og godkendt igen. Hændelsen logges som
+*approval.needs_review*.
 
 ## Sammenhæng med FRIA
 For højrisiko-AI skal der også laves en FRIA (AI Act art. 27). FRIA'en kan henvise til DPIA'en, så samme

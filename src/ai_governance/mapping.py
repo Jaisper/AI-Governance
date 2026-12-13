@@ -34,8 +34,8 @@ def resolve(expr: str, system: AISystem) -> Any:
         return system.classification.status if system.classification else None
     if expr == "record.rule_version":
         return system.classification.rule_version if system.classification else None
-    if expr == "record.dpia_status":
-        return system.dpia.status if system.dpia else None
+    if expr == "record.dpia_status":   # specs/012 FR-1: forældet godkendelse sendes som needs_review
+        return ("needs_review" if system.dpia.needs_review else system.dpia.status) if system.dpia else None
     if expr == "record.dpia_id":
         return system.dpia.id if system.dpia else None
     if expr == "record.dpia_review_due":
@@ -43,6 +43,8 @@ def resolve(expr: str, system: AISystem) -> Any:
     if expr.startswith("record.artefact."):        # record.artefact.<type>.<status|id|review_due>
         type_id, _, field = expr[16:].partition(".")
         a = system.artefacts.get(type_id)
+        if a and field == "status" and a.needs_review:
+            return "needs_review"
         return getattr(a, field) if a and field in ("status", "id", "review_due") else None
     if expr == "obligations":
         return [o.model_dump(mode="json") for o in system.obligations]

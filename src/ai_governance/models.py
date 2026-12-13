@@ -129,6 +129,7 @@ class Decision(BaseModel):
     rationale: str
     reference: str = ""                      # fx EU-databasens registreringsnummer
     dpo_advice: str = ""
+    dpo_name: str = ""                       # DPO'en, der har rådgivet (specs/012 FR-4)
     decided_by: str
     decided_at: str = Field(default_factory=utcnow)
     basis: dict[str, Any] = Field(default_factory=dict)   # det, beslutningen bygger på – ændres det, bortfalder den
@@ -193,6 +194,8 @@ class Dpia(BaseModel):
     approved_by: str | None = None
     approved_at: str | None = None
     review_due: str | None = None
+    approved_basis: str | None = None        # fingeraftryk af grundlaget ved godkendelsen (specs/012 FR-1)
+    needs_review: bool = False               # grundlaget er ændret siden godkendelsen
 
 
 ArtefactStatus = Literal["draft", "review", "approved"]
@@ -211,6 +214,8 @@ class Artefact(BaseModel):
     approved_by: str | None = None
     approved_at: str | None = None
     review_due: str | None = None
+    approved_basis: str | None = None        # fingeraftryk af grundlaget ved godkendelsen (specs/012 FR-1)
+    needs_review: bool = False               # grundlaget er ændret siden godkendelsen
 
 
 class Archival(BaseModel):

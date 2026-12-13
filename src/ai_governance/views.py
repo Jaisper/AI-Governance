@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import config, knowledge
+from . import config, knowledge, lifecycle
 from .artefacts import overview
 from .fasttrack import status as ft_status
 from .intake.engine import applicable_questions, missing_required
@@ -112,9 +112,9 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
             "answers": {k: a.model_dump() for k, a in system.answers.items()},
             "external_refs": system.external_refs,
             "archived": system.archived.model_dump() if system.archived else None,
-            "dpia": {"id": system.dpia.id, "status": system.dpia.status, "review_due": system.dpia.review_due}
-            if system.dpia else None,
-            "artefacts": {k: {"id": a.id, "status": a.status} for k, a in system.artefacts.items()},
+            "dpia": {"id": system.dpia.id, "status": system.dpia.status, "review_due": system.dpia.review_due,
+                     "needs_review": system.dpia.needs_review} if system.dpia else None,
+            "artefacts": {k: {"id": a.id, "status": a.status, "needs_review": a.needs_review} for k, a in system.artefacts.items()},
             "fasttrack": ft,
             "decisions": {k: d.model_dump() for k, d in system.decisions.items()},
         },
@@ -123,6 +123,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
         "completeness": round(completeness, 3),
         "missing_required": missing,
         "classification": c.model_dump() if c else None,
+        "assessment": lifecycle.assessment(system),   # specs/012 FR-2: er vurderingen aktuel?
         "obligations": [{**o.model_dump(), "area": REGULATION_AREA.get(o.regulation, "sector")} for o in system.obligations],
         "sync": sync_status(store, system),
         "documents": docs,
@@ -150,6 +151,7 @@ def summary(store: Store, system: AISystem) -> dict[str, Any]:
         "dpia_status": facts.get("gdpr.dpia_status"),
         "status": c.status if c else None,
         "reconfirm": sum(1 for o in obs if o.reconfirm),
+        "stale": not st["assessment"]["current"],
         "tier": c.governance_tier if c else None,
         "open_points": len(c.open_points) if c else 0,
         "completeness": st["completeness"],

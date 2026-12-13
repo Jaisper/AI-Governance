@@ -6,6 +6,7 @@ from typing import Any
 
 from .connectors.base import Connector, ConnectorError
 from .connectors.registry import get_connector
+from . import lifecycle
 from .intake.engine import open_questions
 from .mapping import build_payload, payload_hash
 from .store import Store
@@ -43,6 +44,11 @@ def sync(store: Store, system_id: str, target: str, apply: bool = False, actor: 
         # specs/011 FR-8: modstridende svar må ikke nå målsystemerne
         msgs = [i.message for i in system.classification.issues if i.kind == "inconsistency"]
         return SyncResult(target, "failed", ext, payload, "Svarene er modstridende – ret dem før synkronisering: " + " ".join(msgs))
+    current = lifecycle.assessment(system)
+    if not current["current"]:
+        # specs/012 FR-2: et forældet billede må ikke nå målsystemerne
+        return SyncResult(target, "failed", ext, payload, "Vurderingen er forældet – genberegn før synkronisering: "
+                          + " ".join(current["reasons"]))
     if state and state["payload_hash"] == digest:
         return SyncResult(target, "skipped_unchanged", ext, payload, "Payload uændret siden sidste sync")
 

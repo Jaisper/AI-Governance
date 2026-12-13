@@ -160,6 +160,46 @@ consistency_checks:
     when: {all: [{fact: answers.profiling, eq: true}, {fact: answers.affects_natural_persons, eq: false}]}
     assume: {affects_natural_persons: true}
 
+  # specs/012 FR-5: anvendelser, der forudsætter bestemte svar
+  - id: chat_without_interaction
+    message: Systemet er en kundechat, men der er svaret, at det ikke interagerer med personer. Interaktion antages.
+    reference: AI Act art. 50(1)
+    when: {all: [{fact: answers.use_cases, contains: customer_chat}, {fact: answers.interacts_with_persons, eq: false}]}
+    assume: {interacts_with_persons: true}
+
+  - id: insurance_decision_without_personal_data
+    message: >-
+      Systemet bruges til tegning eller skadesbehandling, men der er svaret nej til personoplysninger.
+      Personoplysninger antages.
+    reference: GDPR art. 4(1)
+    when:
+      all:
+        - {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health]}
+        - {fact: answers.personal_data, eq: false}
+    assume: {personal_data: true}
+
+  - id: insurance_decision_without_health_data
+    message: >-
+      Systemet bruges til tegning eller skadesbehandling af liv-, sundheds- eller erhvervsevnedækninger, men der er
+      svaret nej til følsomme oplysninger. Helbredsoplysninger antages.
+    reference: GDPR art. 9; FAL § 3 a
+    when:
+      all:
+        - {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health]}
+        - {fact: answers.special_categories, eq: false}
+    assume: {special_categories: true}
+
+  - id: insurance_decision_without_effect
+    message: >-
+      Systemet bruges til tegning eller skadesbehandling, men der er svaret, at beslutningen ikke har retsvirkning
+      eller tilsvarende betydelig virkning. Afslag på forsikring eller udbetaling har betydelig virkning – det antages.
+    reference: GDPR art. 22; EDPB WP251
+    when:
+      all:
+        - {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health]}
+        - {fact: answers.legal_or_similar_effect, eq: false}
+    assume: {legal_or_similar_effect: true}
+
 # Overgangsregler (specs/011 FR-3).
 transitional:
   aia_111_2:
@@ -169,5 +209,5 @@ transitional:
       Højrisikosystemet er bragt i omsætning eller taget i brug før 2.12.2027 og ændres ikke væsentligt i designet fra
       denne dato. Forordningen gælder da kun, hvis designet ændres væsentligt.
     open_point: >-
-      Overgangsreglen i art. 111(2) er anvendt. Legal skal bekræfte ibrugtagningsdatoen, og at senere ændringer
-      (fx retræning eller ny model) ikke er væsentlige designændringer.
+      Overgangsreglen i art. 111(2) er bekræftet af Legal. Ændres designet væsentligt (fx ny model, nyt formål eller
+      ny arkitektur), gælder højrisikokravene – registrér ændringen, så beslutningen bortfalder.

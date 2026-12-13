@@ -113,7 +113,7 @@ questions:
     section: basis
     informs: [ai_act]
     text: Hvornår blev systemet taget i brug (eller bragt i omsætning)? (ÅÅÅÅ-MM-DD)
-    help: "Datoen for første ibrugtagning af denne type og model af systemet."
+    help: "Datoen for første ibrugtagning af denne type og model af systemet – ikke en planlagt dato. Test under virkelige forhold er ikke ibrugtagning."
     why: "Højrisikosystemer, der er taget i brug før 2.12.2027, er kun omfattet af AI Act's højrisikokrav, hvis designet ændres væsentligt fra denne dato (art. 111(2))."
     reference: "AI Act art. 111(2)"
     type: text
@@ -133,6 +133,21 @@ questions:
     options:
       "yes": Ja
       "no": Nej
+      unknown: Ved ikke
+
+  - id: pilot_real_use
+    section: basis
+    informs: [ai_act]
+    text: Bruges piloten på rigtige sager til sit formål (fx rigtige kunder eller rigtige afgørelser)?
+    help: "Ja, hvis output bruges i rigtige sager. Nej, hvis piloten kun er en test, hvor output ikke bruges (fx parallelkørsel eller test på historiske sager)."
+    why: "Overgangsreglen i AI Act art. 111(2) kræver, at systemet er taget i brug – dvs. leveret til første brug til sit formål (art. 3(11)). Test under virkelige forhold er ikke ibrugtagning (art. 3(57))."
+    reference: "AI Act art. 3(11), art. 3(57), art. 111(2)"
+    type: choice
+    when: {all: [{fact: lifecycle_stage, eq: pilot}, {fact: placed_on_market_date, exists: true}]}
+    required: true
+    options:
+      "yes": Ja – output bruges i rigtige sager
+      "no": Nej – kun test
       unknown: Ved ikke
 
   # ---------- teknologi ----------

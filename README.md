@@ -115,6 +115,11 @@ og bortfalder, hvis grundlaget ændres. Modstridende svar blokerer godkendelser 
 har dato, regelversion og status. Sporbarhedsmatricen [`docs/traceability.md`](docs/traceability.md) genereres af
 `scripts/build_traceability.py`. Løsningen er et beslutningsstøtteværktøj – ikke en juridisk valideret platform.
 
+**Livscyklus (specs/012):** Godkendelser af DPIA og dokumenter er bundet til deres grundlag og markeres *Skal
+genbekræftes*, når svarene ændres. Vurderinger markeres *Forældede*, når regelversionen ændres eller en
+anvendelsesdato indtræder, og genberegnes med `aigov reassess` (og ved serverstart). Overgangsreglen i art. 111(2)
+kræver faktisk ibrugtagning og Legals bekræftelse.
+
 **DPIA:** Hvert system screenes i fire lag: GDPR art. 35(3), Datatilsynets liste efter art. 35(4), EDPB's ni
 kriterier (to eller flere ⇒ DPIA formodes påkrævet; ellers den dataansvarliges dokumenterede beslutning) og intern
 politik (fx højrisiko-AI).

@@ -8,10 +8,9 @@ from . import artefacts as art_mod
 from . import dpia as dpia_mod
 from . import fasttrack as ft_mod
 from . import knowledge
-from .classification import classify
-from .intake.engine import normalise, stale_answers
+from . import lifecycle
+from .intake.engine import normalise
 from .models import AISystem, Answer, AnswerSource, Archival, Decision, DpiaRisk, FastTrack, utcnow
-from .obligations import derive
 from .store import Store
 
 
@@ -19,7 +18,14 @@ class ArchivedError(ValueError):
     """Ændring forsøgt på et arkiveret system."""
 
 
-DECISION_OUTCOMES = {"art6_3": ("approved", "rejected"), "dpia_screening": ("dpia_required", "no_high_risk")}
+DECISION_OUTCOMES = {"art6_3": ("approved", "rejected"), "dpia_screening": ("dpia_required", "no_high_risk"),
+                     "art111_2": ("confirmed", "rejected")}
+
+
+def same_person(a: str | None, b: str | None) -> bool:
+    """Samme person? Uden forskel på store/små bogstaver og mellemrum (specs/012 FR-4)."""
+    norm = lambda v: " ".join((v or "").split()).casefold()  # noqa: E731
+    return bool(norm(a)) and norm(a) == norm(b)
 
 
 def _not_inconsistent(system: AISystem, action: str) -> None:
@@ -109,7 +115,7 @@ class GovernanceService:
         raise KeyError(f"Kravet {requirement_id} gælder ikke for {system_id}")
 
     def _record_decision(self, system_id: str, kind: str, outcome: str, rationale: str,
-                         reference: str = "", dpo_advice: str = "") -> AISystem:
+                         reference: str = "", dpo_advice: str = "", dpo_name: str = "") -> AISystem:
         """Registrér en styret menneskelig beslutning (art. 6(3)/(4) eller DPIA-screening, FR-2/FR-4).
 
         Beslutningen bindes til det grundlag, den træffes på; ændres svarene, bortfalder den automatisk."""
@@ -119,6 +125,7 @@ class GovernanceService:
         if outcome not in DECISION_OUTCOMES[kind]:
             raise ValueError(f"Ugyldigt udfald for {kind}: {outcome}")
         rationale, reference, dpo_advice = (rationale or "").strip(), (reference or "").strip(), (dpo_advice or "").strip()
+        dpo_name = " ".join((dpo_name or "").split())
         if not rationale:
             raise ValueError("Angiv en begrundelse for beslutningen")
         self._recompute(system)
@@ -132,6 +139,11 @@ class GovernanceService:
             if outcome == "approved" and facts.get("ai_act.is_provider") and not reference:
                 raise ValueError("Angiv registreringen i EU-databasen (art. 49(2)) – den er en forudsætning for undtagelsen")
             basis = facts["ai_act.art6_3_basis"]
+        elif kind == "art111_2":
+            if facts.get("ai_act.art111_2_status") not in ("claimed", "confirmed", "rejected"):
+                raise ValueError("Overgangsreglen i art. 111(2) er ikke gjort gældende med et fuldstændigt grundlag – "
+                                 "der er intet at bekræfte")
+            basis = facts["ai_act.art111_2_basis"]
         else:
             if not facts.get("gdpr.personal_data"):
                 raise ValueError("Systemet behandler ikke personoplysninger – en DPIA-beslutning er ikke relevant")
@@ -139,13 +151,17 @@ class GovernanceService:
                 raise ValueError("DPIA er påkrævet efter art. 35(3) eller Datatilsynets liste – det kan ikke fraviges ved beslutning")
             if not dpo_advice:
                 raise ValueError("DPO'ens rådgivning skal registreres (art. 35(2))")
+            if not dpo_name:
+                raise ValueError("Angiv navnet på den DPO, der har rådgivet (art. 35(2))")
+            if same_person(self.actor, dpo_name):
+                raise ValueError("DPO'en rådgiver, men træffer ikke beslutningen – den træffes af den dataansvarlige (art. 35(2), art. 39)")
             basis = facts["gdpr.dpia_basis"]
         system.decisions[kind] = Decision(kind=kind, outcome=outcome, rationale=rationale, reference=reference,
-                                          dpo_advice=dpo_advice, decided_by=self.actor, basis=basis,
+                                          dpo_advice=dpo_advice, dpo_name=dpo_name, decided_by=self.actor, basis=basis,
                                           rule_version=c.rule_version)
         self._recompute(system)
         detail: dict[str, Any] = {"kind": kind, "outcome": outcome, "rationale": rationale, "reference": reference,
-                                  "dpo_advice": dpo_advice, "basis": basis, "rule_version": c.rule_version}
+                                  "dpo_advice": dpo_advice, "dpo_name": dpo_name, "basis": basis, "rule_version": c.rule_version}
         if kind == "dpia_screening":
             for ob in system.obligations:
                 if ob.requirement_id == "GDPR-DPIA-SCREEN" and ob.status != "implemented":
@@ -298,7 +314,7 @@ class GovernanceService:
             raise ValueError("; ".join(problems))
         if status == "approved":
             _not_inconsistent(system, "Godkendelsen")
-            if d.dpo_name.strip() and self.actor.strip().lower() == d.dpo_name.strip().lower():
+            if same_person(self.actor, d.dpo_name):
                 raise ValueError("DPO'en rådgiver, men godkender ikke – DPIA'en godkendes af den dataansvarlige (art. 35(2), art. 39)")
         old = d.status
         d.status = status  # type: ignore[assignment]
@@ -306,13 +322,16 @@ class GovernanceService:
         if status == "approved":
             months = system.classification.review_interval_months if system.classification else 12
             d.approved_by, d.approved_at, d.review_due = self.actor, utcnow(), dpia_mod.review_due(months)
+            d.approved_basis, d.needs_review = None, False   # grundlaget fastlægges ved genberegningen nedenfor
             detail["prior_consultation_required"] = dpia_mod.requires_prior_consultation(d)
             for ob in system.obligations:
                 if ob.requirement_id == "GDPR-ART35" and ob.status != "implemented":
                     detail["obligation"] = {"requirement": "GDPR-ART35", "old": ob.status, "new": "implemented"}
                     ob.status, ob.status_hash, ob.reconfirm = "implemented", ob.definition_hash, False
         elif old == "approved":
-            d.approved_by = d.approved_at = d.review_due = None
+            d.approved_by = d.approved_at = d.review_due = d.approved_basis = None
+            d.needs_review = False
+        self._recompute(system)
         return self.store.save(system, self.actor, "dpia.status", detail)
 
     # ------------------------------------------------------------------ dokumenter (specs/007-dokumenter)
@@ -371,6 +390,7 @@ class GovernanceService:
         if status == "approved":
             months = system.classification.review_interval_months if system.classification else 12
             a.approved_by, a.approved_at, a.review_due = self.actor, utcnow(), dpia_mod.review_due(months)
+            a.approved_basis, a.needs_review = None, False   # grundlaget fastlægges ved genberegningen nedenfor
             done = art_mod.satisfied_requirements(system) & set(t.get("satisfies") or [])
             changes = []
             for ob in system.obligations:
@@ -380,7 +400,9 @@ class GovernanceService:
             if changes:
                 detail["obligations"] = changes
         elif old == "approved":
-            a.approved_by = a.approved_at = a.review_due = None
+            a.approved_by = a.approved_at = a.review_due = a.approved_basis = None
+            a.needs_review = False
+        self._recompute(system)
         return self.store.save(system, self.actor, "artefact.status", detail)
 
     def create_artefact(self, *a, **kw):
@@ -443,15 +465,35 @@ class GovernanceService:
         with self.store.lock:
             return self._set_obligation_status(*a, **kw)
 
-    def _recompute(self, system: AISystem) -> list[str]:
-        """Genberegn klassifikation og krav.
+    def _reassess(self, system_ids: list[str] | None = None) -> list[dict[str, Any]]:
+        """Genberegn forældede vurderinger (specs/012 FR-2). Kun systemer, hvis resultat ændres, gemmes og logges."""
+        out = []
+        for system in self.store.list():
+            if system.archived or (system_ids is not None and system.id not in system_ids):
+                continue
+            st = lifecycle.assessment(system)
+            if st["current"]:
+                continue
+            old_rv, old_as_of = system.classification.rule_version, system.classification.as_of
+            self._recompute(system)
+            c = system.classification
+            self.store.save(system, self.actor, "classification.reassessed", {
+                "reasons": st["reasons"], "rule_version": {"old": old_rv, "new": c.rule_version},
+                "as_of": {"old": old_as_of, "new": c.as_of}})
+            out.append({"id": system.id, "name": system.name, "reasons": st["reasons"]})
+        return out
 
-        Svar på spørgsmål, der (endnu) ikke er relevante, bevares – de kan være afgivet i vilkårlig
-        rækkefølge – men indgår ikke i klassifikationen. Returnerer de udeladte spørgsmåls-id'er.
-        """
-        excluded = stale_answers(system)
-        values = {k: a.value for k, a in system.answers.items() if k not in excluded}
-        system.classification = classify(values, system.decisions)
-        system.obligations = derive(system.classification, system.obligations)
-        ft_mod.apply_coverage(system)  # platformsdækning ved aktivt fasttrack (specs/010)
+    def reassess(self, *a, **kw):
+        with self.store.lock:
+            return self._reassess(*a, **kw)
+
+    def _recompute(self, system: AISystem) -> list[str]:
+        """Genberegn klassifikation, krav og godkendelsers gyldighed (lifecycle.recompute).
+
+        Godkendelser, der netop er blevet forældede, logges som `approval.needs_review`. Returnerer de udeladte
+        spørgsmåls-id'er (svar på spørgsmål, der ikke længere er relevante)."""
+        excluded, newly = lifecycle.recompute(system)
+        if newly:
+            self.store.log(system.id, self.actor, "approval.needs_review", {
+                "documents": newly, "rule_version": system.classification.rule_version if system.classification else None})
         return excluded

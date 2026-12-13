@@ -33,6 +33,11 @@ måde som art. 30-linjen.
 Ændres svarene, så dokumentet ikke længere er udløst, bevares det som dokumentation med en markering. Når alle dokumenter for et krav er
 godkendt, sættes kravet automatisk til **Implementeret**.
 
+En godkendelse gælder det grundlag, dokumentet blev godkendt på (de svar og fakta, dokumentet bygger på). Ændres
+dette grundlag, markeres dokumentet **Skal genbekræftes**, kravet skal genbekræftes, og vurderingen afventer
+juridisk vurdering, indtil dokumentet er gennemgået og godkendt igen. Status til målsystemerne er da
+`needs_review`.
+
 ## Forslag og forudfyldning
 Knappen **Brug forslag** indsætter løsningens forslag i et felt ud fra svarene (fx berørte persongrupper,
 kategorier af oplysninger). Gennemgå altid forslaget – det er et udgangspunkt, ikke en konklusion.

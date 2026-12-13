@@ -128,8 +128,10 @@ def definition_hash(req: Requirement) -> str:
 
 
 @lru_cache
+@lru_cache
 def rule_version() -> str:
-    """Hash af hele vidensbasen (alle YAML-filer under knowledge/). Gemmes på hver klassifikation (specs/011 FR-3)."""
+    """Hash af hele vidensbasen (alle YAML-filer under knowledge/). Gemmes på hver klassifikation (specs/011 FR-3).
+    Caches pr. proces – vidensbasen ændres ikke under kørsel (specs/012 FR-2)."""
     h = hashlib.sha256()
     root = knowledge_dir()
     for p in sorted(root.rglob("*.yaml")):

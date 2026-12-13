@@ -61,7 +61,7 @@ længere, og kravene åbnes igen.
 ## Trinene
 | Trin | Hvad du beskriver | Bruges især til |
 |---|---|---|
-| **Identifikation** | Navn, beskrivelse, formål, forretningsenhed, systemejer, livscyklus | Inventar, ServiceNow CI |
+| **Identifikation** | Navn, beskrivelse, formål, forretningsenhed, systemejer, livscyklus, faktisk ibrugtagningsdato (ikke en planlagt), om en pilot er reel anvendelse, væsentlige ændringer | Inventar, ServiceNow CI, overgangsreglen (art. 111(2)) |
 | **Teknologi og leverandør** | Teknikker (ML, generativ AI, regler…), egenudviklet/købt/SaaS, leverandør, tilpasning, GPAI-model, hosting | AI-definitionen (art. 3), udbyder/idriftsætter, DORA tredjepart |
 | **Anvendelse og påvirkning** | Forbudt praksis, anvendelsestilfælde (tegning, skade/TAE, rådgivning, aktuar…), forsikringsklasser, arvelige egenskaber, beslutningsrolle, retsvirkning, profilering, art. 6(3)-undtagelse, interaktion med personer, genereret indhold | Risikoklasse (bilag III), art. 22, art. 50, sektorkrav |
 | **Data og personoplysninger** | Personoplysninger, særlige kategorier (fx helbred), registrerede og antal, sammenkøring, træningsdata, reference til art. 30-fortegnelsen | GDPR, DPIA-screening, art. 30 |

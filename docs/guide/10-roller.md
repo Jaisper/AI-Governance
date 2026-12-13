@@ -4,7 +4,7 @@
 |---|---|
 | **Systemejer / forretning** | Registrerer systemet, afklarer åbne punkter, udarbejder dokumenter, opdaterer ved ændringer |
 | **Compliance** | Gennemgår FRIA og øvrige dokumenter, vedligeholder krav og regler i vidensbasen |
-| **Legal / Compliance** | Træffer beslutningen om art. 6(3)-undtagelsen (godkender eller afviser art. 6(4)-vurderingen), vurderer punkter markeret *Afventer juridisk vurdering* og krav markeret *Ikke verificeret* |
+| **Legal / Compliance** | Træffer beslutningen om art. 6(3)-undtagelsen (godkender eller afviser art. 6(4)-vurderingen), bekræfter eller afviser overgangsreglen (art. 111(2)), vurderer punkter markeret *Afventer juridisk vurdering* og krav markeret *Ikke verificeret* |
 | **Den dataansvarlige** (ledelsen eller den, ledelsen har udpeget) | Træffer DPIA-beslutningen under lovens tærskel, vurderer om restrisikoen er høj (art. 36), og godkender DPIA'en |
 | **DPO** | **Rådgiver** om DPIA'en og DPIA-beslutningen (art. 35(2), art. 39) – godkender ikke selv. Gennemgår art. 30-input og kundetekster |
 | **IT-risiko / DORA** | Kritikalitet, informationsregister, exitstrategi, leverandørstyring |

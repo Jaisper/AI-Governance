@@ -338,22 +338,57 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
     setf("ai_act.art6_3_derogation", d_status == "approved",
          "Undtagelse fra højrisiko godkendt." if d_status == "approved" else "Ingen godkendt undtagelse.", "Art. 6(3)")
 
-    # Art. 111(2) – overgangsregel for højrisikosystemer i brug før 2.12.2027 (FR-3)
-    legacy = False
+    # Art. 111(2) – overgangsregel for højrisikosystemer i brug før 2.12.2027 (specs/011 FR-3, specs/012 FR-3).
+    # Kræver ibrugtagning (art. 3(11)) – test under virkelige forhold tæller ikke (art. 3(57)) – og Legals bekræftelse.
+    legacy, t_status, t_basis = False, "not_applicable", None
     tr = (rules.get("transitional") or {}).get("aia_111_2", {})
     if risk == "high" and tr:
         cutoff = _as_date(tr["cutoff"])
         raw_date = answers.get("placed_on_market_date")
         pdate = _as_date(raw_date)
         change = answers.get("significant_change_after_cutoff")
+        stage = answers.get("lifecycle_stage")
+        pilot_use = answers.get("pilot_real_use")
+        t_status = "not_claimed"
         if raw_date and pdate is None:
             flag(f"Ibrugtagningsdatoen '{raw_date}' er ikke en gyldig dato (ÅÅÅÅ-MM-DD) – overgangsreglen i art. 111(2) er ikke anvendt.")
-        elif pdate and pdate < cutoff and change == "no":
-            legacy = True
-            flag(tr["open_point"], "legal_review", "aia_111_2", tr["reference"])
-        elif pdate and pdate < cutoff and change in UNKNOWN:
-            flag("Det er ikke afklaret, om designet ændres væsentligt fra 2.12.2027 – højrisikokravene antages at gælde (art. 111(2)).")
-    setf("ai_act.legacy_111_2", legacy, tr.get("reason", "") if legacy else "Overgangsreglen i art. 111(2) er ikke anvendt.", tr.get("reference", "Art. 111(2)"))
+        elif pdate and pdate < cutoff:
+            if pdate > as_of_d:
+                open_points.append(f"Ibrugtagning er planlagt til {pdate.isoformat()} – overgangsreglen i art. 111(2) kan først "
+                                   "vurderes, når systemet er taget i brug (vurderes igen ved genberegning).")
+            elif stage == "pilot" and pilot_use in UNKNOWN:
+                flag("Afklar, om piloten bruges på rigtige sager til sit formål (pilot_real_use) – test under virkelige forhold er "
+                     "ikke ibrugtagning (art. 3(57)), så overgangsreglen i art. 111(2) er ikke anvendt.")
+            elif stage == "pilot" and pilot_use == "no":
+                open_points.append("Piloten er en test og ikke ibrugtagning (art. 3(11), 3(57)) – overgangsreglen i art. 111(2) "
+                                   "kan ikke anvendes.")
+            elif stage not in ("production", "pilot"):
+                open_points.append("Systemet er ikke i drift – overgangsreglen i art. 111(2) kan ikke anvendes.")
+            elif change in UNKNOWN:
+                flag("Det er ikke afklaret, om designet ændres væsentligt fra 2.12.2027 – højrisikokravene antages at gælde (art. 111(2)).")
+            elif change == "no":
+                t_basis = {"placed_on_market_date": pdate.isoformat(), "lifecycle_stage": stage, "pilot_real_use": pilot_use,
+                           "significant_change_after_cutoff": change}
+                dec = decisions.get("art111_2")
+                if dec and dec.basis == t_basis:
+                    t_status = "confirmed" if dec.outcome == "confirmed" else "rejected"
+                    legacy = t_status == "confirmed"
+                    if legacy:
+                        open_points.append(tr["open_point"])
+                else:
+                    t_status = "claimed"
+                    if dec:
+                        flag("Legals beslutning om overgangsreglen i art. 111(2) er bortfaldet, fordi de svar, den bygger på, er "
+                             "ændret – den skal træffes igen.", "legal_review", "art111_2_decision_stale", tr["reference"])
+                    flag("Overgangsreglen i art. 111(2) er gjort gældende, men ikke bekræftet af Legal. Højrisikokravene vises som "
+                         "gældende/kommende krav, indtil Legal har bekræftet ibrugtagningsdatoen, og at senere ændringer ikke er "
+                         "væsentlige designændringer.", "legal_review", "aia_111_2", tr["reference"])
+    facts["ai_act.art111_2_status"] = t_status
+    facts["ai_act.art111_2_basis"] = t_basis
+    setf("ai_act.legacy_111_2", legacy, tr.get("reason", "") if legacy else {
+        "claimed": "Overgangsreglen i art. 111(2) er gjort gældende og afventer Legals bekræftelse.",
+        "rejected": "Legal har afvist overgangsreglen i art. 111(2).",
+    }.get(t_status, "Overgangsreglen i art. 111(2) er ikke anvendt."), tr.get("reference", "Art. 111(2)"))
 
     # Gennemsigtighed og øvrige AI Act-fakta (FR-5)
     affects = answers.get("affects_natural_persons")
@@ -565,12 +600,17 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
                            if not pending_review else
                            "MULIG FORBUDT PRAKSIS – systemet må ikke tages i brug, før Legal har vurderet det. Eskalér til AI-komité.")
 
-    kinds = {i.kind for i in issues}
-    status = ("inconsistent" if "inconsistency" in kinds else "pending_answers" if "missing_answer" in kinds
-              else "pending_legal_review" if "legal_review" in kinds else "complete")
+    status = status_from(issues)
     return Classification(facts=facts, rationale=why, governance_tier=tier, review_interval_months=months,
                           open_points=open_points, as_of=as_of_d.isoformat(), rule_version=knowledge.rule_version(),
                           status=status, issues=issues)
+
+
+def status_from(issues: list[Issue]) -> str:
+    """Vurderingens status ud fra de åbne forhold (modstrid > manglende svar > juridisk vurdering)."""
+    kinds = {i.kind for i in issues}
+    return ("inconsistent" if "inconsistency" in kinds else "pending_answers" if "missing_answer" in kinds
+            else "pending_legal_review" if "legal_review" in kinds else "complete")
 
 
 _ASSESSMENT_LABEL = {

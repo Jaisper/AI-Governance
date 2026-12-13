@@ -41,6 +41,14 @@ da behandles systemet som højrisiko. Godkendelsen bortfalder, hvis de svar, den
 
 Vurderingen er beslutningsstøtte. Den er ikke en juridisk godkendelse.
 
+### Forældet vurdering
+En vurdering gemmes med den dato og regelversion, den blev lavet med. Ændres vidensbasen, eller indtræder en
+anvendelsesdato (fx 2. december 2027), kan resultatet være et andet i dag. Så vises et gult banner
+**Vurderingen er forældet** med årsagen, og systemet markeres **Forældet** på inventaret. Klik **Genberegn**
+for at opdatere vurderingen; genberegningen logges som *classification.reassessed* med gammel og ny regelversion.
+Serveren genberegner også forældede systemer ved opstart, og driften kan køre `aigov reassess`.
+Synkronisering er blokeret, så længe vurderingen er forældet.
+
 ## Governance-niveau
 | Niveau | Hvornår | Gennemgang |
 |---|---|---|
@@ -58,10 +66,21 @@ Hvert krav viser også:
 - **Kildetype** – EU-ret, dansk ret, tilsynspraksis (evt. analogt) eller intern politik. Intern politik er ikke lov.
 - **Gælder fra** – højrisikokravene gælder fx først fra 2. december 2027 (art. 113). Indtil da står kravet som
   fremtidigt med en forberedende kontrol. **Overgangsregel**: et system taget i brug før datoen er kun omfattet,
-  hvis designet ændres væsentligt (art. 111(2)).
+  hvis designet ændres væsentligt (art. 111(2)). Se nedenfor.
 - **Ikke verificeret / Afventer Legal** – kravets hjemmel er ikke kontrolleret mod primærkilden, eller fortolkningen
   skal vurderes af Legal.
 - **Skal genbekræftes** – kravets tekst er ændret, siden status blev sat.
+
+## Overgangsreglen (art. 111(2))
+Overgangsreglen kan kun påberåbes for højrisikosystemer, der **faktisk er taget i brug** før 2. december 2027:
+- Ibrugtagningsdatoen skal ligge før skæringsdatoen og må ikke ligge i fremtiden – en planlagt dato tæller ikke.
+- Et pilotsystem tæller kun, hvis piloten er reel anvendelse over for kunder eller medarbejdere (ikke en test).
+- Der må ikke være sket en væsentlig ændring af designet efter skæringsdatoen.
+
+Er betingelserne opfyldt, er reglen kun **påberåbt**. Kortet **Overgangsregel (art. 111(2))** viser "Afventer
+Legal", og vurderingen står som *Afventer juridisk vurdering*. Legal registrerer **Bekræft** eller **Afvis** med
+begrundelse. Først en bekræftelse gør højrisikokravene til "kommende" for systemet. Ændres grundlaget (fx datoen
+eller pilotstatus), bortfalder beslutningen og skal træffes igen.
 
 ## Åbne punkter
 Åbne punkter er spørgsmål, der skal afklares – typisk "ved ikke"-svar eller forhold, der kræver juridisk

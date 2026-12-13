@@ -165,8 +165,14 @@ def test_high_risk_obligations_are_future_until_2027_12_02(uw):
 
 
 def test_legacy_system_without_significant_change_is_transitional(uw):
+    # specs/012 FR-3: overgangsreglen anvendes først, når Legal har bekræftet grundlaget
     a = uw | {"lifecycle_stage": "production", "placed_on_market_date": "2025-03-01", "significant_change_after_cutoff": "no"}
-    o = obs(classify(a, as_of="2028-01-01"), as_of="2028-01-01")
+    c = classify(a, as_of="2028-01-01")
+    assert c.facts["ai_act.art111_2_status"] == "claimed"
+    assert obs(c, as_of="2028-01-01")["AIA-ART9"].applicability == "current"
+    dec = Decision(kind="art111_2", outcome="confirmed", rationale="Dato verificeret", decided_by="legal",
+                   basis=c.facts["ai_act.art111_2_basis"])
+    o = obs(classify(a, {"art111_2": dec}, as_of="2028-01-01"), as_of="2028-01-01")
     assert o["AIA-ART9"].applicability == "not_applicable_transitional"
     a["significant_change_after_cutoff"] = "unknown"   # ved tvivl: omfattet
     assert obs(classify(a, as_of="2028-01-01"), as_of="2028-01-01")["AIA-ART9"].applicability == "current"
@@ -217,7 +223,8 @@ def test_dpia_screening_decision_requires_dpo_advice_and_lapses(svc, make_system
     assert s.classification.facts["gdpr.dpia_status"] == "pending_controller_decision"
     with pytest.raises(ValueError, match="DPO"):
         svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret output")
-    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret output", dpo_advice="Enig")
+    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret output", dpo_advice="Enig",
+                            dpo_name="Dorte DPO")
     assert s.classification.facts["gdpr.dpia_status"] == "decided_not_required"
     assert {o.requirement_id: o.status for o in s.obligations}["GDPR-DPIA-SCREEN"] == "implemented"
     s, _ = svc.record_answers(s.id, {"location_data": True})

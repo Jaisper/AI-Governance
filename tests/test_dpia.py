@@ -126,7 +126,8 @@ def _complete(svc, sid):
     # specs/011 (R2-09): foreslåede risici er ikke scoret – hver risiko skal vurderes aktivt
     risks = [r.model_dump() | {"likelihood": 2, "severity": 3, "residual_likelihood": 1, "residual_severity": 2}
              for r in d.risks]
-    svc.update_dpia(sid, {"sections": {"necessity": "AI er nødvendigt fordi …"}, "risks": risks,
+    # specs/012 (R3-04): DPO'ens navn kræves, før DPIA'en sendes til DPO-vurdering
+    svc.update_dpia(sid, {"sections": {"necessity": "AI er nødvendigt fordi …"}, "risks": risks, "dpo_name": "Dorte DPO",
                           "residual_high_risk": False, "residual_rationale": "Foranstaltningerne reducerer risiciene."})
 
 

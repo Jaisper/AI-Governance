@@ -38,14 +38,21 @@ Tilføj i `knowledge/intake/questionnaire.yaml`. Bruges det i klassifikationen, 
 
 ## Genklassifikation efter ændringer
 ```bash
-for id in $(aigov list | awk 'NR>1{print $1}'); do aigov classify $id > /dev/null; done
+aigov reassess   # genberegner alle forældede systemer (specs/012)
 ```
-Kravstatus bevares; nye krav oprettes som `open`.
+En vurdering er forældet, når en genberegning med dagens dato og den aktuelle regelversion giver et andet
+resultat (ændret vidensbase eller en indtrådt anvendelsesdato). Genberegningen logges som
+`classification.reassessed`. Serveren kører den automatisk ved opstart; slå det fra med
+`AIGOV_REASSESS_ON_START=0`. API: `POST /api/reassess` med `{"system_ids": [...]}` (valgfrit).
+Kravstatus bevares; nye krav oprettes som `open`. Godkendte DPIA'er og dokumenter, hvis grundlag er ændret,
+markeres *Skal genbekræftes* (`approval.needs_review`).
 
 ## Beslutninger, der kræver mennesker
 Art. 6(3)-undtagelsen og den dataansvarliges DPIA-beslutning (art. 35(1)) træffes i appen af Legal/Compliance og
 den dataansvarlige – aldrig via svar. Beslutningen bindes til sit grundlag og bortfalder, hvis svarene ændres.
-DPO'en rådgiver, men godkender ikke DPIA'en.
+DPO'en rådgiver, men godkender ikke DPIA'en, og DPO'ens navn skal angives ved DPIA-beslutningen.
+Overgangsreglen i art. 111(2) påberåbes ud fra svarene, men skal bekræftes eller afvises af Legal (beslutningen
+`art111_2`); først en bekræftelse gør højrisikokravene til "kommende".
 
 ## Periodisk review
 - Kvartalsvis: `timeline.yaml` (punkter med `verify: true`), nye retningslinjer fra Kommissionen, EBA, ESMA,

@@ -27,6 +27,9 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
     app = FastAPI(title="AI Governance", docs_url="/api/docs", redoc_url=None)
     api = GovernanceApi(Store(db_path), connector_factory=connector_factory, agent_factory=agent_factory,
                         guide_answerer=guide_answerer)
+    # specs/012 FR-2: forældede vurderinger (passerede datoer, ny vidensbase) genberegnes ved opstart
+    if os.environ.get("AIGOV_REASSESS_ON_START", "1") != "0":
+        api.svc("system").reassess()
 
     def actor(request: Request) -> str:
         return request.headers.get("X-Remote-User") or os.environ.get("AIGOV_ACTOR") or "web"
@@ -49,6 +52,10 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
     @app.post("/api/systems")
     def create(request: Request) -> dict[str, Any]:
         return api.create(actor(request))
+
+    @app.post("/api/reassess")
+    def reassess(request: Request, body: dict[str, Any] = Body(default={})) -> dict[str, Any]:
+        return call(api.reassess, body or {}, actor(request))
 
     # ------------------------------------------------------------------ fasttrack (specs/010-fasttrack)
     @app.get("/api/fasttrack")

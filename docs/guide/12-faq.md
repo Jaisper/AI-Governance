@@ -66,6 +66,14 @@ Hvor tæt systemet skal følges, og hvor ofte det gennemgås (12, 24 eller 36 m�
 Vurderingen genberegnes straks, ændringen logges i revisionssporet, og synkroniseringsstatus skifter til
 "Ændret siden sidste sync", hvis data til målsystemerne er påvirket.
 
+## Hvorfor står min vurdering som "Forældet"?
+Vurderingen blev lavet med en ældre regelversion, eller en anvendelsesdato er indtrådt siden. Klik **Genberegn**
+på vurderingen. Indtil da kan systemet ikke synkroniseres. Se [Vurderingen](04-vurdering.md).
+
+## Hvorfor skal en godkendt DPIA eller FRIA "genbekræftes"?
+Fordi svarene, den byggede på, er ændret efter godkendelsen. Gennemgå dokumentet og godkend det igen. Se
+[DPIA](05-dpia.md) og [Dokumenter](06-dokumenter.md).
+
 ## Kan jeg slette et system?
 Nej, men du kan arkivere det. Se [Slet/arkivér og gendan](09-arkivering.md).
 

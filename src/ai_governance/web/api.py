@@ -79,6 +79,7 @@ class GovernanceApi:
             "dora_critical": sum(1 for i in items if i["dora_cif"]),
             "open_obligations": sum(i["obligations_total"] - i["obligations_done"] for i in items),
             "incomplete": sum(1 for i in items if i["next_step"] == "registrering"),
+            "stale": sum(1 for i in items if i["stale"]),
             "out_of_sync": sum(1 for i in items if any(v != "current" for v in i["sync"].values())),
             "archived": len(archived),
         }
@@ -89,6 +90,11 @@ class GovernanceApi:
 
     def get_system(self, system_id: str) -> dict[str, Any]:
         return views.state(self.store, self.load(system_id))
+
+    def reassess(self, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        """Genberegn forældede vurderinger (specs/012 FR-2) – alle eller dem i `system_ids`."""
+        ids = body.get("system_ids")
+        return {"reassessed": self.svc(actor).reassess(list(ids) if ids else None)}
 
     # ------------------------------------------------------------------ fasttrack (specs/010-fasttrack)
     def fasttrack_profiles(self) -> dict[str, Any]:
@@ -172,7 +178,7 @@ class GovernanceApi:
         try:
             s = self.svc(actor).record_decision(system_id, kind, str(body.get("outcome") or ""),
                                                 str(body.get("rationale") or ""), str(body.get("reference") or ""),
-                                                str(body.get("dpo_advice") or ""))
+                                                str(body.get("dpo_advice") or ""), str(body.get("dpo_name") or ""))
         except ValueError as exc:
             raise ApiError(400, str(exc))
         return views.state(self.store, s)
@@ -391,6 +397,7 @@ _route("POST", "/api/fasttrack/{profile_id}")(lambda api, profile_id, body, acto
 _route("POST", "/api/systems/{system_id}/fasttrack/recheck")(
     lambda api, system_id, body, actor, **_: api.recheck_fasttrack(system_id, body, actor))
 _route("GET", "/api/systems/{system_id}")(lambda api, system_id, **_: api.get_system(system_id))
+_route("POST", "/api/reassess")(lambda api, body, actor, **_: api.reassess(body, actor))
 _route("PATCH", "/api/systems/{system_id}/answers")(lambda api, system_id, body, actor, **_: api.answers(system_id, body, actor))
 _route("POST", "/api/systems/{system_id}/confirm")(lambda api, system_id, body, actor, **_: api.confirm(system_id, body, actor))
 _route("GET", "/api/lookup/{system}")(lambda api, system, query, **_: api.lookup(system, query.get("q", "")))

@@ -19,7 +19,9 @@ Integrationsskærmen viser for hvert system præcis hvilke felter og værdier de
 
 Synkronisering kræver en **færdig og bekræftet registrering**: mangler et påkrævet svar, eller er et hentet
 svar ikke bekræftet, afvises synkroniseringen, så et ufærdigt billede ikke når målsystemerne. Det samme gælder,
-hvis svarene er **modstridende**.
+hvis svarene er **modstridende**, og hvis **vurderingen er forældet** – genberegn først (se
+[Vurderingen](04-vurdering.md)). Er en godkendt DPIA eller et godkendt dokument markeret *Skal genbekræftes*,
+sendes status `needs_review`.
 
 ServiceNow får også vurderingens status og hændelsesreglen (udbyder: art. 73; idriftsætter: underret først
 udbyderen, art. 26(5); altid DORA-klassifikation). Decision Focus får for hvert krav, om det gælder nu eller fra

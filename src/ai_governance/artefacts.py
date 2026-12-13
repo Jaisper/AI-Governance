@@ -213,7 +213,7 @@ def overview(system: AISystem) -> list[dict[str, Any]]:
                     "reference": "GDPR art. 35", "trigger_text": "Behandlingen indebærer sandsynligvis en høj risiko (screening)",
                     "triggered": bool(facts.get("gdpr.dpia_required")), "format": "document",
                     "artefact": {"id": d.id, "status": d.status, "label": dpia_mod.STATUS_LABEL[d.status],
-                                 "review_due": d.review_due} if d else None})
+                                 "review_due": d.review_due, "needs_review": d.needs_review} if d else None})
     ctx = context(system)
     for t in types().values():
         trig = is_triggered(t, system, ctx)
@@ -224,7 +224,7 @@ def overview(system: AISystem) -> list[dict[str, Any]]:
                     "trigger_text": t.get("trigger_text", ""), "triggered": trig, "format": t.get("format", "document"),
                     "satisfies": t.get("satisfies") or [],
                     "artefact": {"id": a.id, "status": a.status, "label": status_labels(t)[a.status],
-                                 "review_due": a.review_due} if a else None})
+                                 "review_due": a.review_due, "needs_review": a.needs_review} if a else None})
     return out
 
 

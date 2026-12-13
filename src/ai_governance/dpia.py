@@ -134,6 +134,8 @@ def problems_for(d: Dpia, target: str) -> list[str]:
         for s in knowledge.dpia_template()["sections"]:
             if s.get("required") and not d.sections.get(s["id"], "").strip():
                 out.append(f"Afsnittet '{s['title']}' er ikke udfyldt")
+        if not d.dpo_name.strip():
+            out.append("Angiv DPO'ens navn (art. 35(2)) – DPO'en rådgiver, men godkender ikke selv")
         if not d.risks:
             out.append("Der er ingen risici i risikovurderingen")
         for r in d.risks:

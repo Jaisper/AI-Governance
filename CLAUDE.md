@@ -18,6 +18,7 @@
 - `src/ai_governance/` – `classification.py` (regler), `obligations.py`, `store.py` (audit), `service.py`,
   `mapping.py`, `sync.py`, `views.py`, `web/` (`api.py` = al endpoint-logik, delt af FastAPI `app.py` og browser-demoen `demo.py`; vanilla JS, ingen build), `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
 - `knowledge/rules/classification.yaml` – fortolkningsregler til klassifikationen (indbygget profilering, krydstjek mod art. 5, spørgsmål der skal besvares før risikoklassen fastlægges; specs/009)
+- `lifecycle.py` – godkendelsers grundlag (needs_review), forældede vurderinger og genberegning (`reassess`) (specs/012)
 - `knowledge/rules/incidents.yaml` – rollebestemte hændelsesregler (art. 73 / art. 26(5) / DORA); motor i `incidents.py` (specs/011)
 - Krav i `knowledge/regulations/*.yaml` har kildetype, verifikation og anvendelsesdato (specs/011). Kør
   `python scripts/build_traceability.py` efter ændringer – `docs/traceability.md` testes for at være ajour

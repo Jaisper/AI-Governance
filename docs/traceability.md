@@ -1,6 +1,6 @@
 # Sporbarhedsmatrice
 
-Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `250aa33aaa36`.
+Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `13623a36fbeb`.
 
 Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det udløses. Den er ikke en juridisk validering: krav markeret *ikke verificeret* eller *afventer juridisk vurdering* skal gennemgås af Legal.
 
@@ -41,7 +41,7 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | **AIA-ART5-SYNTH-D** Brugspolitik mod generering af intimt materiale og overgrebsmateriale (idriftsætter) | EU AI Act Art. 5(1)(ba)/(bb) og art. 5(1a)(b) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2026-12-02 | – | `(ai_act.synthetic_media_capable eq True ∧ ai_act.is_deployer eq True ∧ ai_act.risk_class ne prohibited)` | – |
 | **AIA-SCOPE-REVIEW** Afklaring af om systemet er et AI-system | EU AI Act Art. 3(1) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | – | – | `ai_act.scope_review_needed eq True` | test_classification |
 | **AIA-ART6-4** Dokumentation af undtagelse fra højrisiko | EU AI Act Art. 6(3)-(4), art. 49(2) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `ai_act.art6_3_status in [claimed, approved]` | test_legal_remediation |
-| **AIA-ART9** Risikostyringssystem for højrisiko-AI (udbyder) | EU AI Act Art. 9 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | test_classification, test_integration, test_legal_remediation |
+| **AIA-ART9** Risikostyringssystem for højrisiko-AI (udbyder) | EU AI Act Art. 9 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | test_classification, test_integration, test_legal_remediation, test_lifecycle |
 | **AIA-ART10** Data og datastyring (udbyder) | EU AI Act Art. 10 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | – |
 | **AIA-ART11** Teknisk dokumentation (udbyder) | EU AI Act Art. 11, bilag IV | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | – |
 | **AIA-ART12-P** Automatisk logning i systemets design (udbyder) | EU AI Act Art. 12, art. 19 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2027-12-02 | aia_111_2 | `(ai_act.risk_class eq high ∧ ai_act.is_provider eq True)` | – |
@@ -71,7 +71,7 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | **AIA-GPAI-PROVIDER** Udbyder af general-purpose AI-model | EU AI Act Art. 53-55 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Konsolideret tekst 02024R1689-20260727 (EUR-Lex) | 2025-08-02 | – | `ai_act.gpai_provider eq True` | – |
 | **GDPR-ART30** Fortegnelse over behandlingsaktiviteter | GDPR Art. 30 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.personal_data eq True` | test_artefacts, test_fasttrack |
 | **GDPR-ART5-6** Behandlingsgrundlag og dataminimering | GDPR Art. 5-6 (og art. 9 ved følsomme oplysninger) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.personal_data eq True` | – |
-| **GDPR-ART35** Konsekvensanalyse (DPIA) | GDPR Art. 35 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.dpia_required eq True` | test_audit_phase0, test_classification, test_dpia, test_fasttrack |
+| **GDPR-ART35** Konsekvensanalyse (DPIA) | GDPR Art. 35 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.dpia_required eq True` | test_audit_phase0, test_classification, test_dpia, test_fasttrack, test_lifecycle |
 | **GDPR-DPIA-SCREEN** Den dataansvarliges vurdering af, om der skal laves en DPIA | GDPR Art. 35(1) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `(gdpr.personal_data eq True ∧ gdpr.dpia_required eq False)` | test_dpia, test_legal_remediation |
 | **GDPR-ART22** Automatiske individuelle afgørelser | GDPR Art. 22, art. 13-15 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.art22 eq True` | – |
 | **GDPR-ART22-4** Automatiske afgørelser på grundlag af følsomme oplysninger | GDPR Art. 22(4); art. 9(2)(a) og (g); databeskyttelsesloven § 7, stk. 4 | EU-ret (bindende) | Afventer juridisk vurdering (2026-12-12) – Art. 22(4) og databeskyttelsesloven § 7 er læst i primærkilden; anvendelsen på tegning og skadesbehandling kræver juridisk vurdering (U-5). | 2018-05-25 | – | `(gdpr.art22 eq True ∧ gdpr.special_categories eq True)` | – |
@@ -120,6 +120,10 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | no_decision_with_effect | GDPR art. 22 | {'decision_role': None} | `(answers.decision_role eq no_decision ∧ answers.legal_or_similar_effect eq True)` |
 | synthetic_media_without_content | AI Act art. 50(2), art. 5(1)(ba) | {'generates_content': True} | `(answers.generates_content eq False ∧ answers.synthetic_media contains_any [images, video, audio])` |
 | profiling_without_persons | GDPR art. 4(4) | {'affects_natural_persons': True} | `(answers.profiling eq True ∧ answers.affects_natural_persons eq False)` |
+| chat_without_interaction | AI Act art. 50(1) | {'interacts_with_persons': True} | `(answers.use_cases contains customer_chat ∧ answers.interacts_with_persons eq False)` |
+| insurance_decision_without_personal_data | GDPR art. 4(1) | {'personal_data': True} | `(answers.use_cases contains_any [underwriting_life_health, claims_disability, claims_health] ∧ answers.personal_data eq False)` |
+| insurance_decision_without_health_data | GDPR art. 9; FAL § 3 a | {'special_categories': True} | `(answers.use_cases contains_any [underwriting_life_health, claims_disability, claims_health] ∧ answers.special_categories eq False)` |
+| insurance_decision_without_effect | GDPR art. 22; EDPB WP251 | {'legal_or_similar_effect': True} | `(answers.use_cases contains_any [underwriting_life_health, claims_disability, claims_health] ∧ answers.legal_or_similar_effect eq False)` |
 
 ### Overgangsregler
 

@@ -198,6 +198,7 @@ function renderPortfolio() {
     ["AI-systemer", kpi.total], ["Højrisiko / forbudt", kpi.high_or_prohibited, kpi.prohibited > 0],
     ["DORA-kritiske", kpi.dora_critical], ["Åbne krav", kpi.open_obligations],
     ["Ufuldstændige registreringer", kpi.incomplete], ["Ikke ajour i målsystemer", kpi.out_of_sync],
+    ...(kpi.stale ? [["Forældede vurderinger", kpi.stale, true]] : []),
   ];
   main().innerHTML = html`
     <div class="page-head">
@@ -233,7 +234,7 @@ function renderPortfolio() {
           <tr class="click" data-action="open-system" data-id="${i.id}" tabindex="0">
             <td><div class="sysname">${i.name}${i.fasttrack === "active" ? html` <span class="pill pill-ft" title="Registreret via fasttrack">Fasttrack</span>` : ""}</div><div class="tiny muted">${[i.business_unit, i.owner].filter(Boolean).join(" · ") || i.id}</div></td>
             <td data-label="Livscyklus">${LIFECYCLE[i.lifecycle] || "–"}</td>
-            <td data-label="EU AI Act">${riskBadge(i.risk_class)}</td>
+            <td data-label="EU AI Act">${riskBadge(i.risk_class)}${i.stale ? html` <span class="pill pill-warn" title="Genberegning giver et andet resultat – åbn systemet og genberegn">Forældet</span>` : ""}</td>
             <td data-label="DORA">${i.dora_cif_unknown ? html`<span class="pill pill-warn">Uafklaret</span>` : i.dora_cif ? html`<span class="chip area-dora">Kritisk</span>` : html`<span class="muted">–</span>`}</td>
             <td data-label="DPIA">${i.dpia ? html`<span class="chip area-gdpr">Påkrævet</span>` : html`<span class="muted">–</span>`}</td>
             <td data-label="Niveau">${tierBadge(i.tier)}</td>
@@ -599,6 +600,7 @@ function viewAssessment() {
   const incomplete = st.next_step === "registrering";
 
   main().innerHTML = systemShell("vurdering", html`
+    ${staleBanner(st)}
     ${incomplete ? html`<div class="banner banner-warn">Vurderingen er foreløbig – ${st.missing_required.length} påkrævede svar mangler eller er ubekræftede. <a href="#/system/${st.system.id}/registrering">Færdiggør registreringen</a></div>` : ""}
     <div class="card verdict">
       <div class="big risk-${risk}">${RISK[risk]?.long}</div>
@@ -815,7 +817,7 @@ function dpiaCard(st, f) {
     <div class="card card-pad dpia-card ${req && !d ? "todo" : ""}">
       <div>
         <div class="row"><span class="chip area-gdpr">GDPR art. 35</span><h3>Konsekvensanalyse (DPIA) ${gq("dpia/screeningen", "DPIA-screeningen")}</h3>
-          ${d ? html`<span class="pill dpia-${d.status}">${DPIA_STATUS[d.status]}</span>` : req ? html`<span class="pill pill-bad">Ikke oprettet</span>` : ""}</div>
+          ${d ? html`<span class="pill dpia-${d.status}">${DPIA_STATUS[d.status]}</span>${d.needs_review ? html`<span class="pill pill-warn">Skal genbekræftes</span>` : ""}` : req ? html`<span class="pill pill-bad">Ikke oprettet</span>` : ""}</div>
         <p class="small" style="margin-top:6px"><b>${DPIA_ST[f["gdpr.dpia_status"]] || (req ? "Påkrævet" : "Ikke påkrævet")}</b> – ${n} af 9 EDPB-kriterier opfyldt${mand ? " · obligatorisk efter art. 35(3)" : ""}${(f["gdpr.dpia_national_basis"] || []).length ? " · Datatilsynets liste" : ""}${(f["gdpr.dpia_policy_basis"] || []).length ? " · intern politik" : ""}${d?.review_due ? ` · revurderes senest ${d.review_due}` : ""}.</p>
       </div>
       <a class="btn ${req && (!d || d.status !== "approved") ? "btn-primary" : ""}" href="#/system/${st.system.id}/dpia">${d ? "Åbn DPIA" : req ? "Opret DPIA" : "Se screening"}</a>
@@ -823,6 +825,14 @@ function dpiaCard(st, f) {
 }
 
 // Styrede beslutninger (specs/011 FR-2/FR-4): træffes af Legal/Compliance eller den dataansvarlige – aldrig via svar
+// Forældet vurdering (specs/012 FR-2): genberegning i dag giver et andet resultat
+function staleBanner(st) {
+  const a = st.assessment;
+  if (!a || a.current || st.system.archived) return "";
+  return html`<div class="banner banner-warn"><b>Vurderingen er forældet.</b> ${a.reasons.join(" ")} Synkronisering er blokeret, indtil den er genberegnet.
+    <button class="btn btn-sm" style="margin-left:8px" data-action="reassess">Genberegn</button></div>`;
+}
+
 function decisionCards(st, f) {
   const dec = st.system.decisions || {};
   const out = [];
@@ -834,6 +844,16 @@ function decisionCards(st, f) {
         <span class="pill ${a63 === "approved" ? "pill-ok" : a63 === "rejected" ? "pill-bad" : "pill-warn"}">${{ claimed: "Afventer godkendelse", approved: "Godkendt", rejected: "Afvist" }[a63]}</span></div>
       <p class="small" style="margin-top:6px">${a63 === "claimed" ? "Undtagelsen er gjort gældende, men systemet behandles som højrisiko, indtil Legal/Compliance har godkendt art. 6(4)-vurderingen." : html`${d.decided_by}, ${d.decided_at.slice(0, 10)}: ${d.rationale}${d.reference ? html` · <span class="mono">${d.reference}</span>` : ""}`}</p></div>
       ${st.system.archived ? "" : html`<button class="btn ${a63 === "claimed" ? "btn-primary" : ""}" data-action="decide" data-kind="art6_3">${a63 === "claimed" ? "Træf beslutning" : "Ny beslutning"}</button>`}</div>`);
+  }
+  const t111 = f["ai_act.art111_2_status"];
+  if (["claimed", "confirmed", "rejected"].includes(t111)) {
+    const d = dec.art111_2;
+    out.push(html`<div class="card card-pad dpia-card ${t111 === "claimed" ? "todo" : ""}"><div>
+      <div class="row"><span class="chip area-ai_act">AI Act art. 111(2)</span><h3>Overgangsregel for systemer i brug før 2.12.2027</h3>
+        <span class="pill ${t111 === "confirmed" ? "pill-ok" : t111 === "rejected" ? "pill-bad" : "pill-warn"}">${{ claimed: "Afventer Legal", confirmed: "Bekræftet", rejected: "Afvist" }[t111]}</span></div>
+      <p class="small" style="margin-top:6px">${t111 === "claimed" ? "Overgangsreglen er gjort gældende, men højrisikokravene vises som gældende eller kommende krav, indtil Legal har bekræftet ibrugtagningsdatoen, og at senere ændringer ikke er væsentlige designændringer."
+        : html`${d.decided_by}, ${d.decided_at.slice(0, 10)}: ${d.rationale}`}</p></div>
+      ${st.system.archived ? "" : html`<button class="btn ${t111 === "claimed" ? "btn-primary" : ""}" data-action="decide" data-kind="art111_2">${t111 === "claimed" ? "Træf beslutning" : "Ny beslutning"}</button>`}</div>`);
   }
   const ds = f["gdpr.dpia_status"];
   if (["pending_controller_decision", "decided_required", "decided_not_required"].includes(ds) && !st.system.fasttrack?.covered?.includes("GDPR-ART35")) {
@@ -850,25 +870,30 @@ function decisionCards(st, f) {
 
 async function decide(kind) {
   const f = S.state.classification.facts;
-  const a63 = kind === "art6_3";
+  const a63 = kind === "art6_3", t111 = kind === "art111_2";
   const opts = a63 ? [["approved", "Godkend undtagelsen (art. 6(4)-vurderingen er dokumenteret)"], ["rejected", "Afvis – systemet er højrisiko"]]
+    : t111 ? [["confirmed", "Bekræft – systemet er taget i brug før 2.12.2027, og designet ændres ikke væsentligt"], ["rejected", "Afvis – højrisikokravene gælder"]]
     : [["dpia_required", "Der skal udføres en DPIA"], ["no_high_risk", "Behandlingen indebærer sandsynligvis ikke høj risiko"]];
   const root = $("#modal-root");
   root.innerHTML = html`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
-    <div class="mb"><h2 id="m-t">${a63 ? "Beslutning om art. 6(3)-undtagelsen" : "Den dataansvarliges DPIA-beslutning"}</h2>
+    <div class="mb"><h2 id="m-t">${a63 ? "Beslutning om art. 6(3)-undtagelsen" : t111 ? "Beslutning om overgangsreglen (art. 111(2))" : "Den dataansvarliges DPIA-beslutning"}</h2>
       <p class="small muted">${a63 ? "Beslutningen bindes til de svar, den bygger på. Ændres de, bortfalder den, og systemet behandles igen som højrisiko."
+        : t111 ? html`Ibrugtagning: <b>${f["ai_act.art111_2_basis"]?.placed_on_market_date}</b>. Beslutningen bindes til datoen og svaret om designændringer og bortfalder, hvis de ændres. Test under virkelige forhold er ikke ibrugtagning (art. 3(57)).`
         : html`Screeningen: <b>${ASSESSMENT[f["gdpr.dpia_assessment"]]}</b>. Beslutningen bindes til screeningen og bortfalder, hvis den ændres. DPO'ens rådgivning skal registreres (art. 35(2)).`}</p>
       ${opts.map(([v, l], i) => html`<label class="row small" style="margin-top:6px"><input type="radio" name="m-out" value="${v}" ${i === 0 ? raw("checked") : ""}> ${l}</label>`)}
       <label class="m-label" for="m-rat">Begrundelse</label><textarea id="m-rat" rows="3"></textarea>
       ${a63 ? html`<label class="m-label" for="m-ref">Registrering i EU-databasen (art. 49(2))${f["ai_act.is_provider"] ? " – påkrævet ved godkendelse" : ""}</label><input id="m-ref" class="text">`
-        : html`<label class="m-label" for="m-dpo">DPO'ens rådgivning</label><textarea id="m-dpo" rows="3"></textarea>`}
+        : t111 ? ""
+        : html`<label class="m-label" for="m-dpo-name">DPO'ens navn</label><input id="m-dpo-name" class="text">
+          <label class="m-label" for="m-dpo">DPO'ens rådgivning</label><textarea id="m-dpo" rows="3"></textarea>`}
       <div class="m-err" role="alert"></div></div>
     <div class="mf"><button class="btn" data-m="no">Annullér</button><button class="btn btn-primary" data-m="yes">Registrér beslutning</button></div></div></div>`.s;
   const close = () => { root.innerHTML = ""; };
   root.querySelector('[data-m="no"]').onclick = close;
   root.querySelector('[data-m="yes"]').onclick = async () => {
     const body = { outcome: root.querySelector('input[name="m-out"]:checked').value, rationale: $("#m-rat").value.trim(),
-      reference: $("#m-ref")?.value.trim() || "", dpo_advice: $("#m-dpo")?.value.trim() || "" };
+      reference: $("#m-ref")?.value.trim() || "", dpo_advice: $("#m-dpo")?.value.trim() || "",
+      dpo_name: $("#m-dpo-name")?.value.trim() || "" };
     try {
       S.state = await api(`/api/systems/${S.sid}/decisions/${kind}`, { method: "POST", body });
       close(); toast("Beslutningen er registreret"); viewAssessment();
@@ -910,6 +935,7 @@ function renderDpia() {
 
   main().innerHTML = systemShell("dpia", html`
     <div class="row" style="margin-bottom:12px"><a class="linkbtn small" href="#/system/${st.system.id}/vurdering">← Tilbage til vurdering</a></div>
+    ${d?.needs_review ? html`<div class="banner banner-warn">Svarene eller screeningen er ændret, siden DPIA'en blev godkendt (${d.approved_at?.slice(0, 10)}). Genåbn, gennemgå og godkend den igen (GDPR art. 35(11)).</div>` : ""}
     <div class="card card-pad dpia-head">
       <div class="row">
         <div><h2>Konsekvensanalyse (DPIA)</h2><div class="tiny muted">GDPR art. 35 ${d ? html`· <span class="mono">${d.id}</span>` : ""}</div></div>
@@ -1037,7 +1063,7 @@ function docsCard(st) {
           <div class="dm"><div class="row"><b>${d.short}</b><span class="ref">${d.reference}</span>
             ${d.format === "register" ? html`<span class="chip">Registerlinje</span>` : ""}</div>
             <div class="tiny muted">${!a && d.covered ? coveredText(d.covered) : d.triggered ? d.trigger_text : "Udløses ikke længere af klassifikationen"}${a?.review_due ? ` · revurderes senest ${a.review_due}` : ""}</div></div>
-          ${a ? html`<span class="pill doc-${a.status}">${a.label}</span>` : d.covered ? coveredPill(d.covered) : prelim ? html`<span class="pill pill-assumed">Foreløbig</span>` : html`<span class="pill pill-bad">Ikke oprettet</span>`}
+          ${a ? html`<span class="pill doc-${a.status}">${a.label}</span>${a.needs_review ? html`<span class="pill pill-warn">Skal genbekræftes</span>` : ""}` : d.covered ? coveredPill(d.covered) : prelim ? html`<span class="pill pill-assumed">Foreløbig</span>` : html`<span class="pill pill-bad">Ikke oprettet</span>`}
           ${!a && d.covered ? "" : html`<a class="btn btn-sm ${!a && !prelim ? "btn-primary" : ""}" href="#/system/${st.system.id}/dok/${d.type}">${a ? "Åbn" : "Opret"}</a>`}
         </li>`;
       })}</ul>
@@ -1078,6 +1104,7 @@ function renderDoc() {
 
   main().innerHTML = systemShell("dok", html`
     <div class="row" style="margin-bottom:12px"><a class="linkbtn small" href="#/system/${st.system.id}/vurdering">← Tilbage til vurdering</a></div>
+    ${a?.needs_review ? html`<div class="banner banner-warn">Svarene eller vurderingen er ændret, siden ${T.short} blev godkendt (${a.approved_at?.slice(0, 10)}). Genåbn, gennemgå og godkend dokumentet igen.</div>` : ""}
     <div class="card card-pad dpia-head">
       <div class="row">
         <div><h2>${T.title}</h2><div class="tiny muted">${T.reference} ${a ? html`· <span class="mono">${a.id}</span>` : ""}</div></div>
@@ -1213,9 +1240,11 @@ const ACTION = {
   "system.archived": "Arkiveret", "system.restored": "Gendannet",
   "dpia.created": "DPIA oprettet", "dpia.updated": "DPIA opdateret", "dpia.status": "DPIA-status ændret",
   "artefact.created": "Dokument oprettet", "artefact.updated": "Dokument opdateret", "artefact.status": "Dokumentstatus ændret",
-  "decision.recorded": "Beslutning registreret",
+  "decision.recorded": "Beslutning registreret", "approval.needs_review": "Godkendelse skal genbekræftes",
+  "classification.reassessed": "Vurdering genberegnet",
 };
-const DECISION = { art6_3: "Art. 6(3)-undtagelse", dpia_screening: "DPIA-beslutning", approved: "godkendt", rejected: "afvist",
+const DECISION = { art6_3: "Art. 6(3)-undtagelse", dpia_screening: "DPIA-beslutning", art111_2: "Overgangsregel (art. 111(2))",
+  approved: "godkendt", rejected: "afvist", confirmed: "bekræftet",
   dpia_required: "DPIA skal udføres", no_high_risk: "ikke sandsynligvis høj risiko" };
 function actionLabel(a) {
   if (ACTION[a]) return ACTION[a];
@@ -1226,7 +1255,9 @@ function actionLabel(a) {
 }
 function eventDetail(e) {
   const p = e.payload;
-  if (e.action === "decision.recorded") return `${DECISION[p.kind] || p.kind}: ${DECISION[p.outcome] || p.outcome} · ${p.rationale}${p.dpo_advice ? ` · DPO: ${p.dpo_advice}` : ""}`;
+  if (e.action === "decision.recorded") return `${DECISION[p.kind] || p.kind}: ${DECISION[p.outcome] || p.outcome} · ${p.rationale}${p.dpo_advice ? ` · DPO${p.dpo_name ? ` (${p.dpo_name})` : ""}: ${p.dpo_advice}` : ""}`;
+  if (e.action === "approval.needs_review") return `Grundlaget er ændret siden godkendelsen: ${p.documents.map((d) => d === "dpia" ? "DPIA" : d.toUpperCase()).join(", ")}`;
+  if (e.action === "classification.reassessed") return `${(p.reasons || []).join(" ")} (regelversion ${p.rule_version?.old} → ${p.rule_version?.new})`;
   if (p.artefact_id) return p.new ? `${p.artefact_id}: ${DOC_STATUS[p.old] || p.old} → ${DOC_STATUS[p.new] || p.new}${p.note ? ` · ${p.note}` : ""}${p.obligations ? ` · ${p.obligations.map((o) => o.requirement).join(", ")} implementeret` : ""}`
     : p.fields ? `${p.artefact_id}: ${p.fields.length} felt(er) ændret` : `${p.artefact_id}${p.triggered_by?.length ? ` – udløst af ${p.triggered_by.join(", ")}` : ""}`;
   if (p.dpia_id) return p.new ? `${DPIA_STATUS[p.old]} → ${DPIA_STATUS[p.new]}${p.note ? ` · ${p.note}` : ""}`
@@ -1687,6 +1718,11 @@ document.addEventListener("click", async (ev) => {
     return patchDpia({ risks });
   }
   if (a === "decide") return decide(el.dataset.kind);
+  if (a === "reassess") {
+    await api("/api/reassess", { method: "POST", body: { system_ids: [S.sid] } });
+    S.state = await api(`/api/systems/${S.sid}`);
+    toast("Vurderingen er genberegnet"); return route();
+  }
   if (a === "dpia-download") {
     const md = await api(`/api/systems/${S.sid}/dpia.md`);
     const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
