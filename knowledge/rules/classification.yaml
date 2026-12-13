@@ -1,9 +1,11 @@
-# Fortolkningsregler til klassifikationen (specs/009-revisionsfund-fase0).
+# Fortolkningsregler til klassifikationen (specs/009 og specs/011).
 # Bedste faglige vurdering – ikke juridisk valideret. Vedligeholdes af Compliance; ændringer kræver tests.
 # Betingelser evalueres mod klassifikationsfakta og svar som `answers.<id>` (se conditions.py).
 
 # Bilag III-punkter, hvor anvendelsen i sig selv er profilering (vurdering af personlige forhold).
 # Konsekvens: art. 6(3)-undtagelsen kan ikke anvendes, uanset svaret på `profiling`.
+# Gælder kun punkter, der følger af systemets egen anvendelse – ikke et system, der blot leverer input til en
+# sådan vurdering (`feeds_annex_iii_decision`).
 inherent_profiling:
   annex: ["4a", "4b", "5c"]
   reference: "AI Act art. 6(3), sidste afsnit; GDPR art. 4(4); betragtning 53"
@@ -11,7 +13,25 @@ inherent_profiling:
     Risikovurdering og prisfastsættelse af personer (5c) og vurdering af ansøgere og medarbejdere (4a/4b)
     er vurdering af personlige forhold og dermed profilering.
 
+# Datoer for forbud, der er tilføjet senere (art. 113(3)(a)). Før datoen vurderes valget ikke som forbudt praksis.
+practice_applies_from:
+  ncii: "2026-12-02"
+  csam: "2026-12-02"
+
+# Hvornår kan systemet generere materiale omfattet af art. 5(1)(ba)/(bb)? Realistiske billeder, video eller lyd af
+# personer. Ren redigering, der ikke øger eksponeringen (art. 5(1b)), og tekst er ikke omfattet.
+synthetic_media_capable:
+  reference: "AI Act art. 5(1)(ba)/(bb), art. 5(1b)"
+  when:
+    all:
+      - {fact: answers.generates_content, ne: false}
+      - {fact: answers.synthetic_media, contains_any: [images, video, audio, unknown]}
+
+# Sikkerhedsforanstaltninger, der kan dokumentere art. 5(1a)(a)(ii) (betragtning 12).
+synthetic_media_safeguards: [data_filtering, refusal_training, output_filters, usage_restrictions, abuse_detection, notice_and_action]
+
 # Anvendelsesområder, der kan udgøre en forbudt praksis, selv om forbuddet ikke er krydset af.
+# outcome: prohibited (standard) eller pending_legal_review (forbudt, indtil Legal har konkluderet andet).
 prohibition_crosschecks:
   - id: emotion_workplace
     practice: emotion_workplace
@@ -29,5 +49,125 @@ prohibition_crosschecks:
       Følelsesgenkendelse over for medarbejdere er kun lovlig af medicinske eller sikkerhedsmæssige grunde
       (art. 5(1)(f)) – undtagelsen skal godkendes af Legal/Compliance, før systemet tages i brug.
 
+  - id: synthetic_provider_intended
+    practice: ncii_csam
+    applies_from: "2026-12-02"
+    reference: "AI Act art. 5(1)(ba)/(bb), art. 5(1a)(a)(i)"
+    reason: Generering af intimt materiale af identificerbare personer uden samtykke eller af overgrebsmateriale er systemets tilsigtede formål.
+    when:
+      all:
+        - {fact: ai_act.synthetic_media_capable, eq: true}
+        - {fact: ai_act.is_provider, eq: true}
+        - {fact: answers.synthetic_media_intimate_purpose, eq: "yes"}
+
+  - id: synthetic_provider_unsafeguarded
+    practice: ncii_csam
+    applies_from: "2026-12-02"
+    outcome: pending_legal_review
+    reference: "AI Act art. 5(1a)(a)(ii); betragtning 12"
+    reason: >-
+      Systemet kan generere realistiske billeder, video eller lyd af personer, og det er ikke dokumenteret, at
+      formålet er afgrænset, eller at der er rimelige og tilstrækkelige foranstaltninger mod generering af intimt
+      materiale uden samtykke og overgrebsmateriale. Systemet behandles som forbudt, indtil Legal har vurderet det.
+    when:
+      all:
+        - {fact: ai_act.synthetic_media_capable, eq: true}
+        - {fact: ai_act.is_provider, eq: true}
+        - any:
+            - {fact: answers.synthetic_media_intimate_purpose, in: [unknown, consent_based, null]}
+            - {not: {fact: answers.synthetic_media_safeguards, contains_any: [data_filtering, refusal_training, output_filters, usage_restrictions, abuse_detection, notice_and_action]}}
+
+  - id: synthetic_deployer_purpose
+    practice: ncii_csam
+    applies_from: "2026-12-02"
+    reference: "AI Act art. 5(1)(ba)/(bb), art. 5(1a)(b)"
+    reason: Systemet bruges med det formål at generere intimt materiale af identificerbare personer uden samtykke eller overgrebsmateriale.
+    when:
+      all:
+        - {fact: ai_act.synthetic_media_capable, eq: true}
+        - {fact: ai_act.is_provider, eq: false}
+        - {fact: answers.synthetic_media_intimate_purpose, eq: "yes"}
+
+  - id: synthetic_deployer_unclear
+    practice: ncii_csam
+    applies_from: "2026-12-02"
+    outcome: pending_legal_review
+    reference: "AI Act art. 5(1a)(b)"
+    reason: Det er ikke afklaret, om systemet bruges med det formål at generere intimt materiale eller overgrebsmateriale. Behandles som forbudt, indtil Legal har vurderet det.
+    when:
+      all:
+        - {fact: ai_act.synthetic_media_capable, eq: true}
+        - {fact: ai_act.is_provider, eq: false}
+        - {fact: answers.synthetic_media_intimate_purpose, in: [unknown, consent_based, null]}
+
 # Spørgsmål, der skal være besvaret, før risikoklassen efter AI Act kan fastlægges.
-risk_gating: [prohibited_practices, use_cases]
+# Et punkt kan være betinget (`when`).
+risk_gating:
+  - prohibited_practices
+  - use_cases
+  - question: synthetic_media
+    when: {fact: answers.generates_content, eq: true}
+
+# Konsistenstjek (specs/011 FR-8). Evalueres mod svarene, før klassifikationen. Ved modstrid anvendes den
+# konservative antagelse (`assume`), klassifikationen får status "inconsistent", og synkronisering og godkendelser
+# blokeres, indtil svarene er rettet.
+consistency_checks:
+  - id: special_without_personal_data
+    message: Der er svaret nej til personoplysninger, men ja til følsomme oplysninger. Personoplysninger antages.
+    reference: GDPR art. 4(1), art. 9
+    when: {all: [{fact: answers.personal_data, eq: false}, {fact: answers.special_categories, eq: true}]}
+    assume: {personal_data: true}
+
+  - id: individual_use_without_persons
+    message: >-
+      Anvendelsen vurderer eller træffer beslutninger om enkeltpersoner (fx tegning, skade, HR eller rådgivning), men der
+      er svaret, at output ikke påvirker personer. Påvirkning af personer antages.
+    reference: AI Act bilag III; GDPR art. 22
+    when:
+      all:
+        - {fact: answers.affects_natural_persons, eq: false}
+        - {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health, recruitment_hr, employee_monitoring, pension_advice, fraud_detection, emotion_recognition, remote_biometric_id, biometric_categorisation]}
+    assume: {affects_natural_persons: true}
+
+  - id: none_with_prohibited_practice
+    message: Forbudte praksisser er besvaret med både "Ingen af disse" og en konkret praksis. Den konkrete praksis lægges til grund.
+    reference: AI Act art. 5
+    when:
+      all:
+        - {fact: answers.prohibited_practices, contains: none}
+        - {fact: answers.prohibited_practices, contains_any: [social_scoring, manipulation, exploit_vulnerability, emotion_workplace, biometric_categorisation, face_scraping, crime_prediction, ncii, csam]}
+
+  - id: no_decision_with_effect
+    message: >-
+      Det er oplyst, at output ikke indgår i beslutninger om personer, men også at beslutningen kan have retsvirkning
+      eller tilsvarende betydelig virkning. Afgørelsesrollen behandles som uafklaret.
+    reference: GDPR art. 22
+    when: {all: [{fact: answers.decision_role, eq: no_decision}, {fact: answers.legal_or_similar_effect, eq: true}]}
+    assume: {decision_role: null}
+
+  - id: synthetic_media_without_content
+    message: Der er svaret nej til generering af indhold, men systemet genererer billeder, video eller lyd af personer. Generering antages.
+    reference: AI Act art. 50(2), art. 5(1)(ba)
+    when:
+      all:
+        - {fact: answers.generates_content, eq: false}
+        - {fact: answers.synthetic_media, contains_any: [images, video, audio]}
+    assume: {generates_content: true}
+
+  - id: profiling_without_persons
+    message: Der er svaret ja til profilering, men nej til at output påvirker personer. Påvirkning af personer antages.
+    reference: GDPR art. 4(4)
+    when: {all: [{fact: answers.profiling, eq: true}, {fact: answers.affects_natural_persons, eq: false}]}
+    assume: {affects_natural_persons: true}
+
+# Overgangsregler (specs/011 FR-3).
+transitional:
+  aia_111_2:
+    cutoff: "2027-12-02"
+    reference: "AI Act art. 111(2)"
+    reason: >-
+      Højrisikosystemet er bragt i omsætning eller taget i brug før 2.12.2027 og ændres ikke væsentligt i designet fra
+      denne dato. Forordningen gælder da kun, hvis designet ændres væsentligt.
+    open_point: >-
+      Overgangsreglen i art. 111(2) er anvendt. Legal skal bekræfte ibrugtagningsdatoen, og at senere ændringer
+      (fx retræning eller ny model) ikke er væsentlige designændringer.

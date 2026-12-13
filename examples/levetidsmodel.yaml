@@ -8,6 +8,7 @@ answers:
   system_owner: aktuar.chef
   lifecycle_stage: development
   techniques: [machine_learning, statistical]
+  technology_maturity: established
   sourcing: in_house
   external_services: false
   markets_under_own_name: false
@@ -24,7 +25,11 @@ answers:
   special_categories: false
   data_subjects: [customers]
   data_subject_count: large
+  share_of_customer_base: whole
+  processing_duration: recurring
   data_combination: false
+  location_data: false
+  breach_physical_harm: false
   training_data_sources: Egne bestandsdata 2000-2025 og Finanstilsynets levetidsmodel (benchmark).
   business_service: Aktuarberegning og regnskab
   supports_critical_function: "no"

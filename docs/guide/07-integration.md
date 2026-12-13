@@ -18,7 +18,12 @@ Integrationsskærmen viser for hvert system præcis hvilke felter og værdier de
 3. Status vises som **Ajour**, **Ændret siden sidste sync** eller **Ikke synkroniseret** – også på inventaret.
 
 Synkronisering kræver en **færdig og bekræftet registrering**: mangler et påkrævet svar, eller er et hentet
-svar ikke bekræftet, afvises synkroniseringen, så et ufærdigt billede ikke når målsystemerne.
+svar ikke bekræftet, afvises synkroniseringen, så et ufærdigt billede ikke når målsystemerne. Det samme gælder,
+hvis svarene er **modstridende**.
+
+ServiceNow får også vurderingens status og hændelsesreglen (udbyder: art. 73; idriftsætter: underret først
+udbyderen, art. 26(5); altid DORA-klassifikation). Decision Focus får for hvert krav, om det gælder nu eller fra
+en senere dato, og kildetypen.
 
 ## I demoen
 Integrationerne er simulerede: intet sendes, men du ser, hvad der ville blive sendt.

@@ -38,7 +38,16 @@ profiles:
       legal_or_similar_effect: Nej – ingen beslutninger om personer (stopspørgsmål 2).
       profiling: Nej – ingen vurdering af personlige forhold (stopspørgsmål 2 og 3).
       interacts_with_persons: Ja – agenten er en chat. Oplysningen om, at man taler med en AI, dækkes af platformens agentskabelon.
-      generates_content: Nej – indholdet når ikke ud til kunder eller offentligheden (stopspørgsmål 1).
+      generates_content: >-
+        Ja – agenten skriver tekstsvar. Mærkningen efter art. 50(2) er udbyderens (Microsofts) pligt; agenten genererer
+        ikke billeder, video eller lyd af personer (stopspørgsmål 9).
+      synthetic_media: Nej – stopspørgsmål 9.
+      technology_maturity: Ny teknologi – generativ AI tæller som ny teknologi i DPIA-screeningen (WP248 kriterium 8).
+      share_of_customer_base: En lille del – agenten bruges i ét team eller én afdeling (stopspørgsmål 8).
+      processing_duration: Løbende – agenten er i drift, så længe den er publiceret (konservativt).
+      location_data: Nej – agenten har ikke adgang til lokationsdata (stopspørgsmål 4 og 5).
+      breach_physical_harm: Nej – ingen helbreds- eller adresseoplysninger (stopspørgsmål 4 og 5).
+      feeds_annex_iii_decision: Ingen – agentens svar indgår ikke i vurderinger af personer (stopspørgsmål 2 og 3).
       personal_data: >-
         Ja, selv om agenten ikke bruger kunde- eller følsomme data: den behandler medarbejdernes egne spørgsmål,
         navn og bruger-id, og samtalerne logges. Det er platformens behandling og dækkes af platformens
@@ -46,8 +55,8 @@ profiles:
       special_categories: Nej – stopspørgsmål 5 (helbred, CPR-numre og andre følsomme oplysninger).
       data_subjects: >-
         Kun medarbejdere – agenten bruges ikke af eksterne og har ikke adgang til kundedata (stopspørgsmål 1 og 4).
-        De tæller ikke som sårbare registrerede i DPIA-screeningen, fordi agenten ikke handler om dem som
-        medarbejdere (stopspørgsmål 2 og 3).
+        Medarbejdere er sårbare registrerede efter EDPB WP248 (ulige magtforhold), så sammen med ny teknologi
+        kræver platformen en DPIA (Datatilsynets liste pkt. 4). Den dækkes af platformens fælles DPIA.
       data_subject_count: Under 1.000 – agenten bruges i ét team eller én afdeling (stopspørgsmål 8).
       data_combination: Nej – ingen kunde-, register- eller følsomme data (stopspørgsmål 4 og 5).
       supports_critical_function: Nej – stopspørgsmål 7.
@@ -76,13 +85,20 @@ profiles:
         basis: >-
           DORA art. 28(3): informationsregistret føres pr. kontraktlig aftale om IKT-tjenester. Agenten bruger den
           eksisterende Microsoft-aftale; due diligence og exitstrategi hører til aftalen, ikke til agenten.
+      - key: dora_contract
+        requirement: DORA-ART30-2
+        document: dora_roi
+        label: Microsoft-aftalens kontraktvilkår
+        basis: >-
+          DORA art. 30(2): de obligatoriske kontraktvilkår gælder aftalen om IKT-tjenesten. Agenten bruger den
+          eksisterende Microsoft-aftale.
       - key: ai_notice
-        requirement: AIA-ART50
+        requirement: AIA-ART50-VERIFY-D
         document: customer_texts
         label: Platformens standardtekst om, at man taler med en AI
         basis: >-
-          AI Act art. 50(1): personer skal informeres om, at de interagerer med et AI-system. Platformens
-          agentskabelon viser en fast standardtekst; agenten skal bruge skabelonen.
+          AI Act art. 50(1) er udbyderens pligt (Microsoft). Som idriftsætter kontrollerer virksomheden én gang for
+          platformen, at agentskabelonen oplyser brugerne om, at de interagerer med et AI-system.
     ask: [system_name, description, purpose, business_unit, system_owner, lifecycle_stage]
     checks:
       - id: external_users
@@ -117,6 +133,11 @@ profiles:
         text: Går en kritisk eller vigtig forretningsfunktion i stå, hvis agenten forsvinder?
         reason: Agenten kan understøtte en kritisk eller vigtig funktion efter DORA.
         reference: DORA art. 3(22) og art. 28
+      - id: synthetic_media
+        text: Kan agenten generere eller redigere billeder, video eller lyd af personer?
+        help: Fx billedgenerering slået til i agenten eller connectors til billed- eller stemmetjenester. Tekstsvar tæller ikke.
+        reason: Billeder, video eller lyd af personer skal vurderes mod forbuddene i AI Act art. 5(1)(ba)/(bb) og art. 50(4).
+        reference: AI Act art. 5(1)(ba)/(bb), art. 50(4)
       - id: wide_audience
         text: Bruges agenten af flere afdelinger eller hele virksomheden?
         reason: Bred anvendelse – omfang, uddannelse af brugere og drift skal vurderes i det normale forløb.
@@ -126,7 +147,7 @@ profiles:
       sourcing: saas
       external_services: true
       vendor: Microsoft (Copilot Studio / Azure OpenAI)
-      modifies_purchased_system: false
+      modifies_purchased_system: none
       markets_under_own_name: false
       uses_gpai: true
       develops_gpai: false
@@ -134,6 +155,8 @@ profiles:
       hosting: eu_cloud
       key_function: none
       business_service: Medarbejderproduktivitet (Microsoft 365)
+      # Software, som egne medarbejdere bruger – ikke outsourcing af en funktion efter Solvens II art. 13(28)
+      sii_outsourcing: "no"
     pass_answers:
       prohibited_practices: [none]
       use_cases: [internal_productivity]
@@ -142,7 +165,14 @@ profiles:
       legal_or_similar_effect: false
       profiling: false
       interacts_with_persons: true         # agenten er en chat – gennemsigtighed efter art. 50
-      generates_content: false
+      generates_content: true             # tekstsvar – art. 50(2) er udbyderens pligt
+      synthetic_media: [none]
+      technology_maturity: novel
+      share_of_customer_base: small
+      processing_duration: continuous
+      location_data: false
+      breach_physical_harm: false
+      feeds_annex_iii_decision: [none]
       personal_data: true                  # brugernes spørgsmål og medarbejderdata i vidensgrundlaget (konservativt)
       special_categories: false
       data_subjects: [employees]

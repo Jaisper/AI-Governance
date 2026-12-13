@@ -1,0 +1,51 @@
+# Pligter ved en alvorlig hændelse med et højrisiko-AI-system (specs/011 FR-5). Erstatter det tidligere booleske
+# felt `serious_incident_reporting`. Reglen afhænger af virksomhedens rolle. Den skal kobles med DORA art. 17-19
+# (klassifikation og indberetning af større IKT-hændelser), som gælder alle IKT-hændelser uanset AI Act.
+# Kilde: AI Act art. 3(49), 26(5) og 73 (konsolideret tekst 02024R1689-20260727), DORA art. 17-19.
+rules:
+  provider_art73:
+    label: "Udbyder: indberet til markedsovervågningsmyndigheden (AI Act art. 73)"
+    reference: AI Act art. 73(1)-(4)
+    duties:
+      - id: report_authority
+        text: Indberet den alvorlige hændelse til markedsovervågningsmyndigheden i den medlemsstat, hvor den fandt sted (Finanstilsynet for finansielle virksomheder, art. 74(6)).
+        deadline_days: 15
+        reference: Art. 73(2)
+      - id: report_authority_death
+        when: death
+        text: Ved dødsfald – indberet straks og senest 10 dage efter kendskab.
+        deadline_days: 10
+        reference: Art. 73(4)
+      - id: report_authority_widespread
+        when: widespread_or_critical_infrastructure
+        text: Ved udbredt overtrædelse eller alvorlig forstyrrelse af kritisk infrastruktur – indberet straks og senest 2 dage efter kendskab.
+        deadline_days: 2
+        reference: Art. 73(3)
+      - id: investigate
+        text: Undersøg hændelsen, foretag en risikovurdering og korrigerende handlinger, og samarbejd med myndigheden. Systemet må ikke ændres på en måde, der kan påvirke undersøgelsen, før myndigheden er underrettet.
+        reference: Art. 73(6)
+  deployer_art26_5:
+    label: "Idriftsætter: underret straks først udbyderen (AI Act art. 26(5))"
+    reference: AI Act art. 26(5)
+    duties:
+      - id: inform_provider
+        text: Underret straks først udbyderen, derefter importør eller distributør og markedsovervågningsmyndigheden.
+        deadline_days: 0
+        reference: Art. 26(5)
+      - id: provider_unreachable
+        when: provider_unreachable
+        text: Kan udbyderen ikke kontaktes, gælder art. 73 tilsvarende – indberet selv til markedsovervågningsmyndigheden inden fristerne i art. 73.
+        deadline_days: 15
+        reference: Art. 26(5), art. 73
+      - id: suspend
+        when: risk_art79
+        text: Udgør systemet en risiko efter art. 79(1), suspenderes brugen, og udbyder og myndighed underrettes.
+        deadline_days: 0
+        reference: Art. 26(5)
+  dora_only:
+    label: "Ikke højrisiko: håndteres som IKT-hændelse efter DORA"
+    reference: DORA art. 17-19
+    duties: []
+dora:
+  text: Klassificér hændelsen efter DORA (RTS 2024/1772) og indberet større IKT-hændelser til Finanstilsynet (DORA art. 19).
+  reference: DORA art. 17-19

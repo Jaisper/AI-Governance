@@ -18,6 +18,9 @@
 - `src/ai_governance/` – `classification.py` (regler), `obligations.py`, `store.py` (audit), `service.py`,
   `mapping.py`, `sync.py`, `views.py`, `web/` (`api.py` = al endpoint-logik, delt af FastAPI `app.py` og browser-demoen `demo.py`; vanilla JS, ingen build), `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
 - `knowledge/rules/classification.yaml` – fortolkningsregler til klassifikationen (indbygget profilering, krydstjek mod art. 5, spørgsmål der skal besvares før risikoklassen fastlægges; specs/009)
+- `knowledge/rules/incidents.yaml` – rollebestemte hændelsesregler (art. 73 / art. 26(5) / DORA); motor i `incidents.py` (specs/011)
+- Krav i `knowledge/regulations/*.yaml` har kildetype, verifikation og anvendelsesdato (specs/011). Kør
+  `python scripts/build_traceability.py` efter ændringer – `docs/traceability.md` testes for at være ajour
 - `knowledge/intake/fasttrack.yaml` – fasttrack-profiler (fx Copilot Studio-agenter): stopspørgsmål og faste svar; motor i `fasttrack.py`, samme klassifikation som alle andre (specs/010)
 - `knowledge/artefacts/` – udløste dokumenttyper (YAML; motor i `artefacts.py`, se README i mappen)
 - `docs/guide/` – brugervejledningen (markdown; vises i appen via `guide.py`, se specs/008) – opdatér den, når flowet ændres

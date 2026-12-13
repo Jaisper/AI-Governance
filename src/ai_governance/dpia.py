@@ -24,19 +24,50 @@ def context(facts: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
     return ctx
 
 
+def _unknown(v: Any) -> bool:
+    return v is None or v == "unknown" or (isinstance(v, list) and "unknown" in v)
+
+
 def screen(facts: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
+    """DPIA-screening i fire lag (specs/011 FR-4). Returnerer vurderingen – ikke en juridisk konklusion."""
     rules = knowledge.dpia_rules()
     ctx = context(facts, answers)
-    criteria = [{**{k: c[k] for k in ("id", "title", "description", "reference")}, "met": evaluate(c["when"], ctx)}
-                for c in rules["criteria"]]
+    for d in rules.get("derived", []):
+        ctx[f"dpia.{d['id']}"] = evaluate(d["when"], ctx)
+    criteria = [{**{k: c[k] for k in ("id", "title", "description", "reference")}, "weight": c.get("weight", "normal"),
+                 "met": evaluate(c["when"], ctx)} for c in rules["criteria"]]
+    met = [c["id"] for c in criteria if c["met"]]
+    ctx["dpia.criteria_met"] = met
     mandatory = [{**{k: m[k] for k in ("id", "title", "reference")}, "met": evaluate(m["when"], ctx)}
                  for m in rules["mandatory"]]
-    met = [c["id"] for c in criteria if c["met"]]
+    national = [{"id": n["id"], "item": n["item"], "title": n["title"], "text": n["text"],
+                 "reference": f"Datatilsynets liste efter art. 35(4), pkt. {n['item']}", "met": evaluate(n["when"], ctx)}
+                for n in rules.get("national_list", [])]
+    policy = [{"id": p["id"], "title": p["title"], "reference": p["reference"], "met": evaluate(p["when"], ctx)}
+              for p in rules.get("policy", [])]
     basis = [m["id"] for m in mandatory if m["met"]]
+    nat_basis = [n["id"] for n in national if n["met"]]
+    strong = [c["id"] for c in criteria if c["met"] and c["weight"] == "strong"]
+    qmap = knowledge.questionnaire().by_id()
+    decisive_unknown = [q for q in rules.get("decisive_answers", [])
+                        if q in qmap and evaluate(qmap[q].when, answers) and _unknown(answers.get(q))]
     personal = bool(facts.get("gdpr.personal_data"))
-    required = personal and (bool(basis) or len(met) >= rules["threshold"])
+    if not personal:
+        assessment = "not_relevant"
+    elif basis or nat_basis:
+        assessment = "required"
+    elif len(met) >= rules["threshold"] or strong:
+        assessment = "presumed_required"
+    elif met or decisive_unknown:
+        assessment = "judgement_required"
+    else:
+        assessment = "not_indicated"
     return {"personal_data": personal, "threshold": rules["threshold"], "criteria": criteria, "mandatory": mandatory,
-            "met": met, "mandatory_basis": basis, "required": required}
+            "national_list": national, "policy": policy, "met": met, "strong": strong, "mandatory_basis": basis,
+            "national_basis": nat_basis, "policy_basis": [p["id"] for p in policy if p["met"]] if personal else [],
+            "decisive_unknown": decisive_unknown, "assessment": assessment,
+            # `required`: lovens krav (lag 1-2) eller formodning (lag 3) – før den dataansvarliges beslutning
+            "required": assessment in ("required", "presumed_required")}
 
 
 def screening_for(system: AISystem) -> dict[str, Any]:
@@ -66,9 +97,11 @@ def prefill_section(section: dict[str, Any], system: AISystem) -> str:
 
 
 def proposed_risks(system: AISystem) -> list[DpiaRisk]:
+    """Risici fra kataloget – uden score. Katalogets værdier vises kun som "typisk niveau" (specs/011 FR-10)."""
     facts = system.classification.facts if system.classification else {}
     ctx = context(facts, system.answer_values())
-    return [DpiaRisk(**{k: r[k] for k in ("id", "title", "description", "likelihood", "severity", "measures")})
+    return [DpiaRisk(id=r["id"], title=r["title"], description=r.get("description", ""), measures=r.get("measures", ""),
+                     proposed=True, typical_likelihood=r.get("likelihood"), typical_severity=r.get("severity"))
             for r in knowledge.dpia_risks()["risks"] if evaluate(r["when"], ctx)]
 
 
@@ -82,9 +115,16 @@ def score(likelihood: int | None, severity: int | None) -> int | None:
     return likelihood * severity if likelihood and severity else None
 
 
-def requires_prior_consultation(d: Dpia) -> bool:
+def score_warnings(d: Dpia) -> list[str]:
+    """Advarsler fra den interne metode. Scoren afgør ikke art. 36 – det gør den dataansvarlige."""
     th = knowledge.dpia_risks()["high_threshold"]
-    return any((score(r.residual_likelihood, r.residual_severity) or 0) >= th for r in d.risks)
+    return [f"Restrisikoen '{r.title}' scorer {score(r.residual_likelihood, r.residual_severity)} (intern tærskel {th})"
+            for r in d.risks if (score(r.residual_likelihood, r.residual_severity) or 0) >= th]
+
+
+def requires_prior_consultation(d: Dpia) -> bool:
+    """Art. 36(1): høj restrisiko efter den dataansvarliges vurdering."""
+    return d.residual_high_risk is True
 
 
 def problems_for(d: Dpia, target: str) -> list[str]:
@@ -97,6 +137,8 @@ def problems_for(d: Dpia, target: str) -> list[str]:
         if not d.risks:
             out.append("Der er ingen risici i risikovurderingen")
         for r in d.risks:
+            if score(r.likelihood, r.severity) is None:
+                out.append(f"Risikoen '{r.title}' er ikke vurderet (sandsynlighed og konsekvens) – vurdér eller fjern den")
             if not r.measures.strip():
                 out.append(f"Risikoen '{r.title}' mangler foranstaltninger")
             if score(r.residual_likelihood, r.residual_severity) is None:
@@ -104,6 +146,10 @@ def problems_for(d: Dpia, target: str) -> list[str]:
     if target == "approved":
         if not d.dpo_advice.strip():
             out.append("DPO'ens rådgivning er ikke noteret (art. 35(2))")
+        if d.residual_high_risk is None:
+            out.append("Den dataansvarlige skal angive, om restrisikoen er høj (art. 36(1))")
+        elif not d.residual_rationale.strip():
+            out.append("Begrund vurderingen af restrisikoen")
         if requires_prior_consultation(d) and not d.prior_consultation.strip():
             out.append("Høj restrisiko: angiv reference til forudgående høring af Datatilsynet (art. 36)")
     return out
@@ -125,27 +171,46 @@ def render(system: AISystem) -> str:
            f"- **Oprettet:** {d.created_at}"]
     if d.approved_at:
         out += [f"- **Godkendt:** {d.approved_at} af {d.approved_by}", f"- **Revurderes senest:** {d.review_due} (art. 35(11))"]
-    out += ["", "## Screening (art. 35(1) og (3); EDPB WP248)", "",
-            f"DPIA {'**påkrævet**' if sc['required'] else 'ikke påkrævet'} – {len(sc['met'])} af 9 kriterier opfyldt "
-            f"(tærskel {sc['threshold']}).", "", "| Kriterium | Opfyldt | Hjemmel |", "|---|---|---|"]
+    label = {"required": "**påkrævet** (art. 35(3) eller Datatilsynets liste)", "presumed_required": "**formodes påkrævet**",
+             "judgement_required": "**kræver vurdering**", "not_indicated": "ikke indikeret – afventer dokumenteret vurdering",
+             "not_relevant": "ikke relevant"}[sc["assessment"]]
+    out += ["", "## Screening (art. 35(1), (3) og (4); EDPB WP248)", "",
+            f"Screeningens vurdering: {label} – {len(sc['met'])} af 9 kriterier opfyldt.", "",
+            "| Kriterium | Opfyldt | Hjemmel |", "|---|---|---|"]
     out += [f"| {c['title']} | {'Ja' if c['met'] else 'Nej'} | {c['reference']} |" for c in sc["criteria"]]
     if sc["mandatory_basis"]:
         out += ["", "Obligatorisk DPIA: " + "; ".join(f"{m['title']} ({m['reference']})" for m in sc["mandatory"] if m["met"])]
+    if sc["national_basis"]:
+        out += ["", "Datatilsynets liste: " + "; ".join(f"pkt. {n['item']} – {n['title']}" for n in sc["national_list"] if n["met"])]
+    if sc["policy_basis"]:
+        out += ["", "Intern politik (ikke lovkrav): " + "; ".join(p["title"] for p in sc["policy"] if p["met"])]
+    dec = system.decisions.get("dpia_screening")
+    if dec:
+        out += ["", f"Den dataansvarliges beslutning ({dec.decided_by}, {dec.decided_at[:10]}): "
+                + ("DPIA udføres." if dec.outcome == "dpia_required" else "ikke sandsynligvis høj risiko.")
+                + f" Begrundelse: {dec.rationale} DPO'ens rådgivning: {dec.dpo_advice}"]
     for s in tpl[:3]:
         out += ["", f"## {s['title']}", f"*{s['reference']}*", "", d.sections.get(s["id"], "").strip() or "_Ikke udfyldt_"]
-    out += ["", "## 4. Risikovurdering", "*Art. 35(7)(c) – sandsynlighed × konsekvens, skala 1-4*", "",
+    out += ["", "## 4. Risikovurdering", "*Art. 35(7)(c) – sandsynlighed × konsekvens, skala 1-4 (intern metode)*", "",
             "| Risiko | Før | Foranstaltninger | Efter |", "|---|---|---|---|"]
     for r in d.risks:
         before, after = score(r.likelihood, r.severity), score(r.residual_likelihood, r.residual_severity)
-        out.append(f"| **{r.title}** – {r.description} | {before} | {r.measures.replace(chr(10), ' ')} | {after if after else '–'} |")
+        out.append(f"| **{r.title}** – {r.description} | {before if before else 'ikke vurderet'} | {r.measures.replace(chr(10), ' ')} | {after if after else '–'} |")
     for s in tpl[3:]:
         out += ["", f"## {s['title']}", f"*{s['reference']}*", "", d.sections.get(s["id"], "").strip() or "_Ikke udfyldt_"]
     out += ["", "## 7. DPO'ens rådgivning", "*Art. 35(2)*", "", (f"**{d.dpo_name}:** " if d.dpo_name else "") + (d.dpo_advice.strip() or "_Ikke noteret_"),
-            "", "## 8. Konklusion"]
-    if requires_prior_consultation(d):
-        out.append(f"Restrisikoen er **høj**. Forudgående høring af Datatilsynet (art. 36): {d.prior_consultation or '_mangler_'}")
+            "", "## 8. Den dataansvarliges konklusion", "*Art. 35(7) og art. 36(1)*", ""]
+    if d.residual_high_risk is None:
+        out.append("_Den dataansvarlige har endnu ikke vurderet restrisikoen._")
     else:
-        out.append("Restrisikoen vurderes acceptabel efter foranstaltningerne; forudgående høring (art. 36) er ikke påkrævet.")
+        who = f"{d.approved_by} ({d.approved_at[:10]})" if d.approved_at else "den dataansvarlige (afventer godkendelse)"
+        verdict = ("Restrisikoen er **høj** – forudgående høring af Datatilsynet (art. 36): " + (d.prior_consultation or "_mangler_")
+                   if d.residual_high_risk else "Restrisikoen vurderes ikke at være høj efter foranstaltningerne.")
+        out += [verdict, "", f"Begrundelse: {d.residual_rationale.strip() or '_mangler_'}", "",
+                f"Vurderingen er truffet af {who} efter DPO'ens rådgivning. Konklusionen er den dataansvarliges vurdering – "
+                "risikoscoren er intern metode og ikke lovens test."]
+    for w in score_warnings(d):
+        out.append(f"\n> Advarsel (intern metode): {w}.")
     if system.classification and "AIA-ART27" in {o.requirement_id for o in system.obligations}:
         out += ["", "> Systemet kræver også en FRIA (AI Act art. 27). Den kan udarbejdes sammen med denne DPIA (art. 27(4))."]
     return "\n".join(out) + "\n"

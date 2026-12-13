@@ -17,12 +17,29 @@ Løsningen krydstjekker anvendelsen mod forbuddene: fx er følelsesgenkendelse o
 jobkandidater forbudt (art. 5(1)(f)), også selv om forbuddet ikke er krydset af – medmindre det udelukkende sker
 af medicinske eller sikkerhedsmæssige grunde.
 
+Fra 2. december 2026 er det også forbudt at bringe systemer i omsætning eller bruge dem til at generere intimt
+materiale af identificerbare personer uden samtykke og materiale med seksuelt misbrug af børn (art. 5(1)(ba)/(bb)).
+Kan systemet generere realistiske billeder, video eller lyd af personer, og er formålet eller foranstaltningerne
+ikke afklaret, vises systemet som **mulig forbudt praksis**, indtil Legal har vurderet det.
+
 Hvis systemet er omfattet af bilag III men opfylder en undtagelse i art. 6(3), skal undtagelsen dokumenteres
-(se [Dokumenter](06-dokumenter.md)). To begrænsninger:
+(se [Dokumenter](06-dokumenter.md)) og **godkendes af Legal/Compliance** (knappen **Træf beslutning**). Indtil
+da behandles systemet som højrisiko. Godkendelsen bortfalder, hvis de svar, den bygger på, ændres. Begrænsninger:
 - Risikovurdering og prisfastsættelse ved liv- og sundhedsforsikring (bilag III pkt. 5 c) og HR (4 a/4 b) er i
   sig selv **profilering**, så undtagelsen kan ikke bruges – heller ikke hvis der er svaret "ingen profilering".
+- Kan output påvirke beslutningens udfald væsentligt, eller er det uafklaret, kan undtagelsen ikke bruges.
 - Undtagelsen er **udbyderens** vurdering. Har I købt systemet, kræver den leverandørens dokumenterede
-  vurdering (art. 6(4)) og registrering i EU-databasen.
+  vurdering (art. 6(4)) og registrering i EU-databasen. Er I selv udbyder, skal I registrere systemet (art. 49(2)).
+
+## Vurderingens status
+Øverst ses vurderingens status, datoen og regelversionen:
+- **Fuldstændig** – alle afgørende svar er givet.
+- **Afventer svar** – vurderingen bygger på forsigtige antagelser.
+- **Afventer juridisk vurdering** – et punkt skal vurderes af Legal/Compliance eller DPO.
+- **Modstridende svar** – svarene modsiger hinanden. Løsningen lægger den forsigtige tolkning til grund, men
+  godkendelser og synkronisering er blokeret, indtil svarene er rettet.
+
+Vurderingen er beslutningsstøtte. Den er ikke en juridisk godkendelse.
 
 ## Governance-niveau
 | Niveau | Hvornår | Gennemgang |
@@ -37,14 +54,24 @@ FAL, hvidvask). For hvert krav ses reference, kontrol, forventet evidens og hvil
 Sæt status: **Åben**, **I gang**, **Implementeret** eller **Ikke relevant**. Nogle krav sættes automatisk til
 Implementeret, når det tilhørende dokument er godkendt.
 
+Hvert krav viser også:
+- **Kildetype** – EU-ret, dansk ret, tilsynspraksis (evt. analogt) eller intern politik. Intern politik er ikke lov.
+- **Gælder fra** – højrisikokravene gælder fx først fra 2. december 2027 (art. 113). Indtil da står kravet som
+  fremtidigt med en forberedende kontrol. **Overgangsregel**: et system taget i brug før datoen er kun omfattet,
+  hvis designet ændres væsentligt (art. 111(2)).
+- **Ikke verificeret / Afventer Legal** – kravets hjemmel er ikke kontrolleret mod primærkilden, eller fortolkningen
+  skal vurderes af Legal.
+- **Skal genbekræftes** – kravets tekst er ændret, siden status blev sat.
+
 ## Åbne punkter
 Åbne punkter er spørgsmål, der skal afklares – typisk "ved ikke"-svar eller forhold, der kræver juridisk
 vurdering (fx forsikringsaftalelovens § 3 a om arvelige egenskaber). Afklar dem i registreringen.
 
 ## Relevante frister
 Viser de datoer fra AI Act-tidslinjen, der er relevante for systemet. Digital Omnibus on AI (forordning (EU)
-2026/1744) har udskudt højrisikokravene i bilag III til 2. december 2027; datoerne er markeret "verificér",
-indtil Compliance har bekræftet dem mod EU-Tidende. Governance-niveau er intern politik – ikke et lovkrav.
+2026/1744) har udskudt højrisikokravene i bilag III til 2. december 2027. Datoerne er kontrolleret mod den
+konsoliderede tekst; punkter, der ikke er, er markeret "verificér". Governance-niveau er intern politik – ikke et
+lovkrav.
 
 ## DPIA og dokumenter
 Kortet **Konsekvensanalyse (DPIA)** viser screeningen (se [DPIA](05-dpia.md)), og **Dokumenter, der skal

@@ -166,6 +166,17 @@ class GovernanceApi:
             raise ApiError(404, str(exc))
         return views.state(self.store, s)
 
+    def decision(self, system_id: str, kind: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
+        """Styret menneskelig beslutning (specs/011 FR-2/FR-4): art. 6(3)-undtagelsen eller DPIA-screeningen."""
+        self.writable(system_id)
+        try:
+            s = self.svc(actor).record_decision(system_id, kind, str(body.get("outcome") or ""),
+                                                str(body.get("rationale") or ""), str(body.get("reference") or ""),
+                                                str(body.get("dpo_advice") or ""))
+        except ValueError as exc:
+            raise ApiError(400, str(exc))
+        return views.state(self.store, s)
+
     def requirements(self) -> dict[str, Any]:
         systems = [s for s in self.store.list() if not s.archived]
         counts: dict[str, int] = {}
@@ -223,6 +234,7 @@ class GovernanceApi:
             "template": knowledge.dpia_template()["sections"],
             "high_threshold": knowledge.dpia_risks()["high_threshold"],
             "prior_consultation_required": dpia_mod.requires_prior_consultation(d) if d else False,
+            "score_warnings": dpia_mod.score_warnings(d) if d else [],
             "next": {t: dpia_mod.problems_for(d, t) for t in dpia_mod.TRANSITIONS[d.status]} if d else {},
             "fria_required": "AIA-ART27" in {o.requirement_id for o in s.obligations},
             "archived": bool(s.archived),
@@ -388,6 +400,8 @@ _route("PATCH", "/api/systems/{system_id}/obligations/{requirement_id}")(
     lambda api, system_id, requirement_id, body, actor, **_: api.obligation(system_id, requirement_id, body, actor))
 _route("GET", "/api/requirements")(lambda api, **_: api.requirements())
 _route("GET", "/api/systems/{system_id}/integration")(lambda api, system_id, **_: api.integration(system_id))
+_route("POST", "/api/systems/{system_id}/decisions/{kind}")(
+    lambda api, system_id, kind, body, actor, **_: api.decision(system_id, kind, body, actor))
 _route("POST", "/api/systems/{system_id}/sync/{target}")(
     lambda api, system_id, target, body, actor, **_: api.do_sync(system_id, target, body, actor))
 _route("POST", "/api/systems/{system_id}/archive")(lambda api, system_id, body, actor, **_: api.archive(system_id, body, actor))

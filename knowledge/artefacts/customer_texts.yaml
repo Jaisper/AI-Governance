@@ -42,7 +42,7 @@ sections:
     required: review
     when: {fact: gdpr.personal_data, eq: true}
     value:
-      - when: {any: [{fact: answers.profiling, eq: true}, {fact: gdpr.art22, eq: true}]}
+      - when: {any: [{fact: ai_act.profiling_effective, eq: true}, {fact: gdpr.art22, eq: true}]}
         text: "Vi anvender AI-systemet {sys:name}.[[ Formål: {a:purpose}]] Systemet vurderer automatisk oplysninger om dig[[ ({a:data_subjects})]]. Du har ret til indsigt i, hvilke oplysninger vi bruger, og til at gøre indsigelse. [[Behandlingen sker hos {a:vendor} som databehandler. ]]Kontakt vores databeskyttelsesrådgiver, hvis du har spørgsmål."
       - text: "Vi anvender AI-systemet {sys:name}.[[ Formål: {a:purpose}]] [[Behandlingen sker hos {a:vendor} som databehandler. ]]Kontakt vores databeskyttelsesrådgiver, hvis du har spørgsmål."
   - id: art22_letter

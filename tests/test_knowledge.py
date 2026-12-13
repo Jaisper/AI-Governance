@@ -79,10 +79,12 @@ def test_requirement_sources_link_to_eurlex():
             assert links and links[0]["id"] == {"EU AI Act": "ai_act", "DORA": "dora", "GDPR": "gdpr"}[r.regulation], r.id
         if not links:
             without.append(r.id)
-    # Kun krav med alene dansk lov/EIOPA som hjemmel er uden link
-    assert set(without) <= {"PEN-EIOPA-AI", "PEN-FAL3A-CHECK", "PEN-FAL3A", "PEN-CLAIMS"}, without
+    # Kun krav med alene dansk lov/EIOPA/intern politik som hjemmel er uden link (specs/011 tilføjede FAL § 3 b,
+    # god skik og den analoge EIOPA-prisfastsættelse; PEN-HR bygger på dansk aftale- og persondataret, ikke AI Act)
+    assert set(without) <= {"PEN-EIOPA-AI", "PEN-FAL3A-CHECK", "PEN-FAL3A", "PEN-FAL3B", "PEN-CLAIMS", "PEN-HR",
+                            "PEN-FAIR-PRICING", "PEN-FAIR-PRICING-NL", "PEN-DK-GODSKIK"}, without
     by_id = {r.id: r for r in knowledge.requirements()}
     ids = lambda rid: [l["id"] for l in knowledge.requirement_sources(by_id[rid])]
     assert ids("PEN-SII-OUTS") == ["solvency2", "solvency2_delegated"]
     assert ids("DORA-ART28") == ["dora", "dora_its_register"]
-    assert ids("PEN-HR") == ["ai_act"]
+    assert ids("AIA-ART26-7-D") == ["ai_act"]   # information af arbejdstagere (art. 26(7))

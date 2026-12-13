@@ -106,12 +106,12 @@ def test_lookup_not_configured_returns_503(tmp_path):
 def test_obligation_status_and_library(client, load_example):
     sid = new(client)
     client.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("tae-helbredsvurdering.yaml")})
-    st = client.patch(f"/api/systems/{sid}/obligations/AIA-ART14", json={"status": "implemented"}).json()
-    assert next(o for o in st["obligations"] if o["requirement_id"] == "AIA-ART14")["status"] == "implemented"
-    assert client.patch(f"/api/systems/{sid}/obligations/AIA-ART14", json={"status": "x"}).status_code == 400
+    st = client.patch(f"/api/systems/{sid}/obligations/AIA-ART14-P", json={"status": "implemented"}).json()
+    assert next(o for o in st["obligations"] if o["requirement_id"] == "AIA-ART14-P")["status"] == "implemented"
+    assert client.patch(f"/api/systems/{sid}/obligations/AIA-ART14-P", json={"status": "x"}).status_code == 400
     assert client.patch(f"/api/systems/{sid}/obligations/FINDES-IKKE", json={"status": "open"}).status_code == 404
     lib = client.get("/api/requirements").json()
-    art14 = next(r for r in lib["items"] if r["id"] == "AIA-ART14")
+    art14 = next(r for r in lib["items"] if r["id"] == "AIA-ART14-P")
     assert art14["applies_to"] == 1 and lib["systems"] == 1
 
 

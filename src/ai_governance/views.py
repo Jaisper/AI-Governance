@@ -100,7 +100,9 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
     c = system.classification
     ft = ft_status(system)
     docs = overview(system) if c else []
-    cov = {x["document"]: x for x in (ft or {}).get("coverage", [])}
+    cov: dict[str, Any] = {}
+    for x in (ft or {}).get("coverage", []):  # første dækning pr. dokument vises
+        cov.setdefault(x["document"], x)
     for d in docs:  # dokumenter, som platformen dækker for fasttrack-agenter (specs/010)
         if d["type"] in cov:
             d["covered"] = {k: cov[d["type"]][k] for k in ("label", "reference", "basis")}
@@ -114,6 +116,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
             if system.dpia else None,
             "artefacts": {k: {"id": a.id, "status": a.status} for k, a in system.artefacts.items()},
             "fasttrack": ft,
+            "decisions": {k: d.model_dump() for k, d in system.decisions.items()},
         },
         "applicable": app_ids,
         "sections": sections,
@@ -144,6 +147,9 @@ def summary(store: Store, system: AISystem) -> dict[str, Any]:
         "dora_cif": facts.get("dora.supports_cif"),
         "dora_cif_unknown": facts.get("dora.cif_unknown"),
         "dpia": facts.get("gdpr.dpia_required"),
+        "dpia_status": facts.get("gdpr.dpia_status"),
+        "status": c.status if c else None,
+        "reconfirm": sum(1 for o in obs if o.reconfirm),
         "tier": c.governance_tier if c else None,
         "open_points": len(c.open_points) if c else 0,
         "completeness": st["completeness"],

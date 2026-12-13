@@ -61,10 +61,10 @@ def test_out_of_order_answer_kept_but_excluded(svc):
 
 def test_status_preserved_on_reclassify(make_system, svc, load_example):
     s = make_system(load_example("tae-helbredsvurdering.yaml"))
-    svc.set_obligation_status(s.id, "AIA-ART14", "implemented")
+    svc.set_obligation_status(s.id, "AIA-ART14-P", "implemented")
     svc.record_answers(s.id, {"monitoring": "Ugentlig overvågning"})
     obs = {o.requirement_id: o.status for o in svc.store.get(s.id).obligations}
-    assert obs["AIA-ART14"] == "implemented"
+    assert obs["AIA-ART14-P"] == "implemented"
 
 
 def test_complete_example_has_no_missing_required(make_system, load_example):

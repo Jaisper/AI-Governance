@@ -98,7 +98,7 @@ og hver konklusion har hjemmel.
 | TAE-/sundhedssagsbehandling | Ikke bilag III – men DPIA, helbredsdata (art. 9), begrundelse og menneskelig vurdering af afslag |
 | Pensionsrådgivning/-chat | Begrænset risiko (art. 50) + IDD (behov/egnethed, POG) |
 | Levetids-/hensættelsesmodel | AI Act minimal – men aktuarfunktion, datakvalitet (Solvens II art. 48/82), ORSA, modelrisiko |
-| Alle AI-systemer | Solvens II-governance (art. 41) og EIOPA's AI-principper |
+| Alle AI-systemer | Solvens II-governance (art. 41); EIOPA's udtalelse om AI-governance for systemer i forsikringens værdikæde, der ikke er forbudte eller højrisiko |
 
 **Konservativ klassifikation (specs/009):** Risikovurdering ved tegning af liv-/sundhedsforsikring og HR er i sig
 selv profilering, så art. 6(3)-undtagelsen kan ikke bruges; undtagelsen kræver desuden leverandørens art. 6(4)-
@@ -108,7 +108,16 @@ synkronisering kræver en færdig registrering). Fortolkningerne ligger i
 [`knowledge/rules/classification.yaml`](knowledge/rules/classification.yaml) og er bedste faglige vurdering – ikke
 juridisk valideret.
 
-**DPIA:** Hvert system screenes efter GDPR art. 35(3), EDPB's ni kriterier (to eller flere ⇒ DPIA) og AI Act art. 26(9).
+**Juridisk afhjælpning (specs/011):** Hvert krav har kildetype (EU-ret, dansk ret, tilsynspraksis, intern politik),
+verifikationsstatus og anvendelsesdato, så fremtidige krav (fx højrisiko fra 2.12.2027) og overgangsregler (art.
+111(2)) adskilles fra gældende. Art. 6(3)-undtagelsen og den dataansvarliges DPIA-beslutning træffes af mennesker
+og bortfalder, hvis grundlaget ændres. Modstridende svar blokerer godkendelser og synkronisering. Hver vurdering
+har dato, regelversion og status. Sporbarhedsmatricen [`docs/traceability.md`](docs/traceability.md) genereres af
+`scripts/build_traceability.py`. Løsningen er et beslutningsstøtteværktøj – ikke en juridisk valideret platform.
+
+**DPIA:** Hvert system screenes i fire lag: GDPR art. 35(3), Datatilsynets liste efter art. 35(4), EDPB's ni
+kriterier (to eller flere ⇒ DPIA formodes påkrævet; ellers den dataansvarliges dokumenterede beslutning) og intern
+politik (fx højrisiko-AI).
 Er en DPIA påkrævet, kan et udkast oprettes med indholdet fra art. 35(7) – forudfyldt fra registreringen og med
 foreslåede risici – og føres gennem DPO-vurdering til godkendelse (se [`knowledge/gdpr/`](knowledge/gdpr/)).
 

@@ -28,12 +28,13 @@ servicenow:
     u_dora_third_party: facts.dora.third_party
     u_ai_hosting: answers.hosting
     u_ai_governance_tier: record.governance_tier
-    u_ai_incident_reporting: facts.ai_act.serious_incident_reporting
+    u_ai_incident_reporting: facts.ai_act.incident_rule      # provider_art73 | deployer_art26_5 | dora_only (knowledge/rules/incidents.yaml)
+    u_ai_classification_status: record.classification_status
   relations:
     - {type: "Depends on::Used by", to: answers.business_service}
   operational_rules:
     - Ændringer i model, træningsdata eller tærskler kræver change request med AI-governance-godkendelse.
-    - Hændelser på CI med u_ai_act_risk_class=high skal vurderes efter AI Act art. 73 og DORA art. 18.
+    - "Alvorlige hændelser følger reglen i u_ai_incident_reporting (udbyder: art. 73; idriftsætter: underret først udbyderen, art. 26(5)) og DORA art. 17-19."
 
 decision_focus:
   purpose: Risici, kontroller og compliance-vurderinger pr. krav (GRC).
@@ -46,6 +47,8 @@ decision_focus:
       ai_act_risk_class: facts.ai_act.risk_class
       dora_cif: answers.supports_critical_function
       governance_tier: record.governance_tier
+      classification_status: record.classification_status   # complete | pending_answers | inconsistent | pending_legal_review
+      rule_version: record.rule_version                     # vidensbasens version ved vurderingen
       vendor: answers.vendor
       ict_contract_reference: answers.ict_contract_reference
       ropa_reference: answers.ropa_reference
@@ -61,7 +64,7 @@ decision_focus:
       exit_strategy_status: record.artefact.dora_exit.status
       outsourcing_status: record.artefact.sii_outsourcing.status
       art6_4_status: record.artefact.art6_4.status
-    requirement_assessments: obligations   # én linje pr. gældende krav (krav-id, kontrol, status, evidens)
+    requirement_assessments: obligations   # én linje pr. krav (krav-id, kontrol, status, evidens, gælder nu/fra dato, kildetype)
 
 aris:
   purpose: Placering af AI-systemet i procesmodellerne og modellering af menneskelige kontrolpunkter.

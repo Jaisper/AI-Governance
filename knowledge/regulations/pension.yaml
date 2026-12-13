@@ -2,8 +2,15 @@ regulation: Pension og forsikring
 short: PEN
 notes: >
   Sektorkrav for et dansk pensionsselskab (livsforsikringsselskab under lov om finansiel virksomhed / Solvens II).
-  Aktiveres af anvendelsesområde, dækninger og nøglefunktioner. Referencer markeret "verificér" skal bekræftes af
-  Compliance ved hver opdatering af vidensbasen (se docs/vedligehold.md). IORP II-pensionskasser er ikke dækket.
+  Aktiveres af anvendelsesområde, dækninger og nøglefunktioner. Hvert krav angiver kildetype (bindende ret,
+  tilsynsforventning eller intern politik) og verifikationsstatus. Krav med verification "unverified" er ikke læst
+  i primærkilden og skal bekræftes af Compliance (se docs/vedligehold.md). IORP II-pensionskasser er ikke dækket.
+  Verificeret 12.12.2026: forsikringsaftaleloven §§ 3 a-3 b (LBK nr. 1237 af 9.11.2015 med LOV nr. 638 af 8.6.2016),
+  databeskyttelsesloven § 7 (LBK nr. 289 af 2024), EIOPA-BoS-25-360 og EIOPA-BoS-23-076 (titel og område).
+
+defaults:
+  source_type: binding_eu
+  verification: unverified
 
 requirements:
   # ---------- Gælder alle AI-systemer ----------
@@ -17,13 +24,26 @@ requirements:
     system_of_record: decision_focus
 
   - id: PEN-EIOPA-AI
-    reference: EIOPA Opinion on AI governance and risk management (2025) – verificér
-    title: EIOPA-principper for AI i forsikring
-    summary: Risikobaseret og proportional governance af AI – fairness og etik, datastyring, dokumentation og sporbarhed, forklarlighed, menneskeligt tilsyn samt nøjagtighed, robusthed og cybersikkerhed – også for AI-systemer, der ikke er højrisiko efter AI Act.
-    applies_when: {fact: ai_act.in_scope, eq: true}
-    control: Proportional vurdering mod EIOPA's principper dokumenteret pr. system.
-    evidence: [EIOPA-principvurdering]
+    reference: EIOPA Opinion on AI governance and risk management, EIOPA-BoS-25-360 (6.8.2025), afsnit 2-3
+    title: EIOPA-forventninger til AI i forsikringsværdikæden
+    summary: >-
+      For AI-systemer i forsikringsværdikæden (fx prisfastsættelse, tegning, skadesbehandling, svindel, rådgivning og
+      kundeservice), der hverken er forbudte eller højrisiko efter AI Act, forventer tilsynet risikobaseret og proportional
+      governance efter Solvens II og IDD: fairness og etik, datastyring, dokumentation og sporbarhed, forklarlighed,
+      menneskeligt tilsyn samt nøjagtighed, robusthed og cybersikkerhed. Udtalelsen indfører ikke nye krav (pkt. 2.8).
+    applies_when:
+      all:
+        - {fact: ai_act.in_scope, eq: true}
+        - {fact: use.insurance_value_chain, eq: true}
+        - {fact: ai_act.risk_class, in: [minimal, limited, undetermined]}
+    control: Proportional vurdering mod EIOPA's forventninger dokumenteret pr. system.
+    evidence: [EIOPA-vurdering]
     system_of_record: decision_focus
+    source_type: supervisory
+    verification: verified_primary
+    verified_on: "2026-12-12"
+    verification_note: Udtalelsen er rettet til de nationale tilsynsmyndigheder; pkt. 2.6 udelukker forbudte og højrisikosystemer.
+    interpretation: specs/011 FR-11
 
   - id: PEN-SII-RISK
     reference: Solvens II art. 44 og art. 45 (ORSA)
@@ -35,80 +55,181 @@ requirements:
     system_of_record: decision_focus
 
   - id: PEN-MRM
-    reference: Solvens II art. 41 og 44; EIOPA Opinion on AI governance (2025); Finanstilsynets praksis for modelrisiko
+    reference: Intern modelrisikopolitik; Solvens II art. 41 og 44 (governance og risikostyring)
     title: Modelrisikostyring
-    summary: AI-modeller i forretningsbeslutninger indgår i modelinventaret med modelejer, uafhængig validering før ibrugtagning og periodisk, samt ændringsstyring.
+    summary: AI-modeller i forretningsbeslutninger indgår i modelinventaret med modelejer, uafhængig validering før ibrugtagning og periodisk, samt ændringsstyring. Kravets udformning er intern politik; den bindende ramme er Solvens II's governance- og risikostyringskrav.
     applies_when: {any: [{fact: ai_act.risk_class, eq: high}, {fact: dora.supports_cif, eq: true}, {fact: fin.decision_model, eq: true}]}
     control: Model registreret i modelinventar; uafhængig validering før ibrugtagning og periodisk.
     evidence: [Valideringsrapport, Modelinventarlinje]
     system_of_record: decision_focus
+    source_type: internal_policy
+    interpretation: specs/011 FR-12
 
   - id: PEN-SII-OUTS
-    reference: Solvens II art. 49; Delegeret forordning (EU) 2015/35 art. 274; EIOPA GL om outsourcing til cloud; bek. om outsourcing for forsikringsselskaber
-    title: Outsourcing af kritisk/vigtig funktion
-    summary: Udgør AI-tjenesten outsourcing af en kritisk eller vigtig funktion eller aktivitet, gælder skærpede krav til aftale, tilsyn og exit, og Finanstilsynet skal underrettes forud.
-    applies_when: {all: [{fact: dora.third_party, eq: true}, {fact: dora.supports_cif, eq: true}]}
+    reference: Solvens II art. 49; Delegeret forordning (EU) 2015/35 art. 274; bek. om outsourcing for forsikringsselskaber
+    title: Outsourcing af kritisk eller vigtig operationel funktion (Solvens II)
+    summary: >-
+      Udfører leverandøren en funktion eller aktivitet, som selskabet ellers selv ville udføre (outsourcing), og er den
+      kritisk eller vigtig efter Solvens II, gælder skærpede krav til aftale, tilsyn og exit, og Finanstilsynet skal
+      underrettes forud. Begrebet er ikke det samme som DORA's "kritisk eller vigtig funktion" og vurderes særskilt.
+    applies_when: {all: [{fact: sii.outsourcing, eq: true}, {fact: sii.critical_operational_function, eq: true}]}
     control: Outsourcingvurdering og forudgående underretning af Finanstilsynet.
     evidence: [Outsourcingvurdering, Underretning til Finanstilsynet]
     system_of_record: decision_focus
+    interpretation: specs/011 FR-7
 
   # ---------- Tegning og prisfastsættelse ----------
-  - id: PEN-FAIR-PRICING
-    reference: EIOPA Supervisory Statement on differential pricing practices (2023); FIL § 43 (god skik); EU-Domstolen C-236/09 (Test-Achats, unisex)
-    title: Fair risikovurdering og prisfastsættelse
-    summary: Risikovurdering og pris må ikke bygge på køn eller proxyer herfor og må ikke føre til urimelig forskelsbehandling (fx prisoptimering ud over risiko). Variabler skal være risikorelevante og begrundede.
+  - id: PEN-GENDER
+    reference: Direktiv 2004/113/EF art. 5(1); EU-Domstolen C-236/09 (Test-Achats); dansk gennemførelse – verificér
+    title: Kønsneutrale præmier og ydelser
+    summary: Køn må ikke føre til forskelle i præmier og ydelser – heller ikke via variabler, der reelt er proxyer for køn.
     applies_when: {fact: use.underwriting, eq: true}
-    control: Fairness-/proxyanalyse af variabler; dokumenteret risikorelevans; test for kønsproxy.
+    control: Test for køn og kønsproxyer i variabler og output; dokumenteret konklusion.
+    evidence: [Proxy-analyse for køn]
+    system_of_record: decision_focus
+    severity: high
+    interpretation: specs/011 FR-11
+
+  - id: PEN-FAIR-PRICING
+    reference: EIOPA Supervisory Statement on differential pricing practices in non-life insurance lines of business, EIOPA-BoS-23-076 (16.3.2023) – anvendt analogt; FIL § 43 (god skik)
+    title: Fair risikovurdering og prisfastsættelse (analogi for liv og pension)
+    summary: >-
+      EIOPA's tilsynserklæring om differentieret prisfastsættelse gælder skadesforsikring. For liv- og pensionsdækninger
+      anvendes den som analogi under god skik: prisen må ikke bygge på prisoptimering ud over risiko eller føre til
+      urimelig forskelsbehandling, og variabler skal være risikorelevante og begrundede.
+    applies_when: {fact: use.underwriting, eq: true}
+    control: Fairness-analyse af variabler; dokumenteret risikorelevans; ingen prisoptimering ud over risiko uden juridisk vurdering.
     evidence: [Fairness-analyse, Variabelbegrundelse]
     system_of_record: decision_focus
+    source_type: supervisory_by_analogy
+    verification: verified_primary
+    verified_on: "2026-12-12"
+    verification_note: Erklæringens titel og område (skadesforsikring) bekræftet på eiopa.europa.eu.
+    interpretation: specs/011 FR-11
+
+  - id: PEN-FAIR-PRICING-NL
+    reference: EIOPA Supervisory Statement on differential pricing practices in non-life insurance lines of business, EIOPA-BoS-23-076 (16.3.2023)
+    title: Differentieret prisfastsættelse i sundhedsforsikring
+    summary: >-
+      Sundheds- og behandlingsforsikring er typisk skadesforsikring, og erklæringen gælder da direkte: ingen prisoptimering,
+      der fører til urimelig behandling af kunder (fx højere pris ved fornyelse til loyale kunder), og governance over
+      prisfastsættelsen. Om dækningen er skadesforsikring, skal bekræftes (usikkerhed U-12).
+    applies_when: {all: [{fact: use.underwriting, eq: true}, {fact: pen.non_life_health, eq: true}]}
+    control: Prisfastsættelsespolitik og fornyelsespriser kontrolleret mod erklæringen.
+    evidence: [Prisfastsættelsespolitik, Analyse af fornyelsespriser]
+    system_of_record: decision_focus
+    source_type: supervisory
+    verification: pending_legal_review
+    verification_note: Klassifikation af sundhedsdækningen (skade/liv) skal bekræftes.
+    interpretation: specs/011 FR-11
 
   - id: PEN-FAL3A-CHECK
-    reference: Forsikringsaftaleloven § 3 a
-    title: Kontrol af oplysninger om arvelige egenskaber
-    summary: Ved tegning må selskabet ikke anmode om, modtage eller anvende oplysninger om arvelige egenskaber eller slægtninges sygdomme. Kontrol af, at hverken inputdata, træningsdata eller afledte variabler indeholder sådanne oplysninger.
-    applies_when: {fact: use.underwriting, eq: true}
-    control: Dataindholdskontrol af input- og træningsdata, inkl. fritekst fra helbredserklæringer.
-    evidence: [Datakildegennemgang]
+    reference: Forsikringsaftaleloven § 3 a (LBK nr. 1237 af 9.11.2015 som ændret ved LOV nr. 638 af 8.6.2016)
+    title: Kontrol af oplysninger om arveanlæg og risiko for sygdom
+    summary: >-
+      Selskabet må hverken i forbindelse med eller efter indgåelse af aftalen anmode om, indhente eller modtage og bruge
+      oplysninger, der kan belyse en persons arveanlæg og risiko for at udvikle eller pådrage sig sygdomme. Undtaget er
+      kun oplysninger om personens egen nuværende eller tidligere helbredstilstand – siden 1.7.2016 ikke længere andre
+      personers (fx slægtninges sygdomme). Forbuddet gælder derfor både tegning og skadesbehandling.
+    applies_when: {any: [{fact: use.underwriting, eq: true}, {fact: use.claims, eq: true}]}
+    control: Dataindholdskontrol af input- og træningsdata, inkl. fritekst fra helbreds- og lægeerklæringer; filtrering af familiehistorik.
+    evidence: [Datakildegennemgang, Filtreringsregel]
     system_of_record: decision_focus
+    source_type: binding_dk
+    verification: verified_primary
+    verified_on: "2026-12-12"
+    verification_note: retsinformation.dk – LBK 1237/2015 § 3 a og LOV 638/2016 § 1.
+    interpretation: specs/011 FR-11
 
   - id: PEN-FAL3A
     reference: Forsikringsaftaleloven § 3 a
-    title: Arvelige egenskaber/slægtninges sygdomme indgår
-    summary: Systemet anvender eller kan anvende oplysninger om arvelige egenskaber eller slægtninges sygdomme ved tegning. Det er som udgangspunkt ikke lovligt – anvendelsen skal stoppes eller oplysningerne fjernes, før systemet tages i brug.
+    title: Oplysninger om arveanlæg eller slægtninges sygdomme indgår
+    summary: Systemet anvender eller kan anvende oplysninger, der kan belyse arveanlæg og risiko for sygdom (herunder slægtninges sygdomme). Det er ikke lovligt – hverken ved tegning eller efter aftaleindgåelse. Anvendelsen skal stoppes eller oplysningerne fjernes, før systemet tages i brug.
     applies_when: {fact: dk.fal3a_risk, eq: true}
     severity: critical
     control: Juridisk vurdering; oplysningerne fjernes fra data og model, og modellen retrænes.
     evidence: [Juridisk notat, Ændringslog for data]
     system_of_record: governance_store
+    source_type: binding_dk
+    verification: verified_primary
+    verified_on: "2026-12-12"
+    verification_note: retsinformation.dk – LBK 1237/2015 § 3 a og LOV 638/2016 § 1.
+
+  - id: PEN-FAL3B
+    reference: Forsikringsaftaleloven § 3 b
+    title: Begrundelse for afslag og opsigelse
+    summary: Selskabets afslag på at tegne en forsikring som begæret og opsigelse af en forsikringsaftale skal efter anmodning begrundes – med henvisning til de relevante retsregler og en kort redegørelse – og efter anmodning skriftligt. Begrundelsen skal kunne gives, også når AI indgår i vurderingen.
+    applies_when: {fact: use.underwriting, eq: true}
+    control: Afslagsbreve og procedurer kan give en begrundelse med retsregler og en forklaring af vurderingen.
+    evidence: [Brevskabelon, Procedure for begrundelse]
+    system_of_record: aris
+    source_type: binding_dk
+    verification: verified_primary
+    verified_on: "2026-12-12"
+    verification_note: retsinformation.dk – LBK 1237/2015 § 3 b.
+    interpretation: specs/011 FR-11
 
   # ---------- Skadesbehandling ----------
   - id: PEN-CLAIMS
-    reference: FIL § 43 og god skik-bekendtgørelsen for forsikringsselskaber – verificér; forvaltningsretlige principper anvendt i Ankenævnet for Forsikrings praksis
+    reference: FIL § 43 og god skik-bekendtgørelsen for forsikringsselskaber – verificér; praksis i Ankenævnet for Forsikring
     title: AI i skadesbehandling (TAE, kritisk sygdom, sundhed)
     summary: Afgørelser om erstatning/udbetaling skal være begrundede og forståelige for kunden. Afslag og nedsættelser vurderes af en sagsbehandler med kompetence til at tilsidesætte AI-output, og kunden oplyses om klageadgang (klageansvarlig og Ankenævnet for Forsikring).
     applies_when: {fact: use.claims, eq: true}
     control: Menneskelig vurdering af alle afslag; begrundelseskrav i afgørelsesbreve; stikprøvekontrol af AI-understøttede afgørelser.
     evidence: [Procesmodel for sagsbehandling, Brevskabelon, Stikprøverapport]
     system_of_record: aris
+    source_type: binding_dk
 
   - id: PEN-HEALTH-DATA
-    reference: GDPR art. 9(2)(f) og (g); databeskyttelsesloven § 7; forsikringsaftaleloven
-    title: Helbredsoplysninger i tegning og skadesbehandling
-    summary: Behandling af helbredsoplysninger kræver hjemmel i art. 9 (fx retskrav) og må ikke gå videre end nødvendigt; adgang til lægelige oplysninger skal begrænses til relevante medarbejdere, og oplysninger fra én sag må ikke uden grundlag anvendes i andre formål (fx træning).
+    reference: GDPR art. 9(2); databeskyttelsesloven § 7
+    title: Grundlag for helbredsoplysninger i tegning og skadesbehandling
+    summary: >-
+      Behandling af helbredsoplysninger kræver et grundlag i art. 9(2), der skal vælges og dokumenteres for både drift og
+      træning – der er ingen standard. Databeskyttelsesloven § 7, stk. 1, giver adgang efter art. 9(2)(a), (c), (d), (e)
+      og (f); § 7, stk. 4, kræver Datatilsynets tilladelse for private dataansvarliges behandling efter art. 9(2)(g).
+      Adgang til lægelige oplysninger begrænses til relevante medarbejdere, og genbrug til træning kræver vurdering af
+      formålsforenelighed.
     applies_when: {all: [{fact: gdpr.special_categories, eq: true}, {any: [{fact: use.underwriting, eq: true}, {fact: use.claims, eq: true}]}]}
-    control: Art. 9-grundlag for drift og træning; adgangsstyring; vurdering af formålsforenelighed ved genbrug til træning.
+    control: Art. 9-grundlag angivet og juridisk vurderet for drift og træning; adgangsstyring; vurdering af formålsforenelighed ved genbrug til træning.
     evidence: [Grundlagsvurdering art. 9, Adgangsrettighedsoversigt]
     system_of_record: governance_store
+    source_type: binding_dk
+    verification: pending_legal_review
+    verification_note: Databeskyttelsesloven § 7 er læst i primærkilden; valget af grundlag ved tegning (art. 9(2)(a) eller (f)) kræver juridisk vurdering (U-5).
+    interpretation: specs/011 FR-11
 
   # ---------- Rådgivning og distribution ----------
-  - id: PEN-IDD-ADVICE
-    reference: IDD (direktiv (EU) 2016/97) art. 20 og 30; bek. om god skik for forsikringsdistribution
-    title: AI i pensions- og forsikringsrådgivning
-    summary: Anbefalinger skal bygge på kundens krav og behov (og egnethed ved forsikringsbaserede investeringsprodukter), dokumenteres og leveres i kundens bedste interesse. Kunden skal kunne få rådgivning fra en medarbejder.
+  - id: PEN-IDD-20
+    reference: IDD (direktiv (EU) 2016/97) art. 20
+    title: Kundens krav og behov ved forsikringsdistribution
+    summary: Forud for aftaleindgåelse fastlægges kundens krav og behov ud fra oplysninger fra kunden, og produktet skal være foreneligt med dem. Gælder al forsikringsdistribution, også AI-understøttet rådgivning.
     applies_when: {fact: use.pension_advice, eq: true}
-    control: Test af anbefalinger mod behovs-/egnethedsregler; dokumentation af rådgivning gemmes.
+    control: Test af anbefalinger mod krav- og behovsregler; dokumentation af rådgivning gemmes.
     evidence: [Testrapport for anbefalinger, Rådgivningsdokumentation]
     system_of_record: aris
+    interpretation: specs/011 FR-11
+
+  - id: PEN-IDD-30
+    reference: IDD art. 30; Delegeret forordning (EU) 2017/2359
+    title: Egnethedsvurdering for forsikringsbaserede investeringsprodukter
+    summary: Ved rådgivning om forsikringsbaserede investeringsprodukter skal egnethed vurderes. Pensionsprodukter, hvis primære formål er indkomst ved pensionering, og anerkendte arbejdsmarkedspensioner er undtaget fra begrebet (IDD art. 2(1)(17)) – omfanget skal vurderes pr. produkt.
+    applies_when: {all: [{fact: use.pension_advice, eq: true}, {fact: pen.ibip, eq: true}]}
+    control: Egnethedstest implementeret og testet for omfattede produkter.
+    evidence: [Egnethedstest, Testrapport]
+    system_of_record: aris
+    verification: pending_legal_review
+    verification_note: Afgrænsningen af forsikringsbaserede investeringsprodukter for danske pensionsprodukter skal vurderes (U-11).
+    interpretation: specs/011 FR-11
+
+  - id: PEN-DK-GODSKIK
+    reference: FIL § 43; bekendtgørelse om god skik for forsikringsdistribution – verificér
+    title: God skik ved pensionsrådgivning
+    summary: Rådgivning skal ske i kundens interesse, dokumenteres, og kunden skal kunne få rådgivning fra en medarbejder.
+    applies_when: {fact: use.pension_advice, eq: true}
+    control: Rådgivningsflowet er gennemgået mod god skik-reglerne.
+    evidence: [God skik-vurdering]
+    system_of_record: aris
+    source_type: binding_dk
 
   - id: PEN-IDD-POG
     reference: IDD art. 25; Delegeret forordning (EU) 2017/2358
@@ -140,19 +261,21 @@ requirements:
 
   # ---------- Øvrigt ----------
   - id: PEN-AML
-    reference: Hvidvaskloven (livsforsikring og pensionsopsparing); AMLR (EU) 2024/1624
+    reference: Hvidvaskloven (livsforsikring og pensionsopsparing); fra 10.7.2027 AMLR (EU) 2024/1624
     title: AI i hvidvaskovervågning
     summary: Modeller til overvågning af indbetalinger, tilbagekøb og udbetalinger skal kunne forklares over for tilsynet, valideres for effektivitet (false negatives) og have dokumenteret tuning.
     applies_when: {fact: use.aml, eq: true}
     control: Effektivitetstest og tuningdokumentation.
     evidence: [Effektivitetsanalyse, Tuninglog]
     system_of_record: decision_focus
+    source_type: binding_dk
 
   - id: PEN-HR
-    reference: AI Act art. 26(7) og bilag III pkt. 4; samarbejdsaftalen for forsikringsområdet – verificér
+    reference: Samarbejdsaftalen for forsikringsområdet – verificér; persondataretlige principper for kontrolforanstaltninger
     title: AI i HR og medarbejderovervågning
-    summary: Information og høring af medarbejderrepræsentanter før ibrugtagning samt saglighed og proportionalitet ved kontrolforanstaltninger.
+    summary: Information og høring af medarbejderrepræsentanter før ibrugtagning samt saglighed og proportionalitet ved kontrolforanstaltninger. (AI Act art. 26(7) for højrisikosystemer er et særskilt krav.)
     applies_when: {fact: use.hr, eq: true}
     control: Information til samarbejdsudvalg dokumenteret.
     evidence: [SU-referat]
     system_of_record: governance_store
+    source_type: binding_dk

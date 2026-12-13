@@ -1,7 +1,26 @@
-# Risikokatalog til DPIA (art. 35(7)(c)) – foreslås ved oprettelse ud fra screening og svar.
-# Skala: sandsynlighed og konsekvens 1 (lav) – 4 (meget høj). Risikoscore = sandsynlighed × konsekvens.
-# Høj restrisiko (score >= high_threshold) efter foranstaltninger ⇒ forudgående høring (art. 36).
+# Risikokatalog til DPIA (art. 35(7)(c)) – foreslås ved oprettelse ud fra screening og svar (specs/011 FR-10).
+#
+# Katalogets sandsynlighed og konsekvens er kun et "typisk niveau" til inspiration. Foreslåede risici oprettes UDEN
+# score: vurderingen skal foretages for den konkrete behandling, og DPIA'en kan ikke godkendes, før hver risiko er
+# vurderet eller fjernet. Risikoscore = sandsynlighed × konsekvens.
+#
+# Skalaen og tærsklen er intern metode – ikke lovens test. Om restrisikoen er høj (art. 36(1)), afgør den
+# dataansvarlige (`residual_high_risk`). En score på eller over tærsklen giver kun en advarsel.
+method:
+  source_type: internal_policy
+  reference: Intern DPIA-metode; GDPR art. 35(7)(c) og art. 36(1)
 high_threshold: 9
+scale:
+  likelihood:
+    1: "Lav – usandsynligt; kræver flere usædvanlige omstændigheder"
+    2: "Moderat – kan ske, men foranstaltninger gør det mindre sandsynligt"
+    3: "Høj – må forventes at ske for nogle registrerede"
+    4: "Meget høj – vil næsten sikkert ske eller er sket i lignende behandlinger"
+  severity:
+    1: "Begrænset – mindre gener, der let kan rettes"
+    2: "Betydelig – gener, der kan rettes med en vis indsats"
+    3: "Alvorlig – væsentlige følger (fx afslag på ydelse, økonomisk tab), svære at rette"
+    4: "Meget alvorlig – varige eller uoprettelige følger for helbred, økonomi eller rettigheder"
 risks:
   - id: discrimination
     title: Diskrimination og urimelig forskelsbehandling
@@ -9,7 +28,7 @@ risks:
     likelihood: 3
     severity: 4
     measures: Test for bias og proxyvariabler før ibrugtagning og løbende; fairness-metrikker i overvågningen; uafhængig validering.
-    when: {any: [{fact: answers.profiling, eq: true}, {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health, recruitment_hr]}]}
+    when: {any: [{fact: ai_act.profiling_effective, eq: true}, {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health, recruitment_hr]}]}
   - id: wrong_decision
     title: Forkerte eller ubegrundede afgørelser
     description: Fejl i modellens output kan føre til afslag, forkert pris eller manglende udbetaling, som personen ikke kan gennemskue.

@@ -8,32 +8,43 @@ answers:
   system_owner: skade.chef
   lifecycle_stage: pilot
   techniques: [generative_llm]
+  technology_maturity: novel
   sourcing: saas
   external_services: true
   vendor: Eksempel AI-leverandør ApS
-  modifies_purchased_system: false
+  modifies_purchased_system: none
   markets_under_own_name: false
   uses_gpai: true
   develops_gpai: false
   hosting: eu_cloud
   prohibited_practices: [none]
   use_cases: [claims_disability, document_processing]
+  feeds_annex_iii_decision: [none]
   insurance_lines: [disability, premium_waiver]
+  genetic_family_history: false
   key_function: compliance
   affects_natural_persons: true
   decision_role: decision_support
+  output_determining: "no"
   legal_or_similar_effect: true
   profiling: false
   interacts_with_persons: false
   generates_content: false
   personal_data: true
   special_categories: true
+  special_data_types: [health]
+  art9_basis: [legal_claims]
   data_subjects: [customers, third_parties]
   data_subject_count: medium
+  share_of_customer_base: significant
+  processing_duration: continuous
   data_combination: true
+  location_data: false
+  breach_physical_harm: false
   business_service: Skadesbehandling TAE
   supports_critical_function: "yes"
   ict_contract_reference: KONTRAKT-2026-0117
+  sii_outsourcing: "no"
   aris_processes: P-SKA-030 Behandling af TAE-anmeldelse
   human_oversight: Sagsbehandler læser altid kildeakterne; afslag og nedsættelser godkendes af en anden sagsbehandler.
   fallback_procedure: Sagsbehandling uden assistent; øget bemanding ved længerevarende nedbrud.

@@ -1,89 +1,225 @@
-# DPIA-screening (GDPR art. 35). Betingelser evalueres mod klassifikationens fakta og svar
-# (svar tilgås som "answers.<id>"). Se specs/006-dpia.
+# DPIA-screening (GDPR art. 35) i fire lag (specs/011 FR-4). Betingelser evalueres mod klassifikationens fakta og
+# svar (svar tilgås som "answers.<id>"). Afledte størrelser under `derived` evalueres først og kan bruges som
+# "dpia.<navn>"; de opfyldte WP248-kriterier kan bruges som "dpia.criteria_met".
 #
-# Regel: DPIA påkrævet hvis
-#   - et "mandatory"-tilfælde gælder (art. 35(3), AI Act art. 26(9)), eller
-#   - mindst `threshold` af EDPB-kriterierne er opfyldt (WP248 rev.01, afsnit III.B.a).
-# Verificér: Datatilsynets liste over behandlinger, der altid kræver DPIA, bør gennemgås af DPO
-# og relevante punkter tilføjes under `mandatory`.
+# Lag 1 `mandatory`      – art. 35(3)(a)-(c): DPIA påkrævet.
+# Lag 2 `national_list`  – Datatilsynets liste efter art. 35(4): DPIA påkrævet.
+# Lag 3 `criteria`       – EDPB WP248 rev.01's ni kriterier med vægt (intern metode).
+# Lag 4 `assessment`     – formodning, som den dataansvarlige skal tage stilling til (art. 35(1)):
+#     required            lag 1 eller 2 opfyldt
+#     presumed_required   mindst `threshold` kriterier eller ét kriterium med vægt "strong"
+#     judgement_required  ét kriterium, eller et afgørende svar er ukendt
+#     not_indicated       ingen kriterier, og alle afgørende svar er kendt
+# Alt andet end "required" kræver en dokumenteret beslutning fra den dataansvarlige med DPO'ens rådgivning.
+# Værktøjet konkluderer aldrig selv, at en DPIA ikke er påkrævet.
+#
+# `policy`: intern politik, der kræver DPIA ud over loven. Vises særskilt som intern politik.
 threshold: 2
+
+sources:
+  wp248: "EDPB/Artikel 29-gruppen, WP248 rev.01 (dansk udgave, datatilsynet.dk), hentet 12.12.2026"
+  dk_list: "Datatilsynets liste efter databeskyttelsesforordningens art. 35, stk. 4 (datatilsynet.dk), hentet 12.12.2026"
+
+derived:
+  - id: large_scale
+    source_type: internal_policy
+    description: >-
+      Stort omfang (WP248 kriterium 5; betragtning 91): antal registrerede, andel af den relevante gruppe, varighed og
+      datamængde. Intern metode: over 50.000 personer, uoplyst antal, hele gruppen, eller 1.000-50.000 personer løbende
+      med følsomme oplysninger.
+    when:
+      any:
+        - {fact: answers.data_subject_count, in: [large, unknown, null]}
+        - {fact: answers.share_of_customer_base, eq: whole}
+        - all:
+            - {fact: answers.data_subject_count, eq: medium}
+            - {fact: answers.processing_duration, eq: continuous}
+            - {fact: gdpr.special_categories, eq: true}
+  - id: systematic_evaluation
+    description: Systematisk og omfattende vurdering af personlige forhold (art. 35(3)(a)).
+    when:
+      any:
+        - {fact: answers.use_cases, contains_any: [underwriting_life_health, recruitment_hr, employee_monitoring, fraud_detection, aml_monitoring, marketing, claims_disability, claims_health]}
+        - {fact: answers.evaluation_systematic, eq: true}
+        - all: [{fact: ai_act.profiling_effective, eq: true}, {fact: answers.evaluation_systematic, eq: null}]
+  - id: monitoring
+    description: Systematisk overvågning af personer.
+    when: {fact: answers.use_cases, contains_any: [employee_monitoring, remote_biometric_id]}
+  - id: automated_element
+    description: Afgørelsen bygger på en form for automatisk behandling (profilering, automatisk afgørelse eller afgørende output).
+    when:
+      any:
+        - {fact: ai_act.profiling_effective, eq: true}
+        - {fact: gdpr.art22, eq: true}
+        - {fact: answers.decision_role, in: [fully_automated]}
 
 criteria:
   - id: evaluation_scoring
     title: Evaluering eller scoring
     description: Profilering eller forudsigelse af personlige forhold, fx helbred, økonomisk situation, adfærd eller pålidelighed.
     reference: WP248 kriterium 1
-    when: {any: [{fact: answers.profiling, eq: true}, {fact: answers.use_cases, contains_any: [underwriting_life_health, fraud_detection, aml_monitoring, marketing]}]}
+    weight: normal
+    when: {any: [{fact: ai_act.profiling_effective, eq: true}, {fact: answers.use_cases, contains_any: [underwriting_life_health, fraud_detection, aml_monitoring, marketing]}]}
   - id: automated_decision
     title: Automatiske afgørelser med retsvirkning eller tilsvarende betydelig virkning
-    description: Afgørelser uden reel menneskelig vurdering, der påvirker personen betydeligt.
+    description: Afgørelser uden reel menneskelig vurdering – eller hvor output er afgørende – der påvirker personen betydeligt.
     reference: WP248 kriterium 2; GDPR art. 22
+    weight: normal
     when: {fact: gdpr.art22, eq: true}
   - id: systematic_monitoring
     title: Systematisk overvågning
-    description: Systematisk observation eller kontrol af personer, fx medarbejdere.
+    description: Systematisk observation eller kontrol af personer, fx medarbejdere eller et offentligt tilgængeligt område.
     reference: WP248 kriterium 3
-    when: {fact: answers.use_cases, contains_any: [employee_monitoring, remote_biometric_id]}
+    weight: strong
+    when: {fact: dpia.monitoring, eq: true}
   - id: sensitive_data
     title: Følsomme eller meget personlige oplysninger
     description: Særlige kategorier (art. 9, fx helbred), strafbare forhold (art. 10) eller andre meget personlige oplysninger.
     reference: WP248 kriterium 4
+    weight: strong
     when: {fact: gdpr.special_categories, eq: true}
   - id: large_scale
     title: Behandling i stort omfang
-    description: Mange registrerede, store datamængder, lang varighed eller stor geografisk udstrækning. Uoplyst antal antages stort.
+    description: Mange registrerede eller en stor andel af gruppen, store datamængder, lang varighed eller stor geografisk udstrækning. Uoplyst antal antages stort.
     reference: WP248 kriterium 5
-    when: {fact: answers.data_subject_count, in: [large, unknown, null]}
+    weight: normal
+    when: {fact: dpia.large_scale, eq: true}
   - id: matching_datasets
     title: Sammenkøring af datasæt
     description: Datasæt fra forskellige kilder eller formål kombineres på en måde, de registrerede ikke kan forvente.
     reference: WP248 kriterium 6
+    weight: normal
     when: {fact: answers.data_combination, eq: true}
   - id: vulnerable_subjects
     title: Sårbare registrerede
     description: >-
-      Syge og personer med nedsat erhvervsevne, ældre eller børn – og medarbejdere, når behandlingen handler om dem
-      som medarbejdere (rekruttering, opgavefordeling, overvågning eller evaluering), fordi magtforholdet er ulige.
-      Medarbejdere, der blot bruger et værktøj i deres arbejde, tæller ikke. Fortolkningen skal godkendes af DPO.
+      WP248 nævner bl.a. ansatte, børn, psykisk syge, asylansøgere, ældre og patienter – personer, der på grund af et
+      ulige magtforhold ikke frit kan modsætte sig behandlingen. Medarbejdere tæller derfor altid, når deres oplysninger
+      behandles. Syge og personer med nedsat erhvervsevne tæller ved skadesbehandling.
     reference: WP248 kriterium 7
+    weight: normal
     when:
       any:
         - {fact: answers.use_cases, contains_any: [claims_disability, claims_health]}
-        - all:
-            - {fact: answers.data_subjects, contains: employees}
-            - {fact: answers.use_cases, contains_any: [recruitment_hr, employee_monitoring]}
+        - {fact: answers.data_subjects, contains: employees}
   - id: innovative_technology
-    title: Ny teknologi
+    title: Innovativ anvendelse eller ny teknologi
     description: >-
-      AI/maskinlæring, der bruges om eller over for enkeltpersoner, betragtes som innovativ teknologi med potentielt
-      ukendte konsekvenser for de registrerede. AI, hvis output ikke påvirker enkeltpersoner (fx modeller på
-      segmentniveau), tæller ikke – træning på personoplysninger vurderes i stedet under de øvrige kriterier.
-      Fortolkningen skal godkendes af DPO. Uoplyst påvirkning behandles som påvirkning.
-    reference: WP248 kriterium 8; EDPB-udtalelse 28/2024 om AI-modeller
+      Ny teknologi eller en ny anvendelse i forhold til det opnåede tekniske stade – fx generativ AI – der bruges om eller
+      over for enkeltpersoner. En moden model, der længe har været brugt til samme formål, tæller ikke automatisk.
+      Uoplyst modenhed behandles som ny.
+    reference: WP248 kriterium 8
+    weight: normal
     when:
       all:
         - {fact: ai_act.in_scope, eq: true}
         - {fact: answers.affects_natural_persons, in: [true, null]}
+        - any:
+            - {fact: answers.technology_maturity, in: [new_to_org, novel, unknown, null]}
+            - {fact: answers.techniques, contains: generative_llm}
   - id: prevents_rights
     title: Forhindrer udøvelse af rettigheder eller adgang til ydelser
     description: Behandlingen kan afgøre, om personen får en forsikring, dækning eller udbetaling.
     reference: WP248 kriterium 9
-    when: {all: [{fact: answers.legal_or_similar_effect, eq: true}, {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health]}]}
+    weight: normal
+    when: {all: [{fact: answers.legal_or_similar_effect, in: [true, null]}, {fact: answers.affects_natural_persons, ne: false}, {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health]}]}
 
 mandatory:
   - id: art35_3a
     title: Systematisk og omfattende vurdering med betydelig virkning
     reference: GDPR art. 35(3)(a)
-    when: {all: [{fact: answers.profiling, eq: true}, {fact: answers.legal_or_similar_effect, eq: true}]}
+    description: Systematisk og omfattende vurdering af personlige forhold baseret på automatisk behandling, herunder profilering, som afgørelser med retsvirkning eller tilsvarende betydelig virkning bygger på – også når et menneske træffer afgørelsen.
+    when:
+      all:
+        - {fact: ai_act.profiling_effective, eq: true}
+        - {fact: dpia.systematic_evaluation, eq: true}
+        - {fact: answers.affects_natural_persons, ne: false}
+        - {fact: answers.legal_or_similar_effect, in: [true, null]}
   - id: art35_3b
     title: Følsomme oplysninger i stort omfang
     reference: GDPR art. 35(3)(b)
-    when: {all: [{fact: gdpr.special_categories, eq: true}, {fact: answers.data_subject_count, in: [large, unknown, null]}]}
+    description: Behandling i stort omfang af særlige kategorier (art. 9) eller oplysninger om strafbare forhold (art. 10).
+    when: {all: [{fact: gdpr.special_categories, eq: true}, {fact: dpia.large_scale, eq: true}]}
   - id: art35_3c
     title: Systematisk overvågning af offentligt tilgængeligt område i stort omfang
     reference: GDPR art. 35(3)(c)
-    when: {fact: answers.use_cases, contains: remote_biometric_id}
-  - id: ai_high_risk
-    title: Højrisiko-AI, der behandler personoplysninger
-    reference: AI Act art. 26(9) – idriftsætter bruger udbyderens oplysninger (art. 13) til DPIA
+    description: Alle tre betingelser skal være opfyldt – systematisk overvågning, offentligt tilgængeligt område og stort omfang.
+    when:
+      all:
+        - {fact: dpia.monitoring, eq: true}
+        - {fact: answers.monitors_public_area, in: ["yes", unknown, null]}
+        - {fact: dpia.large_scale, eq: true}
+
+national_list:
+  - id: dk1_biometric
+    item: 1
+    title: Biometriske data til entydig identifikation + mindst ét andet kriterium
+    text: Behandling af biometriske data med det formål entydigt at identificere en fysisk person i sammenhæng med mindst et yderligere kriterie fra WP248.
+    when:
+      all:
+        - any:
+            - {fact: answers.use_cases, contains_any: [remote_biometric_id, biometric_verification]}
+            - {fact: answers.special_data_types, contains: biometric}
+        - {fact: dpia.criteria_met, contains_any: [evaluation_scoring, automated_decision, systematic_monitoring, large_scale, matching_datasets, vulnerable_subjects, innovative_technology, prevents_rights]}
+  - id: dk2_genetic
+    item: 2
+    title: Genetiske data + mindst ét andet kriterium
+    text: Behandling af genetiske data i sammenhæng med mindst et yderligere kriterie fra WP248.
+    when:
+      all:
+        - {fact: answers.special_data_types, contains: genetic}
+        - {fact: dpia.criteria_met, contains_any: [evaluation_scoring, automated_decision, systematic_monitoring, large_scale, matching_datasets, vulnerable_subjects, innovative_technology, prevents_rights]}
+  - id: dk3_location
+    item: 3
+    title: Lokationsdata + mindst ét andet kriterium
+    text: Behandling af lokationsdata i sammenhæng med mindst et yderligere kriterie fra WP248.
+    when:
+      all:
+        - {fact: answers.location_data, eq: true}
+        - {fact: dpia.criteria_met, contains_any: [evaluation_scoring, automated_decision, systematic_monitoring, sensitive_data, large_scale, matching_datasets, vulnerable_subjects, innovative_technology, prevents_rights]}
+  - id: dk4_new_technology
+    item: 4
+    title: Nye teknologier + mindst ét andet kriterium
+    text: Behandling ved brug af nye teknologier i sammenhæng med mindst et yderligere kriterie fra WP248.
+    when:
+      all:
+        - {fact: dpia.criteria_met, contains: innovative_technology}
+        - {fact: dpia.criteria_met, contains_any: [evaluation_scoring, automated_decision, systematic_monitoring, sensitive_data, large_scale, matching_datasets, vulnerable_subjects, prevents_rights]}
+  - id: dk5_automated_access
+    item: 5
+    title: Afgørelser om adgang til produkt, ydelse eller begunstigelse baseret på automatisk behandling
+    text: Behandling der fører til afgørelser om en fysisk persons rettigheder til et produkt, en service, en potentiel mulighed eller begunstigelse, der er baseret på en hvilken som helst form for automatiseret afgørelse (herunder profilering).
+    when:
+      all:
+        - {fact: answers.affects_natural_persons, ne: false}
+        - {fact: answers.legal_or_similar_effect, in: [true, null]}
+        - {fact: dpia.automated_element, eq: true}
+  - id: dk6_large_scale_profiling
+    item: 6
+    title: Profilering i stort omfang
+    text: Behandling der omfatter profilering af fysiske personer i stor skala, sådan som dette er defineret i WP248.
+    when: {all: [{fact: ai_act.profiling_effective, eq: true}, {fact: dpia.large_scale, eq: true}]}
+  - id: dk7_vulnerable_or_sensitive_automated
+    item: 7
+    title: Sårbare personer eller følsomme oplysninger + profilering eller automatiske afgørelser
+    text: Behandling af personoplysninger om sårbare personer eller hvor der er tale om behandling af følsomme oplysninger (særlige kategorier) og hvor, der benyttes profilering eller andre former for automatiserede afgørelser.
+    when:
+      all:
+        - any:
+            - {fact: dpia.criteria_met, contains: vulnerable_subjects}
+            - {fact: gdpr.special_categories, eq: true}
+        - {fact: dpia.automated_element, eq: true}
+  - id: dk8_physical_harm
+    item: 8
+    title: Brud kan direkte påvirke fysisk helbred eller sikkerhed
+    text: Behandlinger hvor et brud på persondatasikkerheden kan have en direkte effekt på en persons fysiske helbred eller på sikkerheden for en fysisk person.
+    when: {fact: answers.breach_physical_harm, eq: true}
+
+# Svar, der er afgørende for screeningen. Er et af dem ukendt, kan vurderingen ikke være "ikke indikeret".
+decisive_answers: [special_categories, data_subject_count, share_of_customer_base, affects_natural_persons, legal_or_similar_effect, profiling, data_combination, location_data, breach_physical_harm, technology_maturity, monitors_public_area]
+
+policy:
+  - id: policy_high_risk_ai
+    title: Højrisiko-AI med personoplysninger (intern politik – ikke lovkrav)
+    reference: Intern AI-politik; AI Act art. 26(9) forudsætter, at DPIA-pligten følger af GDPR
     when: {fact: ai_act.risk_class, eq: high}

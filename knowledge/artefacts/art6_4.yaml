@@ -9,7 +9,7 @@ description: >-
   have vurderingen dokumenteret, før det bringes i omsætning eller tages i brug, og registreres i EU-databasen.
   Dokumentationen skal kunne udleveres til myndighederne på anmodning.
 trigger: {fact: req.AIA-ART6-4, eq: true}
-trigger_text: Bilag III-anvendelse, hvor undtagelsen i art. 6(3) er anvendt
+trigger_text: "Bilag III-anvendelse, hvor undtagelsen i art. 6(3) er gjort gældende (systemet er højrisiko, indtil vurderingen er godkendt)"
 satisfies: [AIA-ART6-4]
 format: document
 workflow:
@@ -35,7 +35,7 @@ sections:
     kind: text
     required: review
     guidance: Hvorfor udgør systemet ikke en væsentlig risiko for sundhed, sikkerhed eller grundlæggende rettigheder, herunder ved ikke væsentligt at påvirke beslutningens resultat? Henvis til konkrete eksempler i retningslinjerne.
-    prefill: [description, purpose, decision_role]
+    prefill: [art6_3_no_significant_risk, art6_3_material_influence, description, purpose, decision_role]
   - id: profiling
     title: 4. Profilering
     guidance: "Undtagelsen kan aldrig anvendes, hvis systemet profilerer fysiske personer."

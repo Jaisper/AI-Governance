@@ -3,24 +3,39 @@ celex: "32022R2554"
 short: DORA
 notes: >
   Forordning (EU) 2022/2554 om digital operationel modstandsdygtighed, gældende fra 17. januar 2025.
-  Suppleres af bl.a. RTS om IKT-risikostyringsramme (2024/1774), RTS om klassifikation af hændelser (2024/1772)
-  og ITS om informationsregister (2024/2956). For finansielle enheder er DORA lex specialis i forhold til NIS2.
-  Et AI-system er et IKT-aktiv og falder dermed altid ind under IKT-risikostyringsrammen.
+  Suppleres af bl.a. RTS om IKT-risikostyringsramme (2024/1774), RTS om klassifikation af hændelser (2024/1772),
+  RTS om politik for IKT-tjenester, der understøtter kritiske eller vigtige funktioner (2024/1773), og ITS om
+  informationsregister (2024/2956). Et AI-system er et IKT-aktiv og falder altid ind under IKT-risikostyringsrammen.
+  Omfang verificeret mod forordningsteksten 12.12.2026 (specs/011 FR-6): art. 5-6, 8-10, 12, 17-19 og 24 gælder alle
+  IKT-aktiver; art. 11 og 24(6) fokuserer på kritiske eller vigtige funktioner; art. 28(3) og 30(2) gælder alle
+  aftaler om IKT-tjenester, 28(8) og 30(3) kun aftaler, der understøtter kritiske eller vigtige funktioner.
+
+defaults:
+  source_type: binding_eu
+  verification: verified_primary
+  verified_on: "2026-12-12"
+  verification_note: Forordning (EU) 2022/2554 (EUR-Lex)
+  applies_from: "2025-01-17"
 
 requirements:
-  - id: DORA-ART5
-    reference: Art. 5
-    title: Ledelsesorganets ansvar
-    summary: Ledelsesorganet har det endelige ansvar for IKT-risikostyring, herunder godkendelse af politikker og risikotolerance for AI-systemer, der understøtter kritiske funktioner.
-    applies_when: {fact: dora.supports_cif, eq: true}
-    control: AI-systemet indgår i ledelsesrapportering om IKT-risiko.
-    evidence: [Ledelsesrapport]
+  - id: DORA-ART5-6
+    reference: Art. 5-6
+    title: Ledelsesorganets ansvar og IKT-risikostyringsramme
+    summary: >-
+      Ledelsesorganet har det endelige ansvar for IKT-risikostyringen og godkender rammen (art. 5). Rammen skal beskytte
+      alle informations- og IKT-aktiver (art. 6). Kravet opfyldes på virksomhedsniveau; for det enkelte system
+      dokumenteres, at det er omfattet af rammen.
+    applies_when: {fact: dora.in_scope, eq: true}
+    control: Systemet er omfattet af den godkendte IKT-risikostyringsramme og indgår i ledelsesrapporteringen i forhold til sin kritikalitet.
+    evidence: [Henvisning til godkendt IKT-risikostyringsramme, Ledelsesrapport]
     system_of_record: decision_focus
+    scope: entity
+    interpretation: specs/011 FR-6
 
   - id: DORA-ART8
     reference: Art. 8
     title: Identifikation og klassifikation af IKT-aktiv
-    summary: AI-systemet skal være registreret som IKT-aktiv, klassificeret og koblet til de forretningsfunktioner og afhængigheder, det understøtter.
+    summary: AI-systemet skal være registreret som IKT-aktiv, klassificeret og koblet til de forretningsfunktioner og afhængigheder (herunder tredjeparter, art. 8(5)), det understøtter.
     applies_when: {fact: dora.in_scope, eq: true}
     control: CI oprettet i CMDB med relationer til forretningsservice og afhængigheder.
     evidence: [CMDB-CI, Relationskort]
@@ -44,50 +59,90 @@ requirements:
     evidence: [Overvågningsopsætning, Alarmregler]
     system_of_record: servicenow
 
-  - id: DORA-ART11-12
-    reference: Art. 11-12
-    title: Respons, genopretning og backup
-    summary: Forretningskontinuitet for funktioner, der understøttes af AI, herunder fallback til manuel proces og genetablering af model/version.
+  - id: DORA-ART11
+    reference: Art. 11
+    title: Respons og genopretning (forretningskontinuitet)
+    summary: Forretningskontinuitet for kritiske eller vigtige funktioner, der understøttes af AI, herunder fallback til manuel proces og genetablering af model/version.
     applies_when: {fact: dora.supports_cif, eq: true}
-    control: BCP med manuel fallback modelleret i procesmodellen og testet årligt.
+    control: BCP med manuel fallback modelleret i procesmodellen og testet.
     evidence: [BCP, Testrapport, Fallback-procesmodel]
     system_of_record: aris
     operational_system: servicenow
+
+  - id: DORA-ART12
+    reference: Art. 12
+    title: Backup og gendannelse
+    summary: Backup-politik og gendannelsesprocedurer for systemer og data – omfang og hyppighed efter kritikalitet og fortrolighed. Omfatter model, version og konfiguration.
+    applies_when: {fact: dora.in_scope, eq: true}
+    control: Systemet er omfattet af backup-politikken; gendannelse af model og konfiguration er testet i forhold til kritikalitet.
+    evidence: [Backup-konfiguration, Gendannelsestest]
+    system_of_record: servicenow
+    interpretation: specs/011 FR-6
 
   - id: DORA-ART17-19
     reference: Art. 17-19, RTS 2024/1772
     title: IKT-hændelseshåndtering og indberetning
     summary: AI-relaterede hændelser skal registreres, klassificeres efter DORA-kriterier og større hændelser indberettes til Finanstilsynet.
     applies_when: {fact: dora.in_scope, eq: true}
-    control: AI-hændelser registreres i ITSM med DORA-klassifikation; samkøres med AI Act art. 73.
+    control: AI-hændelser registreres i ITSM med DORA-klassifikation; samkøres med AI Act art. 26(5)/73 (knowledge/rules/incidents.yaml).
     evidence: [Hændelsesregistreringer, Klassifikationsvurderinger]
     system_of_record: servicenow
 
-  - id: DORA-ART24-25
-    reference: Art. 24-25
-    title: Test af digital operationel modstandsdygtighed
-    summary: AI-systemer, der understøtter kritiske funktioner, indgår i testprogrammet (sårbarhedsscanning, scenarietest mv.).
+  - id: DORA-ART24
+    reference: Art. 24(1)-(5)
+    title: Program for test af digital operationel modstandsdygtighed
+    summary: IKT-systemet indgår i testprogrammet ud fra en risikobaseret tilgang og systemets kritikalitet.
+    applies_when: {fact: dora.in_scope, eq: true}
+    control: Systemet er vurderet i testprogrammet (omfang efter kritikalitet).
+    evidence: [Testprogram, Risikobaseret testvurdering]
+    system_of_record: decision_focus
+    interpretation: specs/011 FR-6
+
+  - id: DORA-ART24-6
+    reference: Art. 24(6), art. 25
+    title: Årlig test af systemer, der understøtter kritiske funktioner
+    summary: IKT-systemer og -applikationer, der understøtter kritiske eller vigtige funktioner, testes mindst årligt (fx sårbarhedsscanning, scenarietest).
     applies_when: {fact: dora.supports_cif, eq: true}
-    control: Systemet er med i årlig testplan.
+    control: Systemet er med i den årlige testplan.
     evidence: [Testplan, Testresultater]
     system_of_record: decision_focus
 
   - id: DORA-ART28
-    reference: Art. 28, ITS 2024/2956
+    reference: Art. 28(1)-(7), ITS 2024/2956
     title: Tredjeparts-IKT-risiko og informationsregister
-    summary: Aftaler med IKT-tredjepartsleverandører (inkl. AI-/modelleverandører og API-baserede GPAI-tjenester) skal risikovurderes og fremgå af informationsregistret.
+    summary: Alle aftaler om IKT-tjenester (inkl. AI-/modelleverandører og API-baserede GPAI-tjenester) skal fremgå af informationsregistret (art. 28(3)) og risikovurderes før indgåelse (art. 28(4)-(5)).
     applies_when: {fact: dora.third_party, eq: true}
-    control: Leverandør og aftale registreret i informationsregister; due diligence og exit-strategi dokumenteret.
-    evidence: [Registerlinje, Due diligence, Exit-plan]
+    control: Leverandør og aftale registreret i informationsregistret; due diligence dokumenteret.
+    evidence: [Registerlinje, Due diligence]
     system_of_record: decision_focus
 
-  - id: DORA-ART30
-    reference: Art. 30
-    title: Centrale aftalebestemmelser
-    summary: Aftaler om IKT-tjenester, der understøtter kritiske eller vigtige funktioner, skal indeholde de udvidede bestemmelser (revisionsret, exit, underleverandører, lokation af data mv.).
+  - id: DORA-ART28-8
+    reference: Art. 28(8)
+    title: Exitstrategi for IKT-tjeneste, der understøtter kritisk funktion
+    summary: For IKT-tjenester, der understøtter kritiske eller vigtige funktioner, skal der foreligge en exitstrategi, som kan gennemføres uden forstyrrelse af forretningen.
     applies_when: {all: [{fact: dora.third_party, eq: true}, {fact: dora.supports_cif, eq: true}]}
-    control: Kontraktgennemgang mod art. 30(2)-(3).
-    evidence: [Kontrakttjekliste]
+    control: Exitstrategi udarbejdet og testet.
+    evidence: [Exitstrategi]
+    system_of_record: decision_focus
+    interpretation: specs/011 FR-6
+
+  - id: DORA-ART30-2
+    reference: Art. 30(2)
+    title: Centrale aftalebestemmelser for alle IKT-tjenester
+    summary: Alle aftaler om IKT-tjenester skal indeholde minimumsbestemmelserne i art. 30(2) (beskrivelse af tjenester, lokation af data, databeskyttelse, adgang og tilbagelevering, serviceniveau, bistand ved hændelser, samarbejde med myndigheder, opsigelse, deltagelse i awareness-træning).
+    applies_when: {fact: dora.third_party, eq: true}
+    control: Kontraktgennemgang mod art. 30(2).
+    evidence: [Kontrakttjekliste art. 30(2)]
+    system_of_record: decision_focus
+    interpretation: specs/011 FR-6
+
+  - id: DORA-ART30-3
+    reference: Art. 30(3); RTS 2024/1773
+    title: Udvidede aftalebestemmelser for kritiske eller vigtige funktioner
+    summary: Aftaler om IKT-tjenester, der understøtter kritiske eller vigtige funktioner, skal desuden indeholde bestemmelserne i art. 30(3) (fuld serviceniveaubeskrivelse, varsling, beredskabsplaner, deltagelse i TLPT, adgang, inspektion og revision, exit og overgangsperiode).
+    applies_when: {all: [{fact: dora.third_party, eq: true}, {fact: dora.supports_cif, eq: true}]}
+    control: Kontraktgennemgang mod art. 30(3) og RTS 2024/1773.
+    evidence: [Kontrakttjekliste art. 30(3)]
     system_of_record: decision_focus
 
   - id: DORA-CIF-ASSESS

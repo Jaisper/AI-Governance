@@ -39,6 +39,10 @@ def sync(store: Store, system_id: str, target: str, apply: bool = False, actor: 
         return SyncResult(target, "failed", ext, payload,
                           f"Registreringen er ikke færdig – {len(pending)} påkrævede svar mangler eller er ubekræftede "
                           f"({', '.join(pending[:5])}{' …' if len(pending) > 5 else ''})")
+    if system.classification and system.classification.status == "inconsistent":
+        # specs/011 FR-8: modstridende svar må ikke nå målsystemerne
+        msgs = [i.message for i in system.classification.issues if i.kind == "inconsistency"]
+        return SyncResult(target, "failed", ext, payload, "Svarene er modstridende – ret dem før synkronisering: " + " ".join(msgs))
     if state and state["payload_hash"] == digest:
         return SyncResult(target, "skipped_unchanged", ext, payload, "Payload uændret siden sidste sync")
 

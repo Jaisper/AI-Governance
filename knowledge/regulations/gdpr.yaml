@@ -1,7 +1,17 @@
 regulation: GDPR
 celex: "32016R0679"
 short: GDPR
-notes: Databeskyttelsesforordningen og databeskyttelsesloven. Tilsynsmyndighed i Danmark er Datatilsynet.
+notes: >
+  Databeskyttelsesforordningen og databeskyttelsesloven (LBK nr. 289 af 2024). Tilsynsmyndighed i Danmark er
+  Datatilsynet. DPIA-screeningen følger fire lag (specs/011 FR-4): art. 35(3), Datatilsynets liste efter art. 35(4),
+  WP248's kriterier og den dataansvarliges vurdering efter art. 35(1).
+
+defaults:
+  source_type: binding_eu
+  verification: verified_primary
+  verified_on: "2026-12-12"
+  verification_note: Forordning (EU) 2016/679 (EUR-Lex)
+  applies_from: "2018-05-25"
 
 requirements:
   - id: GDPR-ART30
@@ -25,29 +35,58 @@ requirements:
   - id: GDPR-ART35
     reference: Art. 35
     title: Konsekvensanalyse (DPIA)
-    summary: Behandlingen vurderes at medføre høj risiko for de registrerede; DPIA skal gennemføres før behandlingen påbegyndes. Kan samkøres med FRIA (AI Act art. 27(4)).
+    summary: >-
+      Behandlingen vurderes sandsynligvis at medføre høj risiko for de registrerede (art. 35(1), (3) eller Datatilsynets
+      liste efter art. 35(4)) – eller den dataansvarlige har besluttet at udføre en DPIA. DPIA'en skal gennemføres, før
+      behandlingen påbegyndes. Kan samkøres med FRIA (AI Act art. 27(4)).
     applies_when: {fact: gdpr.dpia_required, eq: true}
-    control: DPIA udført og godkendt af DPO.
-    evidence: [DPIA, DPO-udtalelse]
+    control: DPIA udført og godkendt af den dataansvarlige efter DPO'ens rådgivning (art. 35(2)).
+    evidence: [DPIA, DPO'ens rådgivning, Godkendelse fra den dataansvarlige]
     system_of_record: governance_store
+    interpretation: specs/011 FR-10
 
   - id: GDPR-DPIA-SCREEN
     reference: Art. 35(1)
-    title: DPIA-screening
-    summary: Behandling af personoplysninger med AI – der skal foretages og dokumenteres en screening af, om DPIA er påkrævet.
+    title: Den dataansvarliges vurdering af, om der skal laves en DPIA
+    summary: >-
+      Screeningen viser ingen obligatorisk DPIA, men lovens test er, om behandlingen sandsynligvis medfører høj risiko.
+      Den dataansvarlige skal træffe og dokumentere beslutningen med DPO'ens rådgivning. Værktøjet konkluderer ikke selv,
+      at en DPIA ikke er påkrævet.
     applies_when: {all: [{fact: gdpr.personal_data, eq: true}, {fact: gdpr.dpia_required, eq: false}]}
-    control: Dokumenteret DPIA-screening.
-    evidence: [Screeningsnotat]
+    control: Dokumenteret beslutning fra den dataansvarlige med begrundelse og DPO'ens rådgivning (registreres som beslutning i værktøjet).
+    evidence: [Screeningsnotat med beslutning]
     system_of_record: governance_store
+    interpretation: specs/011 FR-4
 
   - id: GDPR-ART22
     reference: Art. 22, art. 13-15
     title: Automatiske individuelle afgørelser
-    summary: Fuldt automatiserede afgørelser med retsvirkning eller tilsvarende betydelig virkning kræver særligt grundlag, ret til menneskelig indgriben, mulighed for at anfægte og meningsfuld information om logikken.
+    summary: >-
+      Afgørelser, der alene bygger på automatisk behandling – herunder når et automatisk genereret resultat er afgørende
+      for beslutningen (EU-Domstolen C-634/21, SCHUFA) – med retsvirkning eller tilsvarende betydelig virkning, kræver
+      undtagelse efter art. 22(2), garantier efter art. 22(3) (menneskelig indgriben, mulighed for at anfægte) og
+      meningsfuld information om logikken.
     applies_when: {fact: gdpr.art22, eq: true}
-    control: Proces for menneskelig indgriben og klageadgang modelleret; oplysningstekst opdateret.
-    evidence: [Procesmodel, Oplysningstekst, Klageprocedure]
+    control: Grundlag efter art. 22(2) dokumenteret; proces for menneskelig indgriben og klageadgang modelleret; oplysningstekst opdateret.
+    evidence: [Art. 22(2)-vurdering, Procesmodel, Oplysningstekst, Klageprocedure]
     system_of_record: aris
+    interpretation: specs/011 FR-9
+
+  - id: GDPR-ART22-4
+    reference: Art. 22(4); art. 9(2)(a) og (g); databeskyttelsesloven § 7, stk. 4
+    title: Automatiske afgørelser på grundlag af følsomme oplysninger
+    summary: >-
+      Afgørelser efter art. 22(2) må ikke bygge på særlige kategorier af oplysninger (fx helbred), medmindre art. 9(2)(a)
+      (udtrykkeligt samtykke) eller (g) (væsentlige samfundsinteresser) gælder, og der er passende garantier. I Danmark
+      kræver behandling efter art. 9(2)(g) for private dataansvarlige Datatilsynets tilladelse (databeskyttelsesloven § 7, stk. 4).
+    applies_when: {all: [{fact: gdpr.art22, eq: true}, {fact: gdpr.special_categories, eq: true}]}
+    control: Juridisk vurdering af grundlaget efter art. 22(4); uden udtrykkeligt samtykke eller tilladelse må afgørelsen ikke træffes automatisk.
+    evidence: [Juridisk vurdering, Samtykkedokumentation eller tilladelse]
+    system_of_record: governance_store
+    severity: high
+    verification: pending_legal_review
+    verification_note: Art. 22(4) og databeskyttelsesloven § 7 er læst i primærkilden; anvendelsen på tegning og skadesbehandling kræver juridisk vurdering (U-5).
+    interpretation: specs/011 FR-9
 
   - id: GDPR-ART28
     reference: Art. 28

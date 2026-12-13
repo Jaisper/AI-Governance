@@ -16,9 +16,11 @@ def test_underwriting_is_high_risk(make_system, load_example):
     assert f["ai_act.role"] == "provider_and_deployer"
     assert f["gdpr.dpia_required"] is True
     assert s.classification.governance_tier == 1
-    assert {"AIA-ART9", "AIA-ART14", "AIA-ART26", "AIA-ART27", "GDPR-ART35", "DORA-ART11-12",
-            "PEN-FAIR-PRICING", "PEN-FAL3A-CHECK", "PEN-HEALTH-DATA", "PEN-SII-ACT", "PEN-MRM", "PEN-SII-GOV", "PEN-EIOPA-AI"} <= ids(s)
-    assert "AIA-ART50" not in ids(s)
+    # specs/011: krav opdelt pr. rolle og artikel (R2-12, R2-16); EIOPA's udtalelse omfatter ikke højrisiko (pkt. 2.6, R2-24)
+    assert {"AIA-ART9", "AIA-ART14-P", "AIA-ART26-1-2-D", "AIA-ART27", "GDPR-ART35", "DORA-ART11",
+            "PEN-FAIR-PRICING", "PEN-FAL3A-CHECK", "PEN-HEALTH-DATA", "PEN-SII-ACT", "PEN-MRM", "PEN-SII-GOV"} <= ids(s)
+    assert "PEN-EIOPA-AI" not in ids(s)
+    assert not {"AIA-ART50-1-P", "AIA-ART50-VERIFY-D"} & ids(s)
     assert "PEN-FAL3A" not in ids(s)
 
 
@@ -28,7 +30,8 @@ def test_pension_chat_is_limited_with_gpai_and_third_party(make_system, load_exa
     assert f["ai_act.risk_class"] == "limited"
     assert f["ai_act.role"] == "deployer"
     assert f["dora.third_party"] is True
-    assert {"AIA-ART50", "AIA-GPAI-DEPLOY", "DORA-ART28", "GDPR-ART28", "AIA-ART4", "PEN-IDD-ADVICE", "PEN-IDD-POG"} <= ids(s)
+    # specs/011: art. 50(1) er udbyderens pligt (idriftsætteren verificerer); IDD-krav opdelt (art. 20 / art. 30, R2-25)
+    assert {"AIA-ART50-VERIFY-D", "AIA-GPAI-DEPLOY", "DORA-ART28", "GDPR-ART28", "AIA-ART4", "PEN-IDD-20", "PEN-IDD-POG"} <= ids(s)
     assert "AIA-ART9" not in ids(s)
     assert s.classification.governance_tier == 2
 
@@ -43,9 +46,17 @@ def test_prohibited_practice(load_example):
 
 def test_art6_3_derogation_without_profiling(load_example):
     # Udbyder (intern udvikling), bilag III uden indbygget profilering (1c over for kunder)
+    # specs/011 (R2-02): højrisiko, indtil Legal/Compliance har godkendt art. 6(4)-vurderingen
+    from ai_governance.models import Decision
     a = load_example("tae-helbredsvurdering.yaml") | {"use_cases": ["emotion_recognition"], "profiling": False,
-                                                      "annex_iii_derogation": ["preparatory"]}
+                                                      "annex_iii_derogation": ["preparatory"],
+                                                      "art6_3_material_influence": "no",
+                                                      "art6_3_no_significant_risk": "Kun forberedende udtræk."}
     c = classify(a)
+    assert c.facts["ai_act.art6_3_status"] == "claimed" and c.facts["ai_act.risk_class"] == "high"
+    dec = Decision(kind="art6_3", outcome="approved", rationale="ok", decided_by="legal", reference="EU-DB-1",
+                   basis=c.facts["ai_act.art6_3_basis"])
+    c = classify(a, {"art6_3": dec})
     assert c.facts["ai_act.risk_class"] in ("minimal", "limited")
     assert c.facts["ai_act.art6_3_derogation"] is True
 
@@ -138,7 +149,9 @@ def test_tae_claims_not_annex_iii_but_sector_and_dpia(make_system, load_example)
     assert f["ai_act.risk_class"] == "minimal"
     assert f["use.claims"] is True
     assert f["gdpr.dpia_required"] is True
-    assert {"PEN-CLAIMS", "PEN-HEALTH-DATA", "GDPR-ART35", "PEN-SII-OUTS", "PEN-EIOPA-AI"} <= ids(s)
+    # specs/011 (R2-17): Solvens II-outsourcing vurderes særskilt; eksemplet er software brugt af egne medarbejdere
+    assert {"PEN-CLAIMS", "PEN-HEALTH-DATA", "GDPR-ART35", "PEN-EIOPA-AI"} <= ids(s)
+    assert "PEN-SII-OUTS" not in ids(s)
     assert "PEN-FAIR-PRICING" not in ids(s)
     assert s.classification.governance_tier == 1
 

@@ -10,13 +10,24 @@ from . import fasttrack as ft_mod
 from . import knowledge
 from .classification import classify
 from .intake.engine import normalise, stale_answers
-from .models import AISystem, Answer, AnswerSource, Archival, DpiaRisk, FastTrack, utcnow
+from .models import AISystem, Answer, AnswerSource, Archival, Decision, DpiaRisk, FastTrack, utcnow
 from .obligations import derive
 from .store import Store
 
 
 class ArchivedError(ValueError):
     """Ændring forsøgt på et arkiveret system."""
+
+
+DECISION_OUTCOMES = {"art6_3": ("approved", "rejected"), "dpia_screening": ("dpia_required", "no_high_risk")}
+
+
+def _not_inconsistent(system: AISystem, action: str) -> None:
+    """Modstridende svar må aldrig føre til en godkendelse (FR-6)."""
+    c = system.classification
+    if c and c.status == "inconsistent":
+        msgs = "; ".join(i.message for i in c.issues if i.kind == "inconsistency")
+        raise ValueError(f"{action} er blokeret, fordi svarene er indbyrdes modstridende: {msgs}")
 
 
 def _writable(system: AISystem) -> AISystem:
@@ -93,8 +104,54 @@ class GovernanceService:
             if ob.requirement_id == requirement_id:
                 old = ob.status
                 ob.status = status  # type: ignore[assignment]
+                ob.status_hash, ob.reconfirm = ob.definition_hash, False  # status bekræftet mod kravets aktuelle tekst
                 return self.store.save(system, self.actor, "obligation.status", {"requirement": requirement_id, "old": old, "new": status, "note": note})
         raise KeyError(f"Kravet {requirement_id} gælder ikke for {system_id}")
+
+    def _record_decision(self, system_id: str, kind: str, outcome: str, rationale: str,
+                         reference: str = "", dpo_advice: str = "") -> AISystem:
+        """Registrér en styret menneskelig beslutning (art. 6(3)/(4) eller DPIA-screening, FR-2/FR-4).
+
+        Beslutningen bindes til det grundlag, den træffes på; ændres svarene, bortfalder den automatisk."""
+        system = _writable(self.store.get(system_id))
+        if kind not in DECISION_OUTCOMES:
+            raise ValueError(f"Ukendt beslutningstype: {kind}")
+        if outcome not in DECISION_OUTCOMES[kind]:
+            raise ValueError(f"Ugyldigt udfald for {kind}: {outcome}")
+        rationale, reference, dpo_advice = (rationale or "").strip(), (reference or "").strip(), (dpo_advice or "").strip()
+        if not rationale:
+            raise ValueError("Angiv en begrundelse for beslutningen")
+        self._recompute(system)
+        c = system.classification
+        _not_inconsistent(system, "Beslutningen")
+        facts = c.facts
+        if kind == "art6_3":
+            if facts.get("ai_act.art6_3_status") not in ("claimed", "approved", "rejected"):
+                raise ValueError("Art. 6(3)-undtagelsen er ikke gjort gældende med et fuldstændigt grundlag – "
+                                 "der er intet at godkende")
+            if outcome == "approved" and facts.get("ai_act.is_provider") and not reference:
+                raise ValueError("Angiv registreringen i EU-databasen (art. 49(2)) – den er en forudsætning for undtagelsen")
+            basis = facts["ai_act.art6_3_basis"]
+        else:
+            if not facts.get("gdpr.personal_data"):
+                raise ValueError("Systemet behandler ikke personoplysninger – en DPIA-beslutning er ikke relevant")
+            if facts.get("gdpr.dpia_assessment") == "required":
+                raise ValueError("DPIA er påkrævet efter art. 35(3) eller Datatilsynets liste – det kan ikke fraviges ved beslutning")
+            if not dpo_advice:
+                raise ValueError("DPO'ens rådgivning skal registreres (art. 35(2))")
+            basis = facts["gdpr.dpia_basis"]
+        system.decisions[kind] = Decision(kind=kind, outcome=outcome, rationale=rationale, reference=reference,
+                                          dpo_advice=dpo_advice, decided_by=self.actor, basis=basis,
+                                          rule_version=c.rule_version)
+        self._recompute(system)
+        detail: dict[str, Any] = {"kind": kind, "outcome": outcome, "rationale": rationale, "reference": reference,
+                                  "dpo_advice": dpo_advice, "basis": basis, "rule_version": c.rule_version}
+        if kind == "dpia_screening":
+            for ob in system.obligations:
+                if ob.requirement_id == "GDPR-DPIA-SCREEN" and ob.status != "implemented":
+                    detail["obligation"] = {"requirement": ob.requirement_id, "old": ob.status, "new": "implemented"}
+                    ob.status, ob.status_hash, ob.reconfirm = "implemented", ob.definition_hash, False
+        return self.store.save(system, self.actor, "decision.recorded", detail)
 
     def _archive(self, system_id: str, reason: str) -> AISystem:
         reason = (reason or "").strip()
@@ -214,10 +271,17 @@ class GovernanceService:
             if [r.model_dump() for r in risks] != [r.model_dump() for r in d.risks]:
                 d.risks = risks
                 changed.append("risks")
-        for key in ("dpo_name", "dpo_advice", "prior_consultation"):
+        for key in ("dpo_name", "dpo_advice", "prior_consultation", "residual_rationale"):
             if key in patch and getattr(d, key) != str(patch[key] or ""):
                 setattr(d, key, str(patch[key] or ""))
                 changed.append(key)
+        if "residual_high_risk" in patch:
+            v = patch["residual_high_risk"]
+            if v not in (True, False, None):
+                raise ValueError("residual_high_risk skal være true, false eller null")
+            if d.residual_high_risk is not v:
+                d.residual_high_risk = v
+                changed.append("residual_high_risk")
         if changed:
             self.store.save(system, self.actor, "dpia.updated", {"dpia_id": d.id, "fields": changed})
         return system
@@ -232,6 +296,10 @@ class GovernanceService:
         problems = dpia_mod.problems_for(d, status)
         if problems:
             raise ValueError("; ".join(problems))
+        if status == "approved":
+            _not_inconsistent(system, "Godkendelsen")
+            if d.dpo_name.strip() and self.actor.strip().lower() == d.dpo_name.strip().lower():
+                raise ValueError("DPO'en rådgiver, men godkender ikke – DPIA'en godkendes af den dataansvarlige (art. 35(2), art. 39)")
         old = d.status
         d.status = status  # type: ignore[assignment]
         detail: dict[str, Any] = {"dpia_id": d.id, "old": old, "new": status, "note": note}
@@ -242,7 +310,7 @@ class GovernanceService:
             for ob in system.obligations:
                 if ob.requirement_id == "GDPR-ART35" and ob.status != "implemented":
                     detail["obligation"] = {"requirement": "GDPR-ART35", "old": ob.status, "new": "implemented"}
-                    ob.status = "implemented"
+                    ob.status, ob.status_hash, ob.reconfirm = "implemented", ob.definition_hash, False
         elif old == "approved":
             d.approved_by = d.approved_at = d.review_due = None
         return self.store.save(system, self.actor, "dpia.status", detail)
@@ -295,6 +363,8 @@ class GovernanceService:
         problems = art_mod.problems_for(system, a, status)
         if problems:
             raise ValueError("; ".join(problems))
+        if status == "approved":
+            _not_inconsistent(system, "Godkendelsen")
         old = a.status
         a.status = status  # type: ignore[assignment]
         detail: dict[str, Any] = {"artefact_id": a.id, "type": type_id, "old": old, "new": status, "note": note}
@@ -306,7 +376,7 @@ class GovernanceService:
             for ob in system.obligations:
                 if ob.requirement_id in done and ob.status != "implemented":
                     changes.append({"requirement": ob.requirement_id, "old": ob.status, "new": "implemented"})
-                    ob.status = "implemented"
+                    ob.status, ob.status_hash, ob.reconfirm = "implemented", ob.definition_hash, False
             if changes:
                 detail["obligations"] = changes
         elif old == "approved":
@@ -345,6 +415,10 @@ class GovernanceService:
         with self.store.lock:
             return self._set_dpia_status(*a, **kw)
 
+    def record_decision(self, *a, **kw):
+        with self.store.lock:
+            return self._record_decision(*a, **kw)
+
     def archive(self, *a, **kw):
         with self.store.lock:
             return self._archive(*a, **kw)
@@ -377,7 +451,7 @@ class GovernanceService:
         """
         excluded = stale_answers(system)
         values = {k: a.value for k, a in system.answers.items() if k not in excluded}
-        system.classification = classify(values)
+        system.classification = classify(values, system.decisions)
         system.obligations = derive(system.classification, system.obligations)
         ft_mod.apply_coverage(system)  # platformsdækning ved aktivt fasttrack (specs/010)
         return excluded

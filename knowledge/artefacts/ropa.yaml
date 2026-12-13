@@ -124,7 +124,7 @@ sections:
     value:
       - when: {fact: gdpr.art22, eq: true}
         text: "Ja – fuldt automatiseret afgørelse (art. 22)"
-      - when: {fact: answers.profiling, eq: true}
+      - when: {fact: ai_act.profiling_effective, eq: true}
         text: "Profilering – beslutningsstøtte"
       - text: "Nej"
   - id: dpia

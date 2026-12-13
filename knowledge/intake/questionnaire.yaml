@@ -109,6 +109,32 @@ questions:
       production: I produktion
       retired: Udfaset
 
+  - id: placed_on_market_date
+    section: basis
+    informs: [ai_act]
+    text: Hvornår blev systemet taget i brug (eller bragt i omsætning)? (ÅÅÅÅ-MM-DD)
+    help: "Datoen for første ibrugtagning af denne type og model af systemet."
+    why: "Højrisikosystemer, der er taget i brug før 2.12.2027, er kun omfattet af AI Act's højrisikokrav, hvis designet ændres væsentligt fra denne dato (art. 111(2))."
+    reference: "AI Act art. 111(2)"
+    type: text
+    when: {fact: lifecycle_stage, in: [pilot, production]}
+    required: false
+
+  - id: significant_change_after_cutoff
+    section: basis
+    informs: [ai_act]
+    text: Ændres systemets design væsentligt fra 2.12.2027 (fx ny model, nyt formål eller ny arkitektur)?
+    help: "Almindelig vedligeholdelse er normalt ikke en væsentlig designændring. Planlagt retræning med ny metode eller nye datatyper kan være. 'Ved ikke' behandles som ja."
+    why: "Ved væsentlig designændring gælder alle højrisikokrav, også for systemer, der var i brug før 2.12.2027."
+    reference: "AI Act art. 111(2)"
+    type: choice
+    when: {fact: placed_on_market_date, exists: true}
+    required: true
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
+
   # ---------- teknologi ----------
   - id: techniques
     section: teknologi
@@ -130,6 +156,23 @@ questions:
       statistical: Klassisk statistisk model (fx logistisk regression)
       rules_only: Udelukkende manuelt definerede regler
       optimisation: Optimering/heuristik
+
+  - id: technology_maturity
+    section: teknologi
+    informs: [gdpr]
+    text: Hvor moden er teknologien og anvendelsen i virksomheden?
+    help: "Etableret: samme teknik har været brugt til samme type opgave i flere år med kendte effekter. Ny for os: kendt teknik, men nyt for virksomheden eller ny anvendelse. Ny teknologi: nyere teknik (fx generativ AI) eller ny måde at bruge data på."
+    why: "Ny teknologi eller ny anvendelse er et af EDPB's DPIA-kriterier og et punkt på Datatilsynets liste. En moden model, der har været brugt længe til samme formål, tæller ikke automatisk. 'Ved ikke' behandles som ny."
+    reference: "EDPB WP248 rev.01, kriterium 8; Datatilsynets liste pkt. 4"
+    option_help:
+      unknown: "Behandles som ny teknologi"
+    type: choice
+    required: true
+    options:
+      established: Etableret i virksomheden (samme teknik til samme formål i flere år)
+      new_to_org: Ny for virksomheden eller ny anvendelse
+      novel: Ny teknologi (fx generativ AI) eller ny måde at bruge data på
+      unknown: Ved ikke
 
   - id: sourcing
     section: teknologi
@@ -177,14 +220,23 @@ questions:
   - id: modifies_purchased_system
     section: teknologi
     informs: [ai_act]
-    text: Ændrer I det købte systems tilsigtede formål eller foretager væsentlige ændringer i det (fx retræning, fine-tuning)?
-    help: "Ja, hvis I fx fine-tuner, træner videre på egne data eller bruger systemet til andet end leverandørens angivne formål. Almindelig konfiguration og prompts er normalt ikke en væsentlig ændring."
-    why: "En væsentlig ændring eller et nyt formål kan gøre jer til udbyder af systemet med udbyderens forpligtelser."
+    text: Ændrer I det købte system eller dets tilsigtede formål?
+    help: "Konfiguration og prompts inden for leverandørens formål er ikke en væsentlig ændring. Fine-tuning, videretræning på egne data eller ændringer i modellen kan være. Bruger I systemet til et andet formål end leverandørens – fx en generel chatbot til tegning – er formålet ændret."
+    why: "En væsentlig ændring af et højrisikosystem eller en ændring af formålet, så systemet bliver højrisiko, gør jer til udbyder med udbyderens forpligtelser (art. 25(1)(b)-(c)). 'Ved ikke' behandles som udbyder, indtil det er afklaret."
     reference: "AI Act art. 25(1)"
     guide: faq/vi-bruger-en-model-fra-en-leverandoer-fx-en-gpai-model-er-vi-saa-udbyder
-    type: bool
+    option_help:
+      substantial: "I bliver udbyder, hvis systemet er højrisiko (art. 25(1)(b))"
+      purpose_change: "I bliver udbyder, hvis systemet derved bliver højrisiko (art. 25(1)(c))"
+      unknown: "Behandles som udbyder, indtil det er afklaret"
+    type: choice
     when: {fact: sourcing, in: [purchased, saas, open_source]}
     required: true
+    options:
+      none: Nej – kun konfiguration inden for leverandørens formål
+      substantial: Væsentlig ændring (fx fine-tuning, videretræning, ændret model)
+      purpose_change: Systemet bruges til et andet formål end leverandørens
+      unknown: Ved ikke
 
   - id: markets_under_own_name
     section: teknologi
@@ -251,6 +303,8 @@ questions:
       biometric_categorisation: "Art. 5(1)(g): personer kategoriseres ud fra biometriske data for at udlede race, politisk holdning, fagforeningsmedlemskab, religion eller seksuel orientering."
       face_scraping: "Art. 5(1)(e): ansigtsgenkendelsesdatabaser opbygges ved at hente ansigtsbilleder bredt fra internettet eller videoovervågning."
       crime_prediction: "Art. 5(1)(d): risiko for at en person begår en strafbar handling vurderes alene ud fra profilering eller personlighedstræk. Svindel- og hvidvaskmodeller, der bygger på objektive forhold som konkrete transaktioner, er normalt ikke omfattet."
+      ncii: "Art. 5(1)(ba), fra 2.12.2026: realistiske billeder, video eller lyd af en identificerbar persons intime dele eller seksuelle handlinger genereres eller manipuleres uden personens udtrykkelige samtykke. Redigering, der ikke øger eksponeringen (fx lysstyrke eller beskæring), er ikke manipulation (art. 5(1b))."
+      csam: "Art. 5(1)(bb), fra 2.12.2026: materiale med seksuelt misbrug af børn genereres eller manipuleres."
     type: multichoice
     required: true
     options:
@@ -262,6 +316,8 @@ questions:
       biometric_categorisation: Biometrisk kategorisering efter race, politisk holdning, seksuel orientering mv.
       face_scraping: Ikke-målrettet indsamling af ansigtsbilleder
       crime_prediction: Forudsigelse af strafbare handlinger alene ud fra profilering
+      ncii: Genererer intime billeder, video eller lyd af identificerbare personer uden samtykke
+      csam: Genererer materiale med seksuelt misbrug af børn
 
   - id: use_cases
     section: anvendelse
@@ -272,8 +328,10 @@ questions:
     reference: "AI Act art. 6(2), bilag III"
     guide: vurdering/risikoklasse-efter-eu-ai-act
     option_help:
-      underwriting_life_health: "Højrisiko (bilag III 5(c))"
-      remote_biometric_id: "Højrisiko (bilag III 1(a))"
+      underwriting_life_health: "Højrisiko (bilag III 5(c)) – omfatter al risikovurdering og prisfastsættelse af enkeltpersoner i liv- og sundhedsforsikring: tegning, genforhandling, fornyelse og individuel pris i firmaordninger."
+      remote_biometric_id: "Højrisiko (bilag III 1(a)) – identifikation af personer på afstand, fx ud fra kamerabilleder. Ikke login eller adgangskontrol (vælg 'Biometrisk verifikation')."
+      biometric_verification: "Ikke bilag III: bekræfter, at en person er den, vedkommende udgiver sig for (1:1), fx ansigts- eller fingeraftryks-login. Behandler stadig biometriske data (GDPR art. 9)."
+      biometric_categorisation: "Højrisiko (bilag III 1(b)). Forbudt, hvis formålet er at udlede race, politisk holdning, religion, seksuel orientering mv. (art. 5(1)(g))."
       emotion_recognition: "Højrisiko (bilag III 1(c)) – aflæsning af fx kunders følelser ud fra stemme eller ansigt; kunderne skal informeres (art. 50(3)). På arbejdsplads/uddannelse er det forbudt (art. 5(1)(f))."
       recruitment_hr: "Højrisiko (bilag III 4(a))"
       employee_monitoring: "Højrisiko (bilag III 4(b))"
@@ -281,7 +339,7 @@ questions:
     type: multichoice
     required: true
     options:
-      underwriting_life_health: Helbreds-/risikovurdering og prisfastsættelse ved tegning (liv, TAE, kritisk sygdom, sundhed)
+      underwriting_life_health: Risikovurdering og prisfastsættelse af enkeltpersoner i liv- og sundhedsforsikring (tegning, genforhandling, fornyelse)
       claims_disability: Sagsbehandling af tab af erhvervsevne (TAE) og præmiefritagelse
       claims_health: Sagsbehandling i sundhedsordning eller ved kritisk sygdom
       pension_advice: Pensionsrådgivning/-anbefalinger til kunder (fx opsparing, dækninger, udbetalingsplan)
@@ -295,9 +353,31 @@ questions:
       recruitment_hr: Rekruttering, forfremmelse eller opgavefordeling for medarbejdere
       employee_monitoring: Overvågning/evaluering af medarbejderes adfærd eller præstation
       remote_biometric_id: Biometrisk fjernidentifikation
+      biometric_verification: Biometrisk verifikation (1:1, fx login eller adgangskontrol)
+      biometric_categorisation: Biometrisk kategorisering (fx alder eller køn ud fra ansigt)
       emotion_recognition: Følelsesgenkendelse (uden for arbejdsplads)
       internal_productivity: Intern produktivitet (kodning, tekst, søgning)
       other: Andet
+
+  - id: feeds_annex_iii_decision
+    section: anvendelse
+    informs: [ai_act]
+    text: Leverer systemets output input til en af disse vurderinger af personer?
+    help: "Fx et system, der udtrækker oplysninger fra lægeerklæringer, som en underwriter eller en anden model bruger ved tegning. Vælg 'Ingen af disse', hvis output ikke indgår i sådanne vurderinger."
+    why: "Et system, der forbereder en bilag III-vurdering, er selv omfattet af bilag III, medmindre undtagelsen for forberedende opgaver (art. 6(3)(d)) godkendes."
+    reference: "AI Act art. 6(2)-(3), bilag III"
+    option_help:
+      "5c": "Bilag III 5(c)"
+      "4a": "Bilag III 4(a)"
+      "4b": "Bilag III 4(b)"
+    type: multichoice
+    when: {fact: use_cases, contains_any: [document_processing, other, fraud_detection, customer_chat, internal_productivity, claims_disability, claims_health, pension_advice, marketing]}
+    required: true
+    options:
+      none: Ingen af disse
+      "5c": Risikovurdering eller prisfastsættelse i liv- eller sundhedsforsikring
+      "4a": Rekruttering eller udvælgelse af ansøgere
+      "4b": Beslutninger om ansættelsesforhold, opgavefordeling eller overvågning af medarbejdere
 
   - id: emotion_medical_safety
     section: anvendelse
@@ -309,6 +389,21 @@ questions:
     type: bool
     when: {fact: use_cases, contains: emotion_recognition}
     required: true
+
+  - id: monitors_public_area
+    section: anvendelse
+    informs: [gdpr]
+    text: Overvåger systemet et offentligt tilgængeligt område (fx butik, kundecenter, gade eller indgang)?
+    help: "Svar ja, hvis kameraer, sensorer eller lyd fra et sted, hvor alle kan færdes, indgår i systemet – også et indgangsparti eller et receptionsområde."
+    why: "Systematisk overvågning af et offentligt tilgængeligt område i stort omfang kræver altid en DPIA (art. 35(3)(c)). 'Ved ikke' behandles som ja."
+    reference: "GDPR art. 35(3)(c)"
+    type: choice
+    when: {fact: use_cases, contains_any: [employee_monitoring, remote_biometric_id, biometric_verification, biometric_categorisation, emotion_recognition]}
+    required: true
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
 
   - id: insurance_lines
     section: anvendelse
@@ -329,15 +424,30 @@ questions:
       premium_waiver: Præmiefritagelse
     sync_to: [decision_focus]
 
+  - id: ibip
+    section: anvendelse
+    informs: [sector]
+    text: Rådgiver systemet om forsikringsbaserede investeringsprodukter (IBIP)?
+    help: "Fx livsforsikring med opsparing, hvor kunden bærer investeringsrisikoen (unit-link) uden for en anerkendt arbejdsmarkedspension. Pensionsprodukter med primært pensionsformål er normalt undtaget."
+    why: "Egnethedsvurderingen i IDD art. 30 gælder kun forsikringsbaserede investeringsprodukter. 'Ved ikke' behandles som ja, indtil Legal har vurderet produktet."
+    reference: "IDD art. 2(1)(17), art. 30"
+    type: choice
+    when: {fact: use_cases, contains: pension_advice}
+    required: true
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
+
   - id: genetic_family_history
     section: anvendelse
     informs: [sector]
-    text: Indgår oplysninger om arvelige egenskaber eller slægtninges sygdomme – i inputdata, træningsdata eller fritekst fra helbredserklæringer?
-    help: "Tænk også på fritekst i helbredserklæringer og lægeerklæringer, hvor slægtninges sygdomme ofte nævnes – og på træningsdata."
-    why: "Forsikringsaftaleloven § 3 a forbyder som udgangspunkt at anmode om, modtage eller anvende sådanne oplysninger ved tegning. Uafklaret behandles som en kritisk risiko."
-    reference: "Forsikringsaftaleloven § 3 a"
+    text: Kan systemet anmode om, modtage eller bruge oplysninger om arveanlæg, gentests eller slægtninges sygdomme – i inputdata, træningsdata eller fritekst?
+    help: "Tænk også på fritekst i helbreds- og lægeerklæringer, hvor slægtninges sygdomme ofte nævnes – og på træningsdata. Oplysninger om personens egen nuværende eller tidligere helbredstilstand er ikke omfattet."
+    why: "Forsikringsaftaleloven § 3 a forbyder selskabet at anmode om, indhente eller modtage og bruge oplysninger, der kan belyse en persons arveanlæg og risiko for sygdom – både ved tegning og efter aftaleindgåelse (fx skadesbehandling). Siden 2016 er undtagelsen begrænset til personens egen helbredstilstand. Uafklaret behandles som en kritisk risiko."
+    reference: "Forsikringsaftaleloven § 3 a (LBK nr. 1237/2015, LOV nr. 638/2016)"
     type: bool
-    when: {fact: use_cases, contains: underwriting_life_health}
+    when: {fact: use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health]}
     required: true
 
   - id: affects_provisions
@@ -396,6 +506,23 @@ questions:
       decision_support: Beslutningsstøtte – et menneske træffer beslutningen
       no_decision: Indgår ikke i beslutninger om personer
 
+  - id: output_determining
+    section: anvendelse
+    informs: [gdpr]
+    text: Følger sagsbehandleren i praksis næsten altid systemets forslag, eller er forslaget afgørende for udfaldet?
+    help: "Svar ja, hvis forslaget sjældent fraviges, hvis sagsbehandleren ikke har tid, kompetence eller information til en selvstændig vurdering, eller hvis en score i praksis afgør sagen."
+    why: "Et automatisk resultat, som beslutningstageren i høj grad lægger til grund, kan selv være en automatisk afgørelse efter GDPR art. 22 (EU-Domstolen C-634/21, SCHUFA). 'Ved ikke' behandles som ja."
+    reference: "GDPR art. 22(1); EU-Domstolen C-634/21"
+    option_help:
+      unknown: "Behandles som ja, indtil det er afklaret"
+    type: choice
+    when: {fact: decision_role, eq: decision_support}
+    required: true
+    options:
+      "yes": Ja – forslaget er i praksis afgørende
+      "no": Nej – sagsbehandleren vurderer reelt selv og fraviger forslaget, når det er relevant
+      unknown: Ved ikke
+
   - id: legal_or_similar_effect
     section: anvendelse
     informs: [gdpr, ai_act]
@@ -418,12 +545,23 @@ questions:
     when: {fact: affects_natural_persons, eq: true}
     required: true
 
+  - id: evaluation_systematic
+    section: anvendelse
+    informs: [gdpr]
+    text: Sker vurderingen af personerne systematisk og omfattende (fx for alle ansøgere, kunder eller sager)?
+    help: "Nej kun ved en enkeltstående, manuel vurdering i særlige sager."
+    why: "En systematisk og omfattende vurdering af personlige forhold, som beslutninger med betydelig virkning bygger på, kræver altid en DPIA (art. 35(3)(a))."
+    reference: "GDPR art. 35(3)(a)"
+    type: bool
+    when: {fact: profiling, eq: true}
+    required: true
+
   - id: annex_iii_derogation
     section: anvendelse
     informs: [ai_act]
     text: Gælder et af følgende for systemets rolle? (AI Act art. 6(3))
     help: "Gælder ikke, hvis systemet profilerer. Vælg 'Ingen af disse', hvis I er i tvivl."
-    why: "Bruges kun til at vurdere, om et bilag III-system alligevel ikke er højrisiko. Anvendes undtagelsen, skal vurderingen dokumenteres før ibrugtagning, og systemet registreres i EU-databasen."
+    why: "Bruges kun til at vurdere, om et bilag III-system alligevel ikke er højrisiko. Betingelsen er nødvendig, men ikke tilstrækkelig: systemet må heller ikke udgøre en væsentlig risiko eller påvirke beslutningens udfald væsentligt. Undtagelsen skal godkendes af Legal/Compliance – indtil da behandles systemet som højrisiko."
     reference: "AI Act art. 6(3)-(4), art. 49(2)"
     guide: faq/hvorfor-er-mit-system-hoejrisiko
     option_help:
@@ -432,7 +570,10 @@ questions:
       detects_patterns: "Fx kontrol af, om afgørelser afviger fra praksis – efterfølgende og med menneskelig gennemgang"
       preparatory: "Fx indsamling og opsummering af dokumenter før en menneskelig vurdering"
     type: multichoice
-    when: {fact: use_cases, contains_any: [underwriting_life_health, recruitment_hr, employee_monitoring, remote_biometric_id, emotion_recognition]}
+    when:
+      any:
+        - {fact: use_cases, contains_any: [underwriting_life_health, recruitment_hr, employee_monitoring, remote_biometric_id, emotion_recognition, biometric_categorisation]}
+        - {fact: feeds_annex_iii_decision, contains_any: ["5c", "4a", "4b"]}
     required: true
     options:
       none: Ingen af disse
@@ -441,19 +582,59 @@ questions:
       detects_patterns: Opdager beslutningsmønstre/afvigelser uden at erstatte menneskelig vurdering
       preparatory: Udfører en forberedende opgave til en vurdering
 
-  - id: provider_art6_4
+  - id: art6_3_material_influence
     section: anvendelse
     informs: [ai_act]
-    text: Har leverandøren dokumenteret, at systemet ikke er højrisiko (art. 6(4)), og registreret det i EU-databasen?
-    help: "Bed leverandøren om deres art. 6(4)-vurdering og registreringsnummeret i EU-databasen. Svar nej, hvis I ikke har dem."
-    why: "Undtagelsen fra højrisiko er udbyderens vurdering. Som idriftsætter kan I kun støtte jer på leverandørens dokumenterede vurdering – ellers behandles systemet som højrisiko."
-    reference: "AI Act art. 6(3)-(4), art. 49(2)"
-    type: bool
+    text: Kan systemets output påvirke udfaldet af beslutningen om personen væsentligt?
+    help: "Svar ja, hvis output kan ændre, hvad der besluttes – fx hvilke oplysninger sagsbehandleren ser, eller i hvilken rækkefølge."
+    why: "Art. 6(3) kræver, at systemet ikke udgør en væsentlig risiko, herunder ved ikke at påvirke beslutningens udfald væsentligt. Ja eller 'ved ikke' udelukker undtagelsen."
+    reference: "AI Act art. 6(3), 1. afsnit"
+    type: choice
+    when: {fact: annex_iii_derogation, contains_any: [narrow_procedural, improves_human_result, detects_patterns, preparatory]}
+    required: true
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
+
+  - id: art6_3_no_significant_risk
+    section: anvendelse
+    informs: [ai_act]
+    text: Begrund, hvorfor systemet ikke udgør en væsentlig risiko for personers sundhed, sikkerhed eller grundlæggende rettigheder.
+    help: "Beskriv systemets rolle, hvad et menneske gør før og efter, og hvad der sker, hvis output er forkert."
+    why: "Begrundelsen er grundlaget for art. 6(4)-dokumentationen, som Legal/Compliance skal godkende."
+    reference: "AI Act art. 6(3), 1. afsnit, art. 6(4)"
+    type: longtext
+    when: {fact: annex_iii_derogation, contains_any: [narrow_procedural, improves_human_result, detects_patterns, preparatory]}
+    required: true
+
+  - id: provider_art6_4_ref
+    section: anvendelse
+    informs: [ai_act]
+    text: Reference til leverandørens dokumenterede vurdering efter art. 6(4)
+    help: "Dokumentnavn eller -id fra leverandøren. Lad feltet stå tomt, hvis I ikke har den – så behandles systemet som højrisiko."
+    why: "Undtagelsen fra højrisiko er udbyderens vurdering. Som idriftsætter kan I kun støtte jer på leverandørens dokumenterede vurdering."
+    reference: "AI Act art. 6(4)"
+    type: text
     when:
       all:
         - {fact: sourcing, in: [purchased, saas]}
         - {fact: annex_iii_derogation, contains_any: [narrow_procedural, improves_human_result, detects_patterns, preparatory]}
-    required: true
+    required: false
+
+  - id: provider_eu_db_ref
+    section: anvendelse
+    informs: [ai_act]
+    text: Leverandørens registreringsnummer i EU-databasen (art. 49(2))
+    help: "Lad feltet stå tomt, hvis det ikke foreligger – så behandles systemet som højrisiko."
+    why: "En udbyder, der anvender undtagelsen, skal registrere systemet i EU-databasen."
+    reference: "AI Act art. 49(2)"
+    type: text
+    when:
+      all:
+        - {fact: sourcing, in: [purchased, saas]}
+        - {fact: annex_iii_derogation, contains_any: [narrow_procedural, improves_human_result, detects_patterns, preparatory]}
+    required: false
 
   - id: interacts_with_persons
     section: anvendelse
@@ -469,11 +650,82 @@ questions:
   - id: generates_content
     section: anvendelse
     informs: [ai_act]
-    text: Genererer systemet syntetisk tekst, billeder, lyd eller video, som når ud til kunder eller offentligheden?
-    help: "Fx AI-skrevne breve, rådgivningstekster, billeder eller video, der sendes til kunder eller offentliggøres."
-    why: "Syntetisk indhold skal mærkes maskinlæsbart, og visse tekster skal oplyses som AI-genererede."
+    text: Genererer eller redigerer systemet syntetisk tekst, billeder, lyd eller video?
+    help: "Fx AI-skrevne breve og svar, rådgivningstekster, billeder eller video – også til intern brug."
+    why: "Udbydere skal mærke syntetisk indhold maskinlæsbart (art. 50(2)); idriftsættere skal oplyse om deepfakes og visse tekster (art. 50(4)). Billeder, video og lyd af personer skal også vurderes mod forbuddene i art. 5."
     reference: "AI Act art. 50(2) og (4)"
     type: bool
+    required: true
+
+  - id: synthetic_media
+    section: anvendelse
+    informs: [ai_act]
+    text: Kan systemet generere eller redigere realistiske billeder, video eller lyd af personer?
+    help: "Vælg alt, systemet kan – også hvis det ikke er formålet. Vælg 'Kun redigering, der ikke øger eksponering', hvis systemet alene fx justerer lys, beskærer eller slører ansigter."
+    why: "Fra 2.12.2026 er det forbudt at bringe systemer i omsætning eller bruge dem til at generere intimt materiale af personer uden samtykke eller materiale med seksuelt misbrug af børn (art. 5(1)(ba)/(bb)). For udbydere er det nok, at det er forudsigeligt og ikke forhindret."
+    reference: "AI Act art. 5(1)(ba)/(bb), art. 5(1a)-(1b)"
+    type: multichoice
+    when: {fact: generates_content, eq: true}
+    required: true
+    options:
+      none: Nej – kun tekst, eller ingen billeder, video eller lyd af personer
+      edit_nonincreasing: Kun redigering, der ikke øger eksponering (fx lys, beskæring, sløring)
+      images: Billeder af personer
+      video: Video af personer
+      audio: Lyd eller stemme af personer
+      unknown: Ved ikke
+
+  - id: synthetic_media_intimate_purpose
+    section: anvendelse
+    informs: [ai_act]
+    text: Er generering af intimt eller seksuelt materiale af personer et formål med systemet eller med jeres brug af det?
+    help: "Svar nej, hvis systemet ikke er beregnet eller bruges til det. 'Kun med samtykke' betyder, at genereringen kun sker med udtrykkeligt samtykke fra den voksne, der afbildes."
+    why: "Er det formålet, er systemet forbudt (art. 5(1a)(a)(i) og (b)). Samtykke kan aldrig dække materiale med børn. 'Ved ikke' og 'kun med samtykke' kræver juridisk vurdering."
+    reference: "AI Act art. 5(1)(ba)/(bb), art. 5(1a)"
+    type: choice
+    when: {fact: synthetic_media, contains_any: [images, video, audio, unknown]}
+    required: true
+    options:
+      "no": Nej
+      consent_based: Kun med udtrykkeligt samtykke fra den afbildede voksne
+      "yes": Ja
+      unknown: Ved ikke
+
+  - id: synthetic_media_safeguards
+    section: anvendelse
+    informs: [ai_act]
+    text: Hvilke dokumenterede foranstaltninger forhindrer, at systemet genererer intimt materiale uden samtykke eller materiale med børn?
+    help: "Vælg kun foranstaltninger, I kan dokumentere og har testet."
+    why: "Som udbyder er systemet forbudt, hvis sådan generering er forudsigelig, og der ikke er rimelige og tilstrækkelige foranstaltninger, der pålideligt forhindrer det og retter misbrug (art. 5(1a)(a)(ii))."
+    reference: "AI Act art. 5(1a)(a)(ii); betragtning 12"
+    type: multichoice
+    when:
+      all:
+        - {fact: synthetic_media, contains_any: [images, video, audio, unknown]}
+        - any:
+            - {fact: sourcing, in: [in_house, open_source]}
+            - {fact: markets_under_own_name, eq: true}
+            - {fact: modifies_purchased_system, in: [substantial, purpose_change, unknown]}
+    required: true
+    options:
+      data_filtering: Træningsdata renset for sådant materiale
+      refusal_training: Modellen er trænet til at afvise sådanne anmodninger
+      output_filters: Filtre eller klassifikatorer på input og output
+      usage_restrictions: Begrænsninger i, hvad brugerne kan generere
+      abuse_detection: Overvågning og detektion af misbrug
+      notice_and_action: Procedure for indberetning og håndtering af misbrug
+      none: Ingen dokumenterede foranstaltninger
+      unknown: Ved ikke
+
+  - id: synthetic_media_aup
+    section: anvendelse
+    informs: [ai_act]
+    text: Forbyder jeres brugspolitik at generere intimt materiale af personer uden samtykke og materiale med børn, og kan misbrug indberettes?
+    help: "Fx en acceptable use policy for medarbejdere med en indberetningskanal."
+    why: "Som idriftsætter er brugen forbudt, når systemet bruges med det formål (art. 5(1a)(b)). En brugspolitik dokumenterer, at det ikke er formålet."
+    reference: "AI Act art. 5(1a)(b)"
+    type: bool
+    when: {fact: synthetic_media, contains_any: [images, video, audio, unknown]}
     required: true
 
   # ---------- data ----------
@@ -500,13 +752,48 @@ questions:
     when: {fact: personal_data, eq: true}
     required: true
 
+  - id: special_data_types
+    section: data
+    informs: [gdpr]
+    text: Hvilke typer følsomme oplysninger behandles?
+    help: "Vælg alle typer, der indgår – også i træningsdata."
+    why: "Genetiske og biometriske data til entydig identifikation er punkter på Datatilsynets liste over behandlinger, der kræver DPIA."
+    reference: "GDPR art. 9-10; Datatilsynets liste efter art. 35(4), pkt. 1-2"
+    type: multichoice
+    when: {fact: special_categories, eq: true}
+    required: true
+    options:
+      health: Helbredsoplysninger
+      genetic: Genetiske data
+      biometric: Biometriske data til entydig identifikation
+      other_art9: Andre følsomme oplysninger (fx fagforening, religion, seksuel orientering)
+      criminal: Strafbare forhold (art. 10)
+
+  - id: art9_basis
+    section: data
+    informs: [gdpr, sector]
+    text: Hvilket grundlag i art. 9(2) bygger behandlingen af de følsomme oplysninger på?
+    help: "Angiv det grundlag, Legal/DPO har vurderet. Vælg 'Ved ikke', hvis det ikke er vurderet."
+    why: "Behandling af følsomme oplysninger kræver et grundlag i art. 9(2) – der er ingen standard. Databeskyttelsesloven § 7 bestemmer, hvilke grundlag der kan bruges i Danmark, og art. 22(4) begrænser automatiske afgørelser til udtrykkeligt samtykke eller væsentlige samfundsinteresser."
+    reference: "GDPR art. 9(2), art. 22(4); databeskyttelsesloven § 7"
+    type: multichoice
+    when: {fact: special_categories, eq: true}
+    required: true
+    options:
+      explicit_consent: Udtrykkeligt samtykke (art. 9(2)(a))
+      employment: Arbejds- og socialret (art. 9(2)(b))
+      legal_claims: Retskrav (art. 9(2)(f))
+      substantial_public_interest: Væsentlige samfundsinteresser (art. 9(2)(g))
+      other: Andet grundlag
+      unknown: Ved ikke
+
   - id: data_subjects
     section: data
     informs: [gdpr]
     text: Hvilke grupper af registrerede berøres?
     help: "Vælg alle grupper, hvis oplysninger indgår – også i træningsdata."
-    why: "Bruges i fortegnelsen og DPIA'en. Medarbejdere, efterladte og syge kan være sårbare grupper."
-    reference: "GDPR art. 30(1)(c); EDPB WP248"
+    why: "Bruges i fortegnelsen og DPIA'en. Medarbejdere, syge, ældre og børn er efter EDPB's retningslinjer sårbare registrerede."
+    reference: "GDPR art. 30(1)(c); EDPB WP248 rev.01, kriterium 7"
     type: multichoice
     when: {fact: personal_data, eq: true}
     required: true
@@ -537,6 +824,37 @@ questions:
       large: Over 50.000
       unknown: Ved ikke
 
+  - id: share_of_customer_base
+    section: data
+    informs: [gdpr]
+    text: Hvor stor en del af den relevante gruppe (fx kunder, medlemmer eller medarbejdere) berøres?
+    help: "Fx 'Hele kundebestanden' for en model, der scorer alle kunder."
+    why: "Stort omfang vurderes også ud fra andelen af den relevante population, ikke kun antallet."
+    reference: "GDPR betragtning 91; EDPB WP248 rev.01"
+    type: choice
+    when: {fact: personal_data, eq: true}
+    required: true
+    options:
+      small: En lille del
+      significant: En betydelig del
+      whole: Hele eller næsten hele gruppen
+      unknown: Ved ikke
+
+  - id: processing_duration
+    section: data
+    informs: [gdpr]
+    text: Hvor længe og hvor ofte sker behandlingen?
+    help: "Vælg 'Løbende', hvis systemet er i drift og behandler data, når det bruges – fx en chat eller en model i et sagssystem."
+    why: "Varighed og regelmæssighed indgår i vurderingen af, om behandlingen sker i stort omfang."
+    reference: "EDPB WP248 rev.01, kriterium 5"
+    type: choice
+    when: {fact: personal_data, eq: true}
+    required: true
+    options:
+      one_off: Enkeltstående
+      recurring: Tilbagevendende (fx månedlig kørsel)
+      continuous: Løbende eller permanent
+
   - id: data_combination
     section: data
     informs: [gdpr]
@@ -547,6 +865,39 @@ questions:
     type: bool
     when: {fact: personal_data, eq: true}
     required: true
+
+  - id: location_data
+    section: data
+    informs: [gdpr]
+    text: Behandles lokationsdata (fx GPS-positioner eller adgangslog med placering)?
+    help: "Adresser i et kundestamregister tæller normalt ikke. Positioner fra telefoner, biler, adgangskort eller IP-baseret geolokation gør."
+    why: "Lokationsdata kombineret med et andet kriterium er et punkt på Datatilsynets liste over behandlinger, der kræver DPIA."
+    reference: "Datatilsynets liste efter art. 35(4), pkt. 3"
+    type: bool
+    when: {fact: personal_data, eq: true}
+    required: true
+
+  - id: breach_physical_harm
+    section: data
+    informs: [gdpr]
+    text: Kan et brud på sikkerheden direkte påvirke en persons fysiske helbred eller sikkerhed?
+    help: "Fx hvis forkerte eller manglende data kan forsinke en behandling eller afsløre en beskyttet adresse."
+    why: "Det er et punkt på Datatilsynets liste over behandlinger, der kræver DPIA."
+    reference: "Datatilsynets liste efter art. 35(4), pkt. 8"
+    type: bool
+    when: {fact: personal_data, eq: true}
+    required: true
+
+  - id: bias_special_categories
+    section: data
+    informs: [ai_act, gdpr]
+    text: Behandles følsomme oplysninger for at opdage eller rette bias i systemet?
+    help: "Fx helbredsoplysninger eller etnicitet, der bruges til at teste, om modellen behandler grupper forskelligt."
+    why: "AI Act art. 4a giver adgang til det under strenge betingelser – fx at andre data ikke er tilstrækkelige, pseudonymisering og sletning, når bias er rettet."
+    reference: "AI Act art. 4a"
+    type: bool
+    when: {fact: personal_data, eq: true}
+    required: false
 
   - id: training_data_sources
     section: data
@@ -628,6 +979,36 @@ questions:
     when: {fact: sourcing, in: [purchased, saas]}
     required: false
     sync_to: [decision_focus]
+
+  - id: sii_outsourcing
+    section: drift
+    informs: [sector]
+    text: Udfører leverandøren en funktion eller aktivitet, som selskabet ellers selv ville udføre (outsourcing efter Solvens II)?
+    help: "Ja, fx hvis leverandøren behandler skader, udfører underwriting eller driver en funktion for jer. Nej, hvis I kun køber software eller hosting, som jeres egne medarbejdere bruger."
+    why: "Outsourcing efter Solvens II er et andet begreb end en IKT-tjeneste efter DORA og vurderes særskilt. 'Ved ikke' behandles som ja."
+    reference: "Solvens II art. 13(28) og 49"
+    type: choice
+    when: {any: [{fact: sourcing, in: [purchased, saas]}, {fact: external_services, eq: true}]}
+    required: true
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
+
+  - id: sii_critical_function
+    section: drift
+    informs: [sector]
+    text: Er den outsourcede funktion eller aktivitet kritisk eller vigtig efter Solvens II?
+    help: "Fx en funktion, uden hvilken selskabet ikke kan levere sine ydelser til forsikringstagerne, eller en nøglefunktion."
+    why: "Outsourcing af kritiske eller vigtige operationelle funktioner kræver skærpet aftale og forudgående underretning af Finanstilsynet. 'Ved ikke' behandles som ja."
+    reference: "Solvens II art. 49; Delegeret forordning (EU) 2015/35 art. 274"
+    type: choice
+    when: {fact: sii_outsourcing, in: ["yes", unknown]}
+    required: true
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
 
   - id: monitoring
     section: drift

@@ -93,6 +93,10 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
     def obligation(system_id: str, requirement_id: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
         return call(api.obligation, system_id, requirement_id, body, actor(request))
 
+    @app.post("/api/systems/{system_id}/decisions/{kind}")
+    def decision(system_id: str, kind: str, request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.decision, system_id, kind, body, actor(request))
+
     @app.get("/api/requirements")
     def requirements() -> dict[str, Any]:
         return api.requirements()

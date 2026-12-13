@@ -51,7 +51,8 @@ def test_all_no_gives_fasttrack_with_normal_classification(svc):
     assert s.classification.facts["ai_act.risk_class"] == "limited"   # chat → art. 50
     assert s.classification.facts["dora.third_party"] is True
     assert s.answers["use_cases"].source == "fasttrack" and s.answers["system_name"].source == "user"
-    assert "AIA-ART50" in {o.requirement_id for o in s.obligations}
+    # Art. 50(1) er udbyderens pligt; idriftsætteren kontrollerer oplysningen (specs/011, R2-29)
+    assert "AIA-ART50-VERIFY-D" in {o.requirement_id for o in s.obligations}
     # Komplet registrering: kan gå videre til vurdering og synkronisering
     from ai_governance.intake.engine import missing_required
     assert missing_required(s) == []
@@ -125,7 +126,8 @@ def test_audit_trail_records_checks(svc):
     assert svc.store.verify_audit_chain()[0]
 
 
-REFS = {"dpia": "DPIA-2026-014", "ropa": "BA-112", "dora_roi": "C-0042", "ai_notice": "Skabelon v1"}
+REFS = {"dpia": "DPIA-2026-014", "ropa": "BA-112", "dora_roi": "C-0042", "dora_contract": "C-0042-DORA",
+        "ai_notice": "Skabelon v1"}
 
 
 @pytest.fixture
@@ -141,19 +143,22 @@ def _ob(s, rid):
     return next(o for o in s.obligations if o.requirement_id == rid)
 
 
-def test_typical_agent_needs_no_dpia_and_art30_is_covered_by_platform(svc, refs):
-    """Medarbejdere, der blot bruger agenten, er ikke sårbare registrerede: kun 1 EDPB-kriterium, ingen DPIA.
-    Art. 30 udløses stadig – men dækkes af platformens behandlingsaktivitet."""
+def test_typical_agent_dpia_and_art30_are_covered_by_platform(svc, refs):
+    """specs/011 (R2-06): medarbejdere er sårbare registrerede efter EDPB WP248 (ulige magtforhold), uden
+    indsnævring. Ny teknologi + sårbare registrerede = Datatilsynets liste pkt. 4 → DPIA påkrævet.
+    Kravet dækkes af platformens fælles DPIA (art. 35(1), 2. pkt.); art. 30 af platformens behandlingsaktivitet."""
     s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
     f = s.classification.facts
-    assert f["gdpr.dpia_required"] is False and f["gdpr.dpia_criteria"] == ["innovative_technology"]
-    assert "GDPR-ART35" not in {o.requirement_id for o in s.obligations}
+    assert f["gdpr.dpia_required"] is True and f["gdpr.dpia_status"] == "required"
+    assert sorted(f["gdpr.dpia_criteria"]) == ["innovative_technology", "vulnerable_subjects"]
+    assert _ob(s, "GDPR-ART35").status == "implemented"
     assert _ob(s, "GDPR-ART30").status == "implemented"
-    assert s.fasttrack.covered == ["AIA-ART50", "DORA-ART28", "GDPR-ART30"]
+    assert s.fasttrack.covered == ["AIA-ART50-VERIFY-D", "DORA-ART28", "DORA-ART30-2", "GDPR-ART30", "GDPR-ART35"]
     assert s.answers["ropa_reference"].value == "BA-112" and s.answers["ropa_reference"].source == "fasttrack"
     payload = audit(svc.store, s.id)[-1]["payload"]
     assert payload["platform_coverage"] == {"GDPR-ART35": "DPIA-2026-014", "GDPR-ART30": "BA-112",
-                                            "DORA-ART28": "C-0042", "AIA-ART50": "Skabelon v1"}
+                                            "DORA-ART28": "C-0042", "DORA-ART30-2": "C-0042-DORA",
+                                            "AIA-ART50-VERIFY-D": "Skabelon v1"}
 
 
 def test_documents_are_marked_covered_not_to_be_created(svc, refs):

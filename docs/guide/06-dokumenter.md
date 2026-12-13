@@ -12,8 +12,8 @@ en vejledning.
 | **Linje i DORA-informationsregistret** | Ekstern IKT-leverandør indgår | DORA art. 28(3), ITS om informationsregistret |
 | **Exitstrategi for IKT-tjeneste** | Ekstern leverandør og kritisk/vigtig funktion | DORA art. 28(8) |
 | **Tekster til kunder og andre berørte** | Gennemsigtighedspligt, art. 22-afgørelser, forklaringsret | AI Act art. 50 og 86, GDPR art. 13-14 og 22 |
-| **Outsourcingvurdering** | Udlagt kritisk/vigtig funktion | Solvens II art. 49, FIL |
-| **Dokumentation af undtagelse fra højrisiko** | Bilag III-system, hvor art. 6(3)-undtagelsen bruges | AI Act art. 6(4) |
+| **Outsourcingvurdering** | Leverandøren udfører en kritisk/vigtig funktion for selskabet (outsourcing efter Solvens II – ikke det samme som en IKT-tjeneste) | Solvens II art. 49, FIL |
+| **Dokumentation af undtagelse fra højrisiko** | Bilag III-system, hvor art. 6(3)-undtagelsen er gjort gældende (systemet behandles som højrisiko, indtil Legal/Compliance har godkendt) | AI Act art. 6(4) |
 
 Teknisk dokumentation (bilag IV) håndteres separat og er ikke en del af løsningen.
 
@@ -43,4 +43,5 @@ Decision Focus (fx FRIA-status, exitstrategi-status).
 
 ## FRIA – underretning
 Efter art. 27(3) skal markedsovervågningsmyndigheden underrettes om resultatet. Feltet "Underretning" skal
-udfyldes før godkendelse. Hvilken myndighed (forventeligt Finanstilsynet, art. 74(6)) er markeret "verificér".
+udfyldes før godkendelse. Hvilken myndighed (forventeligt Finanstilsynet, art. 74(6)) er markeret "verificér". FRIA-pligten gælder fra
+2. december 2027 og vises indtil da som et fremtidigt krav.

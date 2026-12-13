@@ -72,7 +72,11 @@ def test_triggers_follow_classification(make_system, load_example):
     assert {"fria", "ropa", "customer_texts"} <= types_for(high)
     assert "art6_4" not in types_for(high)
     claims = make_system(load_example("tae-sagsbehandling.yaml"))
-    assert {"dora_roi", "dora_exit", "sii_outsourcing"} <= types_for(claims)
+    assert {"dora_roi", "dora_exit"} <= types_for(claims)
+    # specs/011 (R2-17): en IKT-tjeneste (DORA) er ikke i sig selv outsourcing efter Solvens II art. 13(28)
+    assert "sii_outsourcing" not in types_for(claims)
+    outsourced = make_system(load_example("tae-sagsbehandling.yaml") | {"sii_outsourcing": "yes", "sii_critical_function": "yes"})
+    assert "sii_outsourcing" in types_for(outsourced)
     assert "fria" not in types_for(claims)
     chat = make_system(load_example("pensionsraadgiver-chat.yaml"))
     sections = [s["id"] for s in A.visible_sections(A.get_type("customer_texts"), chat)]
@@ -83,9 +87,13 @@ def test_triggers_follow_classification(make_system, load_example):
 
 def test_derogation_triggers_art6_4(make_system, load_example):
     # Bilag III-anvendelse uden indbygget profilering (5c kan ikke undtages, specs/009)
+    # specs/011 (R2-02): undtagelsen kræver et fuldstændigt grundlag og er kun "gjort gældende", indtil
+    # Legal/Compliance har godkendt den – systemet behandles imens som højrisiko
     s = make_system(load_example("tae-helbredsvurdering.yaml") | {
-        "use_cases": ["emotion_recognition"], "annex_iii_derogation": ["preparatory"], "profiling": False})
-    assert s.classification.facts["ai_act.art6_3_derogation"] is True
+        "use_cases": ["emotion_recognition"], "annex_iii_derogation": ["preparatory"], "profiling": False,
+        "art6_3_material_influence": "no", "art6_3_no_significant_risk": "Output er kun et forberedende udtræk."})
+    assert s.classification.facts["ai_act.art6_3_status"] == "claimed"
+    assert s.classification.facts["ai_act.risk_class"] == "high"
     assert "art6_4" in types_for(s) and "fria" not in types_for(s)
     a = A.create(s, "art6_4")
     assert a.sections["annex"] == "Bilag III pkt. 1c"
@@ -178,9 +186,10 @@ def test_requirement_needs_all_documents(svc, make_system, load_example):
     s = svc.create_artefact(s.id, "dora_exit")
     s = approve(svc, s, "dora_roi")
     assert s.artefacts["dora_roi"].status == "approved"
-    assert obligation(s, "DORA-ART28").status != "implemented"   # exitstrategien mangler
+    # specs/011 (R2-16): exitstrategien er et særskilt krav for kritiske eller vigtige funktioner (art. 28(8))
+    assert obligation(s, "DORA-ART28-8").status != "implemented"   # exitstrategien mangler
     s = approve(svc, s, "dora_exit")
-    assert obligation(s, "DORA-ART28").status == "implemented"
+    assert obligation(s, "DORA-ART28-8").status == "implemented"
 
 
 def test_register_has_no_review_step(svc, make_system, load_example):
@@ -219,7 +228,7 @@ def test_decision_focus_gets_status_only(svc, make_system, load_example):
 
 def test_report_lists_documents(svc, make_system, load_example):
     from ai_governance.report import render
-    s = make_system(load_example("tae-sagsbehandling.yaml"))
+    s = make_system(load_example("tae-sagsbehandling.yaml") | {"sii_outsourcing": "yes", "sii_critical_function": "yes"})
     s = svc.create_artefact(s.id, "sii_outsourcing")
     md = render(s)
     assert "**Outsourcing**" in md and "OUTS-" in md and "**Exitstrategi** (DORA art. 28(8); RTS om IKT-tredjepartspolitik): **ikke oprettet**" in md

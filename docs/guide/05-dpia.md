@@ -4,27 +4,44 @@ En konsekvensanalyse vedrørende databeskyttelse (DPIA, GDPR art. 35) er påkræ
 sandsynligvis indebærer en høj risiko for de registreredes rettigheder.
 
 ## Screeningen
-Løsningen screener automatisk efter Datatilsynets/EDPB's kriterier, bl.a.:
-- evaluering eller scoring, automatiske afgørelser med retsvirkning (art. 22)
-- følsomme oplysninger (fx helbred), behandling i stort omfang, sammenkøring af datasæt
-- sårbare registrerede (fx syge og personer med nedsat erhvervsevne – og medarbejdere, når behandlingen handler
-  om dem som medarbejdere, fx rekruttering eller overvågning; ikke når de blot bruger et værktøj), systematisk
-  overvågning
-- **ny teknologi** – AI-systemer, der påvirker enkeltpersoner (en model, der kun arbejder på aggregerede data,
-  udløser ikke dette kriterie alene)
+Screeningen har fire lag, og hvert lag vises for sig:
 
-Opfyldes **to eller flere** kriterier – eller et af de kriterier, der altid udløser en DPIA, fx højrisiko-AI
-med personoplysninger – er en DPIA påkrævet. Screeningen viser, hvilke kriterier der er opfyldt og hvorfor.
+1. **Loven (art. 35(3))** – systematisk og omfattende vurdering med betydelige virkninger, følsomme oplysninger i
+   stort omfang, eller systematisk overvågning af offentligt tilgængelige områder i stort omfang. Så er en DPIA
+   **påkrævet**.
+2. **Datatilsynets liste (art. 35(4))** – fx ny teknologi eller lokationsdata sammen med ét andet kriterium. Så er
+   en DPIA også **påkrævet**.
+3. **EDPB's ni kriterier (WP248)** – fx evaluering eller scoring, følsomme oplysninger, stort omfang,
+   sammenkøring, **sårbare registrerede** (syge, personer med nedsat erhvervsevne og **medarbejdere** på grund af
+   det ulige magtforhold) og **ny teknologi** (fx generativ AI; en model, der har været brugt længe til samme
+   formål, tæller ikke automatisk). To eller flere kriterier betyder, at en DPIA **formodes påkrævet**. Ét
+   kriterium betyder, at det **kræver vurdering**.
+4. **Intern politik** – fx DPIA for alle højrisiko-AI-systemer med personoplysninger. Det er ikke et lovkrav og
+   vises som intern politik.
+
+Er DPIA'en ikke påkrævet efter lag 1-2, træffer **den dataansvarlige** beslutningen efter DPO'ens rådgivning
+(knappen **Træf beslutning** på vurderingen). Beslutningen gemmes med begrundelse og DPO'ens rådgivning i
+revisionssporet. Ændres svarene, så screeningen ændres, bortfalder beslutningen og skal træffes igen. Indtil
+beslutningen er truffet, lægges en DPIA til grund, når to eller flere kriterier er opfyldt.
 
 ## Udarbejd DPIA'en
 Klik **Opret DPIA** på vurderingen. Skabelonen følger art. 35(7): beskrivelse af behandlingen, nødvendighed og
-proportionalitet, risikovurdering (forslag til risici ud fra svarene), foranstaltninger, DPO'ens rådgivning og
-de registreredes synspunkter. Felter, der kan udledes af registreringen, er forudfyldt.
+proportionalitet, risikovurdering, foranstaltninger, DPO'ens rådgivning og de registreredes synspunkter. Felter,
+der kan udledes af registreringen, er forudfyldt.
+
+De foreslåede risici er **ikke scoret**. Angiv sandsynlighed og konsekvens for hver risiko – før og efter
+foranstaltninger. Ved siden af står den typiske score som hjælp. Scoren (1-16) er virksomhedens interne metode;
+en høj restscore giver en advarsel, men afgør ikke selv, om restrisikoen er høj.
 
 ## Status og godkendelse
-**Udkast → Til DPO-vurdering → Godkendt**. DPO'ens navn og rådgivning skal registreres før godkendelse. Er restrisikoen
-fortsat høj, vises et rødt banner: Datatilsynet skal høres, før behandlingen påbegyndes (art. 36), og høringens
-reference/j.nr. registreres. DPIA'en kan hentes som markdown.
+**Udkast → Til DPO-vurdering → Godkendt**. DPO'ens navn og rådgivning skal registreres før godkendelse.
+**DPO'en rådgiver, men godkender ikke**: DPIA'en godkendes af den dataansvarlige, og løsningen afviser en
+godkendelse fra den person, der er angivet som DPO.
+
+Før godkendelse angiver den dataansvarlige, om **restrisikoen er høj**, og begrunder det. Er den høj, vises et
+rødt banner: Datatilsynet skal høres, før behandlingen påbegyndes (art. 36), og høringens reference/j.nr.
+registreres. Er svarene i registreringen indbyrdes modstridende, kan DPIA'en ikke godkendes. DPIA'en kan hentes
+som markdown.
 
 ## Sammenhæng med FRIA
 For højrisiko-AI skal der også laves en FRIA (AI Act art. 27). FRIA'en kan henvise til DPIA'en, så samme

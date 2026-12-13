@@ -30,6 +30,10 @@ def resolve(expr: str, system: AISystem) -> Any:
         return system.version
     if expr == "record.governance_tier":
         return system.classification.governance_tier if system.classification else None
+    if expr == "record.classification_status":
+        return system.classification.status if system.classification else None
+    if expr == "record.rule_version":
+        return system.classification.rule_version if system.classification else None
     if expr == "record.dpia_status":
         return system.dpia.status if system.dpia else None
     if expr == "record.dpia_id":
@@ -82,6 +86,9 @@ def build_payload(system: AISystem, target: str) -> dict[str, Any]:
                 "control": o.control,
                 "evidence_required": o.evidence,
                 "status": o.status,
+                "applicability": o.applicability,
+                "applies_from": o.applies_from,
+                "source_type": o.source_type,
                 "severity": o.severity,
                 "control_owner_system": o.system_of_record,
             }

@@ -8,9 +8,9 @@ description: >-
   For IKT-tjenester, der understøtter kritiske eller vigtige funktioner, skal der foreligge en exitstrategi,
   der kan gennemføres uden afbrydelse af forretningen, uden at forringe overholdelsen af regler og uden at
   forringe kvaliteten over for kunderne.
-trigger: {all: [{fact: req.DORA-ART28, eq: true}, {fact: dora.supports_cif, eq: true}]}
+trigger: {fact: req.DORA-ART28-8, eq: true}
 trigger_text: Ekstern IKT-leverandør understøtter en kritisk eller vigtig funktion
-satisfies: [DORA-ART28]
+satisfies: [DORA-ART28-8]
 format: document
 workflow:
   review: IKT-risikostyring (2. linje)

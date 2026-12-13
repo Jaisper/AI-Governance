@@ -4,13 +4,19 @@
 |---|---|
 | **Systemejer / forretning** | Registrerer systemet, afklarer åbne punkter, udarbejder dokumenter, opdaterer ved ændringer |
 | **Compliance** | Gennemgår FRIA og øvrige dokumenter, vedligeholder krav og regler i vidensbasen |
-| **DPO** | Rådgiver om DPIA'en (art. 35(2)), gennemgår art. 30-input og kundetekster |
+| **Legal / Compliance** | Træffer beslutningen om art. 6(3)-undtagelsen (godkender eller afviser art. 6(4)-vurderingen), vurderer punkter markeret *Afventer juridisk vurdering* og krav markeret *Ikke verificeret* |
+| **Den dataansvarlige** (ledelsen eller den, ledelsen har udpeget) | Træffer DPIA-beslutningen under lovens tærskel, vurderer om restrisikoen er høj (art. 36), og godkender DPIA'en |
+| **DPO** | **Rådgiver** om DPIA'en og DPIA-beslutningen (art. 35(2), art. 39) – godkender ikke selv. Gennemgår art. 30-input og kundetekster |
 | **IT-risiko / DORA** | Kritikalitet, informationsregister, exitstrategi, leverandørstyring |
 | **Aktuar-/risikostyringsfunktion** | Modeller, der påvirker hensættelser eller solvens (Solvens II) |
 | **Governance-team** | Overblik, synkronisering til målsystemer, periodisk gennemgang, AI-komité |
 | **Vedligeholder (IT)** | Drift, integrationer, opdatering af vidensbasen sammen med Compliance |
 
-Brugeren registreres som aktør i revisionssporet (via SSO i serverinstallationen).
+Brugeren registreres som aktør i revisionssporet (via SSO i serverinstallationen). Beslutninger gemmes med
+beslutningstager, dato, begrundelse, DPO'ens rådgivning og det grundlag, beslutningen bygger på.
+
+> Løsningen kontrollerer, at DPO'en ikke godkender sin egen DPIA, men har endnu ikke rollebaseret adgangsstyring.
+> Hvem der må træffe beslutninger, styres derfor af organisationens egne procedurer.
 
 ## Hvem må ændre reglerne?
 Krav, spørgsmål og regler ligger som data i vidensbasen og ændres af Compliance med review og tests – ikke i

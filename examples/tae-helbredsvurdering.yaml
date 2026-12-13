@@ -8,6 +8,7 @@ answers:
   system_owner: tegning.chef
   lifecycle_stage: production
   techniques: [machine_learning]
+  technology_maturity: new_to_org
   sourcing: in_house
   external_services: false
   markets_under_own_name: false
@@ -20,16 +21,24 @@ answers:
   key_function: actuarial
   affects_natural_persons: true
   decision_role: decision_support
+  output_determining: "no"
   legal_or_similar_effect: true
   profiling: true
+  evaluation_systematic: true
   annex_iii_derogation: [none]
   interacts_with_persons: false
   generates_content: false
   personal_data: true
   special_categories: true
+  special_data_types: [health]
+  art9_basis: [explicit_consent]
   data_subjects: [customers, employers]
   data_subject_count: large
+  share_of_customer_base: significant
+  processing_duration: continuous
   data_combination: false
+  location_data: false
+  breach_physical_harm: false
   training_data_sources: Historiske tegningssager 2014-2025 med lægefaglige afgørelser; ingen familiehistorik-felter.
   business_service: Tegning af forsikringsdækninger
   supports_critical_function: "yes"

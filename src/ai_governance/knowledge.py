@@ -1,6 +1,8 @@
 """Indlæsning af vidensbasen (YAML) – regulering, spørgeskema og datamapping."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -68,8 +70,9 @@ def requirements() -> tuple[Requirement, ...]:
         doc = _load(path)
         if not doc or "requirements" not in doc:
             continue
+        defaults = doc.get("defaults") or {}
         for item in doc["requirements"]:
-            reqs.append(Requirement.model_validate({"regulation": doc["regulation"], **item}))
+            reqs.append(Requirement.model_validate({"regulation": doc["regulation"], **defaults, **item}))
     ids = [r.id for r in reqs]
     dupes = {i for i in ids if ids.count(i) > 1}
     if dupes:
@@ -116,3 +119,26 @@ def artefact_types() -> tuple[dict[str, Any], ...]:
     if len(set(ids)) != len(ids):
         raise ValueError(f"Dublerede dokumenttyper: {ids}")
     return tuple(sorted(docs, key=lambda d: (d.get("order", 999), d["id"])))
+
+
+def definition_hash(req: Requirement) -> str:
+    """Hash af et kravs definition – bruges til at opdage, at et krav er ændret, efter status blev sat (specs/011)."""
+    data = req.model_dump(exclude={"evidence"})
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+@lru_cache
+def rule_version() -> str:
+    """Hash af hele vidensbasen (alle YAML-filer under knowledge/). Gemmes på hver klassifikation (specs/011 FR-3)."""
+    h = hashlib.sha256()
+    root = knowledge_dir()
+    for p in sorted(root.rglob("*.yaml")):
+        h.update(p.relative_to(root).as_posix().encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()[:12]
+
+
+@lru_cache
+def incident_rules() -> dict[str, Any]:
+    """Pligter ved alvorlige hændelser pr. rolle (specs/011 FR-5)."""
+    return _load(knowledge_dir() / "rules" / "incidents.yaml")

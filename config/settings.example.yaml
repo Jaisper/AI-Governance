@@ -12,6 +12,7 @@ fasttrack:
     dpia: "EKSEMPEL DPIA-2026-014 Microsoft Copilot"
     ropa: "EKSEMPEL BA-112 Medarbejderes brug af Copilot"
     dora_roi: "EKSEMPEL C-0042 Microsoft Enterprise Agreement"
+    dora_contract: "EKSEMPEL C-0042 Microsoft Enterprise Agreement (DORA-tillæg)"
     ai_notice: "EKSEMPEL Copilot-agentskabelon v1 (velkomsttekst)"
 
 organisation:

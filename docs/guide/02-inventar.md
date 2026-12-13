@@ -12,7 +12,7 @@ Fordelingen på **Forbudt**, **Højrisiko**, **Begrænset risiko**, **Minimal ri
 samme klasse som i vurderingen (se [Vurdering](04-vurdering.md)). "Ikke vurderet" ses kun, før der er givet svar.
 
 ## Listen
-Kolonnerne viser system, livscyklus, risikoklasse (EU AI Act), DORA-kritikalitet, om DPIA er påkrævet,
+Kolonnerne viser system, livscyklus, risikoklasse (EU AI Act), DORA-kritikalitet, om DPIA er påkrævet (eller afventer den dataansvarliges beslutning),
 governance-niveau (1-3), hvor færdig registreringen er, kravfremdrift og synkroniseringsstatus pr. målsystem
 (SN = ServiceNow, DF = Decision Focus, AR = ARIS). Søg på system, ejer eller enhed, filtrér på risikoklasse,
 eller vælg **Kun ufuldstændige**. Klik på et system for at fortsætte dér, hvor det mangler.

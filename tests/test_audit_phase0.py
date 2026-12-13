@@ -38,20 +38,37 @@ def test_inherent_profiling_also_for_hr():
 
 
 # ---- F-02: undtagelsen er udbyderens
+# specs/011 (R2-02): undtagelsen kræver et fuldstændigt grundlag og en dokumenteret godkendelse fra Legal/Compliance.
+# Testene antog før, at svaret alene var nok. De bruger nu beslutningsflowet.
+DEROG = dict(use_cases=["emotion_recognition"], annex_iii_derogation=["preparatory"], profiling=False,
+             modifies_purchased_system="none", art6_3_material_influence="no",
+             art6_3_no_significant_risk="Output er et forberedende udtræk, som en medarbejder vurderer selvstændigt.")
+
+
+def _approve(cl):
+    from ai_governance.models import Decision
+    return {"art6_3": Decision(kind="art6_3", outcome="approved", rationale="Godkendt", decided_by="legal",
+                               basis=cl.facts["ai_act.art6_3_basis"], reference="EU-DB-1")}
+
+
 def test_deployer_needs_provider_art6_4_documentation():
-    base = dict(use_cases=["emotion_recognition"], annex_iii_derogation=["preparatory"], profiling=False)
-    without = c(**base)
+    without = c(**DEROG)
     assert without.facts["ai_act.risk_class"] == "high"
-    assert any("udbyderens vurdering" in p for p in without.open_points)
-    with_doc = c(**base, provider_art6_4=True)
-    assert with_doc.facts["ai_act.art6_3_derogation"] is True
-    assert with_doc.facts["ai_act.risk_class"] in ("minimal", "limited")
+    assert any("leverandørens dokumenterede vurdering" in p for p in without.open_points)
+    doc = {**DEROG, "provider_art6_4_ref": "Leverandørens vurdering v2", "provider_eu_db_ref": "EU-DB-123"}
+    with_doc = c(**doc)
+    assert with_doc.facts["ai_act.art6_3_status"] == "claimed" and with_doc.facts["ai_act.risk_class"] == "high"
+    approved = classify({**BASE, **doc}, _approve(with_doc))
+    assert approved.facts["ai_act.art6_3_derogation"] is True
+    assert approved.facts["ai_act.risk_class"] in ("minimal", "limited")
 
 
 def test_provider_may_derogate_on_own_assessment():
-    cl = c(sourcing="in_house", vendor=None, use_cases=["emotion_recognition"], annex_iii_derogation=["preparatory"],
-           profiling=False)
-    assert cl.facts["ai_act.is_provider"] is True and cl.facts["ai_act.art6_3_derogation"] is True
+    cl = c(**{**DEROG, "sourcing": "in_house", "vendor": None, "modifies_purchased_system": None})
+    assert cl.facts["ai_act.is_provider"] is True and cl.facts["ai_act.art6_3_status"] == "claimed"
+    ok = classify({k: v for k, v in {**BASE, **DEROG, "sourcing": "in_house", "modifies_purchased_system": None}.items()
+                   if v is not None and k != "vendor"}, _approve(cl))
+    assert ok.facts["ai_act.art6_3_derogation"] is True
 
 
 # ---- F-03: krydstjek mod art. 5
@@ -150,5 +167,6 @@ def test_in_house_external_services_unanswered_is_assumed():
 def test_timeline_reflects_digital_omnibus_and_is_marked_for_verification():
     from ai_governance import knowledge
     ms = {m["date"]: m for m in knowledge.timeline()}
-    assert "2027-12-02" in ms and ms["2027-12-02"]["verify"] is True
+    # specs/011 (R2-03): datoen er verificeret i den konsoliderede tekst (art. 113(3)(c)) og ikke længere markeret
+    assert "2027-12-02" in ms and not ms["2027-12-02"].get("verify")
     assert not any("bilag III" in m["event"] and m["date"] == "2026-08-02" for m in ms.values())

@@ -8,13 +8,35 @@ konsekvens og vises som åbent punkt. Når du afklarer svaret, genberegnes vurde
 Se begrundelsen under **Risikoprofil** på vurderingen. Typisk skyldes det, at systemet bruges til
 risikovurdering og prisfastsættelse ved liv- eller sundhedsforsikring (bilag III, pkt. 5 c), eller til
 HR. Hvis systemet kun udfører en snæver, forberedende opgave, kan art. 6(3)-undtagelsen være relevant – den
-skal dokumenteres. Den kan dog ikke bruges ved tegning af liv- og sundhedsforsikring eller i HR, fordi
-vurderingen af personen i sig selv er profilering, og har I købt systemet, kræver den leverandørens
-dokumentation.
+skal dokumenteres og godkendes af Legal/Compliance, og indtil da behandles systemet som højrisiko. Den kan ikke
+bruges ved tegning af liv- og sundhedsforsikring eller i HR, fordi vurderingen af personen i sig selv er
+profilering, og har I købt systemet, kræver den leverandørens dokumentation og registrering i EU-databasen.
+
+## Hvornår gælder højrisikokravene?
+Fra 2. december 2027 for bilag III-systemer (art. 113, som ændret af forordning (EU) 2026/1744). Indtil da står
+kravene som **Gælder fra 2027-12-02** med en forberedende kontrol. Er systemet taget i brug før den dato, gælder
+kravene kun, hvis designet ændres væsentligt (art. 111(2)) – det markeres som **Overgangsregel**. AI-færdigheder
+(art. 4) og forbuddene (art. 5) gælder allerede.
+
+## Hvad betyder "Afventer juridisk vurdering"?
+At et punkt ikke kan afgøres af regler alene – fx en art. 6(3)-undtagelse, der er gjort gældende, en DPIA-beslutning,
+den dataansvarlige skal træffe, eller en mulig forbudt praksis. Vurderingen er foreløbig, indtil Legal, DPO eller
+den dataansvarlige har taget stilling. Se [Vurderingen](04-vurdering.md).
+
+## Hvad betyder "Modstridende svar"?
+At to svar ikke kan være sande samtidig – fx nej til personoplysninger, men ja til helbredsoplysninger. Løsningen
+lægger den forsigtige tolkning til grund, men godkendelser, beslutninger og synkronisering er blokeret, til
+svarene er rettet.
+
+## Er vurderingen en juridisk godkendelse?
+Nej. Løsningen er et beslutningsstøtteværktøj. Hvert krav viser, om det bygger på EU-ret, dansk ret,
+tilsynspraksis eller intern politik, og om hjemlen er kontrolleret. Konklusionerne er foreløbige, indtil Legal
+og DPO har bekræftet dem.
 
 ## Hvornår skal jeg lave en DPIA?
-Når screeningen viser, at to eller flere kriterier er opfyldt, eller et kriterie, der altid udløser en DPIA.
-Se [DPIA](05-dpia.md).
+Altid, når loven kræver det (art. 35(3)) eller behandlingen står på Datatilsynets liste. To eller flere af
+EDPB's kriterier betyder, at en DPIA formodes påkrævet. Ellers træffer den dataansvarlige en dokumenteret
+beslutning efter DPO'ens rådgivning. Husk, at medarbejdere tæller som sårbare registrerede. Se [DPIA](05-dpia.md).
 
 ## Hvornår skal jeg lave en FRIA?
 Når systemet er højrisiko efter bilag III pkt. 5 c (risikovurdering og prisfastsættelse ved liv- og
@@ -26,12 +48,16 @@ brug. Se [Dokumenter](06-dokumenter.md).
 samlet. Se [Dokumenter](06-dokumenter.md).
 
 ## Er en chatbot på hjemmesiden højrisiko?
-Normalt ikke. En kundechat er typisk **begrænset risiko** med gennemsigtighedspligt (art. 50): kunden skal vide,
-at de taler med AI. Giver chatten pensionsrådgivning, gælder også IDD-krav.
+Normalt ikke. En kundechat er typisk **begrænset risiko** med gennemsigtighedspligt (art. 50, fra 2. august
+2026): kunden skal vide, at de taler med AI. Pligten er udbyderens; har I købt chatten, kontrollerer I, at
+oplysningen er der. Giver chatten pensionsrådgivning, gælder også IDD-krav (egnethedsvurdering dog kun for
+forsikringsbaserede investeringsprodukter).
 
 ## Vi bruger en model fra en leverandør (fx en GPAI-model). Er vi så udbyder?
-Normalt er selskabet **idriftsætter**. Ændrer I formålet væsentligt eller markedsfører systemet under eget navn,
-kan I blive udbyder (art. 25). Rollen vises på vurderingen.
+Normalt er selskabet **idriftsætter**. Ændrer I systemet væsentligt, ændrer formålet, så det bliver højrisiko,
+eller markedsfører det under eget navn, kan I blive udbyder (art. 25). Svarer du "ved ikke" til, om I ændrer
+systemet, behandles selskabet som udbyder, indtil det er afklaret. Rollen vises på vurderingen, og
+udbyder- og idriftsætterkrav vises hver for sig.
 
 ## Hvad betyder governance-niveau 1, 2 og 3?
 Hvor tæt systemet skal følges, og hvor ofte det gennemgås (12, 24 eller 36 måneder). Se [Vurderingen](04-vurdering.md).

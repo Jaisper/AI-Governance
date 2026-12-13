@@ -33,20 +33,25 @@ begrundelse. Dine svar og platformens svar er gemt, så du fortsætter, hvor du 
 som fasttracket har udfyldt – fx anvendelsesområdet – bortfalder fasttracket, og systemet følger det normale
 forløb. Svarer man *ja* ved et gentjek, skal fasttrackets svar gennemgås og bekræftes i registreringen igen.
 
-**DPIA:** En typisk agent kræver ingen DPIA. Screeningen finder ét EDPB-kriterium (generativ AI som ny
-teknologi), og der skal to til. Medarbejdere, der blot bruger agenten, tæller ikke som sårbare registrerede –
-det gør de kun, når behandlingen handler om dem som medarbejdere (rekruttering, overvågning, evaluering), og det
-udelukker stopspørgsmål 2 og 3. Udløses en DPIA alligevel, dækkes den af platformens DPIA (GDPR art. 35(1),
-2. pkt. tillader én konsekvensanalyse for ensartede behandlinger).
+**DPIA:** Platformen kræver en DPIA. Screeningen finder to EDPB-kriterier: ny teknologi (generativ AI) og
+sårbare registrerede – EDPB nævner medarbejdere som sårbare på grund af det ulige magtforhold til arbejdsgiveren.
+Sammen rammer de punkt 4 på Datatilsynets liste. Kravet dækkes af **platformens fælles DPIA** (GDPR art. 35(1),
+2. pkt. tillader én konsekvensanalyse for ensartede behandlinger) – du skal ikke lave en DPIA for din agent.
+Stopspørgsmålene sikrer, at agenten ligger inden for den behandling, platformens DPIA dækker.
+
+**Billeder, video og lyd:** Kan agenten generere eller redigere billeder, video eller lyd af personer, skal den
+gennem det normale forløb. Fra 2. december 2026 er det forbudt at generere intimt materiale af personer uden
+samtykke og overgrebsmateriale (AI Act art. 5(1)(ba)/(bb)).
 
 **Fortegnelse, informationsregister og AI-oplysning dækkes af platformen – ikke af din agent.** Agenten
 behandler personoplysninger, så art. 30 gælder. Men det er platformens behandling, og den dækkes én gang:
 
 - **Art. 30:** fortegnelsen føres pr. behandlingsaktivitet. Agenten kobles til platformens aktivitet
   (fx "Medarbejderes brug af Copilot") og får ikke sin egen linje.
-- **DORA-informationsregistret** føres pr. aftale. Agenten bruger den eksisterende Microsoft-aftale.
-- **Oplysning om AI (AI Act art. 50):** platformens agentskabelon viser en fast tekst om, at man taler med en
-  AI. Brug skabelonen, så er kravet dækket.
+- **DORA-informationsregistret og kontraktvilkårene** (art. 28(3) og 30(2)) føres pr. aftale. Agenten bruger den
+  eksisterende Microsoft-aftale.
+- **Oplysning om AI (AI Act art. 50(1)):** pligten er udbyderens (Microsoft). Virksomheden kontrollerer én gang for
+  platformen, at agentskabelonen oplyser brugerne om, at de taler med en AI. Brug skabelonen, så er kravet dækket.
 
 Referencerne angives af Compliance/DPO i `config/settings.yaml` (`fasttrack.copilot_studio`). Er de angivet,
 står kravene som implementeret med henvisning (**Dækket af platformen**). Mangler de, står kravene som

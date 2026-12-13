@@ -2,185 +2,97 @@ regulation: EU AI Act
 celex: "32024R1689"
 short: AIA
 notes: >
-  Forordning (EU) 2024/1689. For finansielle virksomheder er den kompetente markedsovervågningsmyndighed
-  som udgangspunkt den finansielle tilsynsmyndighed (art. 74(6)) – i Danmark Finanstilsynet.
-  Art. 17(4) og art. 26(5) giver lempelser, hvor eksisterende krav til intern ledelse og styring
-  efter finansiel regulering anses for at opfylde dele af kravene. Anvendelsesdatoer: se timeline.yaml –
-  ændret ved forordning (EU) 2026/1744 (Digital Omnibus on AI); højrisikokrav for bilag III gælder efter
-  sekundære kilder fra 2. december 2027 (verificér mod EU-Tidende).
+  Forordning (EU) 2024/1689 som ændret ved forordning (EU) 2026/1744 (Digital Omnibus on AI, EUT 24.7.2026,
+  i kraft 27.7.2026). Verificeret mod den konsoliderede tekst 02024R1689-20260727 den 12.12.2026.
+  For finansielle virksomheder er markedsovervågningsmyndigheden som udgangspunkt den finansielle tilsynsmyndighed
+  (art. 74(6)) – i Danmark Finanstilsynet. Art. 17(4) og 26(5), 2. afsnit, giver lempelser, hvor krav til
+  intern ledelse efter finansiel regulering anses for at opfylde dele af kravene.
+  Datoer (art. 113): art. 4-5 fra 2.2.2025 (art. 5(1)(ba)/(bb), (1a), (1b) fra 2.12.2026); art. 50 fra 2.8.2026;
+  kapitel III, afdeling 1-3 (art. 6-27), for bilag III fra 2.12.2027. Art. 111(2): højrisikosystemer bragt i
+  omsætning eller taget i brug før 2.12.2027 er kun omfattet, hvis designet ændres væsentligt fra denne dato.
+  Krav om udbyder og idriftsætter er adskilt (specs/011 FR-5).
+
+defaults:
+  source_type: binding_eu
+  verification: verified_primary
+  verified_on: "2026-12-12"
+  verification_note: Konsolideret tekst 02024R1689-20260727 (EUR-Lex)
 
 requirements:
+  # ------------------------------------------------------------------ alle AI-systemer
   - id: AIA-ART4
-    reference: Art. 4
+    reference: Art. 4 (som ændret ved forordning (EU) 2026/1744)
     title: AI-færdigheder (AI literacy)
-    summary: Virksomheden skal træffe foranstaltninger, der understøtter AI-færdigheder hos personale og andre, der driver eller anvender AI-systemer på dens vegne. Art. 4 er ændret ved forordning (EU) 2026/1744 (lempet ordlyd – verificér). Kravet om kompetent menneskeligt tilsyn med højrisiko-AI (art. 26) er uændret.
+    summary: >-
+      Udbydere og idriftsættere skal træffe foranstaltninger, der understøtter udviklingen af AI-færdigheder hos
+      personale og andre, der driver eller bruger AI-systemer på deres vegne – under hensyn til teknisk viden,
+      erfaring, uddannelse, sammenhængen og de personer, systemet bruges over for. Pligten kræver ikke, at et
+      bestemt niveau garanteres for den enkelte.
     applies_when: {fact: ai_act.in_scope, eq: true}
     control: Rollebaseret AI-træningsprogram med registrering af gennemførelse for ejere, brugere og udviklere af systemet.
     evidence: [Træningsplan, Gennemførelseslog pr. rolle]
     system_of_record: decision_focus
-    effective: "2025-02-02"
+    applies_from: "2025-02-02"
+    interpretation: specs/011 FR-12
+
+  - id: AIA-ART4A
+    reference: Art. 4a (indsat ved forordning (EU) 2026/1744)
+    title: Særlige kategorier af personoplysninger til bias-detektion
+    summary: >-
+      Behandles særlige kategorier af personoplysninger for at opdage og rette bias, skal betingelserne i art. 4a(1)(a)-(f)
+      være opfyldt: andre data (fx syntetiske eller anonymiserede) er ikke tilstrækkelige; tekniske begrænsninger
+      og pseudonymisering; adgangskontrol og dokumentation; ingen videregivelse; sletning, når bias er rettet;
+      fortegnelsen (GDPR art. 30) angiver, hvorfor behandlingen var strengt nødvendig. Art. 4a er et adgangsgrundlag,
+      ikke en pligt til at foretage bias-detektion (art. 4a(2), sidste afsnit).
+    applies_when: {fact: ai_act.bias_special_categories, eq: true}
+    control: Vurdering af art. 4a-betingelserne godkendt af DPO og Compliance; begrundelse i fortegnelsen.
+    evidence: [Art. 4a-vurdering, Fortegnelseslinje med begrundelse, Sletteplan]
+    system_of_record: governance_store
+    applies_from: "2026-07-27"
+    interpretation: specs/011 FR-12
 
   - id: AIA-ART5
     reference: Art. 5
     title: Forbudt AI-praksis
-    summary: Systemet indeholder en eller flere forbudte praksisser og må ikke tages i brug / skal udfases straks.
+    summary: Systemet indeholder en forbudt praksis (eller afventer juridisk vurdering heraf) og må ikke tages i brug / skal udfases straks.
     applies_when: {fact: ai_act.risk_class, eq: prohibited}
-    control: Stop-beslutning i AI-komité, dokumenteret udfasning og eskalation til direktion.
-    evidence: [Komitébeslutning, Udfasningsplan]
+    control: Stop-beslutning i AI-komité, dokumenteret udfasning og eskalation til direktion. Ved afventende juridisk vurdering må systemet ikke tages i brug, før Legal har konkluderet.
+    evidence: [Komitébeslutning, Udfasningsplan, Juridisk vurdering]
     system_of_record: decision_focus
     operational_system: servicenow
     severity: critical
-    effective: "2025-02-02"
+    applies_from: "2025-02-02"
 
-  - id: AIA-ART6-4
-    reference: Art. 6(3)-(4), art. 49(2)
-    title: Dokumentation af undtagelse fra højrisiko
-    summary: Systemet falder under bilag III, men vurderes ikke at udgøre en væsentlig risiko. Vurderingen skal dokumenteres før ibrugtagning og systemet registreres i EU-databasen.
-    applies_when: {fact: ai_act.art6_3_derogation, eq: true}
-    control: Juridisk vurdering af art. 6(3)-betingelser, godkendt af Compliance; registrering i EU-database.
-    evidence: [Art. 6(3)-vurdering, EU-databaseregistrering]
+  - id: AIA-ART5-SYNTH-P
+    reference: Art. 5(1)(ba)/(bb) og art. 5(1a)(a); betragtning 12
+    title: Sikkerhedsforanstaltninger mod generering af intimt materiale og overgrebsmateriale (udbyder)
+    summary: >-
+      Systemet kan generere eller redigere realistiske billeder, video eller lyd af personer. Som udbyder er det
+      forbudt, hvis genereringen af intimt materiale uden samtykke eller overgrebsmateriale er forudsigelig, og systemet
+      ikke har rimelige og tilstrækkelige tekniske foranstaltninger, der pålideligt forhindrer det og retter observeret
+      eller indberettet misbrug (art. 5(1a)(a)(ii)).
+    applies_when: {all: [{fact: ai_act.synthetic_media_capable, eq: true}, {fact: ai_act.is_provider, eq: true}, {fact: ai_act.risk_class, ne: prohibited}]}
+    control: Dokumenterede foranstaltninger (datarensning, afvisningstræning, filtre og klassifikatorer på output, brugsbegrænsninger, misbrugsdetektion, notice-and-action) testet før release og ved ændringer.
+    evidence: [Beskrivelse af foranstaltninger, Testrapport (red teaming), Misbrugslog, Notice-and-action-procedure]
     system_of_record: governance_store
+    severity: critical
+    applies_from: "2026-12-02"
+    interpretation: specs/011 FR-1
 
-  - id: AIA-ART9
-    reference: Art. 9
-    title: Risikostyringssystem for højrisiko-AI
-    summary: Løbende, iterativ risikostyringsproces gennem hele livscyklussen, inkl. identifikation, estimering, evaluering og håndtering af risici for sundhed, sikkerhed og grundlæggende rettigheder.
-    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
-    control: AI-risikovurdering i GRC med periodisk revurdering og test mod definerede metrikker.
-    evidence: [Risikovurdering, Testrapporter, Restrisiko-accept]
+  - id: AIA-ART5-SYNTH-D
+    reference: Art. 5(1)(ba)/(bb) og art. 5(1a)(b)
+    title: Brugspolitik mod generering af intimt materiale og overgrebsmateriale (idriftsætter)
+    summary: >-
+      Systemet kan generere eller redigere realistiske billeder, video eller lyd af personer. Som idriftsætter er det
+      forbudt at bruge systemet med det formål at generere intimt materiale af en identificerbar person uden udtrykkeligt
+      samtykke eller overgrebsmateriale. Utilsigtet generering er ikke omfattet, men brugen skal styres.
+    applies_when: {all: [{fact: ai_act.synthetic_media_capable, eq: true}, {fact: ai_act.is_deployer, eq: true}, {fact: ai_act.risk_class, ne: prohibited}]}
+    control: Brugspolitik (acceptable use) forbyder sådan generering; brugerne er informeret; misbrug kan indberettes og håndteres.
+    evidence: [Brugspolitik, Kommunikation til brugere, Indberetningsprocedure]
     system_of_record: decision_focus
-
-  - id: AIA-ART10
-    reference: Art. 10
-    title: Data og datastyring
-    summary: Trænings-, validerings- og testdata skal være relevante, repræsentative, så vidt muligt fejlfri og undersøgt for bias.
-    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
-    control: Datastyringsprocedure med bias-analyse og datasæt-dokumentation (datasheets).
-    evidence: [Datasæt-beskrivelse, Bias-analyse, Datakvalitetsrapport]
-    system_of_record: governance_store
-
-  - id: AIA-ART11
-    reference: Art. 11, bilag IV
-    title: Teknisk dokumentation
-    summary: Teknisk dokumentation efter bilag IV skal udarbejdes før markedsføring/ibrugtagning og holdes ajour.
-    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
-    control: Bilag IV-dossier genereret og versioneret i governance-store.
-    evidence: [Bilag IV-dossier]
-    system_of_record: governance_store
-
-  - id: AIA-ART12
-    reference: Art. 12, art. 19
-    title: Automatisk logning
-    summary: Systemet skal teknisk muliggøre automatisk registrering af hændelser (logs) og logs skal opbevares i mindst 6 måneder.
-    applies_when: {fact: ai_act.risk_class, eq: high}
-    control: Logning konfigureret og opbevaringsperiode verificeret; logkilde registreret på CI.
-    evidence: [Logkonfiguration, Opbevaringspolitik]
-    system_of_record: servicenow
-
-  - id: AIA-ART13
-    reference: Art. 13
-    title: Gennemsigtighed og brugsanvisning
-    summary: Udbyder skal levere brugsanvisning, der gør det muligt for idriftsætter at fortolke output og anvende systemet korrekt.
-    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
-    control: Brugsanvisning udarbejdet og tilgængelig for brugere.
-    evidence: [Brugsanvisning]
-    system_of_record: governance_store
-
-  - id: AIA-ART14
-    reference: Art. 14
-    title: Menneskeligt tilsyn
-    summary: Systemet skal designes og anvendes, så fysiske personer effektivt kan føre tilsyn, forstå begrænsninger og tilsidesætte output.
-    applies_when: {fact: ai_act.risk_class, eq: high}
-    control: Menneskeligt kontrolpunkt modelleret i procesmodellen og bemandet med kompetente personer.
-    evidence: [Procesmodel med kontrolpunkt, Bemandings-/kompetenceoversigt]
-    system_of_record: aris
-
-  - id: AIA-ART15
-    reference: Art. 15
-    title: Nøjagtighed, robusthed og cybersikkerhed
-    summary: Passende niveau af nøjagtighed, robusthed og cybersikkerhed, inkl. modstandsdygtighed over for data poisoning, adversarial input mv.
-    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
-    control: Performance-metrikker med tærskler, robusthedstest og sikkerhedstest (kobles med DORA-test).
-    evidence: [Valideringsrapport, Sikkerhedstest]
-    system_of_record: decision_focus
-
-  - id: AIA-ART17
-    reference: Art. 17 (jf. 17(4))
-    title: Kvalitetsstyringssystem
-    summary: Udbyder af højrisiko-AI skal have et kvalitetsstyringssystem. For finansielle institutioner anses kravet delvist opfyldt via interne ledelses- og styringsregler.
-    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
-    control: Mapping af QMS-elementer til eksisterende governance-rammer (politikker, procedurer, change management).
-    evidence: [QMS-mapping]
-    system_of_record: decision_focus
-
-  - id: AIA-ART26
-    reference: Art. 26
-    title: Idriftsætters forpligtelser
-    summary: Anvend iht. brugsanvisning, sikre menneskeligt tilsyn, relevant inputdata, overvågning, logopbevaring, information til medarbejdere og berørte personer. Art. 26(5) – overvågning kan ske via finansielle governance-krav.
-    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}]}
-    control: Idriftsætter-tjekliste godkendt af systemejer; overvågning indarbejdet i drift.
-    evidence: [Idriftsætter-tjekliste, Overvågningsrapporter]
-    system_of_record: decision_focus
-    operational_system: servicenow
-
-  - id: AIA-ART27
-    reference: Art. 27
-    title: Konsekvensanalyse for grundlæggende rettigheder (FRIA)
-    summary: Idriftsættere af højrisiko-AI efter bilag III pkt. 5(b) og 5(c) (kreditvurdering, liv/sundhedsforsikring) skal udføre FRIA før ibrugtagning.
-    applies_when:
-      all:
-        - {fact: ai_act.is_deployer, eq: true}
-        - {fact: ai_act.annex_iii, contains_any: ["5b", "5c"]}
-        - {fact: ai_act.risk_class, eq: high}
-    control: FRIA udført, godkendt og anmeldt til markedsovervågningsmyndigheden.
-    evidence: [FRIA, Anmeldelse]
-    system_of_record: governance_store
-
-  - id: AIA-ART43-49
-    reference: Art. 43, 47-49
-    title: Overensstemmelsesvurdering, EU-erklæring, CE og registrering
-    summary: Udbyder skal gennemføre overensstemmelsesvurdering (intern kontrol for bilag III pkt. 2-8), udstede EU-overensstemmelseserklæring, CE-mærke og registrere i EU-databasen.
-    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
-    control: Overensstemmelsesvurdering gennemført og registrering bekræftet.
-    evidence: [Overensstemmelseserklæring, Registreringsnummer]
-    system_of_record: governance_store
-
-  - id: AIA-ART50
-    reference: Art. 50
-    title: Gennemsigtighedsforpligtelser
-    summary: Personer skal informeres om, at de interagerer med et AI-system; syntetisk indhold skal mærkes maskinlæsbart; deepfakes skal oplyses.
-    applies_when: {fact: ai_act.transparency_obligation, eq: true}
-    control: Oplysningstekst i brugerflade og mærkning af genereret indhold verificeret ved release.
-    evidence: [Skærmbillede/tekst af oplysning, Mærkningskonfiguration]
-    system_of_record: decision_focus
-
-  - id: AIA-ART72-73
-    reference: Art. 72-73 (jf. art. 26(5))
-    title: Overvågning efter markedsføring og alvorlige hændelser
-    summary: Post-market monitoring og indberetning af alvorlige hændelser til myndigheden (udgangspunkt senest 15 dage efter kendskab).
-    applies_when: {fact: ai_act.risk_class, eq: high}
-    control: AI-hændelseskategori i ITSM med eskalationsregel til Compliance; kobles med DORA-hændelsesklassifikation.
-    evidence: [Hændelsesprocedure, Hændelseslog]
-    system_of_record: servicenow
-
-  - id: AIA-GPAI-DEPLOY
-    reference: Art. 25, 50, 53 (leverandør)
-    title: Anvendelse af general-purpose AI-model
-    summary: Ved brug af GPAI-model skal leverandørens dokumentation (art. 53) indhentes og vurderes, og det skal vurderes om tilpasning gør virksomheden til udbyder (art. 25).
-    applies_when: {fact: ai_act.uses_gpai, eq: true}
-    control: Leverandørdokumentation indhentet; vurdering af udbyderrolle dokumenteret.
-    evidence: [Leverandørens modeldokumentation, Rollevurdering]
-    system_of_record: decision_focus
-
-  - id: AIA-GPAI-PROVIDER
-    reference: Art. 53-55
-    title: Udbyder af general-purpose AI-model
-    summary: Teknisk dokumentation, information til downstream-udbydere, ophavsretspolitik og offentligt resumé af træningsdata.
-    applies_when: {fact: ai_act.gpai_provider, eq: true}
-    control: GPAI-dokumentationspakke vedligeholdt.
-    evidence: [GPAI-dokumentation, Træningsdataresumé, Ophavsretspolitik]
-    system_of_record: governance_store
-    effective: "2025-08-02"
+    severity: high
+    applies_from: "2026-12-02"
+    interpretation: specs/011 FR-1
 
   - id: AIA-SCOPE-REVIEW
     reference: Art. 3(1)
@@ -190,3 +102,344 @@ requirements:
     control: Dokumenteret scope-vurdering godkendt af Compliance.
     evidence: [Scope-vurdering]
     system_of_record: governance_store
+
+  # ------------------------------------------------------------------ art. 6(3)-undtagelse
+  - id: AIA-ART6-4
+    reference: Art. 6(3)-(4), art. 49(2)
+    title: Dokumentation af undtagelse fra højrisiko
+    summary: >-
+      Systemet er omfattet af bilag III, og det er gjort gældende, at det ikke udgør en væsentlig risiko (art. 6(3)).
+      Udbyderen skal dokumentere vurderingen, før systemet bringes i omsætning eller tages i brug, og registrere det i
+      EU-databasen (art. 49(2)). Indtil Legal/Compliance har godkendt vurderingen, behandles systemet som højrisiko.
+    applies_when: {fact: ai_act.art6_3_status, in: [claimed, approved]}
+    control: Juridisk vurdering af art. 6(3), 1. og 2. afsnit, godkendt som styret beslutning; registrering i EU-databasen (udbyder) eller kontrol af leverandørens registrering (idriftsætter).
+    evidence: [Art. 6(4)-vurdering, EU-databaseregistrering]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+    preparation: Afklar allerede nu, om undtagelsen holder – ellers planlæg højrisikokravene.
+    interpretation: specs/011 FR-2
+
+  # ------------------------------------------------------------------ højrisiko – udbyder
+  - id: AIA-ART9
+    reference: Art. 9
+    title: Risikostyringssystem for højrisiko-AI (udbyder)
+    summary: Løbende, iterativ risikostyringsproces gennem hele livscyklussen, inkl. identifikation, estimering, evaluering og håndtering af risici for sundhed, sikkerhed og grundlæggende rettigheder.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: AI-risikovurdering i GRC med periodisk revurdering og test mod definerede metrikker.
+    evidence: [Risikovurdering, Testrapporter, Restrisiko-accept]
+    system_of_record: decision_focus
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART10
+    reference: Art. 10
+    title: Data og datastyring (udbyder)
+    summary: Trænings-, validerings- og testdata skal være relevante, tilstrækkeligt repræsentative, så vidt muligt fejlfri og undersøgt for bias.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Datastyringsprocedure med bias-analyse og datasæt-dokumentation (datasheets).
+    evidence: [Datasæt-beskrivelse, Bias-analyse, Datakvalitetsrapport]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART11
+    reference: Art. 11, bilag IV
+    title: Teknisk dokumentation (udbyder)
+    summary: Teknisk dokumentation efter bilag IV skal udarbejdes før markedsføring/ibrugtagning og holdes ajour.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Bilag IV-dossier genereret og versioneret i governance-store.
+    evidence: [Bilag IV-dossier]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART12-P
+    reference: Art. 12, art. 19
+    title: Automatisk logning i systemets design (udbyder)
+    summary: Systemet skal teknisk muliggøre automatisk registrering af hændelser (logs) gennem hele levetiden, og udbyderen opbevarer de logs, den har kontrol over, i mindst 6 måneder.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Logningsfunktion designet og testet; opbevaringsperiode for udbyderens logs fastsat.
+    evidence: [Logningsdesign, Opbevaringspolitik]
+    system_of_record: servicenow
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART13
+    reference: Art. 13
+    title: Gennemsigtighed og brugsanvisning (udbyder)
+    summary: Udbyder skal levere brugsanvisning, der gør det muligt for idriftsætter at fortolke output og anvende systemet korrekt.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Brugsanvisning udarbejdet og tilgængelig for brugere.
+    evidence: [Brugsanvisning]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART14-P
+    reference: Art. 14
+    title: Menneskeligt tilsyn indbygget i designet (udbyder)
+    summary: Systemet skal designes, så fysiske personer effektivt kan føre tilsyn, forstå begrænsninger, undgå automation bias og tilsidesætte eller stoppe output.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Tilsynsfunktioner (forklaring, tilsidesættelse, stop) designet og beskrevet i brugsanvisningen.
+    evidence: [Designbeskrivelse af tilsynsfunktioner]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART15
+    reference: Art. 15
+    title: Nøjagtighed, robusthed og cybersikkerhed (udbyder)
+    summary: Passende niveau af nøjagtighed, robusthed og cybersikkerhed, inkl. modstandsdygtighed over for data poisoning, adversarial input mv.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Performance-metrikker med tærskler, robusthedstest og sikkerhedstest (kobles med DORA-test).
+    evidence: [Valideringsrapport, Sikkerhedstest]
+    system_of_record: decision_focus
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART17
+    reference: Art. 16-17 (jf. 17(4))
+    title: Udbyderens forpligtelser og kvalitetsstyringssystem
+    summary: Udbyder af højrisiko-AI skal opfylde art. 16 og have et kvalitetsstyringssystem. For finansielle institutioner anses kravet delvist opfyldt via interne ledelses- og styringsregler (art. 17(4)).
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Mapping af QMS-elementer til eksisterende governance-rammer (politikker, procedurer, change management).
+    evidence: [QMS-mapping]
+    system_of_record: decision_focus
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART25-4-P
+    reference: Art. 25(4) (som ændret ved forordning (EU) 2026/1744)
+    title: Skriftlig aftale med leverandører af komponenter (udbyder)
+    summary: Udbyderen af et højrisikosystem og tredjeparter, der leverer AI-systemer, værktøjer, tjenester, komponenter eller modeller, der indgår i systemet, skal ved skriftlig aftale fastlægge de nødvendige oplysninger, kapaciteter, teknisk adgang og anden bistand.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}, {fact: dora.third_party, eq: true}]}
+    control: Aftaler med model- og komponentleverandører gennemgået for art. 25(4)-bestemmelser.
+    evidence: [Aftalegennemgang]
+    system_of_record: decision_focus
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART43-49
+    reference: Art. 43, 47-49
+    title: Overensstemmelsesvurdering, EU-erklæring, CE og registrering (udbyder)
+    summary: Udbyder skal gennemføre overensstemmelsesvurdering (intern kontrol for bilag III pkt. 2-8), udstede EU-overensstemmelseserklæring, CE-mærke og registrere i EU-databasen.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Overensstemmelsesvurdering gennemført og registrering bekræftet.
+    evidence: [Overensstemmelseserklæring, Registreringsnummer]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+    verification: pending_legal_review
+    verification_note: Datoen er afledt – art. 43 og 47-49 har først genstand, når klassifikationen (art. 6) gælder fra 2.12.2027 (usikkerhed U-1).
+
+  - id: AIA-ART72-P
+    reference: Art. 72
+    title: Overvågning efter markedsføring (udbyder)
+    summary: Udbyder skal etablere og dokumentere et system til overvågning efter markedsføring, der indsamler og analyserer data om systemets ydeevne gennem hele levetiden.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: Plan for overvågning efter markedsføring som del af den tekniske dokumentation.
+    evidence: [Overvågningsplan, Overvågningsrapporter]
+    system_of_record: decision_focus
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+    verification: pending_legal_review
+    verification_note: Datoen er afledt (usikkerhed U-1).
+
+  - id: AIA-ART73-P
+    reference: Art. 73
+    title: Indberetning af alvorlige hændelser (udbyder)
+    summary: Udbyder indberetter alvorlige hændelser til markedsovervågningsmyndigheden – senest 15 dage efter kendskab, 10 dage ved dødsfald og 2 dage ved udbredt overtrædelse eller alvorlig forstyrrelse af kritisk infrastruktur (art. 73(2)-(4)). Se knowledge/rules/incidents.yaml.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_provider, eq: true}]}
+    control: AI-hændelseskategori i ITSM med regel for alvorlige hændelser og frister; kobles med DORA art. 19.
+    evidence: [Hændelsesprocedure, Hændelseslog]
+    system_of_record: servicenow
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+    verification: pending_legal_review
+    verification_note: Datoen er afledt (usikkerhed U-1).
+
+  # ------------------------------------------------------------------ højrisiko – idriftsætter
+  - id: AIA-ART26-1-2-D
+    reference: Art. 26(1)-(2)
+    title: Anvendelse efter brugsanvisning og menneskeligt tilsyn (idriftsætter)
+    summary: Systemet bruges i overensstemmelse med brugsanvisningen, og menneskeligt tilsyn varetages af personer med den nødvendige kompetence, uddannelse og myndighed.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}]}
+    control: Menneskeligt kontrolpunkt modelleret i procesmodellen og bemandet med kompetente personer; brugsanvisning implementeret.
+    evidence: [Procesmodel med kontrolpunkt, Bemandings-/kompetenceoversigt]
+    system_of_record: aris
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART26-4-D
+    reference: Art. 26(4)
+    title: Relevante og repræsentative inputdata (idriftsætter)
+    summary: I det omfang idriftsætter har kontrol over inputdata, skal de være relevante og tilstrækkeligt repræsentative i forhold til systemets formål.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}]}
+    control: Kontrol af inputdata (kilder, kvalitet, repræsentativitet) dokumenteret.
+    evidence: [Inputdatabeskrivelse]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART26-5-D
+    reference: Art. 26(5)
+    title: Overvågning, underretning af udbyder og alvorlige hændelser (idriftsætter)
+    summary: >-
+      Idriftsætter overvåger driften efter brugsanvisningen og underretter udbyderen. Ved risiko efter art. 79(1)
+      underrettes udbyder og myndighed, og brugen suspenderes. Ved en alvorlig hændelse underrettes straks først udbyderen,
+      derefter importør/distributør og myndigheden; kan udbyderen ikke nås, gælder art. 73 tilsvarende. For finansielle
+      institutioner anses overvågningspligten opfyldt ved overholdelse af reglerne om intern ledelse (art. 26(5), 2. afsnit).
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}]}
+    control: Overvågning i drift; procedure for underretning af udbyder og suspension; hændelsesregel i ITSM (knowledge/rules/incidents.yaml).
+    evidence: [Overvågningsrapporter, Underretningsprocedure, Hændelseslog]
+    system_of_record: servicenow
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART26-6-D
+    reference: Art. 26(6)
+    title: Opbevaring af logs (idriftsætter)
+    summary: Automatisk genererede logs, som idriftsætter har kontrol over, opbevares i mindst 6 måneder. Finansielle institutioner opbevarer dem som del af dokumentationen efter finansiel regulering.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}]}
+    control: Logopbevaring konfigureret (mindst 6 måneder) og koblet til den finansielle dokumentationspligt.
+    evidence: [Logopbevaringskonfiguration]
+    system_of_record: servicenow
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART26-7-D
+    reference: Art. 26(7)
+    title: Information til medarbejdere (idriftsætter)
+    summary: Før et højrisikosystem tages i brug på arbejdspladsen, informeres medarbejderrepræsentanter og de berørte medarbejdere.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}, {fact: ai_act.workplace_use, eq: true}]}
+    control: Information til samarbejdsudvalg og berørte medarbejdere dokumenteret.
+    evidence: [SU-referat, Medarbejderinformation]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART26-9-D
+    reference: Art. 26(9)
+    title: Udbyderens oplysninger bruges i DPIA'en (idriftsætter)
+    summary: Hvor det er relevant, bruger idriftsætter udbyderens oplysninger efter art. 13 til at opfylde sin pligt til at udføre en DPIA efter GDPR art. 35. Art. 26(9) skaber ikke selv en pligt til DPIA.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}, {fact: gdpr.personal_data, eq: true}]}
+    control: DPIA'en henviser til udbyderens brugsanvisning og art. 13-oplysninger.
+    evidence: [DPIA med henvisning til art. 13-oplysninger]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+    interpretation: specs/011 FR-4
+
+  - id: AIA-ART26-11-D
+    reference: Art. 26(11)
+    title: Information til berørte personer (idriftsætter)
+    summary: Idriftsættere af bilag III-systemer, der træffer eller bistår med beslutninger om fysiske personer, informerer personerne om, at de er genstand for brugen af systemet.
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}, {fact: ai_act.affects_persons, eq: true}]}
+    control: Information i brevskabeloner og oplysningstekster (tegning, sagsbehandling, HR).
+    evidence: [Brevskabelon, Oplysningstekst]
+    system_of_record: aris
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+
+  - id: AIA-ART27
+    reference: Art. 27
+    title: Konsekvensanalyse for grundlæggende rettigheder (FRIA)
+    summary: Idriftsættere af højrisiko-AI efter bilag III pkt. 5(b) og 5(c) (kreditvurdering, liv/sundhedsforsikring) skal udføre FRIA før ibrugtagning og underrette markedsovervågningsmyndigheden. Den kan kombineres med DPIA'en (art. 27(4)).
+    applies_when:
+      all:
+        - {fact: ai_act.is_deployer, eq: true}
+        - {fact: ai_act.annex_iii, contains_any: ["5b", "5c"]}
+        - {fact: ai_act.risk_class, eq: high}
+    control: FRIA udført, godkendt og anmeldt til markedsovervågningsmyndigheden.
+    evidence: [FRIA, Anmeldelse]
+    system_of_record: governance_store
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+    preparation: Udarbejd FRIA-udkast sammen med DPIA'en, så det er klar før 2.12.2027.
+
+  - id: AIA-ART86-D
+    reference: Art. 86
+    title: Ret til forklaring af individuelle beslutninger (idriftsætter)
+    summary: En person, der berøres af en beslutning baseret på output fra et bilag III-system (undtagen pkt. 2) med retsvirkning eller tilsvarende betydelig virkning, har ret til en klar og meningsfuld forklaring på systemets rolle og beslutningens hovedelementer – i det omfang EU-retten ikke allerede giver retten (art. 86(3)).
+    applies_when: {all: [{fact: ai_act.risk_class, eq: high}, {fact: ai_act.is_deployer, eq: true}, {fact: ai_act.art86, eq: true}]}
+    control: Procedure og skabeloner for forklaring af AI's rolle i afgørelser, koordineret med GDPR art. 15 og 22.
+    evidence: [Forklaringsprocedure, Brevskabelon]
+    system_of_record: aris
+    applies_from: "2027-12-02"
+    transitional: aia_111_2
+    verification: pending_legal_review
+    verification_note: Samspillet med GDPR art. 15 og 22 (art. 86(3)) skal vurderes juridisk; datoen er afledt (U-1).
+
+  # ------------------------------------------------------------------ gennemsigtighed (art. 50)
+  - id: AIA-ART50-1-P
+    reference: Art. 50(1), (5)
+    title: Oplysning om interaktion med et AI-system (udbyder)
+    summary: Systemer, der interagerer direkte med personer, skal designes, så personerne informeres om, at de interagerer med et AI-system – senest ved første interaktion og tilgængeligt.
+    applies_when: {all: [{fact: ai_act.is_provider, eq: true}, {fact: ai_act.interacts, eq: true}]}
+    control: Oplysningstekst i brugerfladen verificeret ved release.
+    evidence: [Skærmbillede/tekst af oplysning]
+    system_of_record: decision_focus
+    applies_from: "2026-08-02"
+
+  - id: AIA-ART50-2-P
+    reference: Art. 50(2), art. 111(4)
+    title: Maskinlæsbar mærkning af syntetisk indhold (udbyder)
+    summary: Systemer, der genererer syntetisk lyd, billeder, video eller tekst, skal mærke output maskinlæsbart som kunstigt genereret. Systemer bragt i omsætning før 2.8.2026 skulle opfylde kravet senest 2.12.2026 (art. 111(4)).
+    applies_when: {all: [{fact: ai_act.is_provider, eq: true}, {fact: ai_act.generates_content, eq: true}]}
+    control: Mærkning (fx vandmærke/metadata) konfigureret og testet.
+    evidence: [Mærkningskonfiguration, Testresultat]
+    system_of_record: decision_focus
+    applies_from: "2026-08-02"
+
+  - id: AIA-ART50-3-D
+    reference: Art. 50(3)
+    title: Information om følelsesgenkendelse eller biometrisk kategorisering (idriftsætter)
+    summary: Personer, der udsættes for følelsesgenkendelse eller biometrisk kategorisering, skal informeres om det.
+    applies_when: {all: [{fact: ai_act.is_deployer, eq: true}, {fact: ai_act.emotion_or_biometric_categorisation, eq: true}]}
+    control: Information til de berørte personer, før systemet bruges over for dem.
+    evidence: [Oplysningstekst]
+    system_of_record: decision_focus
+    applies_from: "2026-08-02"
+
+  - id: AIA-ART50-4-D
+    reference: Art. 50(4)
+    title: Oplysning om deepfakes og AI-genereret tekst til offentligheden (idriftsætter)
+    summary: Idriftsætter skal oplyse, at billeder, lyd eller video er kunstigt genereret eller manipuleret (deepfakes), og at tekst offentliggjort for at informere offentligheden om forhold af offentlig interesse er AI-genereret, medmindre den er redaktionelt kontrolleret.
+    applies_when: {all: [{fact: ai_act.is_deployer, eq: true}, {fact: ai_act.deepfake_possible, eq: true}]}
+    control: Oplysning ved offentliggørelse af genereret billede-, lyd- eller videoindhold.
+    evidence: [Retningslinje for offentliggørelse]
+    system_of_record: decision_focus
+    applies_from: "2026-08-02"
+
+  - id: AIA-ART50-VERIFY-D
+    reference: Art. 50(1)-(2)
+    title: Kontrol af leverandørens gennemsigtighed (idriftsætter af købt system)
+    summary: Pligterne i art. 50(1) og (2) påhviler udbyderen. Som idriftsætter af et købt system kontrolleres, at leverandøren oplyser om AI-interaktion og mærker genereret indhold.
+    applies_when: {all: [{fact: ai_act.is_deployer, eq: true}, {fact: ai_act.is_provider, eq: false}, {fact: ai_act.transparency_obligation, eq: true}]}
+    control: Leverandørens løsning for oplysning og mærkning kontrolleret ved anskaffelse og release.
+    evidence: [Leverandørerklæring, Skærmbillede]
+    system_of_record: decision_focus
+    applies_from: "2026-08-02"
+    interpretation: specs/011 FR-5
+
+  # ------------------------------------------------------------------ GPAI
+  - id: AIA-GPAI-DEPLOY
+    reference: Art. 25, 53 (leverandør); art. 3(68)
+    title: Anvendelse af general-purpose AI-model
+    summary: Ved brug af en GPAI-model indhentes og vurderes leverandørens dokumentation (art. 53(1)(b)). Bygger virksomheden selv et AI-system på modellen, er den udbyder af systemet (downstream-udbyder, art. 3(68)).
+    applies_when: {fact: ai_act.uses_gpai, eq: true}
+    control: Leverandørdokumentation indhentet; vurdering af udbyderrolle dokumenteret.
+    evidence: [Leverandørens modeldokumentation, Rollevurdering]
+    system_of_record: decision_focus
+    applies_from: "2025-08-02"
+
+  - id: AIA-GPAI-PROVIDER
+    reference: Art. 53-55
+    title: Udbyder af general-purpose AI-model
+    summary: Teknisk dokumentation, information til downstream-udbydere, ophavsretspolitik og offentligt resumé af træningsdata.
+    applies_when: {fact: ai_act.gpai_provider, eq: true}
+    control: GPAI-dokumentationspakke vedligeholdt.
+    evidence: [GPAI-dokumentation, Træningsdataresumé, Ophavsretspolitik]
+    system_of_record: governance_store
+    applies_from: "2025-08-02"

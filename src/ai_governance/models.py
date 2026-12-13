@@ -10,6 +10,12 @@ QuestionType = Literal["text", "longtext", "bool", "choice", "multichoice"]
 Target = Literal["servicenow", "decision_focus", "aris", "governance_store"]
 Area = Literal["inventory", "ai_act", "dora", "gdpr", "sector"]
 AnswerSource = Literal["user", "agent_inferred", "servicenow", "aris", "decision_focus", "import", "fasttrack"]
+# Kildetyper (specs/011 FR-12): bindende ret, tilsynsforventning eller intern politik/fortolkning.
+SourceType = Literal["binding_eu", "binding_dk", "supervisory", "supervisory_by_analogy", "internal_policy",
+                     "internal_interpretation"]
+Verification = Literal["verified_primary", "unverified", "pending_legal_review"]
+Applicability = Literal["current", "future", "not_applicable_transitional"]
+ClassificationStatus = Literal["complete", "pending_answers", "inconsistent", "pending_legal_review"]
 
 
 def utcnow() -> str:
@@ -67,7 +73,18 @@ class Requirement(BaseModel):
     system_of_record: Target
     operational_system: Target | None = None
     severity: Literal["critical", "high", "normal"] = "normal"
-    effective: str | None = None
+    # Anvendelse i tid (specs/011 FR-3)
+    applies_from: str | None = None          # ISO-dato; før denne dato er kravet "fremtidigt"
+    applies_until: str | None = None
+    transitional: str | None = None          # fx "aia_111_2" – overgangsregel, der kan fritage eksisterende systemer
+    preparation: str | None = None           # forberedende kontrol, mens kravet er fremtidigt
+    # Kildetype og verifikation (specs/011 FR-12)
+    source_type: SourceType
+    verification: Verification = "unverified"
+    verified_on: str | None = None
+    verification_note: str | None = None
+    interpretation: str | None = None        # henvisning til spec-afsnit med fortolkningen
+    scope: Literal["system", "entity"] = "system"   # "entity": opfyldes på virksomhedsniveau
 
 
 class Answer(BaseModel):
@@ -85,12 +102,37 @@ class Rationale(BaseModel):
     reference: str | None = None
 
 
+class Issue(BaseModel):
+    """Forhold, der forhindrer en færdig vurdering (specs/011 FR-8)."""
+    kind: Literal["inconsistency", "legal_review", "missing_answer"]
+    id: str
+    message: str
+    reference: str | None = None
+
+
 class Classification(BaseModel):
     facts: dict[str, Any]
     rationale: list[Rationale]
     governance_tier: int
     review_interval_months: int
     open_points: list[str] = Field(default_factory=list)
+    as_of: str | None = None                 # vurderingsdato (ISO)
+    rule_version: str | None = None          # hash af knowledge/ ved vurderingen
+    status: ClassificationStatus = "complete"
+    issues: list[Issue] = Field(default_factory=list)
+
+
+class Decision(BaseModel):
+    """Styret menneskelig beslutning (fx art. 6(3)-undtagelse, DPIA-vurdering). Sættes aldrig via svar."""
+    kind: str
+    outcome: str
+    rationale: str
+    reference: str = ""                      # fx EU-databasens registreringsnummer
+    dpo_advice: str = ""
+    decided_by: str
+    decided_at: str = Field(default_factory=utcnow)
+    basis: dict[str, Any] = Field(default_factory=dict)   # det, beslutningen bygger på – ændres det, bortfalder den
+    rule_version: str | None = None
 
 
 class Obligation(BaseModel):
@@ -104,18 +146,32 @@ class Obligation(BaseModel):
     operational_system: Target | None = None
     severity: str = "normal"
     status: Literal["open", "in_progress", "implemented", "not_applicable"] = "open"
+    applicability: Applicability = "current"
+    applies_from: str | None = None
+    preparation: str | None = None
+    source_type: str | None = None
+    verification: str | None = None
+    scope: str = "system"
+    definition_hash: str | None = None       # hash af kravets definition i vidensbasen
+    status_hash: str | None = None           # definitionens hash, da status sidst blev sat
+    reconfirm: bool = False                  # definitionen er ændret, siden status blev sat (specs/011 FR-3)
 
 
 DpiaStatus = Literal["draft", "dpo_review", "approved"]
 
 
 class DpiaRisk(BaseModel):
-    """Risiko for de registreredes rettigheder (art. 35(7)(c)). Skala 1-4."""
+    """Risiko for de registreredes rettigheder (art. 35(7)(c)). Skala 1-4 (intern metode, specs/011 FR-10).
+
+    Foreslåede risici fra kataloget har ingen score – vurderingen skal foretages for den konkrete behandling."""
     id: str
     title: str
     description: str = ""
-    likelihood: int = Field(2, ge=1, le=4)
-    severity: int = Field(2, ge=1, le=4)
+    likelihood: int | None = Field(None, ge=1, le=4)
+    severity: int | None = Field(None, ge=1, le=4)
+    proposed: bool = False
+    typical_likelihood: int | None = None
+    typical_severity: int | None = None
     measures: str = ""
     residual_likelihood: int | None = Field(None, ge=1, le=4)
     residual_severity: int | None = Field(None, ge=1, le=4)
@@ -130,6 +186,8 @@ class Dpia(BaseModel):
     dpo_name: str = ""
     dpo_advice: str = ""
     prior_consultation: str = ""      # reference til høring af Datatilsynet (art. 36), hvis restrisikoen er høj
+    residual_high_risk: bool | None = None   # den dataansvarliges vurdering (art. 36(1)) – scoren advarer kun
+    residual_rationale: str = ""
     screening_at_creation: list[str] = Field(default_factory=list)
     created_at: str = Field(default_factory=utcnow)
     approved_by: str | None = None
@@ -186,6 +244,7 @@ class AISystem(BaseModel):
     dpia: Dpia | None = None
     artefacts: dict[str, Artefact] = Field(default_factory=dict)
     fasttrack: FastTrack | None = None
+    decisions: dict[str, Decision] = Field(default_factory=dict)
     created_at: str = Field(default_factory=utcnow)
     updated_at: str = Field(default_factory=utcnow)
 

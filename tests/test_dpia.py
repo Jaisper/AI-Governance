@@ -17,7 +17,10 @@ def facts(a):
 def test_underwriting_is_mandatory_dpia(load_example):
     f = facts(load_example("tae-helbredsvurdering.yaml"))
     assert f["gdpr.dpia_required"] is True
-    assert {"art35_3a", "art35_3b", "ai_high_risk"} <= set(f["gdpr.dpia_mandatory_basis"])
+    assert {"art35_3a", "art35_3b"} <= set(f["gdpr.dpia_mandatory_basis"])
+    # specs/011 (R2-04): højrisiko efter AI Act er ikke en art. 35(3)-grund, men intern politik – vises særskilt
+    assert "ai_high_risk" not in f["gdpr.dpia_mandatory_basis"]
+    assert "policy_high_risk_ai" in f["gdpr.dpia_policy_basis"]
     assert {"sensitive_data", "evaluation_scoring", "innovative_technology"} <= set(f["gdpr.dpia_criteria"])
 
 
@@ -46,8 +49,12 @@ def test_ai_without_individual_effect_is_not_new_technology(make_system, load_ex
 
 
 def test_unanswered_effect_counts_as_new_technology(load_example):
+    # specs/011 (R2-07): kriterium 8 afhænger af teknologiens modenhed – en etableret model tæller ikke automatisk.
+    # Uoplyst virkning og uoplyst modenhed behandles konservativt.
     a = load_example("levetidsmodel.yaml")
     a.pop("affects_natural_persons")
+    assert "innovative_technology" not in facts(a)["gdpr.dpia_criteria"]
+    a["technology_maturity"] = "unknown"
     assert "innovative_technology" in facts(a)["gdpr.dpia_criteria"]
 
 
@@ -69,12 +76,14 @@ def test_rules_only_system_with_small_scale(load_example):
     assert facts(a)["gdpr.dpia_criteria"] == []
 
 
+# specs/011 (R2-06): EDPB WP248 nævner medarbejdere som sårbare registrerede uden forbehold (ulige magtforhold).
+# Den tidligere indsnævring til HR/overvågning havde ikke hjemmel i retningslinjerne og er fjernet.
 @pytest.mark.parametrize("use_cases, vulnerable", [
-    (["internal_productivity"], False),        # medarbejderen bruger blot værktøjet
-    (["recruitment_hr"], True),                # behandlingen handler om medarbejderen
+    (["internal_productivity"], True),
+    (["recruitment_hr"], True),
     (["employee_monitoring"], True),
 ])
-def test_employees_are_vulnerable_only_when_processing_concerns_them(load_example, use_cases, vulnerable):
+def test_employees_are_vulnerable_subjects_per_wp248(load_example, use_cases, vulnerable):
     a = load_example("pensionsraadgiver-chat.yaml") | {"data_subjects": ["employees"], "use_cases": use_cases}
     assert ("vulnerable_subjects" in facts(a)["gdpr.dpia_criteria"]) is vulnerable
 
@@ -114,8 +123,11 @@ def test_cannot_create_without_personal_data(svc, make_system, load_example):
 
 def _complete(svc, sid):
     d = svc.store.get(sid).dpia
-    risks = [r.model_dump() | {"residual_likelihood": 1, "residual_severity": 2} for r in d.risks]
-    svc.update_dpia(sid, {"sections": {"necessity": "AI er nødvendigt fordi …"}, "risks": risks})
+    # specs/011 (R2-09): foreslåede risici er ikke scoret – hver risiko skal vurderes aktivt
+    risks = [r.model_dump() | {"likelihood": 2, "severity": 3, "residual_likelihood": 1, "residual_severity": 2}
+             for r in d.risks]
+    svc.update_dpia(sid, {"sections": {"necessity": "AI er nødvendigt fordi …"}, "risks": risks,
+                          "residual_high_risk": False, "residual_rationale": "Foranstaltningerne reducerer risiciene."})
 
 
 def test_workflow_to_approval_sets_obligation(svc, make_system, load_example):
@@ -147,7 +159,9 @@ def test_high_residual_requires_prior_consultation(svc, make_system, load_exampl
     d = svc.store.get(s.id).dpia
     risks = [r.model_dump() for r in d.risks]
     risks[0] |= {"residual_likelihood": 3, "residual_severity": 4}
-    svc.update_dpia(s.id, {"risks": risks, "dpo_advice": "Høj restrisiko"})
+    # specs/011 (R2-10): art. 36 udløses af den dataansvarliges vurdering af høj restrisiko – scoren advarer kun
+    svc.update_dpia(s.id, {"risks": risks, "dpo_advice": "Høj restrisiko", "residual_high_risk": True,
+                           "residual_rationale": "Diskriminationsrisikoen kan ikke reduceres tilstrækkeligt."})
     svc.set_dpia_status(s.id, "dpo_review")
     with pytest.raises(ValueError, match="art. 36"):
         svc.set_dpia_status(s.id, "approved")
