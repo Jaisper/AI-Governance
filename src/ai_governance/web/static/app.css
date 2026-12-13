@@ -243,9 +243,9 @@ table.grid tr.click:hover td { background: var(--surface-2); }
 .q-tools { position: absolute; right: 18px; top: 16px; display: flex; gap: 10px; align-items: center; }
 .saved { color: var(--ok); font-size: 12px; font-weight: 650; animation: fade 2s forwards; }
 @keyframes fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
-input.text, textarea.text { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; }
+input.text, textarea.text, select.text { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; }
 textarea.text { min-height: 84px; resize: vertical; }
-input.text:focus, textarea.text:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(0,110,100,.15); }
+input.text:focus, textarea.text:focus, select.text:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(0,110,100,.15); }
 .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 9px; overflow: hidden; background: #fff; }
 .seg button { font: inherit; font-weight: 600; font-size: 14px; padding: 7px 18px; border: 0; background: none; cursor: pointer; color: var(--ink-2); border-right: 1px solid var(--line-2); }
 .seg button:last-child { border-right: 0; }
@@ -613,3 +613,5 @@ table.lib .bar { flex: 1; min-width: 40px; }
 /* Primærknap på den mørkegrønne topbar: orange accent (velliv.dk-inspireret) */
 .topbar .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--brand); }
 .topbar .btn-primary:hover { background: #ff7d00; border-color: #ff7d00; color: var(--brand); }
+.inc-track + .inc-track { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.inc-track ul { margin: 6px 0 0 18px; display: grid; gap: 4px; }

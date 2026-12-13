@@ -140,7 +140,7 @@ def test_workflow_to_approval_sets_obligation(svc, make_system, load_example):
     svc.set_dpia_status(s.id, "dpo_review")
     with pytest.raises(ValueError, match="DPO"):
         svc.set_dpia_status(s.id, "approved")
-    svc.update_dpia(s.id, {"dpo_advice": "Kan godkendes med de beskrevne foranstaltninger.", "dpo_name": "DPO"})
+    svc.update_dpia(s.id, {"dpo_advice": "Kan godkendes med de beskrevne foranstaltninger.", "dpo_name": "Dorte DPO"})
     s2 = svc.set_dpia_status(s.id, "approved")
     assert s2.dpia.approved_by == svc.actor and s2.dpia.review_due
     assert {o.requirement_id: o.status for o in s2.obligations}["GDPR-ART35"] == "implemented"

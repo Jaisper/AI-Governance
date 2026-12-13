@@ -7,6 +7,7 @@ from typing import Any
 from . import artefacts as art_mod
 from . import dpia as dpia_mod
 from . import fasttrack as ft_mod
+from . import config
 from . import knowledge
 from . import lifecycle
 from .intake.engine import normalise
@@ -26,6 +27,64 @@ def same_person(a: str | None, b: str | None) -> bool:
     """Samme person? Uden forskel på store/små bogstaver og mellemrum (specs/012 FR-4)."""
     norm = lambda v: " ".join((v or "").split()).casefold()  # noqa: E731
     return bool(norm(a)) and norm(a) == norm(b)
+
+
+MIN_RATIONALE = 20
+_PLACEHOLDERS = {"x", "xx", "xxx", "-", "--", ".", "...", "?", "todo", "tbd", "tba", "n/a", "na", "test", "ok", "ja", "nej",
+                 "fixme", "afventer", "udfyldes", "senere", "kommer", "mangler", "ukendt"}
+
+
+def _is_placeholder(text: str) -> bool:
+    t = " ".join((text or "").lower().split()).strip(" .:!")
+    return not t or t in _PLACEHOLDERS or t.startswith(("todo", "tbd", "fixme", "xxx"))
+
+
+def substantive(text: str, what: str, minimum: int = MIN_RATIONALE) -> str:
+    """Fritekst, der dokumenterer en beslutning, skal kunne stå alene (specs/014 FR-8)."""
+    text = " ".join((text or "").split())
+    if not text:
+        raise ValueError(f"Angiv {what}")
+    if _is_placeholder(text) or len(text) < minimum:
+        raise ValueError(f"{what[0].upper()}{what[1:]} skal kunne stå alene i dokumentationen – skriv mindst {minimum} tegn "
+                         f"med den konkrete begrundelse (ikke en pladsholder)")
+    return text
+
+
+def reference_value(text: str) -> str:
+    """En registreringsreference må ikke være en pladsholder; den skal indeholde et nummer (specs/014 FR-8)."""
+    text = " ".join((text or "").split())
+    if text and (_is_placeholder(text) or not any(ch.isdigit() for ch in text) or len(text) < 4):
+        raise ValueError("Referencen ligner en pladsholder – angiv den faktiske reference (fx registreringsnummeret i "
+                         "EU-databasen), eller lad feltet stå tomt, indtil den foreligger")
+    return text
+
+
+def dpo_roles() -> dict[str, str]:
+    """Konfigurerede DPO'er: bruger-id → visningsnavn (config: roles.dpo, liste eller mapping)."""
+    raw = config.section("roles").get("dpo") or {}
+    if isinstance(raw, list):
+        raw = {str(u): str(u) for u in raw}
+    return {str(k).strip(): str(v or k).strip() for k, v in raw.items() if str(k).strip()}
+
+
+def resolve_dpo(value: str) -> tuple[str, str]:
+    """(bruger-id, navn) for DPO'en. Er roller konfigureret, skal værdien være en af dem (id eller navn) – ellers kan
+    adskillelsen mellem DPO og godkender ikke kontrolleres (R4-04). Uden konfiguration: fritekst, kun navnet."""
+    value = " ".join((value or "").split())
+    roles = dpo_roles()
+    if not roles or not value:
+        return "", value
+    for uid, name in roles.items():
+        if same_person(value, uid) or same_person(value, name):
+            return uid, name
+    raise ValueError("Vælg en af de konfigurerede DPO'er: " + ", ".join(roles.values()))
+
+
+def is_dpo_actor(actor: str, dpo_user: str = "", dpo_name: str = "") -> bool:
+    """Er aktøren DPO'en for sagen – eller en konfigureret DPO? DPO'en rådgiver, men godkender og beslutter ikke
+    (GDPR art. 35(2), art. 38(6) og art. 39)."""
+    return (same_person(actor, dpo_name) or same_person(actor, dpo_user)
+            or any(same_person(actor, uid) for uid in dpo_roles()))
 
 
 def _not_inconsistent(system: AISystem, action: str) -> None:
@@ -152,7 +211,8 @@ class GovernanceService:
                 raise ValueError("DPO'ens rådgivning skal registreres (art. 35(2))")
             if not dpo_name:
                 raise ValueError("Angiv navnet på den DPO, der har rådgivet (art. 35(2))")
-            if same_person(self.actor, dpo_name):
+            dpo_user, dpo_name = resolve_dpo(dpo_name)
+            if is_dpo_actor(self.actor, dpo_user, dpo_name):
                 raise ValueError("DPO'en rådgiver, men træffer ikke beslutningen – den træffes af den dataansvarlige (art. 35(2), art. 39)")
             basis = facts["gdpr.dpia_basis"]
             if outcome == "no_high_risk" and facts.get("gdpr.dpia_assessment") == "presumed_required":
@@ -165,12 +225,21 @@ class GovernanceService:
                 criteria_rationale = {c: crit[c] for c in basis["criteria"]}
             else:
                 criteria_rationale = {}
+        # specs/014 FR-8: beslutningen skal kunne stå alene i dokumentationen
+        rationale, reference = substantive(rationale, "en begrundelse for beslutningen"), reference_value(reference)
+        if kind == "dpia_screening":
+            dpo_advice = substantive(dpo_advice, "DPO'ens rådgivning (art. 35(2))")
+        titles = {x["id"]: x["title"] for x in knowledge.dpia_rules()["criteria"]} if criteria_rationale else {}
+        criteria_rationale = {k: substantive(v, f"begrundelsen for kriteriet '{titles.get(k, k)}'")
+                              for k, v in (criteria_rationale or {}).items()}
         system.decisions[kind] = Decision(kind=kind, outcome=outcome, rationale=rationale, reference=reference,
-                                          dpo_advice=dpo_advice, dpo_name=dpo_name, decided_by=self.actor, basis=basis,
+                                          dpo_advice=dpo_advice, dpo_name=dpo_name, dpo_user=dpo_user if kind == "dpia_screening" else "",
+                                          decided_by=self.actor, basis=basis,
                                           rule_version=c.rule_version, criteria_rationale=criteria_rationale or {})
         self._recompute(system)
         detail: dict[str, Any] = {"kind": kind, "outcome": outcome, "rationale": rationale, "reference": reference,
-                                  "dpo_advice": dpo_advice, "dpo_name": dpo_name, "basis": basis, "rule_version": c.rule_version}
+                                  "dpo_advice": dpo_advice, "dpo_name": dpo_name,
+                                  "dpo_user": dpo_user if kind == "dpia_screening" else "", "basis": basis, "rule_version": c.rule_version}
         if criteria_rationale:
             detail["criteria_rationale"] = criteria_rationale
         if kind == "dpia_screening":
@@ -298,7 +367,12 @@ class GovernanceService:
             if [r.model_dump() for r in risks] != [r.model_dump() for r in d.risks]:
                 d.risks = risks
                 changed.append("risks")
-        for key in ("dpo_name", "dpo_advice", "prior_consultation", "residual_rationale"):
+        if "dpo_name" in patch:
+            uid, name = resolve_dpo(str(patch["dpo_name"] or ""))
+            if (d.dpo_user, d.dpo_name) != (uid, name):
+                d.dpo_user, d.dpo_name = uid, name
+                changed.append("dpo_name")
+        for key in ("dpo_advice", "prior_consultation", "residual_rationale"):
             if key in patch and getattr(d, key) != str(patch[key] or ""):
                 setattr(d, key, str(patch[key] or ""))
                 changed.append(key)
@@ -325,7 +399,7 @@ class GovernanceService:
             raise ValueError("; ".join(problems))
         if status == "approved":
             _not_inconsistent(system, "Godkendelsen")
-            if same_person(self.actor, d.dpo_name):
+            if is_dpo_actor(self.actor, d.dpo_user, d.dpo_name):
                 raise ValueError("DPO'en rådgiver, men godkender ikke – DPIA'en godkendes af den dataansvarlige (art. 35(2), art. 39)")
         old = d.status
         d.status = status  # type: ignore[assignment]
@@ -503,7 +577,10 @@ class GovernanceService:
 
         Godkendelser, der netop er blevet forældede, logges som `approval.needs_review`. Returnerer de udeladte
         spørgsmåls-id'er (svar på spørgsmål, der ikke længere er relevante)."""
-        excluded, newly = lifecycle.recompute(system)
+        excluded, newly, migrated = lifecycle.recompute(system)
+        if migrated:
+            self.store.log(system.id, self.actor, "fasttrack.migrated", {
+                "answers": {k: system.answers[k].value for k in migrated}, "profile": system.fasttrack.profile})
         if newly:
             self.store.log(system.id, self.actor, "approval.needs_review", {
                 "documents": newly, "rule_version": system.classification.rule_version if system.classification else None})

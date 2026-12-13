@@ -10,11 +10,15 @@ Dossieret er dokumentation for selskabets egen vurdering – ikke en juridisk go
 ## Hent dossieret
 **⬇ Download dossier (Markdown)** eller **Udskriv** giver et samlet dokument til revision, AI-komité eller tilsyn.
 
+Dossieret indeholder også afsnittet **Ved en hændelse** med pligter og frister pr. spor (AI Act, DORA, GDPR).
+
 ## Revisionsspor
 Alle ændringer – svar, bekræftelser, kravstatus, dokumenter, synkroniseringer, arkivering – skrives til et
 **append-only, hash-kædet** revisionsspor med aktør, tidspunkt og før/efter-værdi. Beslutninger logges som
 *decision.recorded* med det grundlag, de bygger på. Genberegninger logges som *classification.reassessed*
-(årsag samt gammel og ny regelversion), og bortfaldne godkendelser som *approval.needs_review*. Sporet kan ikke
+(årsag samt gammel og ny regelversion), bortfaldne godkendelser som *approval.needs_review*, og nye faste svar
+fra en udvidet fasttrack-profil som *fasttrack.migrated*. Sporet holder også, når flere brugere eller processer
+skriver samtidig: gemmer to samme system på én gang, afvises den sidste, som skal genindlæse og prøve igen. Sporet kan ikke
 ændres eller slettes. **Verificér revisionsspor** kontrollerer, at kæden er intakt.
 
 ## Periodisk gennemgang

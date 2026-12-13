@@ -72,8 +72,15 @@ def derogation_basis(answers: Mapping[str, Any], annex: list[str]) -> dict[str, 
     }
 
 
+_DECISION_LABEL = {"art6_3": "Beslutningen om art. 6(3)-undtagelsen",
+                   "art111_2": "Legals beslutning om overgangsreglen (art. 111(2))",
+                   "dpia_screening": "Den dataansvarliges DPIA-beslutning"}
+
+
 def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None = None,
-             as_of: date | str | None = None) -> Classification:
+             as_of: date | str | None = None, provisional: frozenset[str] = frozenset()) -> Classification:
+    """`provisional`: beslutningstyper, der gælder foreløbigt, selv om grundlaget er ændret, fordi de stadig ville holde
+    under et svar på et nyt, ubesvaret spørgsmål (specs/014 FR-1; afgøres af `lifecycle.recompute`)."""
     as_of_d = _as_date(as_of) or date.today()
     decisions = dict(decisions or {})
     rules = knowledge.classification_rules()
@@ -85,6 +92,19 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
     def setf(name: str, value: Any, reason: str, ref: str | None = None) -> None:
         facts[name] = value
         why.append(Rationale(fact=name, value=value, reason=reason, reference=ref))
+
+    def _holds(kind: str, dec: Decision | None, basis: Any) -> bool:
+        """Beslutningen gælder for grundlaget – eller foreløbigt, indtil nye spørgsmål er besvaret (specs/014 FR-1)."""
+        if dec is None:
+            return False
+        if dec.basis == basis:
+            return True
+        if kind in provisional:
+            flag(f"{_DECISION_LABEL.get(kind, kind)} gælder foreløbigt: den er truffet, før nye spørgsmål kom til. Besvar dem i "
+                 "registreringen – ændrer svarene grundlaget, bortfalder beslutningen.", "missing_answer",
+                 f"{kind}_decision_provisional")
+            return True
+        return False
 
     def flag(message: str, kind: str = "missing_answer", id: str | None = None, ref: str | None = None) -> None:
         if message not in open_points:
@@ -243,12 +263,13 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
             open_points.append("Art. 6(3)-undtagelsen kan ikke gøres gældende: " + "; ".join(blockers) + ". Systemet behandles som højrisiko.")
         else:
             dec = decisions.get("art6_3")
-            if dec and dec.basis == d_basis:
+            if _holds("art6_3", dec, d_basis):
                 d_status = "approved" if dec.outcome == "approved" else "rejected"
                 if d_status == "approved" and facts["ai_act.is_provider"] and not (dec.reference or "").strip():
-                    flag("Registreringen i EU-databasen (art. 49(2)) afventer. Det er uafklaret, hvornår registreringen kan og skal "
-                         "ske, fordi højrisikoreglerne først gælder fra 2. december 2027 (U-1). Registrér referencen på "
-                         "beslutningen, når den foreligger.", "legal_review", "art49_registration_pending", "Art. 49(2); art. 113")
+                    # specs/014 FR-9: en opfølgning, ikke et juridisk spørgsmål – den holder ikke status i "afventer Legal"
+                    open_points.append("Opfølgning: Registreringen i EU-databasen (art. 49(2)) afventer. Det er uafklaret, hvornår "
+                                       "den kan og skal ske, fordi højrisikoreglerne først gælder fra 2. december 2027 (U-1). "
+                                       "Registrér referencen på art. 6(3)-beslutningen, når den foreligger (art. 49(2); art. 113).")
             else:
                 d_status = "claimed"
                 if dec:
@@ -374,7 +395,7 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
                 t_basis = {"placed_on_market_date": pdate.isoformat(), "lifecycle_stage": stage, "pilot_real_use": pilot_use,
                            "significant_change_after_cutoff": change}
                 dec = decisions.get("art111_2")
-                if dec and dec.basis == t_basis:
+                if _holds("art111_2", dec, t_basis):
                     t_status = "confirmed" if dec.outcome == "confirmed" else "rejected"
                     legacy = t_status == "confirmed"
                     if legacy:
@@ -508,7 +529,7 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
         parts = [f"{m['title']} ({m['reference']})" for m in sc["mandatory"] if m["met"]]
         parts += [f"Datatilsynets liste pkt. {n['item']}: {n['title'].lower()}" for n in sc["national_list"] if n["met"]]
         reason = "DPIA påkrævet – " + "; ".join(parts) + "."
-    elif dec and dec.basis == dpia_b:
+    elif _holds("dpia_screening", dec, dpia_b):
         dpia_required = dec.outcome == "dpia_required"
         dpia_status = "decided_required" if dpia_required else "decided_not_required"
         reason = (f"Den dataansvarlige ({dec.decided_by}, {dec.decided_at[:10]}) har efter DPO'ens rådgivning besluttet, at "

@@ -15,6 +15,9 @@
 Brugeren registreres som aktør i revisionssporet (via SSO i serverinstallationen). Beslutninger gemmes med
 beslutningstager, dato, begrundelse, DPO'ens rådgivning og det grundlag, beslutningen bygger på.
 
+Virksomhedens DPO'er angives af driften i `config/settings.yaml` under `roles.dpo` (login og navn). Så vælges DPO'en
+fra en liste, og løsningen genkender DPO'en på både login og navn.
+
 > Løsningen kontrollerer, at DPO'en ikke godkender sin egen DPIA, men har endnu ikke rollebaseret adgangsstyring.
 > Hvem der må træffe beslutninger, styres derfor af organisationens egne procedurer.
 

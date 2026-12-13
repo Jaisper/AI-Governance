@@ -50,7 +50,13 @@ anvendelsesdato (fx 2. december 2027), kan resultatet være et andet i dag. Så 
 **Vurderingen er forældet** med årsagen, og systemet markeres **Forældet** på inventaret. Klik **Genberegn**
 for at opdatere vurderingen; genberegningen logges som *classification.reassessed* med gammel og ny regelversion.
 Serveren genberegner også forældede systemer ved opstart, og driften kan køre `aigov reassess`.
-Synkronisering er blokeret, så længe vurderingen er forældet.
+Synkronisering er blokeret, så længe vurderingen er forældet. Årsagen er så konkret som muligt – fx at en dato i
+svarene (som en planlagt ibrugtagning) er passeret, eller at status ændres ved genberegningen.
+
+### Nye spørgsmål og trufne beslutninger
+Kommer der et nyt påkrævet spørgsmål til, bortfalder trufne beslutninger og godkendte dokumenter ikke straks. Kan
+svaret på det nye spørgsmål stadig føre til samme grundlag, gælder beslutningen **foreløbigt**, og et åbent punkt
+beder dig besvare spørgsmålet. Ændrer dit svar grundlaget, bortfalder beslutningen og skal træffes igen.
 
 ## Governance-niveau
 | Niveau | Hvornår | Gennemgang |
@@ -87,7 +93,19 @@ eller pilotstatus), bortfalder beslutningen og skal træffes igen.
 
 ## Åbne punkter
 Åbne punkter er spørgsmål, der skal afklares – typisk "ved ikke"-svar eller forhold, der kræver juridisk
-vurdering (fx forsikringsaftalelovens § 3 a om arvelige egenskaber). Afklar dem i registreringen.
+vurdering (fx forsikringsaftalelovens § 3 a om arvelige egenskaber). Afklar dem i registreringen. Punkter, der
+starter med **Opfølgning**, er praktiske skridt, der ikke holder vurderingen i "Afventer juridisk vurdering" – fx
+registreringen i EU-databasen (art. 49(2)), der registreres som reference på art. 6(3)-beslutningen.
+
+## Ved en hændelse
+Kortet viser, hvad der skal ske, hvis systemet er involveret i en hændelse: et spor for AI Act, DORA og – hvis
+systemet behandler personoplysninger – GDPR. For hvert spor står pligterne, fristerne (fx "senest 72 timer") og
+betingelserne. Kortet står også i dossieret.
+
+## Krav til begrundelser
+Begrundelser for beslutninger, DPO'ens rådgivning og begrundelser pr. kriterium skal kunne stå alene i
+dokumentationen: mindst 20 tegn og ikke en pladsholder som "x", "TODO" eller "OK". En reference (fx fra
+EU-databasen) skal indeholde det faktiske nummer – lad feltet stå tomt, indtil den foreligger.
 
 ## Relevante frister
 Viser de datoer fra AI Act-tidslinjen, der er relevante for systemet. Digital Omnibus on AI (forordning (EU)

@@ -40,9 +40,10 @@ en høj restscore giver en advarsel, men afgør ikke selv, om restrisikoen er h�
 ## Status og godkendelse
 **Udkast → Til DPO-vurdering → Godkendt**. DPO'ens navn og rådgivning skal registreres før godkendelse.
 Det gælder også beslutningen i screeningen ("DPIA påkrævet"/"ikke påkrævet"): angiv navnet på den DPO, der har
-rådgivet (art. 35(2)). Navnet sammenlignes uden hensyn til store/små bogstaver og mellemrum.
+rådgivet (art. 35(2)). Har virksomheden konfigureret sine DPO'er, vælges DPO'en fra en liste; ellers skrives
+navnet, som sammenlignes uden hensyn til store/små bogstaver og mellemrum.
 **DPO'en rådgiver, men godkender ikke**: DPIA'en godkendes af den dataansvarlige, og løsningen afviser en
-godkendelse fra den person, der er angivet som DPO.
+godkendelse fra den angivne DPO – og fra enhver konfigureret DPO, uanset om der er logget ind med login eller navn.
 
 Før godkendelse angiver den dataansvarlige, om **restrisikoen er høj**, og begrunder det. Er den høj, vises et
 rødt banner: Datatilsynet skal høres, før behandlingen påbegyndes (art. 36), og høringens reference/j.nr.

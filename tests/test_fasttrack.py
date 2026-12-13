@@ -127,7 +127,8 @@ def test_audit_trail_records_checks(svc):
 
 
 REFS = {"dpia": "DPIA-2026-014", "ropa": "BA-112", "dora_roi": "C-0042", "dora_contract": "C-0042-DORA",
-        "ai_notice": "Skabelon v1"}
+        "ai_notice": "Skabelon v1",
+        "privacy_notice": "PN-3", "privacy_by_design": "IT-SEC-112", "security": "M365-BL", "incident_process": "DPO-07"}
 
 
 @pytest.fixture
@@ -153,12 +154,14 @@ def test_typical_agent_dpia_and_art30_are_covered_by_platform(svc, refs):
     assert sorted(f["gdpr.dpia_criteria"]) == ["innovative_technology", "vulnerable_subjects"]
     assert _ob(s, "GDPR-ART35").status == "implemented"
     assert _ob(s, "GDPR-ART30").status == "implemented"
-    assert s.fasttrack.covered == ["AIA-ART50-VERIFY-D", "DORA-ART28", "DORA-ART30-2", "GDPR-ART30", "GDPR-ART35"]
+    assert s.fasttrack.covered == ["AIA-ART50-VERIFY-D", "DORA-ART28", "DORA-ART30-2", "GDPR-ART13-14", "GDPR-ART25",
+                                   "GDPR-ART30", "GDPR-ART32", "GDPR-ART33-34", "GDPR-ART35"]
     assert s.answers["ropa_reference"].value == "BA-112" and s.answers["ropa_reference"].source == "fasttrack"
     payload = audit(svc.store, s.id)[-1]["payload"]
     assert payload["platform_coverage"] == {"GDPR-ART35": "DPIA-2026-014", "GDPR-ART30": "BA-112",
                                             "DORA-ART28": "C-0042", "DORA-ART30-2": "C-0042-DORA",
-                                            "AIA-ART50-VERIFY-D": "Skabelon v1"}
+                                            "AIA-ART50-VERIFY-D": "Skabelon v1", "GDPR-ART13-14": "PN-3",
+                                            "GDPR-ART25": "IT-SEC-112", "GDPR-ART32": "M365-BL", "GDPR-ART33-34": "DPO-07"}
 
 
 def test_documents_are_marked_covered_not_to_be_created(svc, refs):

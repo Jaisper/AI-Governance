@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from .. import artefacts as art_mod
 from .. import dpia as dpia_mod
 from .. import fasttrack as ft_mod
-from .. import guide, knowledge, views
+from .. import guide, incidents, knowledge, views
 from ..connectors.base import ConnectorError
 from ..connectors.registry import get_connector
 from ..mapping import TARGETS
@@ -31,6 +31,28 @@ class ApiError(Exception):
         super().__init__(detail)
         self.status = status
         self.detail = detail
+
+
+MAX_FIELD = 10_000  # tegn pr. tekstfelt (specs/014 FR-8)
+MAX_ITEMS = 500
+
+
+def check_size(value: Any, path: str = "") -> None:
+    """Afvis urimeligt store felter, før de når audit-loggen."""
+    if isinstance(value, str):
+        if len(value) > MAX_FIELD:
+            raise ApiError(413, f"Feltet {path or 'tekst'} er for langt ({len(value)} tegn; højst {MAX_FIELD})")
+    elif isinstance(value, dict):
+        if len(value) > MAX_ITEMS:
+            raise ApiError(413, f"For mange felter i {path or 'forespørgslen'} (højst {MAX_ITEMS})")
+        for k, v in value.items():
+            check_size(str(k), path)
+            check_size(v, f"{path}.{k}" if path else str(k))
+    elif isinstance(value, list):
+        if len(value) > MAX_ITEMS:
+            raise ApiError(413, f"For mange elementer i {path or 'forespørgslen'} (højst {MAX_ITEMS})")
+        for i, v in enumerate(value):
+            check_size(v, f"{path}[{i}]")
 
 
 def _default_agent_factory(service: GovernanceService, system_id: str) -> Any:
@@ -94,6 +116,10 @@ class GovernanceApi:
 
     def create(self, actor: str) -> dict[str, Any]:
         return views.state(self.store, self.svc(actor).create())
+
+    def incident_duties(self, system_id: str) -> dict[str, Any]:
+        """Pligter ved en hændelse: AI Act, DORA og GDPR art. 33-34 (specs/014 FR-6)."""
+        return incidents.overview(self.load(system_id).classification) or {"rule": None, "tracks": []}
 
     def get_system(self, system_id: str) -> dict[str, Any]:
         return views.state(self.store, self.load(system_id))
@@ -414,6 +440,7 @@ _route("POST", "/api/systems/{system_id}/chat")(lambda api, system_id, body, act
 _route("PATCH", "/api/systems/{system_id}/obligations/{requirement_id}")(
     lambda api, system_id, requirement_id, body, actor, **_: api.obligation(system_id, requirement_id, body, actor))
 _route("GET", "/api/requirements")(lambda api, **_: api.requirements())
+_route("GET", "/api/systems/{system_id}/incident-duties")(lambda api, system_id, **_: api.incident_duties(system_id))
 _route("GET", "/api/systems/{system_id}/integration")(lambda api, system_id, **_: api.integration(system_id))
 _route("POST", "/api/systems/{system_id}/decisions/{kind}")(
     lambda api, system_id, kind, body, actor, **_: api.decision(system_id, kind, body, actor))
@@ -456,6 +483,7 @@ def dispatch(api: GovernanceApi, method: str, url: str, body: Any = None, actor:
         if m == method.upper() and hit:
             params = {k: unquote(v) for k, v in hit.groupdict().items()}
             try:
+                check_size(body)
                 return 200, fn(api, body=body if isinstance(body, dict) else {}, actor=actor, query=query, **params)
             except ApiError as exc:
                 return exc.status, {"detail": exc.detail}

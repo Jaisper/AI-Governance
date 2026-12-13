@@ -140,13 +140,15 @@ def test_provider_approval_without_eu_registration_leaves_open_point(svc, make_s
     """specs/013 FR-4 (R3-09): det er uafklaret, hvornår art. 49(2)-registreringen kan ske (U-1). Godkendelsen kræver
     derfor ikke referencen, men et åbent punkt til Legal står, indtil den er registreret."""
     s = make_system(_derog(uw))
-    s = svc.record_decision(s.id, "art6_3", "approved", "Begrundet")
+    s = svc.record_decision(s.id, "art6_3", "approved", "Snævert proceduremæssigt, art. 6(3)(a)")
     c = s.classification
     assert c.facts["ai_act.art6_3_status"] == "approved"
-    assert any(i.id == "art49_registration_pending" for i in c.issues) and c.status == "pending_legal_review"
-    s = svc.record_decision(s.id, "art6_3", "approved", "Begrundet", reference="EU-DB-9")
+    # specs/014 FR-9: en sporet opfølgning (åbent punkt), der ikke holder status i "afventer Legal"
+    assert not any(i.id == "art49_registration_pending" for i in c.issues) and c.status != "pending_legal_review"
+    assert any("art. 49(2)" in p and p.startswith("Opfølgning") for p in c.open_points)
+    s = svc.record_decision(s.id, "art6_3", "approved", "Snævert proceduremæssigt, art. 6(3)(a)", reference="EU-DB-2027-0042")
     assert s.classification.facts["ai_act.art6_3_status"] == "approved"
-    assert not any(i.id == "art49_registration_pending" for i in s.classification.issues)
+    assert not any("EU-databasen" in p for p in s.classification.open_points)
     assert list(svc.store.events(s.id))[-1]["action"] == "decision.recorded"
 
 
@@ -228,7 +230,7 @@ def test_dpia_screening_decision_requires_dpo_advice_and_lapses(svc, make_system
     assert s.classification.facts["gdpr.dpia_status"] == "pending_controller_decision"
     with pytest.raises(ValueError, match="DPO"):
         svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret output")
-    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret output", dpo_advice="Enig",
+    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Kun aggregeret output om porteføljen", dpo_advice="Enig – ingen høj risiko ved aggregater",
                             dpo_name="Dorte DPO")
     assert s.classification.facts["gdpr.dpia_status"] == "decided_not_required"
     assert {o.requirement_id: o.status for o in s.obligations}["GDPR-DPIA-SCREEN"] == "implemented"

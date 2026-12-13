@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from ..connectors.registry import get_connector
 from ..store import Store
-from .api import ApiError, GovernanceApi
+from .api import ApiError, GovernanceApi, check_size
 from .assets import asset_version, versioned
 
 STATIC = Path(__file__).parent / "static"
@@ -36,6 +36,8 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
 
     def call(fn, *args):
         try:
+            for a in args:
+                check_size(a)
             return fn(*args)
         except ApiError as exc:
             raise HTTPException(exc.status, exc.detail)
@@ -109,6 +111,10 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
         return api.requirements()
 
     # ------------------------------------------------------------------ integration
+    @app.get("/api/systems/{system_id}/incident-duties")
+    def incident_duties(system_id: str) -> dict[str, Any]:
+        return call(api.incident_duties, system_id)
+
     @app.get("/api/systems/{system_id}/integration")
     def integration(system_id: str) -> dict[str, Any]:
         return call(api.integration, system_id)

@@ -100,6 +100,31 @@ profiles:
         basis: >-
           AI Act art. 50(1) er udbyderens pligt (Microsoft). Som idriftsætter kontrollerer virksomheden én gang for
           platformen, at agentskabelonen oplyser brugerne om, at de interagerer med et AI-system.
+      # specs/014 FR-5 (R4-05): GDPR-krav, som platformen opfylder én gang for alle agenter
+      - key: privacy_notice
+        requirement: GDPR-ART13-14
+        label: Medarbejdernes privatlivsmeddelelse for Microsoft 365/Copilot
+        basis: >-
+          GDPR art. 13: oplysningspligten opfyldes over for medarbejderne for platformens behandling. Agenten behandler
+          kun de oplysninger, platformen behandler (stopspørgsmål 1, 4 og 5).
+      - key: privacy_by_design
+        requirement: GDPR-ART25
+        label: Platformens standardkonfiguration (adgang, logning, opbevaring)
+        basis: >-
+          GDPR art. 25: dataminimering og standardindstillinger fastlægges i tenantens konfiguration af Copilot Studio,
+          ikke i den enkelte agent. Agenten bruger kun SharePoint-indhold, brugeren selv har adgang til.
+      - key: security
+        requirement: GDPR-ART32
+        label: Microsoft 365-sikkerhedsbaseline
+        basis: >-
+          GDPR art. 32: sikkerhedsforanstaltningerne (adgangsstyring, kryptering, logning) er platformens og indgår i
+          IKT-risikostyringen af Microsoft-tenanten.
+      - key: incident_process
+        requirement: GDPR-ART33-34
+        label: Virksomhedens proces for brud på persondatasikkerheden
+        basis: >-
+          GDPR art. 33-34: hændelser med agenten håndteres i den fælles brudproces (vurdering, anmeldelse inden 72
+          timer). Der skal ikke etableres en proces pr. agent.
     ask: [system_name, description, purpose, business_unit, system_owner, lifecycle_stage]
     checks:
       - id: external_users

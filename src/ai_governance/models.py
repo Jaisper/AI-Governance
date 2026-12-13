@@ -130,6 +130,7 @@ class Decision(BaseModel):
     reference: str = ""                      # fx EU-databasens registreringsnummer
     dpo_advice: str = ""
     dpo_name: str = ""                       # DPO'en, der har rådgivet (specs/012 FR-4)
+    dpo_user: str = ""                       # DPO'ens bruger-id, når roller er konfigureret (specs/014 FR-4)
     # Begrundelse pr. opfyldt WP248-kriterium, når en formodning om DPIA fraviges (specs/013 FR-5)
     criteria_rationale: dict[str, str] = Field(default_factory=dict)
     decided_by: str
@@ -187,6 +188,7 @@ class Dpia(BaseModel):
     sections: dict[str, str] = Field(default_factory=dict)
     risks: list[DpiaRisk] = Field(default_factory=list)
     dpo_name: str = ""
+    dpo_user: str = ""                       # DPO'ens bruger-id, når roller er konfigureret (specs/014 FR-4)
     dpo_advice: str = ""
     prior_consultation: str = ""      # reference til høring af Datatilsynet (art. 36), hvis restrisikoen er høj
     residual_high_risk: bool | None = None   # den dataansvarliges vurdering (art. 36(1)) – scoren advarer kun

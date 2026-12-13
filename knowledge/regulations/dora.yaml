@@ -12,13 +12,13 @@ notes: >
 
 defaults:
   source_type: binding_eu
-  verification: verified_primary
-  verified_on: "2026-12-12"
-  verification_note: Forordning (EU) 2022/2554 (EUR-Lex)
   applies_from: "2025-01-17"
 
 requirements:
   - id: DORA-ART5-6
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 5-6
     title: Ledelsesorganets ansvar og IKT-risikostyringsramme
     summary: >-
@@ -33,6 +33,9 @@ requirements:
     interpretation: specs/011 FR-6
 
   - id: DORA-ART8
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 8
     title: Identifikation og klassifikation af IKT-aktiv
     summary: AI-systemet skal være registreret som IKT-aktiv, klassificeret og koblet til de forretningsfunktioner og afhængigheder (herunder tredjeparter, art. 8(5)), det understøtter.
@@ -42,6 +45,9 @@ requirements:
     system_of_record: servicenow
 
   - id: DORA-ART9
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 9
     title: Beskyttelse og forebyggelse
     summary: Adgangsstyring, sikker konfiguration, ændringsstyring (change management) og beskyttelse af data og modeller.
@@ -51,6 +57,9 @@ requirements:
     system_of_record: servicenow
 
   - id: DORA-ART10
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 10
     title: Detektion
     summary: Mekanismer til at opdage unormal aktivitet, herunder performance-drift og anomalier i AI-output.
@@ -60,6 +69,9 @@ requirements:
     system_of_record: servicenow
 
   - id: DORA-ART11
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 11
     title: Respons og genopretning (forretningskontinuitet)
     summary: Forretningskontinuitet for kritiske eller vigtige funktioner, der understøttes af AI, herunder fallback til manuel proces og genetablering af model/version.
@@ -70,6 +82,9 @@ requirements:
     operational_system: servicenow
 
   - id: DORA-ART12
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 12
     title: Backup og gendannelse
     summary: Backup-politik og gendannelsesprocedurer for systemer og data – omfang og hyppighed efter kritikalitet og fortrolighed. Omfatter model, version og konfiguration.
@@ -80,6 +95,9 @@ requirements:
     interpretation: specs/011 FR-6
 
   - id: DORA-ART17-19
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 17-19, RTS 2024/1772
     title: IKT-hændelseshåndtering og indberetning
     summary: AI-relaterede hændelser skal registreres, klassificeres efter DORA-kriterier og større hændelser indberettes til Finanstilsynet.
@@ -89,6 +107,9 @@ requirements:
     system_of_record: servicenow
 
   - id: DORA-ART24
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 24(1)-(5)
     title: Program for test af digital operationel modstandsdygtighed
     summary: IKT-systemet indgår i testprogrammet ud fra en risikobaseret tilgang og systemets kritikalitet.
@@ -99,6 +120,9 @@ requirements:
     interpretation: specs/011 FR-6
 
   - id: DORA-ART24-6
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 24(6), art. 25
     title: Årlig test af systemer, der understøtter kritiske funktioner
     summary: IKT-systemer og -applikationer, der understøtter kritiske eller vigtige funktioner, testes mindst årligt (fx sårbarhedsscanning, scenarietest).
@@ -108,6 +132,9 @@ requirements:
     system_of_record: decision_focus
 
   - id: DORA-ART28
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 28(1)-(7), ITS 2024/2956
     title: Tredjeparts-IKT-risiko og informationsregister
     summary: Alle aftaler om IKT-tjenester (inkl. AI-/modelleverandører og API-baserede GPAI-tjenester) skal fremgå af informationsregistret (art. 28(3)) og risikovurderes før indgåelse (art. 28(4)-(5)).
@@ -117,6 +144,9 @@ requirements:
     system_of_record: decision_focus
 
   - id: DORA-ART28-8
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 28(8)
     title: Exitstrategi for IKT-tjeneste, der understøtter kritisk funktion
     summary: For IKT-tjenester, der understøtter kritiske eller vigtige funktioner, skal der foreligge en exitstrategi, som kan gennemføres uden forstyrrelse af forretningen.
@@ -127,6 +157,9 @@ requirements:
     interpretation: specs/011 FR-6
 
   - id: DORA-ART30-2
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 30(2)
     title: Centrale aftalebestemmelser for alle IKT-tjenester
     summary: Alle aftaler om IKT-tjenester skal indeholde minimumsbestemmelserne i art. 30(2) (beskrivelse af tjenester, lokation af data, databeskyttelse, adgang og tilbagelevering, serviceniveau, bistand ved hændelser, samarbejde med myndigheder, opsigelse, deltagelse i awareness-træning).
@@ -137,6 +170,9 @@ requirements:
     interpretation: specs/011 FR-6
 
   - id: DORA-ART30-3
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 30(3); RTS 2024/1773
     title: Udvidede aftalebestemmelser for kritiske eller vigtige funktioner
     summary: Aftaler om IKT-tjenester, der understøtter kritiske eller vigtige funktioner, skal desuden indeholde bestemmelserne i art. 30(3) (fuld serviceniveaubeskrivelse, varsling, beredskabsplaner, deltagelse i TLPT, adgang, inspektion og revision, exit og overgangsperiode).
@@ -146,6 +182,9 @@ requirements:
     system_of_record: decision_focus
 
   - id: DORA-CIF-ASSESS
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2022/2554 (EUR-Lex)"
     reference: Art. 3(22), art. 8(1)
     title: Afklaring af kritisk eller vigtig funktion
     summary: Det er ikke afklaret, om systemet understøtter en kritisk eller vigtig funktion. Afklaringen styrer omfanget af DORA-krav.

@@ -144,6 +144,13 @@ const fmtTime = (iso) => iso ? new Date(iso).toLocaleString("da-DK", { dateStyle
 // ------------------------------------------------------------------ tilstand
 const S = { meta: null, sid: null, state: null, prev: null, errors: {}, justSaved: null, appeared: new Set(), integ: null, area: "all", ownerFilter: null, chat: [], chatBusy: false };
 const qById = (id) => S.meta.questions.find((q) => q.id === id);
+// DPO'en vælges fra de konfigurerede roller, når de findes – ellers fritekst (specs/014 FR-4)
+function dpoInput(value, attrs) {
+  const dpos = S.meta.dpos || [];
+  if (!dpos.length) return html`<input class="text" placeholder="DPO (navn)" value="${value || ""}" ${raw(attrs)}>`;
+  return html`<select class="text" ${raw(attrs)}><option value="">Vælg DPO …</option>
+    ${dpos.map((d) => html`<option value="${d.user}" ${d.name === value || d.user === value ? raw("selected") : ""}>${d.name}</option>`)}</select>`;
+}
 // Mangler de afgørende svar, giver klassifikationen "undetermined" (Ikke fastlagt) – specs/009
 const assessedRisk = (st) => st.classification?.facts["ai_act.risk_class"] ?? null;
 
@@ -656,6 +663,8 @@ function viewAssessment() {
       }) : html`<p class="card-pad muted">Ingen krav i dette udsnit.</p>`}
     </div>
 
+    ${incidentCard(st)}
+
     <div class="two" style="margin-top:20px">
       <div class="card card-pad"><h3 style="margin-bottom:8px">Relevante frister</h3>
         <ul class="timeline">${S.meta.timeline.map((m) => html`<li class="${m.date < today ? "past" : ""}"><span class="mono">${m.date}</span>
@@ -664,6 +673,18 @@ function viewAssessment() {
         <p class="muted small" style="margin:6px 0 14px">Indlejr de relevante data i ServiceNow, Decision Focus og ARIS. Du ser præcis, hvilke felter der sendes, før noget skrives.</p>
         <a class="btn btn-primary" href="#/system/${st.system.id}/integration">Gå til integration →</a></div>
     </div>`).s;
+}
+
+// Pligter ved en hændelse (specs/014 FR-6): AI Act, DORA og GDPR art. 33-34 – parallelle spor
+function incidentCard(st) {
+  const inc = st.incidents;
+  if (!inc || !inc.tracks.length) return "";
+  return html`<div class="card card-pad" style="margin-top:20px" id="incidents">
+    <h3>Ved en hændelse</h3>
+    <p class="small muted" style="margin:4px 0 10px">En hændelse kan på samme tid være en alvorlig hændelse efter AI Act, en IKT-hændelse efter DORA og et brud på persondatasikkerheden efter GDPR. Sporene håndteres parallelt.</p>
+    ${inc.tracks.map((t) => html`<div class="inc-track"><div class="row"><b>${t.label}</b><span class="spacer"></span><span class="ref">${t.reference}</span></div>
+      <ul class="small">${t.duties.map((d) => html`<li>${d.condition ? html`<i>${d.condition}:</i> ` : ""}${d.text}${d.deadline ? html` <span class="pill pill-warn">${d.deadline}</span>` : ""} <span class="ref">${d.reference}</span></li>`)}</ul></div>`)}
+  </div>`;
 }
 
 function obCoverage(o) {
@@ -891,7 +912,7 @@ async function decide(kind) {
         </div>` : ""}
       ${a63 ? html`<label class="m-label" for="m-ref">Registrering i EU-databasen (art. 49(2))${f["ai_act.is_provider"] ? " – kan tilføjes senere; indtil da står et åbent punkt" : ""}</label><input id="m-ref" class="text">`
         : t111 ? ""
-        : html`<label class="m-label" for="m-dpo-name">DPO'ens navn</label><input id="m-dpo-name" class="text">
+        : html`<label class="m-label" for="m-dpo-name">DPO'en, der har rådgivet</label>${dpoInput("", 'id="m-dpo-name"')}
           <label class="m-label" for="m-dpo">DPO'ens rådgivning</label><textarea id="m-dpo" rows="3"></textarea>`}
       <div class="m-err" role="alert"></div></div>
     <div class="mf"><button class="btn" data-m="no">Annullér</button><button class="btn btn-primary" data-m="yes">Registrér beslutning</button></div></div></div>`.s;
@@ -1004,7 +1025,7 @@ function renderDpia() {
       <section class="card card-pad dpia-sec">
         <div class="row"><h3>7. DPO'ens rådgivning<span class="req"> *</span></h3><span class="spacer"></span><span class="ref">Art. 35(2)</span></div>
         <p class="small muted" style="margin:4px 0 10px">Databeskyttelsesrådgiveren skal rådføres. Notér rådgivningen og om den er fulgt.</p>
-        <input class="text" placeholder="DPO (navn)" value="${d.dpo_name}" data-dpia-field="dpo_name" ${ro ? raw("disabled") : ""} aria-label="DPO">
+        ${dpoInput(d.dpo_name, `data-dpia-field="dpo_name" aria-label="DPO" ${ro ? "disabled" : ""}`)}
         <textarea class="text" rows="4" style="margin-top:8px" data-dpia-field="dpo_advice" ${ro ? raw("disabled") : ""} aria-label="DPO-rådgivning">${d.dpo_advice}</textarea>
         <label class="m-label" for="rhr">Den dataansvarliges vurdering af restrisikoen (art. 36(1))</label>
         <select id="rhr" class="text" data-dpia-field="residual_high_risk" ${ro ? raw("disabled") : ""}>

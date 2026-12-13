@@ -12,6 +12,7 @@ import os
 import sqlite3
 import threading
 import uuid
+from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
 from typing import Any, Iterator
@@ -66,15 +67,37 @@ def _canonical(obj: Any) -> str:
     return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
 
 
+class ConflictError(ValueError):
+    """Systemet er gemt af en anden proces siden det blev læst."""
+
+
 class Store:
     def __init__(self, path: str | Path | None = None):
         self.path = Path(path) if path else default_db_path()
         if str(self.path) != ":memory:":
             self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
-        self.conn = sqlite3.connect(str(self.path), check_same_thread=False)
+        # Transaktioner styres eksplicit (`_tx`): BEGIN IMMEDIATE tager skrivelåsen, FØR den seneste hash læses, så
+        # flere processer (server, `aigov reassess`, flere workers) ikke kan forgrene hash-kæden (specs/014 FR-3).
+        self.conn = sqlite3.connect(str(self.path), check_same_thread=False, isolation_level=None, timeout=30)
         self.conn.row_factory = sqlite3.Row
+        self.conn.execute("PRAGMA busy_timeout = 30000")
         self.conn.executescript(SCHEMA)
+
+    @contextmanager
+    def _tx(self):
+        """Skrivetransaktion på tværs af processer: låsen tages før læsning af kædens seneste hash."""
+        with self._lock:
+            if self.conn.in_transaction:      # indlejret kald i samme transaktion
+                yield
+                return
+            self.conn.execute("BEGIN IMMEDIATE")
+            try:
+                yield
+            except BaseException:
+                self.conn.execute("ROLLBACK")
+                raise
+            self.conn.execute("COMMIT")
 
     @property
     def lock(self) -> threading.RLock:
@@ -90,10 +113,15 @@ class Store:
 
     @_locked
     def save(self, system: AISystem, actor: str, action: str, detail: dict[str, Any] | None = None) -> AISystem:
-        system.version += 1
-        system.updated_at = utcnow()
-        data = system.model_dump(mode="json")
-        with self.conn:
+        with self._tx():
+            # Optimistisk samtidighed (specs/014 FR-3): en anden proces må ikke have gemt systemet imellem
+            row = self.conn.execute("SELECT version FROM ai_systems WHERE id=?", (system.id,)).fetchone()
+            if row and row["version"] != system.version:
+                raise ConflictError(f"{system.id} er ændret af en anden (version {row['version']}, ikke {system.version}) "
+                                    "– genindlæs og prøv igen")
+            system.version += 1
+            system.updated_at = utcnow()
+            data = system.model_dump(mode="json")
             self.conn.execute(
                 "INSERT INTO ai_systems (id, name, version, data, updated_at) VALUES (?,?,?,?,?) "
                 "ON CONFLICT(id) DO UPDATE SET name=excluded.name, version=excluded.version, data=excluded.data, updated_at=excluded.updated_at",
@@ -128,7 +156,7 @@ class Store:
 
     @_locked
     def log(self, system_id: str | None, actor: str, action: str, payload: dict[str, Any]) -> None:
-        with self.conn:
+        with self._tx():
             self._append_event(system_id, actor, action, payload)
 
     def events(self, system_id: str | None = None) -> Iterator[sqlite3.Row]:
@@ -163,7 +191,7 @@ class Store:
 
     @_locked
     def set_sync(self, system_id: str, target: str, external_id: str | None, payload_hash: str) -> None:
-        with self.conn:
+        with self._tx():
             self.conn.execute(
                 "INSERT INTO sync_state (system_id, target, external_id, payload_hash, synced_at) VALUES (?,?,?,?,?) "
                 "ON CONFLICT(system_id, target) DO UPDATE SET external_id=excluded.external_id, payload_hash=excluded.payload_hash, synced_at=excluded.synced_at",

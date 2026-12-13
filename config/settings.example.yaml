@@ -14,6 +14,18 @@ fasttrack:
     dora_roi: "EKSEMPEL C-0042 Microsoft Enterprise Agreement"
     dora_contract: "EKSEMPEL C-0042 Microsoft Enterprise Agreement (DORA-tillæg)"
     ai_notice: "EKSEMPEL Copilot-agentskabelon v1 (velkomsttekst)"
+    privacy_notice: "EKSEMPEL Privatlivsmeddelelse for medarbejdere v3, afsnit 7"
+    privacy_by_design: "EKSEMPEL Copilot Studio-tenantkonfiguration (IT-SEC-112)"
+    security: "EKSEMPEL Microsoft 365-sikkerhedsbaseline 2026"
+    incident_process: "EKSEMPEL Procedure for brud på persondatasikkerheden (DPO-07)"
+
+# Roller (specs/014 FR-4): DPO'en rådgiver, men godkender ikke DPIA'en og træffer ikke DPIA-beslutningen.
+# Bruger-id (som i X-Remote-User) → visningsnavn. Når listen er udfyldt, vælges DPO'en fra den, og en bruger på
+# listen kan ikke godkende eller beslutte. Tom liste = DPO angives som fritekst (kontrollen sammenligner kun navne).
+# EKSEMPELVÆRDIER.
+roles:
+  dpo:
+    dorte.dpo: "Dorte DPO"
 
 organisation:
   name: "Eksempel Pension"

@@ -10,4 +10,5 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `092d68bb8fc7` | 2026-12-13 | specs/014: verifikation angives pr. krav (de fem krav fra specs/013 er ikke kontrolleret); fasttrack dækker GDPR-ART13-14, -ART25, -ART32 og -ART33-34 via platformen; spørgsmåls- og stopspørgsmålstekster og skabelonernes struktur er normative; art. 49(2)-registrering er en opfølgning, ikke et juridisk spørgsmål. |
 | `1366db5e1d07` | 2026-12-13 | specs/013: regelversionen beregnes kun af normativt indhold. Nyt spørgsmål om børn under 18 (WP248 kriterium 7, AI Act art. 9(9)); krav GDPR-ART13-14, -ART25, -ART32, -ART33-34 og AIA-ART9-9; GDPR-brud som parallelt hændelsesspor; art. 49(2)-registrering kan afvente. |

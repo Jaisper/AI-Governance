@@ -17,8 +17,11 @@ from . import artefacts as art_mod
 from . import fasttrack as ft_mod
 from . import knowledge
 from .classification import classify, status_from
+from itertools import product
+
+from .conditions import evaluate
 from .intake.engine import stale_answers
-from .models import AISystem, Issue
+from .models import AISystem, Answer, Issue
 from .obligations import derive
 
 _A = re.compile(r"\{a:([a-z0-9_]+)\}")
@@ -97,6 +100,9 @@ def apply_approvals(system: AISystem) -> list[str]:
         if d.approved_basis is None:
             d.approved_basis = cur
         stale = cur != d.approved_basis
+        if stale and _holds_under_pending(system, lambda s: dpia_basis(s) == d.approved_basis):
+            stale = False
+            _provisional_point(system, "DPIA'en")
         if stale and not d.needs_review:
             newly.append("dpia")
         d.needs_review = stale
@@ -118,6 +124,9 @@ def apply_approvals(system: AISystem) -> list[str]:
         if a.approved_basis is None:
             a.approved_basis = cur
         stale = cur != a.approved_basis
+        if stale and _holds_under_pending(system, lambda s, tid=tid, b=a.approved_basis: artefact_basis(s, tid) == b):
+            stale = False
+            _provisional_point(system, t["short"])
         if stale and not a.needs_review:
             newly.append(tid)
         a.needs_review = stale
@@ -141,19 +150,98 @@ def approval_basis(system: AISystem, kind: str) -> str:
     return dpia_basis(system) if kind == "dpia" else artefact_basis(system, kind)
 
 
+# ---------------------------------------------------------------------- nye spørgsmål (specs/014 FR-1)
+_STALE_DECISION = {"art6_3": "art6_3_decision_stale", "art111_2": "art111_2_decision_stale",
+                   "dpia_screening": "dpia_decision_stale"}
+_MAX_COMBINATIONS = 32
+
+
+def pending_questions(values: dict[str, Any]) -> list[tuple[str, list[Any]]]:
+    """Relevante, påkrævede spørgsmål uden svar, som har et endeligt antal svarmuligheder."""
+    out = []
+    for q in knowledge.questionnaire().questions:
+        if not q.required or values.get(q.id) not in (None, "", []) or not evaluate(q.when, values):
+            continue
+        if q.type == "bool":
+            out.append((q.id, [True, False]))
+        elif q.type == "choice" and q.options:
+            out.append((q.id, list(q.options)))
+    return out
+
+
+def _alternatives(values: dict[str, Any]):
+    """Mulige svar på de ubesvarede spørgsmål (højst _MAX_COMBINATIONS kombinationer)."""
+    pend = pending_questions(values)
+    if not pend:
+        return
+    n = 1
+    for _, opts in pend:
+        n *= len(opts)
+    if n > _MAX_COMBINATIONS:
+        return
+    ids = [q for q, _ in pend]
+    for combo in product(*(opts for _, opts in pend)):
+        yield dict(zip(ids, combo))
+
+
+def provisional_decisions(values: dict[str, Any], decisions: dict, as_of, c) -> frozenset[str]:
+    """Beslutninger, der ellers ville bortfalde, men stadig holder under et svar på de ubesvarede spørgsmål. De
+    gælder foreløbigt, så et nyt påkrævet spørgsmål ikke i sig selv omstøder Legals eller den dataansvarliges
+    beslutninger (R4-01). Når spørgsmålet er besvaret, afgør svaret det."""
+    stale = {k for k, iid in _STALE_DECISION.items() if any(i.id == iid for i in c.issues)}
+    if not stale:
+        return frozenset()
+    held: set[str] = set()
+    for alt in _alternatives(values):
+        c2 = classify({**values, **alt}, decisions, as_of=as_of)
+        held |= {k for k in stale if not any(i.id == _STALE_DECISION[k] for i in c2.issues)}
+        if held == stale:
+            break
+    return frozenset(held)
+
+
+def _holds_under_pending(system: AISystem, check) -> bool:
+    """Holder godkendelsens grundlag, hvis de ubesvarede spørgsmål besvares på en af de mulige måder?"""
+    excluded = stale_answers(system)
+    values = {k: a.value for k, a in system.answers.items() if k not in excluded}
+    for alt in _alternatives(values):
+        s = system.model_copy(deep=True)
+        for k, v in alt.items():
+            s.answers[k] = Answer(value=v, source="user")
+        s.classification = classify({**values, **alt}, s.decisions, as_of=system.classification.as_of if system.classification else None)
+        s.obligations = derive(s.classification, s.obligations)
+        if check(s):
+            return True
+    return False
+
+
+def _provisional_point(system: AISystem, what: str) -> None:
+    c = system.classification
+    if c is None:
+        return
+    names = ", ".join(q for q, _ in pending_questions({k: a.value for k, a in system.answers.items()}))
+    msg = (f"{what} er godkendt, før nye spørgsmål kom til ({names}). Godkendelsen gælder foreløbigt – ændrer svarene "
+           "grundlaget, skal den genbekræftes.")
+    if msg not in c.open_points:
+        c.open_points.append(msg)
+
+
 # ---------------------------------------------------------------------- genberegning (FR-2)
-def recompute(system: AISystem, as_of: date | str | None = None) -> tuple[list[str], list[str]]:
+def recompute(system: AISystem, as_of: date | str | None = None) -> tuple[list[str], list[str], list[str]]:
     """Genberegn klassifikation, krav, platformsdækning og godkendelsers gyldighed.
 
     Svar på spørgsmål, der (endnu) ikke er relevante, bevares, men indgår ikke. Returnerer
-    (udeladte spørgsmål, godkendelser der netop er blevet forældede)."""
+    (udeladte spørgsmål, godkendelser der netop er blevet forældede, fasttrack-svar tilføjet fra en udvidet profil)."""
+    migrated = ft_mod.migrate(system)
     excluded = stale_answers(system)
     values = {k: a.value for k, a in system.answers.items() if k not in excluded}
-    system.classification = classify(values, system.decisions, as_of=as_of)
+    c = classify(values, system.decisions, as_of=as_of)
+    held = provisional_decisions(values, system.decisions, as_of, c)
+    system.classification = classify(values, system.decisions, as_of=as_of, provisional=held) if held else c
     system.obligations = derive(system.classification, system.obligations)
     ft_mod.apply_coverage(system)  # platformsdækning ved aktivt fasttrack (specs/010)
     newly = apply_approvals(system)
-    return excluded, newly
+    return excluded, newly, migrated
 
 
 def fingerprint(system: AISystem) -> str:
@@ -170,16 +258,38 @@ def fingerprint(system: AISystem) -> str:
     })
 
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _passed_dates(system: AISystem, then: str | None, now: str | None) -> list[str]:
+    """Datoer i svarene, der er passeret mellem vurderingen og i dag (specs/014 FR-9) – fx en planlagt ibrugtagning."""
+    if not then or not now:
+        return []
+    qmap = knowledge.questionnaire().by_id()
+    out = []
+    for qid, a in sorted(system.answers.items()):
+        q = qmap.get(qid)
+        d = str(a.value or "").strip()[:10]
+        if q is None or not _ISO_DATE.fullmatch(d):
+            continue
+        if then[:10] < d <= now[:10]:
+            out.append(f"Datoen i '{q.text}' ({d}) er passeret siden vurderingen den {then} – det kan ændre, hvilke regler "
+                       "der gælder (fx art. 111(2)).")
+    return out
+
+
 def assessment(system: AISystem, today: date | str | None = None) -> dict[str, Any]:
     """Er den gemte vurdering aktuel? Genberegner i hukommelsen og sammenligner med det gemte resultat."""
     c = system.classification
     if c is None or system.archived:
         return {"current": True, "reasons": []}
     fresh = system.model_copy(deep=True)
-    recompute(fresh, today)
-    if fingerprint(fresh) == fingerprint(system):
+    _, _, migrated = recompute(fresh, today)
+    if not migrated and fingerprint(fresh) == fingerprint(system):
         return {"current": True, "reasons": []}
     reasons: list[str] = []
+    if migrated:
+        reasons.append("Fasttrack-profilen er udvidet med faste svar: " + ", ".join(migrated) + ".")
     new_rv = fresh.classification.rule_version
     if c.rule_version != new_rv:
         reasons.append(f"Vidensbasen er ændret siden vurderingen (regelversion {c.rule_version} → {new_rv}).")
@@ -188,6 +298,9 @@ def assessment(system: AISystem, today: date | str | None = None) -> dict[str, A
                    if o.applicability == "current" and old_app.get(o.requirement_id) == "future"]
     if now_current:
         reasons.append(f"{len(now_current)} krav gælder nu, men var kommende ved vurderingen den {c.as_of}.")
+    reasons += _passed_dates(system, c.as_of, fresh.classification.as_of)
+    if fresh.classification.status != c.status:
+        reasons.append(f"Status ændres ved genberegning: {c.status} → {fresh.classification.status}.")
     stale = ([("DPIA" if fresh.dpia and fresh.dpia.needs_review and not (system.dpia and system.dpia.needs_review) else None)]
              + [k for k, a in fresh.artefacts.items() if a.needs_review and not system.artefacts[k].needs_review])
     stale = [s for s in stale if s]

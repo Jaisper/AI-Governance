@@ -1,7 +1,7 @@
 """Markdown-dossier pr. AI-system (US4)."""
 from __future__ import annotations
 
-from . import knowledge
+from . import incidents, knowledge
 from .intake.engine import missing_required, stale_answers
 from .models import AISystem
 
@@ -66,6 +66,14 @@ def render(system: AISystem) -> str:
             state = f"{a['id']}, {a['label'].lower()}" + (f", revurderes senest {a['review_due']}" if a.get("review_due") else "") \
                 if a else "**ikke oprettet**"
             out.append(f"- **{d['short']}** ({d['reference']}): {state}" + ("" if d["triggered"] else " _(udløses ikke længere)_"))
+
+    inc = incidents.overview(c)
+    if inc and inc["tracks"]:
+        out += ["", "## Ved en hændelse", "", "_Sporene håndteres parallelt (specs/014)._"]
+        for t in inc["tracks"]:
+            out += ["", f"**{t['label']}** ({t['reference']})"]
+            out += [f"- {d['condition'] + ': ' if d['condition'] else ''}{d['text']}"
+                    + (f" **{d['deadline']}**" if d["deadline"] else "") + f" ({d['reference']})" for d in t["duties"]]
 
     if system.decisions:
         out += ["", "## Beslutninger", ""]

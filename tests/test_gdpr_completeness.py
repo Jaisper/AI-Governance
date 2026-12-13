@@ -11,7 +11,7 @@ from ai_governance.dpia import proposed_risks
 from ai_governance.incidents import duties
 from ai_governance.obligations import derive
 
-DPO = {"dpo_advice": "Enig i vurderingen", "dpo_name": "Dorte DPO"}
+DPO = {"dpo_advice": "Enig i vurderingen af risikoen", "dpo_name": "Dorte DPO"}
 
 
 def ids(c):
@@ -77,10 +77,12 @@ def test_gdpr_requirements_apply_with_personal_data(chat):
     assert not {"GDPR-ART13-14", "GDPR-ART25", "GDPR-ART32", "GDPR-ART33-34"} & none
 
 
-def test_new_gdpr_requirements_are_binding_and_verified():
+def test_new_gdpr_requirements_are_binding_and_not_claimed_verified():
+    """specs/014 FR-1 (R4-02): kravene blev tilføjet uden kontrol mod primærkilden – det skal fremgå."""
     reqs = {r.id: r for r in knowledge.requirements()}
     for rid in ("GDPR-ART13-14", "GDPR-ART25", "GDPR-ART32", "GDPR-ART33-34", "AIA-ART9-9"):
-        assert reqs[rid].source_type == "binding_eu" and reqs[rid].verification == "verified_primary", rid
+        assert reqs[rid].source_type == "binding_eu" and reqs[rid].verification == "unverified", rid
+        assert reqs[rid].verified_on is None and "Ikke kontrolleret" in reqs[rid].verification_note
 
 
 def test_incident_duties_include_gdpr_breach_track(uw):
@@ -149,14 +151,14 @@ def test_opting_out_of_presumed_dpia_needs_rationale_per_criterion(svc, make_sys
     s = make_system(life | {"minors_affected": "yes"})
     assert s.classification.facts["gdpr.dpia_assessment"] == "presumed_required"
     with pytest.raises(ValueError, match="hvert opfyldt kriterium") as exc:
-        svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret", **DPO)
+        svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Kun aggregerede tal – ingen enkeltpersoner", **DPO)
     assert "Sårbare registrerede" in str(exc.value)
     with pytest.raises(ValueError, match="Sårbare registrerede"):
-        svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret", **DPO,
+        svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Kun aggregerede tal – ingen enkeltpersoner", **DPO,
                             criteria_rationale={"large_scale": "Kun aggregerede tabeller", "vulnerable_subjects": "  "})
     rat = {"large_scale": "Kun aggregerede tabeller", "vulnerable_subjects": "Børn indgår kun som antal",
            "unrelated": "ignoreres"}
-    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret", **DPO, criteria_rationale=rat)
+    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Kun aggregerede tal – ingen enkeltpersoner", **DPO, criteria_rationale=rat)
     dec = s.decisions["dpia_screening"]
     assert dec.criteria_rationale == {"large_scale": "Kun aggregerede tabeller", "vulnerable_subjects": "Børn indgår kun som antal"}
     assert s.classification.facts["gdpr.dpia_status"] == "decided_not_required"
@@ -167,14 +169,14 @@ def test_opting_out_of_presumed_dpia_needs_rationale_per_criterion(svc, make_sys
 
 def test_choosing_dpia_needs_no_criteria_rationale(svc, make_system, life):
     s = make_system(life | {"minors_affected": "yes"})
-    s = svc.record_decision(s.id, "dpia_screening", "dpia_required", "Forsigtighed", **DPO)
+    s = svc.record_decision(s.id, "dpia_screening", "dpia_required", "Forsigtighed – vi laver en fuld DPIA", **DPO)
     assert s.decisions["dpia_screening"].criteria_rationale == {}
 
 
 def test_judgement_required_opt_out_has_no_criteria_requirement(svc, make_system, life):
     s = make_system(life)
     assert s.classification.facts["gdpr.dpia_assessment"] == "judgement_required"
-    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret", **DPO)
+    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Kun aggregerede tal – ingen enkeltpersoner", **DPO)
     assert s.classification.facts["gdpr.dpia_status"] == "decided_not_required"
 
 
@@ -182,8 +184,8 @@ def test_api_passes_criteria_rationale(svc, make_system, life):
     from ai_governance.web.api import GovernanceApi, dispatch
     s = make_system(life | {"minors_affected": "yes"})
     api = GovernanceApi(svc.store)
-    body = {"outcome": "no_high_risk", "rationale": "Aggregeret", **DPO,
-            "criteria_rationale": {"large_scale": "Aggregeret", "vulnerable_subjects": "Kun antal"}}
+    body = {"outcome": "no_high_risk", "rationale": "Kun aggregerede tal – ingen enkeltpersoner", **DPO,
+            "criteria_rationale": {"large_scale": "Kun aggregerede tabeller", "vulnerable_subjects": "Børn indgår kun som antal"}}
     st, data = dispatch(api, "POST", f"/api/systems/{s.id}/decisions/dpia_screening", body, "u1")
     assert st == 200, data
     assert data["classification"]["facts"]["gdpr.dpia_status"] == "decided_not_required"
@@ -195,9 +197,9 @@ def test_api_passes_criteria_rationale(svc, make_system, life):
 def test_dpia_document_and_dossier_show_criteria_rationale(svc, make_system, life):
     from ai_governance import dpia as dpia_mod, report
     s = make_system(life | {"minors_affected": "yes"})
-    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Aggregeret", **DPO,
-                            criteria_rationale={"large_scale": "Aggregerede tabeller", "vulnerable_subjects": "Kun antal"})
+    s = svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Kun aggregerede tal – ingen enkeltpersoner", **DPO,
+                            criteria_rationale={"large_scale": "Aggregerede tabeller", "vulnerable_subjects": "Børn indgår kun som antal"})
     s = svc.create_dpia(s.id) if hasattr(svc, "create_dpia") else s
     s = svc.store.get(s.id)
-    assert "Kun antal" in report.render(s)
-    assert "Sårbare registrerede: Kun antal" in dpia_mod.render(s)
+    assert "Børn indgår kun som antal" in report.render(s)
+    assert "Sårbare registrerede: Børn indgår kun som antal" in dpia_mod.render(s)

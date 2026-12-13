@@ -8,13 +8,13 @@ notes: >
 
 defaults:
   source_type: binding_eu
-  verification: verified_primary
-  verified_on: "2026-12-12"
-  verification_note: Forordning (EU) 2016/679 (EUR-Lex)
   applies_from: "2018-05-25"
 
 requirements:
   - id: GDPR-ART30
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2016/679 (EUR-Lex)"
     reference: Art. 30
     title: Fortegnelse over behandlingsaktiviteter
     summary: Behandlingen af personoplysninger i AI-systemet skal fremgå af fortegnelsen.
@@ -24,6 +24,9 @@ requirements:
     system_of_record: decision_focus
 
   - id: GDPR-ART5-6
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2016/679 (EUR-Lex)"
     reference: Art. 5-6 (og art. 9 ved følsomme oplysninger)
     title: Behandlingsgrundlag og dataminimering
     summary: Gyldigt behandlingsgrundlag for både træning og drift; formålsbegrænsning og dataminimering.
@@ -33,6 +36,9 @@ requirements:
     system_of_record: governance_store
 
   - id: GDPR-ART35
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2016/679 (EUR-Lex)"
     reference: Art. 35
     title: Konsekvensanalyse (DPIA)
     summary: >-
@@ -46,6 +52,9 @@ requirements:
     interpretation: specs/011 FR-10
 
   - id: GDPR-DPIA-SCREEN
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2016/679 (EUR-Lex)"
     reference: Art. 35(1)
     title: Den dataansvarliges vurdering af, om der skal laves en DPIA
     summary: >-
@@ -59,6 +68,9 @@ requirements:
     interpretation: specs/011 FR-4
 
   - id: GDPR-ART22
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2016/679 (EUR-Lex)"
     reference: Art. 22, art. 13-15
     title: Automatiske individuelle afgørelser
     summary: >-
@@ -73,6 +85,7 @@ requirements:
     interpretation: specs/011 FR-9
 
   - id: GDPR-ART22-4
+    verified_on: "2026-12-12"
     reference: Art. 22(4); art. 9(2)(a) og (g); databeskyttelsesloven § 7, stk. 4
     title: Automatiske afgørelser på grundlag af følsomme oplysninger
     summary: >-
@@ -89,6 +102,9 @@ requirements:
     interpretation: specs/011 FR-9
 
   - id: GDPR-ART28
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Forordning (EU) 2016/679 (EUR-Lex)"
     reference: Art. 28
     title: Databehandleraftale
     summary: Ekstern leverandør, der behandler personoplysninger i/for AI-systemet, kræver databehandleraftale og vurdering af tredjelandsoverførsler.
@@ -98,6 +114,8 @@ requirements:
     system_of_record: decision_focus
 
   - id: GDPR-ART13-14
+    verification: "unverified"
+    verification_note: "Tilføjet 13.12.2026 (specs/013). Ikke kontrolleret mod primærkilden – EUR-Lex var utilgængelig ved review 13.12.2026."
     reference: Art. 13-14
     title: Oplysningspligt over for de registrerede
     summary: >-
@@ -111,6 +129,8 @@ requirements:
     interpretation: specs/013 FR-2
 
   - id: GDPR-ART25
+    verification: "unverified"
+    verification_note: "Tilføjet 13.12.2026 (specs/013). Ikke kontrolleret mod primærkilden – EUR-Lex var utilgængelig ved review 13.12.2026."
     reference: Art. 25
     title: Databeskyttelse gennem design og standardindstillinger
     summary: >-
@@ -124,6 +144,8 @@ requirements:
     interpretation: specs/013 FR-2
 
   - id: GDPR-ART32
+    verification: "unverified"
+    verification_note: "Tilføjet 13.12.2026 (specs/013). Ikke kontrolleret mod primærkilden – EUR-Lex var utilgængelig ved review 13.12.2026."
     reference: Art. 32
     title: Behandlingssikkerhed
     summary: >-
@@ -137,6 +159,8 @@ requirements:
     interpretation: specs/013 FR-2
 
   - id: GDPR-ART33-34
+    verification: "unverified"
+    verification_note: "Tilføjet 13.12.2026 (specs/013). Ikke kontrolleret mod primærkilden – EUR-Lex var utilgængelig ved review 13.12.2026."
     reference: Art. 33-34
     title: Brud på persondatasikkerheden
     summary: >-

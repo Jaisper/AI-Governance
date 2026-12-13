@@ -3,12 +3,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import config, knowledge, lifecycle
+from . import config, incidents, knowledge, lifecycle
 from .artefacts import overview
 from .fasttrack import status as ft_status
 from .intake.engine import applicable_questions, missing_required
 from .mapping import TARGETS, build_payload, payload_hash
 from .models import AISystem
+from .service import dpo_roles as _dpo_roles
 from .store import Store
 
 AREAS = {
@@ -67,6 +68,7 @@ def meta() -> dict[str, Any]:
         "organisation": {"name": config.section("organisation").get("name")},
         "title": config.section("app").get("title") or "AI Governance",
         "subtitle": config.section("app").get("subtitle") or "AI Control Tower",
+        "dpos": [{"user": u, "name": n} for u, n in _dpo_roles().items()],
     }
 
 
@@ -102,7 +104,8 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
     docs = overview(system) if c else []
     cov: dict[str, Any] = {}
     for x in (ft or {}).get("coverage", []):  # første dækning pr. dokument vises
-        cov.setdefault(x["document"], x)
+        if x.get("document"):
+            cov.setdefault(x["document"], x)
     for d in docs:  # dokumenter, som platformen dækker for fasttrack-agenter (specs/010)
         if d["type"] in cov:
             d["covered"] = {k: cov[d["type"]][k] for k in ("label", "reference", "basis")}
@@ -124,6 +127,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
         "missing_required": missing,
         "classification": c.model_dump() if c else None,
         "assessment": lifecycle.assessment(system),   # specs/012 FR-2: er vurderingen aktuel?
+        "incidents": incidents.overview(system.classification),   # specs/014 FR-6
         "obligations": [{**o.model_dump(), "area": REGULATION_AREA.get(o.regulation, "sector")} for o in system.obligations],
         "sync": sync_status(store, system),
         "documents": docs,

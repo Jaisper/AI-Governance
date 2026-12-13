@@ -52,11 +52,16 @@ behandler personoplysninger, så art. 30 gælder. Men det er platformens behandl
   eksisterende Microsoft-aftale.
 - **Oplysning om AI (AI Act art. 50(1)):** pligten er udbyderens (Microsoft). Virksomheden kontrollerer én gang for
   platformen, at agentskabelonen oplyser brugerne om, at de taler med en AI. Brug skabelonen, så er kravet dækket.
+- **GDPR-krav til platformen:** oplysningstekst (art. 13-14), privacy by design (art. 25), behandlingssikkerhed
+  (art. 32) og brudproces (art. 33-34) dokumenteres én gang for platformen.
 
 Referencerne angives af Compliance/DPO i `config/settings.yaml` (`fasttrack.copilot_studio`). Er de angivet,
 står kravene som implementeret med henvisning (**Dækket af platformen**). Mangler de, står kravene som
 **Afventer platformen** – du skal ikke selv oprette noget. Bortfalder fasttracket, gælder dækningen ikke
 længere, og kravene åbnes igen.
+
+Udvides fasttrack-profilen senere med nye faste svar (fx når der kommer et nyt spørgsmål), får eksisterende
+fasttrack-agenter dem automatisk ved næste genberegning. Det står i revisionssporet som *fasttrack.migrated*.
 
 ## Trinene
 | Trin | Hvad du beskriver | Bruges især til |

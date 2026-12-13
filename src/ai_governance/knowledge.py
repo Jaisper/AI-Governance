@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -63,6 +64,9 @@ def requirement_sources(req: Requirement) -> list[dict[str, str]]:
     return [{"id": a["id"], "label": a["label"], "url": src["url"].format(celex=a["celex"])} for _, a in hits]
 
 
+VERIFICATION_KEYS = frozenset({"verification", "verified_on", "verification_note"})
+
+
 @lru_cache
 def requirements() -> tuple[Requirement, ...]:
     reqs: list[Requirement] = []
@@ -71,7 +75,14 @@ def requirements() -> tuple[Requirement, ...]:
         if not doc or "requirements" not in doc:
             continue
         defaults = doc.get("defaults") or {}
+        if VERIFICATION_KEYS & set(defaults):
+            # specs/014 FR-1 (R4-02): et nyt krav må aldrig arve en kontrol, der er foretaget før det fandtes
+            raise ValueError(f"{path.name}: verifikation må ikke stå under defaults – angiv den på hvert krav")
         for item in doc["requirements"]:
+            if "verification" not in item:
+                raise ValueError(f"{path.name}: kravet {item.get('id')} mangler 'verification'")
+            if item["verification"] == "verified_primary" and not (item.get("verified_on") and item.get("verification_note")):
+                raise ValueError(f"{path.name}: kravet {item.get('id')} er verificeret uden 'verified_on' og 'verification_note'")
             reqs.append(Requirement.model_validate({"regulation": doc["regulation"], **defaults, **item}))
     ids = [r.id for r in reqs]
     dupes = {i for i in ids if ids.count(i) > 1}
@@ -127,20 +138,47 @@ def definition_hash(req: Requirement) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
-# Redaktionelle nøgler: vises for brugeren, men ændrer ikke reglerne (specs/013 FR-3). Skabeloner (`sections`) og
-# svarmulighedernes tekster hører også hertil. Alt andet – betingelser, ids, kildetyper, referencer, datoer, kontroller
-# og evidens – er normativt.
+# Redaktionelle nøgler: vises for brugeren, men ændrer ikke reglerne (specs/013 FR-3). Svarmulighedernes tekster hører
+# også hertil. Alt andet – betingelser, ids, kildetyper, referencer, datoer, kontroller, evidens og skabelonernes
+# struktur (prefill, værdier, required) – er normativt. Undtagelser (specs/014 FR-7): et spørgsmåls og et stopspørgsmåls
+# `text` definerer, hvad svaret betyder, og er normativ; og de svar og fakta ({a:…}/{f:…}), en redaktionel tekst
+# henter ind, tæller med.
 EDITORIAL_KEYS = frozenset({"help", "why", "guide", "guidance", "option_help", "text", "title", "short", "description",
-                            "trigger_text", "notes", "verification_note", "label", "summary", "message", "measures",
-                            "sections"})
+                            "trigger_text", "notes", "verification_note", "label", "summary", "message", "measures"})
+_PLACEHOLDER = re.compile(r"\{([af]):([^{}]+)\}")
+
+
+def _is_question(node: dict[str, Any]) -> bool:
+    """Et spørgsmål i spørgeskemaet eller et stopspørgsmål i en fasttrack-profil."""
+    return "id" in node and "text" in node and ("type" in node or "reason" in node)
+
+
+def _placeholders(node: Any) -> list[str]:
+    found: set[str] = set()
+
+    def walk(n: Any) -> None:
+        if isinstance(n, str):
+            found.update(f"{k}:{v}" for k, v in _PLACEHOLDER.findall(n))
+        elif isinstance(n, (list, tuple)):
+            for x in n:
+                walk(x)
+        elif isinstance(n, dict):
+            for x in n.values():
+                walk(x)
+    walk(node)
+    return sorted(found)
 
 
 def normative(node: Any) -> Any:
     """Vidensbasen uden redaktionel tekst – grundlaget for regelversionen."""
     if isinstance(node, dict):
         out = {}
+        question = _is_question(node)
         for k, v in node.items():
-            if k in EDITORIAL_KEYS:
+            if k in EDITORIAL_KEYS and not (k == "text" and question):
+                refs = _placeholders(v)
+                if refs:
+                    out[f"{k}@refs"] = refs
                 continue
             out[str(k)] = sorted(map(str, v)) if k == "options" and isinstance(v, dict) else normative(v)
         return out

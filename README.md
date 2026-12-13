@@ -126,6 +126,11 @@ behandlingssikkerhed (art. 32) og brud (art. 33-34) – brud er også et paralle
 Regelversionen afspejler kun normative ændringer og er beskrevet i [`knowledge/CHANGELOG.md`](knowledge/CHANGELOG.md).
 Fravalg af en formodet DPIA kræver begrundelse pr. kriterium.
 
+**Drift (specs/014):** Skrivninger er transaktionelle, så audit-kæden holder med flere processer, og samtidige
+ændringer afvises. Verifikation angives pr. krav (nye krav er *ikke kontrolleret*). Nye påkrævede spørgsmål lader
+trufne beslutninger og godkendelser gælde foreløbigt, og fasttrack-systemer får profilens nye faste svar. DPO'er
+konfigureres (`roles.dpo`). Vurderingen viser, hvad der skal ske ved en hændelse (AI Act, DORA, GDPR).
+
 **DPIA:** Hvert system screenes i fire lag: GDPR art. 35(3), Datatilsynets liste efter art. 35(4), EDPB's ni
 kriterier (to eller flere ⇒ DPIA formodes påkrævet; ellers den dataansvarliges dokumenterede beslutning) og intern
 politik (fx højrisiko-AI).

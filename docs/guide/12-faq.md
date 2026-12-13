@@ -46,7 +46,8 @@ om systemet kan påvirke personer under 18 år negativt (AI Act art. 9(9)). "Ved
 ## Hvad gør vi ved en hændelse med et AI-system?
 Pligterne afhænger af rollen og systemet: AI Act art. 73 (udbyder) eller art. 26(5) (idriftsætter) ved alvorlige
 hændelser med højrisiko-AI, altid DORA-klassifikation – og behandler systemet personoplysninger, også GDPR art.
-33-34 (Datatilsynet inden 72 timer). Se [Integration](07-integration.md).
+33-34 (Datatilsynet inden 72 timer). Kortet **Ved en hændelse** på vurderingen viser pligter og frister for netop
+dit system. Se [Vurderingen](04-vurdering.md) og [Integration](07-integration.md).
 
 ## Hvornår skal jeg lave en FRIA?
 Når systemet er højrisiko efter bilag III pkt. 5 c (risikovurdering og prisfastsættelse ved liv- og
@@ -77,8 +78,13 @@ Vurderingen genberegnes straks, ændringen logges i revisionssporet, og synkroni
 "Ændret siden sidste sync", hvis data til målsystemerne er påvirket.
 
 ## Hvorfor står min vurdering som "Forældet"?
-Vurderingen blev lavet med en ældre regelversion, eller en anvendelsesdato er indtrådt siden. Klik **Genberegn**
+Vurderingen blev lavet med en ældre regelversion, en anvendelsesdato er indtrådt, eller en dato i svarene (fx en
+planlagt ibrugtagning) er passeret siden. Klik **Genberegn**
 på vurderingen. Indtil da kan systemet ikke synkroniseres. Se [Vurderingen](04-vurdering.md).
+
+## Hvad sker der med en beslutning, når der kommer nye spørgsmål?
+Den gælder foreløbigt, hvis et svar på det nye spørgsmål kan føre til samme grundlag – og et åbent punkt beder dig
+besvare det. Først når dit svar ændrer grundlaget, bortfalder beslutningen. Se [Vurderingen](04-vurdering.md).
 
 ## Hvorfor skal en godkendt DPIA eller FRIA "genbekræftes"?
 Fordi svarene, den byggede på, er ændret efter godkendelsen. Gennemgå dokumentet og godkend det igen. Se

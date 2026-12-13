@@ -14,13 +14,13 @@ notes: >
 
 defaults:
   source_type: binding_eu
-  verification: verified_primary
-  verified_on: "2026-12-12"
-  verification_note: Konsolideret tekst 02024R1689-20260727 (EUR-Lex)
 
 requirements:
   # ------------------------------------------------------------------ alle AI-systemer
   - id: AIA-ART4
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 4 (som ændret ved forordning (EU) 2026/1744)
     title: AI-færdigheder (AI literacy)
     summary: >-
@@ -36,6 +36,9 @@ requirements:
     interpretation: specs/011 FR-12
 
   - id: AIA-ART4A
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 4a (indsat ved forordning (EU) 2026/1744)
     title: Særlige kategorier af personoplysninger til bias-detektion
     summary: >-
@@ -52,6 +55,9 @@ requirements:
     interpretation: specs/011 FR-12
 
   - id: AIA-ART5
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 5
     title: Forbudt AI-praksis
     summary: Systemet indeholder en forbudt praksis (eller afventer juridisk vurdering heraf) og må ikke tages i brug / skal udfases straks.
@@ -64,6 +70,9 @@ requirements:
     applies_from: "2025-02-02"
 
   - id: AIA-ART5-SYNTH-P
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 5(1)(ba)/(bb) og art. 5(1a)(a); betragtning 12
     title: Sikkerhedsforanstaltninger mod generering af intimt materiale og overgrebsmateriale (udbyder)
     summary: >-
@@ -80,6 +89,9 @@ requirements:
     interpretation: specs/011 FR-1
 
   - id: AIA-ART5-SYNTH-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 5(1)(ba)/(bb) og art. 5(1a)(b)
     title: Brugspolitik mod generering af intimt materiale og overgrebsmateriale (idriftsætter)
     summary: >-
@@ -95,6 +107,9 @@ requirements:
     interpretation: specs/011 FR-1
 
   - id: AIA-SCOPE-REVIEW
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 3(1)
     title: Afklaring af om systemet er et AI-system
     summary: Teknikken er ikke entydig (fx klassisk statistik). Juridisk afklaring af AI-systemdefinitionen jf. Kommissionens retningslinjer er påkrævet.
@@ -105,6 +120,9 @@ requirements:
 
   # ------------------------------------------------------------------ art. 6(3)-undtagelse
   - id: AIA-ART6-4
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 6(3)-(4), art. 49(2)
     title: Dokumentation af undtagelse fra højrisiko
     summary: >-
@@ -122,6 +140,9 @@ requirements:
 
   # ------------------------------------------------------------------ højrisiko – udbyder
   - id: AIA-ART9
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 9
     title: Risikostyringssystem for højrisiko-AI (udbyder)
     summary: Løbende, iterativ risikostyringsproces gennem hele livscyklussen, inkl. identifikation, estimering, evaluering og håndtering af risici for sundhed, sikkerhed og grundlæggende rettigheder.
@@ -133,6 +154,8 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART9-9
+    verification: "unverified"
+    verification_note: "Tilføjet 13.12.2026 (specs/013). Ikke kontrolleret mod primærkilden – EUR-Lex var utilgængelig ved review 13.12.2026."
     reference: Art. 9(9)
     title: Hensyn til børn og sårbare grupper i risikostyringen (udbyder)
     summary: >-
@@ -146,6 +169,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART10
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 10
     title: Data og datastyring (udbyder)
     summary: Trænings-, validerings- og testdata skal være relevante, tilstrækkeligt repræsentative, så vidt muligt fejlfri og undersøgt for bias.
@@ -157,6 +183,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART11
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 11, bilag IV
     title: Teknisk dokumentation (udbyder)
     summary: Teknisk dokumentation efter bilag IV skal udarbejdes før markedsføring/ibrugtagning og holdes ajour.
@@ -168,6 +197,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART12-P
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 12, art. 19
     title: Automatisk logning i systemets design (udbyder)
     summary: Systemet skal teknisk muliggøre automatisk registrering af hændelser (logs) gennem hele levetiden, og udbyderen opbevarer de logs, den har kontrol over, i mindst 6 måneder.
@@ -179,6 +211,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART13
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 13
     title: Gennemsigtighed og brugsanvisning (udbyder)
     summary: Udbyder skal levere brugsanvisning, der gør det muligt for idriftsætter at fortolke output og anvende systemet korrekt.
@@ -190,6 +225,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART14-P
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 14
     title: Menneskeligt tilsyn indbygget i designet (udbyder)
     summary: Systemet skal designes, så fysiske personer effektivt kan føre tilsyn, forstå begrænsninger, undgå automation bias og tilsidesætte eller stoppe output.
@@ -201,6 +239,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART15
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 15
     title: Nøjagtighed, robusthed og cybersikkerhed (udbyder)
     summary: Passende niveau af nøjagtighed, robusthed og cybersikkerhed, inkl. modstandsdygtighed over for data poisoning, adversarial input mv.
@@ -212,6 +253,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART17
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 16-17 (jf. 17(4))
     title: Udbyderens forpligtelser og kvalitetsstyringssystem
     summary: Udbyder af højrisiko-AI skal opfylde art. 16 og have et kvalitetsstyringssystem. For finansielle institutioner anses kravet delvist opfyldt via interne ledelses- og styringsregler (art. 17(4)).
@@ -223,6 +267,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART25-4-P
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 25(4) (som ændret ved forordning (EU) 2026/1744)
     title: Skriftlig aftale med leverandører af komponenter (udbyder)
     summary: Udbyderen af et højrisikosystem og tredjeparter, der leverer AI-systemer, værktøjer, tjenester, komponenter eller modeller, der indgår i systemet, skal ved skriftlig aftale fastlægge de nødvendige oplysninger, kapaciteter, teknisk adgang og anden bistand.
@@ -234,6 +281,7 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART43-49
+    verified_on: "2026-12-12"
     reference: Art. 43, 47-49
     title: Overensstemmelsesvurdering, EU-erklæring, CE og registrering (udbyder)
     summary: Udbyder skal gennemføre overensstemmelsesvurdering (intern kontrol for bilag III pkt. 2-8), udstede EU-overensstemmelseserklæring, CE-mærke og registrere i EU-databasen.
@@ -247,6 +295,7 @@ requirements:
     verification_note: Datoen er afledt – art. 43 og 47-49 har først genstand, når klassifikationen (art. 6) gælder fra 2.12.2027 (usikkerhed U-1).
 
   - id: AIA-ART72-P
+    verified_on: "2026-12-12"
     reference: Art. 72
     title: Overvågning efter markedsføring (udbyder)
     summary: Udbyder skal etablere og dokumentere et system til overvågning efter markedsføring, der indsamler og analyserer data om systemets ydeevne gennem hele levetiden.
@@ -260,6 +309,7 @@ requirements:
     verification_note: Datoen er afledt (usikkerhed U-1).
 
   - id: AIA-ART73-P
+    verified_on: "2026-12-12"
     reference: Art. 73
     title: Indberetning af alvorlige hændelser (udbyder)
     summary: Udbyder indberetter alvorlige hændelser til markedsovervågningsmyndigheden – senest 15 dage efter kendskab, 10 dage ved dødsfald og 2 dage ved udbredt overtrædelse eller alvorlig forstyrrelse af kritisk infrastruktur (art. 73(2)-(4)). Se knowledge/rules/incidents.yaml.
@@ -274,6 +324,9 @@ requirements:
 
   # ------------------------------------------------------------------ højrisiko – idriftsætter
   - id: AIA-ART26-1-2-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 26(1)-(2)
     title: Anvendelse efter brugsanvisning og menneskeligt tilsyn (idriftsætter)
     summary: Systemet bruges i overensstemmelse med brugsanvisningen, og menneskeligt tilsyn varetages af personer med den nødvendige kompetence, uddannelse og myndighed.
@@ -285,6 +338,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART26-4-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 26(4)
     title: Relevante og repræsentative inputdata (idriftsætter)
     summary: I det omfang idriftsætter har kontrol over inputdata, skal de være relevante og tilstrækkeligt repræsentative i forhold til systemets formål.
@@ -296,6 +352,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART26-5-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 26(5)
     title: Overvågning, underretning af udbyder og alvorlige hændelser (idriftsætter)
     summary: >-
@@ -311,6 +370,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART26-6-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 26(6)
     title: Opbevaring af logs (idriftsætter)
     summary: Automatisk genererede logs, som idriftsætter har kontrol over, opbevares i mindst 6 måneder. Finansielle institutioner opbevarer dem som del af dokumentationen efter finansiel regulering.
@@ -322,6 +384,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART26-7-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 26(7)
     title: Information til medarbejdere (idriftsætter)
     summary: Før et højrisikosystem tages i brug på arbejdspladsen, informeres medarbejderrepræsentanter og de berørte medarbejdere.
@@ -333,6 +398,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART26-9-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 26(9)
     title: Udbyderens oplysninger bruges i DPIA'en (idriftsætter)
     summary: Hvor det er relevant, bruger idriftsætter udbyderens oplysninger efter art. 13 til at opfylde sin pligt til at udføre en DPIA efter GDPR art. 35. Art. 26(9) skaber ikke selv en pligt til DPIA.
@@ -345,6 +413,9 @@ requirements:
     interpretation: specs/011 FR-4
 
   - id: AIA-ART26-11-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 26(11)
     title: Information til berørte personer (idriftsætter)
     summary: Idriftsættere af bilag III-systemer, der træffer eller bistår med beslutninger om fysiske personer, informerer personerne om, at de er genstand for brugen af systemet.
@@ -356,6 +427,9 @@ requirements:
     transitional: aia_111_2
 
   - id: AIA-ART27
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 27
     title: Konsekvensanalyse for grundlæggende rettigheder (FRIA)
     summary: Idriftsættere af højrisiko-AI efter bilag III pkt. 5(b) og 5(c) (kreditvurdering, liv/sundhedsforsikring) skal udføre FRIA før ibrugtagning og underrette markedsovervågningsmyndigheden. Den kan kombineres med DPIA'en (art. 27(4)).
@@ -372,6 +446,7 @@ requirements:
     preparation: Udarbejd FRIA-udkast sammen med DPIA'en, så det er klar før 2.12.2027.
 
   - id: AIA-ART86-D
+    verified_on: "2026-12-12"
     reference: Art. 86
     title: Ret til forklaring af individuelle beslutninger (idriftsætter)
     summary: En person, der berøres af en beslutning baseret på output fra et bilag III-system (undtagen pkt. 2) med retsvirkning eller tilsvarende betydelig virkning, har ret til en klar og meningsfuld forklaring på systemets rolle og beslutningens hovedelementer – i det omfang EU-retten ikke allerede giver retten (art. 86(3)).
@@ -386,6 +461,9 @@ requirements:
 
   # ------------------------------------------------------------------ gennemsigtighed (art. 50)
   - id: AIA-ART50-1-P
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 50(1), (5)
     title: Oplysning om interaktion med et AI-system (udbyder)
     summary: Systemer, der interagerer direkte med personer, skal designes, så personerne informeres om, at de interagerer med et AI-system – senest ved første interaktion og tilgængeligt.
@@ -396,6 +474,9 @@ requirements:
     applies_from: "2026-08-02"
 
   - id: AIA-ART50-2-P
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 50(2), art. 111(4)
     title: Maskinlæsbar mærkning af syntetisk indhold (udbyder)
     summary: Systemer, der genererer syntetisk lyd, billeder, video eller tekst, skal mærke output maskinlæsbart som kunstigt genereret. Systemer bragt i omsætning før 2.8.2026 skulle opfylde kravet senest 2.12.2026 (art. 111(4)).
@@ -406,6 +487,9 @@ requirements:
     applies_from: "2026-08-02"
 
   - id: AIA-ART50-3-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 50(3)
     title: Information om følelsesgenkendelse eller biometrisk kategorisering (idriftsætter)
     summary: Personer, der udsættes for følelsesgenkendelse eller biometrisk kategorisering, skal informeres om det.
@@ -416,6 +500,9 @@ requirements:
     applies_from: "2026-08-02"
 
   - id: AIA-ART50-4-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 50(4)
     title: Oplysning om deepfakes og AI-genereret tekst til offentligheden (idriftsætter)
     summary: Idriftsætter skal oplyse, at billeder, lyd eller video er kunstigt genereret eller manipuleret (deepfakes), og at tekst offentliggjort for at informere offentligheden om forhold af offentlig interesse er AI-genereret, medmindre den er redaktionelt kontrolleret.
@@ -426,6 +513,9 @@ requirements:
     applies_from: "2026-08-02"
 
   - id: AIA-ART50-VERIFY-D
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 50(1)-(2)
     title: Kontrol af leverandørens gennemsigtighed (idriftsætter af købt system)
     summary: Pligterne i art. 50(1) og (2) påhviler udbyderen. Som idriftsætter af et købt system kontrolleres, at leverandøren oplyser om AI-interaktion og mærker genereret indhold.
@@ -438,6 +528,9 @@ requirements:
 
   # ------------------------------------------------------------------ GPAI
   - id: AIA-GPAI-DEPLOY
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 25, 53 (leverandør); art. 3(68)
     title: Anvendelse af general-purpose AI-model
     summary: Ved brug af en GPAI-model indhentes og vurderes leverandørens dokumentation (art. 53(1)(b)). Bygger virksomheden selv et AI-system på modellen, er den udbyder af systemet (downstream-udbyder, art. 3(68)).
@@ -448,6 +541,9 @@ requirements:
     applies_from: "2025-08-02"
 
   - id: AIA-GPAI-PROVIDER
+    verification: "verified_primary"
+    verified_on: "2026-12-12"
+    verification_note: "Konsolideret tekst 02024R1689-20260727 (EUR-Lex)"
     reference: Art. 53-55
     title: Udbyder af general-purpose AI-model
     summary: Teknisk dokumentation, information til downstream-udbydere, ophavsretspolitik og offentligt resumé af træningsdata.

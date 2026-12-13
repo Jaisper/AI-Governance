@@ -20,7 +20,10 @@
 - `knowledge/rules/classification.yaml` – fortolkningsregler til klassifikationen (indbygget profilering, krydstjek mod art. 5, spørgsmål der skal besvares før risikoklassen fastlægges; specs/009)
 - `lifecycle.py` – godkendelsers grundlag (needs_review), forældede vurderinger og genberegning (`reassess`) (specs/012)
 - `knowledge/rules/incidents.yaml` – rollebestemte hændelsesregler (art. 73 / art. 26(5) / DORA); motor i `incidents.py` (specs/011)
-- Krav i `knowledge/regulations/*.yaml` har kildetype, verifikation og anvendelsesdato (specs/011). Kør
+- `store.py` skriver i `BEGIN IMMEDIATE`-transaktioner (`_tx()`) med versionskontrol (`ConflictError`) – brug
+  `_tx()` til nye skrivninger (specs/014)
+- Krav i `knowledge/regulations/*.yaml` har kildetype, verifikation (eksplicit pr. krav, aldrig i `defaults`,
+  specs/014) og anvendelsesdato (specs/011). Kør
   `python scripts/build_traceability.py` efter ændringer – `docs/traceability.md` testes for at være ajour
 - Regelversionen hasher kun normativt indhold (`EDITORIAL_KEYS` i `knowledge.py`). Ændres den, tilføj en linje i
   `knowledge/CHANGELOG.md` (testes, specs/013)

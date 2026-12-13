@@ -23,3 +23,44 @@ def duties(classification: Classification, serious: bool = True, death: bool = F
     if gdpr:
         out += [d for d in data["gdpr_breach"]["duties"] if not d.get("when") or flags.get(d["when"])]
     return {"rule": rule_id, "label": rule["label"], "reference": rule["reference"], "duties": out, "gdpr_breach": gdpr}
+
+
+CONDITION_LABEL = {
+    "death": "Ved dødsfald",
+    "widespread_or_critical_infrastructure": "Ved udbredt overtrædelse eller alvorlig forstyrrelse af kritisk infrastruktur",
+    "provider_unreachable": "Hvis udbyderen ikke kan kontaktes",
+    "risk_art79": "Hvis systemet udgør en risiko efter art. 79(1)",
+    "gdpr_high_risk": "Ved sandsynligvis høj risiko for de registrerede",
+}
+
+
+def deadline_text(d: dict[str, Any]) -> str:
+    if "deadline_hours" in d:
+        return f"senest {d['deadline_hours']} timer"
+    if "deadline_days" in d:
+        return "straks" if d["deadline_days"] == 0 else f"senest {d['deadline_days']} dage"
+    return ""
+
+
+def overview(classification: Classification | None) -> dict[str, Any] | None:
+    """Alle pligter ved en hændelse for systemet – også de betingede – til visning og dossier (specs/014 FR-6)."""
+    if classification is None:
+        return None
+    data = knowledge.incident_rules()
+    rule_id = classification.facts.get("ai_act.incident_rule", "dora_only")
+    rule = data["rules"][rule_id]
+
+    def row(d: dict[str, Any], track: str) -> dict[str, Any]:
+        return {"id": d["id"], "track": track, "text": d["text"], "reference": d.get("reference", ""),
+                "deadline": deadline_text(d), "condition": CONDITION_LABEL.get(d.get("when", ""), "")}
+
+    tracks = [{"id": "ai_act", "label": rule["label"], "reference": rule["reference"],
+               "duties": [row(d, "ai_act") for d in rule["duties"]]},
+              {"id": "dora", "label": "IKT-hændelse (DORA)", "reference": data["dora"]["reference"],
+               "duties": [row({"id": "dora_classify", "text": data["dora"]["text"], "reference": data["dora"]["reference"]},
+                              "dora")]}]
+    if classification.facts.get("gdpr.personal_data") is True:
+        g = data["gdpr_breach"]
+        tracks.append({"id": "gdpr", "label": g["label"], "reference": g["reference"],
+                       "duties": [row(d, "gdpr") for d in g["duties"]]})
+    return {"rule": rule_id, "tracks": [t for t in tracks if t["duties"]]}

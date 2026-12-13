@@ -10,11 +10,11 @@ notes: >
 
 defaults:
   source_type: binding_eu
-  verification: unverified
 
 requirements:
   # ---------- Gælder alle AI-systemer ----------
   - id: PEN-SII-GOV
+    verification: "unverified"
     reference: Solvens II art. 41; FIL § 71; ledelsesbekendtgørelsen for forsikringsselskaber
     title: AI i selskabets governance-system
     summary: AI-systemet indgår i selskabets governance-system med klar ansvarsfordeling, skriftlige politikker (AI-politik) og bestyrelsens fastsatte risikoappetit. Bestyrelse og direktion skal have tilstrækkelig forståelse af væsentlige AI-anvendelser.
@@ -46,6 +46,7 @@ requirements:
     interpretation: specs/011 FR-11
 
   - id: PEN-SII-RISK
+    verification: "unverified"
     reference: Solvens II art. 44 og art. 45 (ORSA)
     title: Risikostyring og ORSA
     summary: Væsentlige AI-risici identificeres, måles, overvåges og rapporteres i risikostyringssystemet og indgår i egenrisikovurderingen (ORSA).
@@ -55,6 +56,7 @@ requirements:
     system_of_record: decision_focus
 
   - id: PEN-MRM
+    verification: "unverified"
     reference: Intern modelrisikopolitik; Solvens II art. 41 og 44 (governance og risikostyring)
     title: Modelrisikostyring
     summary: AI-modeller i forretningsbeslutninger indgår i modelinventaret med modelejer, uafhængig validering før ibrugtagning og periodisk, samt ændringsstyring. Kravets udformning er intern politik; den bindende ramme er Solvens II's governance- og risikostyringskrav.
@@ -66,6 +68,7 @@ requirements:
     interpretation: specs/011 FR-12
 
   - id: PEN-SII-OUTS
+    verification: "unverified"
     reference: Solvens II art. 49; Delegeret forordning (EU) 2015/35 art. 274; bek. om outsourcing for forsikringsselskaber
     title: Outsourcing af kritisk eller vigtig operationel funktion (Solvens II)
     summary: >-
@@ -80,6 +83,7 @@ requirements:
 
   # ---------- Tegning og prisfastsættelse ----------
   - id: PEN-GENDER
+    verification: "unverified"
     reference: Direktiv 2004/113/EF art. 5(1); EU-Domstolen C-236/09 (Test-Achats); dansk gennemførelse – verificér
     title: Kønsneutrale præmier og ydelser
     summary: Køn må ikke føre til forskelle i præmier og ydelser – heller ikke via variabler, der reelt er proxyer for køn.
@@ -171,6 +175,7 @@ requirements:
 
   # ---------- Skadesbehandling ----------
   - id: PEN-CLAIMS
+    verification: "unverified"
     reference: FIL § 43 og god skik-bekendtgørelsen for forsikringsselskaber – verificér; praksis i Ankenævnet for Forsikring
     title: AI i skadesbehandling (TAE, kritisk sygdom, sundhed)
     summary: Afgørelser om erstatning/udbetaling skal være begrundede og forståelige for kunden. Afslag og nedsættelser vurderes af en sagsbehandler med kompetence til at tilsidesætte AI-output, og kunden oplyses om klageadgang (klageansvarlig og Ankenævnet for Forsikring).
@@ -200,6 +205,7 @@ requirements:
 
   # ---------- Rådgivning og distribution ----------
   - id: PEN-IDD-20
+    verification: "unverified"
     reference: IDD (direktiv (EU) 2016/97) art. 20
     title: Kundens krav og behov ved forsikringsdistribution
     summary: Forud for aftaleindgåelse fastlægges kundens krav og behov ud fra oplysninger fra kunden, og produktet skal være foreneligt med dem. Gælder al forsikringsdistribution, også AI-understøttet rådgivning.
@@ -222,6 +228,7 @@ requirements:
     interpretation: specs/011 FR-11
 
   - id: PEN-DK-GODSKIK
+    verification: "unverified"
     reference: FIL § 43; bekendtgørelse om god skik for forsikringsdistribution – verificér
     title: God skik ved pensionsrådgivning
     summary: Rådgivning skal ske i kundens interesse, dokumenteres, og kunden skal kunne få rådgivning fra en medarbejder.
@@ -232,6 +239,7 @@ requirements:
     source_type: binding_dk
 
   - id: PEN-IDD-POG
+    verification: "unverified"
     reference: IDD art. 25; Delegeret forordning (EU) 2017/2358
     title: Produktgodkendelse og målgruppe
     summary: AI, der anvendes til at målrette produkter eller kommunikation, skal respektere den godkendte målgruppe og distributionsstrategi.
@@ -242,6 +250,7 @@ requirements:
 
   # ---------- Aktuar og investering ----------
   - id: PEN-SII-ACT
+    verification: "unverified"
     reference: Solvens II art. 48 og 82; Delegeret forordning (EU) 2015/35 art. 19-21 og 272
     title: Aktuarfunktion og datakvalitet i hensættelser
     summary: Modeller, der påvirker forsikringsmæssige hensættelser (fx levetids- eller invaliditetsantagelser), er underlagt aktuarfunktionens vurdering af metoder, antagelser og datakvalitet (fuldstændighed, nøjagtighed, egnethed).
@@ -251,6 +260,7 @@ requirements:
     system_of_record: decision_focus
 
   - id: PEN-PRUDENT
+    verification: "unverified"
     reference: Solvens II art. 132 (prudent person-princippet)
     title: AI i investering af pensionsmidler
     summary: Selskabet må kun investere i aktiver, hvis risici det kan identificere, måle, overvåge og styre; AI-modeller i investeringsprocessen skal være forstået og kontrolleret, og investeringerne skal ske i forsikringstagernes interesse.
@@ -261,6 +271,7 @@ requirements:
 
   # ---------- Øvrigt ----------
   - id: PEN-AML
+    verification: "unverified"
     reference: Hvidvaskloven (livsforsikring og pensionsopsparing); fra 10.7.2027 AMLR (EU) 2024/1624
     title: AI i hvidvaskovervågning
     summary: Modeller til overvågning af indbetalinger, tilbagekøb og udbetalinger skal kunne forklares over for tilsynet, valideres for effektivitet (false negatives) og have dokumenteret tuning.
@@ -271,6 +282,7 @@ requirements:
     source_type: binding_dk
 
   - id: PEN-HR
+    verification: "unverified"
     reference: Samarbejdsaftalen for forsikringsområdet – verificér; persondataretlige principper for kontrolforanstaltninger
     title: AI i HR og medarbejderovervågning
     summary: Information og høring af medarbejderrepræsentanter før ibrugtagning samt saglighed og proportionalitet ved kontrolforanstaltninger. (AI Act art. 26(7) for højrisikosystemer er et særskilt krav.)

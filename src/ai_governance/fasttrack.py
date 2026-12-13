@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 
 from . import config, knowledge
-from .models import AISystem
+from .models import AISystem, Answer
 
 CHECK_VALUES = ("yes", "no", "unknown")
 
@@ -73,6 +73,27 @@ def _state(system: AISystem, profile: dict[str, Any] | None) -> tuple[str, list[
     ft = system.fasttrack
     broken = broken_answers(system, profile) if profile and ft.outcome == "passed" else []
     return ("referred" if ft.outcome == "referred" else "lapsed" if broken else "active"), broken
+
+
+def migrate(system: AISystem) -> list[str]:
+    """Nye nøgler i profilens faste svar (fx et nyt påkrævet spørgsmål) tilføjes et aktivt fasttrack, der mangler dem
+    (specs/014 FR-1). Kun manglende svar – et svar, brugeren har ændret, røres ikke. Returnerer de tilføjede id'er."""
+    ft = system.fasttrack
+    if ft is None or ft.outcome != "passed":
+        return []
+    try:
+        profile = knowledge.fasttrack_profile(ft.profile)
+    except KeyError:
+        return []
+    fixed = {**profile["platform_answers"], **profile["pass_answers"]}
+    added = []
+    for qid, value in fixed.items():
+        if qid not in system.answers:
+            note = (profile.get("answer_notes") or {}).get(qid) or profile.get("answer_note")
+            system.answers[qid] = Answer(value=value, source="fasttrack", confirmed=True,
+                                         note=f"{note} (tilføjet, da fasttrack-profilen blev udvidet)" if note else None)
+            added.append(qid)
+    return added
 
 
 def apply_coverage(system: AISystem) -> list[str]:
