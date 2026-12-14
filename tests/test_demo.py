@@ -77,4 +77,4 @@ def test_frontend_routes_are_dispatchable():
     assert paths
     for p in paths:
         concrete = re.sub(r"\$\{[^}]+\}", "X", p)
-        assert any(rx.match(concrete) for _, rx, _ in api_mod._ROUTES), p
+        assert any(r.rx.match(concrete) for r in api_mod._ROUTES), p

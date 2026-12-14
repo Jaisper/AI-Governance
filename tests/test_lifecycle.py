@@ -173,7 +173,7 @@ def test_only_date_change_is_not_stale(svc, make_system, chat):
 
 def test_reassess_api_route(client=None):
     from ai_governance.web.api import _ROUTES
-    assert any(m == "POST" and rx.pattern == "^/api/reassess$" for m, rx, _ in _ROUTES)
+    assert any(r.method == "POST" and r.pattern == "/api/reassess" for r in _ROUTES)
 
 
 # ---------------------------------------------------------------- FR-3 art. 111(2) (R3-03)

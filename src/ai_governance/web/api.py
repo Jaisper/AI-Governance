@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from .. import artefacts as art_mod
@@ -448,49 +448,72 @@ class GovernanceApi:
         return {"ok": ok, "message": msg, "head": self.store.head()}
 
 
-# ---------------------------------------------------------------------- generisk dispatch (bruges af demoen)
-_ROUTES: list[tuple[str, re.Pattern[str], Callable[..., Any]]] = []
+# ---------------------------------------------------------------------- rutetabellen (specs/019 FR-3)
+# Den ENESTE liste over API-ruter. FastAPI (`app.py`) og browser-demoen (`dispatch` nedenfor) bygges begge
+# herfra, så en ny rute kun skal tilføjes ét sted. Hver handler kaldes med nøgleordene `api`, `body` (dict),
+# `actor` (brugeren), `query` (forespørgselsparametre) og stiens parametre; `**_` opsamler dem, den ikke bruger.
+# Download-ruter (`download` = medietype) returnerer (filnavn, indhold).
+
+class Route(NamedTuple):
+    method: str
+    pattern: str                       # FastAPI-syntaks, fx /api/systems/{system_id}
+    rx: re.Pattern[str]
+    fn: Callable[..., Any]
+    download: str | None = None        # medietype for en fil til download; None = JSON
 
 
-def _route(method: str, pattern: str):
+_ROUTES: list[Route] = []
+_MD, _CSV = "text/markdown; charset=utf-8", "text/csv; charset=utf-8"
+
+
+def _route(method: str, pattern: str, download: str | None = None):
     rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
 
     def deco(fn):
-        _ROUTES.append((method, rx, fn))
+        _ROUTES.append(Route(method, pattern, rx, fn, download))
         return fn
     return deco
 
 
+# Meta og portefølje
 _route("GET", "/api/meta")(lambda api, **_: api.meta())
 _route("GET", "/api/systems")(lambda api, **_: api.list_systems())
 _route("POST", "/api/systems")(lambda api, actor, **_: api.create(actor))
+_route("POST", "/api/reassess")(lambda api, body, actor, **_: api.reassess(body, actor))
+# Fasttrack (specs/010)
 _route("GET", "/api/fasttrack")(lambda api, **_: api.fasttrack_profiles())
 _route("POST", "/api/fasttrack/{profile_id}")(lambda api, profile_id, body, actor, **_: api.start_fasttrack(profile_id, body, actor))
 _route("POST", "/api/systems/{system_id}/fasttrack/recheck")(
     lambda api, system_id, body, actor, **_: api.recheck_fasttrack(system_id, body, actor))
 _route("GET", "/api/systems/{system_id}")(lambda api, system_id, **_: api.get_system(system_id))
-_route("POST", "/api/reassess")(lambda api, body, actor, **_: api.reassess(body, actor))
+# Registrering
 _route("PATCH", "/api/systems/{system_id}/answers")(lambda api, system_id, body, actor, **_: api.answers(system_id, body, actor))
 _route("POST", "/api/systems/{system_id}/confirm")(lambda api, system_id, body, actor, **_: api.confirm(system_id, body, actor))
 _route("GET", "/api/lookup/{system}")(lambda api, system, query, **_: api.lookup(system, query.get("q", "")))
 _route("POST", "/api/systems/{system_id}/prefill")(lambda api, system_id, body, actor, **_: api.prefill(system_id, body, actor))
 _route("POST", "/api/systems/{system_id}/chat")(lambda api, system_id, body, actor, **_: api.chat(system_id, body, actor))
+# Vurdering
 _route("PATCH", "/api/systems/{system_id}/obligations/{requirement_id}")(
     lambda api, system_id, requirement_id, body, actor, **_: api.obligation(system_id, requirement_id, body, actor))
-_route("GET", "/api/requirements")(lambda api, **_: api.requirements())
-_route("GET", "/api/systems/{system_id}/incident-duties")(lambda api, system_id, **_: api.incident_duties(system_id))
-_route("GET", "/api/systems/{system_id}/integration")(lambda api, system_id, **_: api.integration(system_id))
 _route("POST", "/api/systems/{system_id}/decisions/{kind}")(
     lambda api, system_id, kind, body, actor, **_: api.decision(system_id, kind, body, actor))
+_route("GET", "/api/requirements")(lambda api, **_: api.requirements())
+# Integration
+_route("GET", "/api/systems/{system_id}/incident-duties")(lambda api, system_id, **_: api.incident_duties(system_id))
+_route("GET", "/api/systems/{system_id}/integration")(lambda api, system_id, **_: api.integration(system_id))
 _route("POST", "/api/systems/{system_id}/sync/{target}")(
     lambda api, system_id, target, body, actor, **_: api.do_sync(system_id, target, body, actor))
+# Arkivering
 _route("POST", "/api/systems/{system_id}/archive")(lambda api, system_id, body, actor, **_: api.archive(system_id, body, actor))
 _route("POST", "/api/systems/{system_id}/restore")(lambda api, system_id, body, actor, **_: api.restore(system_id, body, actor))
+# DPIA
 _route("GET", "/api/systems/{system_id}/dpia")(lambda api, system_id, **_: api.get_dpia(system_id))
 _route("POST", "/api/systems/{system_id}/dpia")(lambda api, system_id, actor, **_: api.create_dpia(system_id, actor))
 _route("PATCH", "/api/systems/{system_id}/dpia")(lambda api, system_id, body, actor, **_: api.update_dpia(system_id, body, actor))
 _route("POST", "/api/systems/{system_id}/dpia/status")(lambda api, system_id, body, actor, **_: api.dpia_status(system_id, body, actor))
-_route("GET", "/api/systems/{system_id}/dpia.md")(lambda api, system_id, **_: api.dpia_markdown(system_id)[1])
+_route("GET", "/api/systems/{system_id}/dpia.md", _MD)(
+    lambda api, system_id, **_: (lambda did, md: (f"{did}.md", md))(*api.dpia_markdown(system_id)))
+# Dokumenter (specs/007)
 _route("GET", "/api/systems/{system_id}/documents")(lambda api, system_id, **_: api.documents(system_id))
 _route("GET", "/api/systems/{system_id}/documents/{type_id}")(lambda api, system_id, type_id, **_: api.get_document(system_id, type_id))
 _route("POST", "/api/systems/{system_id}/documents/{type_id}")(
@@ -499,18 +522,29 @@ _route("PATCH", "/api/systems/{system_id}/documents/{type_id}")(
     lambda api, system_id, type_id, body, actor, **_: api.update_document(system_id, type_id, body, actor))
 _route("POST", "/api/systems/{system_id}/documents/{type_id}/status")(
     lambda api, system_id, type_id, body, actor, **_: api.document_status(system_id, type_id, body, actor))
-_route("GET", "/api/systems/{system_id}/documents/{type_id}/export.md")(
-    lambda api, system_id, type_id, **_: api.document_export(system_id, type_id, "md")[1])
-_route("GET", "/api/systems/{system_id}/documents/{type_id}/export.csv")(
-    lambda api, system_id, type_id, **_: api.document_export(system_id, type_id, "csv")[1])
-_route("GET", "/api/documents/{type_id}/export.csv")(lambda api, type_id, **_: api.export_register(type_id)[1])
+_route("GET", "/api/systems/{system_id}/documents/{type_id}/export.md", _MD)(
+    lambda api, system_id, type_id, **_: api.document_export(system_id, type_id, "md"))
+_route("GET", "/api/systems/{system_id}/documents/{type_id}/export.csv", _CSV)(
+    lambda api, system_id, type_id, **_: api.document_export(system_id, type_id, "csv"))
+_route("GET", "/api/documents/{type_id}/export.csv", _CSV)(lambda api, type_id, **_: api.export_register(type_id))
+# Dossier og revisionsspor
 _route("GET", "/api/systems/{system_id}/audit")(lambda api, system_id, **_: api.audit(system_id))
-_route("GET", "/api/systems/{system_id}/report.md")(lambda api, system_id, **_: api.report(system_id)[1])
+_route("GET", "/api/systems/{system_id}/report.md", _MD)(
+    lambda api, system_id, **_: (lambda sid, md: (f"{sid}-dossier.md", md))(*api.report(system_id)))
+_route("GET", "/api/audit/verify")(lambda api, query, **_: api.verify(query))
+# Brugervejledning og teknisk dokumentation (specs/008, specs/017)
 _route("GET", "/api/guide")(lambda api, **_: api.guide())
 _route("POST", "/api/guide/ask")(lambda api, body, **_: api.guide_ask(body))
 _route("GET", "/api/tech-docs")(lambda api, **_: api.tech_docs())
 _route("POST", "/api/tech-docs/search")(lambda api, body, **_: api.tech_search(body))
-_route("GET", "/api/audit/verify")(lambda api, query, **_: api.verify(query))
+
+
+def call_route(route: Route, api: GovernanceApi, *, body: Any, actor: str, query: dict[str, str],
+               params: dict[str, str]) -> Any:
+    """Kald en rute med størrelseskontrol af alle input. Fejl kastes som `ApiError` (bruges af FastAPI og demoen)."""
+    for value in (body, query, params):
+        check_size(value)
+    return route.fn(api, body=body if isinstance(body, dict) else {}, actor=actor, query=query, **params)
 
 
 def dispatch(api: GovernanceApi, method: str, url: str, body: Any = None, actor: str = "web") -> tuple[int, Any]:
@@ -518,13 +552,13 @@ def dispatch(api: GovernanceApi, method: str, url: str, body: Any = None, actor:
     parts = urlsplit(url)
     path = parts.path
     query = {k: v[0] for k, v in parse_qs(parts.query).items()}
-    for m, rx, fn in _ROUTES:
-        hit = rx.match(path)
-        if m == method.upper() and hit:
+    for route in _ROUTES:
+        hit = route.rx.match(path)
+        if route.method == method.upper() and hit:
             params = {k: unquote(v) for k, v in hit.groupdict().items()}
             try:
-                check_size(body)
-                return 200, fn(api, body=body if isinstance(body, dict) else {}, actor=actor, query=query, **params)
+                out = call_route(route, api, body=body, actor=actor, query=query, params=params)
             except ApiError as exc:
                 return exc.status, {"detail": exc.detail}
+            return 200, out[1] if route.download else out   # demoen viser downloads som tekst
     return 404, {"detail": "Not Found"}

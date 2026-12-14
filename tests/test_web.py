@@ -171,3 +171,24 @@ def test_actor_from_sso_header(client):
 def test_meta_title_from_settings(client):
     m = client.get("/api/meta").json()
     assert (m["title"], m["subtitle"]) == ("AI Governance", "AI Control Tower")
+
+
+def test_fastapi_routes_come_from_route_table(tmp_path):
+    """specs/019 FR-3: FastAPI og browser-demoen har præcis de samme API-ruter (én rutetabel)."""
+    from ai_governance.web.api import _ROUTES
+    app = create_app(str(tmp_path / "r.db"))
+    served = {(m, r.path) for r in app.routes if r.path.startswith("/api/") for m in getattr(r, "methods", ())}
+    assert served == {(r.method, r.pattern) for r in _ROUTES}
+    assert len(_ROUTES) == len({(r.method, r.pattern) for r in _ROUTES}), "Dobbelt rute i _ROUTES"
+
+
+def test_downloads_and_bad_json(client):
+    sid = client.post("/api/systems").json()["system"]["id"]
+    r = client.get(f"/api/systems/{sid}/report.md")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/markdown")
+    assert r.headers["content-disposition"] == f'attachment; filename="{sid}-dossier.md"'
+    r = client.patch(f"/api/systems/{sid}/answers", content=b"[1, 2]", headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    r = client.patch(f"/api/systems/{sid}/answers", content=b"{ikke json", headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+
