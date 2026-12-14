@@ -4,7 +4,7 @@
 | Krav | Hvor |
 |---|---|
 | FR-1 | `scripts/golden_master.py`, `tests/golden/classification.json`, `tests/test_golden_master.py` |
-| FR-2 | `classification.py`: en `_Ctx`-klasse (fakta, begrundelser, åbne punkter, svar, beslutninger) og en funktion pr. trin; `classify()` kalder trinene i fast rækkefølge |
+| FR-2 | `classification.py`: en `_State`-klasse (fakta, begrundelser, åbne punkter, svar, beslutninger og erklærede mellemresultater) og en funktion pr. trin; `classify()` kalder trinene i fast rækkefølge |
 | FR-3 | `web/app.py`: ruter registreres i en løkke over `_ROUTES`; særtilfælde (downloads, brugeridentitet) beskrives i tabellen |
 | FR-4 | `web/static/*.js`; `build_pages.py` og tests, der læser `app.js` |
 | FR-5 | Alle moduler i `src/ai_governance/` |

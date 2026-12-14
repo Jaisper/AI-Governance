@@ -17,13 +17,13 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 | G. TIA og TPA | 14.12 | Tredjelandsoverførsel og leverandørvurdering, kun når de er relevante | 015 | `a286a65` |
 | H. Review efter TIA/TPA | 14.12 | Review (7 fund) → udrulningssikre godkendelser m.m. | 016 | `4c1c58e` |
 | I. Teknisk dokumentation og sikkerhed | 14.12 | Dokumentation til IT-sikkerhed og udvikling. Sikkerhedsfund fra dokumentationen rettet | 017, 018 | `94f7f8b` ff. |
-| J. Klar til formel kodegennemgang | 14.12 | Golden master, klassifikationen i trin, én rutetabel, webfladen i moduler, docstrings, lint og dækning i CI | 019 | specs/019 |
+| J. Klar til formel kodegennemgang | 14.12 | Golden master, klassifikationen i trin, én rutetabel, webfladen i moduler, docstrings, lint og dækning i CI. Værn mod formelinjektion i CSV | 019, 020 | specs/019, 020 |
 
 **I tal**
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 316 (368: 367 bestået, 1 sprunget over) |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 317 (369: 368 bestået, 1 sprunget over) |
 | Testfiler | 5 | 23 |
 | Krav i vidensbasen | – | 85 (56 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 79 |

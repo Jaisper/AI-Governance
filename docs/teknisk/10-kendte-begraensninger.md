@@ -16,7 +16,7 @@ Samlet og prioriteret liste. Punkter, der er rettet, står overstreget med henvi
 | S8 | ~~P2~~ | ~~`confirm_answers` kan kaldes af modellen uden en brugerhandling~~ **Rettet i specs/018** | – | 03 §5 |
 | S9 | P2 | Ingen rate limiting | I proxyen | 02 §3 |
 | S10 | P3 | Ingen struktureret applikationslog | JSON-log af fejl og adgang uden personoplysninger | 08 §8 |
-| S11 | P2 | CSV-eksporten (udløste dokumenter og samlet register, fx art. 30) beskytter ikke mod formelinjektion: en fritekst, der begynder med `=`, `+`, `-` eller `@`, kan blive til en formel, når filen åbnes i Excel. *Fundet ved forberedelsen af kodegennemgangen (specs/019)* | Præfiks sådanne celler med `'` i `artefacts.to_csv` og test det | 11 §3 |
+| S11 | ~~P2~~ | ~~CSV-eksporten (udløste dokumenter og samlet register, fx art. 30) beskytter ikke mod formelinjektion~~ **Rettet i specs/020:** celler, der begynder med `=`, `+`, `-`, `@`, tabulator eller vognretur, får et foranstillet `'` i CSV og ved kopiering til regneark | – | 11 §3 |
 
 ## Data og compliance
 | # | Pri. | Begrænsning | Anbefaling | Kap. |

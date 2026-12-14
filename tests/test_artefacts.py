@@ -221,6 +221,20 @@ def test_csv_export_for_excel(svc, make_system, load_example):
     assert "\n" not in tsv and "5 år; efter ophør" in tsv
 
 
+
+def test_csv_and_tsv_neutralise_formulas():
+    """specs/020: fritekst, der begynder som en formel, må ikke blive udført, når eksporten åbnes i et regneark."""
+    dangerous = ['=HYPERLINK("http://x","klik")', "+1+1", "-2+3", "@SUM(A1)", "\t=1", "\r=1"]
+    import csv as csv_mod
+    import io
+    text = A.to_csv(["=Overskrift", "Normal"], [[v, "almindelig tekst"] for v in dangerous])
+    rows = list(csv_mod.reader(io.StringIO(text.lstrip("\ufeff"), newline=""), delimiter=";"))
+    assert rows[0] == ["'=Overskrift", "Normal"]
+    assert [r[0] for r in rows[1:]] == ["'" + v for v in dangerous]
+    assert all(r[1] == "almindelig tekst" for r in rows[1:])   # ufarlige celler er uændrede
+    assert A.to_tsv(["=1+1", "5 år", "-"]) == "'=1+1\t5 år\t'-"
+    assert A.to_tsv(["  =1"]) == "'=1"   # blanktegn foran hjælper ikke – fjernes før tjekket
+
 def test_decision_focus_gets_status_only(svc, make_system, load_example):
     s = make_system(load_example("tae-helbredsvurdering.yaml"))
     s = svc.create_artefact(s.id, "fria")

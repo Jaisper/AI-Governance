@@ -7,7 +7,7 @@ Dokumentationen kan også læses i appen under **Teknisk dokumentation** i menue
 søgning som brugervejledningen. Det gælder også demoen. Mermaid-diagrammerne vises grafisk her på GitHub og som
 kilde i appen.
 
-Dokumentationen beskriver løsningen, som den er på `main` pr. 14.12.2026 efter specs/019 (regelversion
+Dokumentationen beskriver løsningen, som den er på `main` pr. 14.12.2026 efter specs/020 (regelversion
 `58501d3f8092`). Alt, der står her, kan efterprøves i koden, testene, specs og git-historikken.
 
 ## Kapitler
@@ -41,7 +41,7 @@ Dokumentationen beskriver løsningen, som den er på `main` pr. 14.12.2026 efter
 - [Arkitektur (kort)](../arkitektur.md), [Integrationer](../integrationer.md),
   [Vedligehold af vidensbasen](../vedligehold.md), [Sporbarhedsmatrice](../traceability.md)
 - [Constitution](../../.specify/memory/constitution.md) – principperne, der går forud for alt andet
-- [Specs 001–019](../../specs/) – kravspecifikation, plan og opgaver for hver feature
+- [Specs 001–020](../../specs/) – kravspecifikation, plan og opgaver for hver feature
 - [`knowledge/CHANGELOG.md`](../../knowledge/CHANGELOG.md) – vidensbasens regelversioner
 
 > **Status:** Løsningen er et beslutningsstøtteværktøj og en fungerende prototype med demo på GitHub Pages. Den er

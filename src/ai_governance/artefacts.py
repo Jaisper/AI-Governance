@@ -304,18 +304,27 @@ def row(system: AISystem, type_id: str) -> tuple[list[str], list[str]]:
     return [s["title"] for s in secs], [(a.sections.get(s["id"]) or "").strip() for s in secs]
 
 
+# Tegn, som får et regneark til at fortolke en celle som formel (CSV-/formelinjektion, specs/020).
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _safe_cell(value: str) -> str:
+    """Foranstil `'`, hvis cellen ellers ville blive en formel i Excel. Teksten vises så uændret."""
+    return "'" + value if value.startswith(_FORMULA_START) else value
+
+
 def to_csv(header: list[str], rows: list[list[str]]) -> str:
-    """Semikolonsepareret med BOM – åbner korrekt i dansk Excel."""
+    """Semikolonsepareret med BOM – åbner korrekt i dansk Excel. Celler, der ligner formler, neutraliseres."""
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
-    w.writerow(header)
-    w.writerows(rows)
+    w.writerow([_safe_cell(c) for c in header])
+    w.writerows([_safe_cell(c) for c in r] for r in rows)
     return "﻿" + buf.getvalue()
 
 
 def to_tsv(values: list[str]) -> str:
-    """Én linje til indsætning i et regneark (tabulatorsepareret, uden linjeskift i cellerne)."""
-    return "\t".join(re.sub(r"\s+", " ", v).strip() for v in values)
+    """Én linje til indsætning i et regneark (tabulatorsepareret, uden linjeskift i cellerne; formler neutraliseres)."""
+    return "\t".join(_safe_cell(re.sub(r"\s+", " ", v).strip()) for v in values)
 
 
 def export_all(systems: list[AISystem], type_id: str) -> str:
