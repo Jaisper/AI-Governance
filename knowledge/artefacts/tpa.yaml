@@ -1,0 +1,65 @@
+id: tpa
+order: 35
+title: Leverandørvurdering (TPA)
+short: TPA
+reference: DORA art. 28(4)-(5) og art. 29; delegeret forordning (EU) 2024/1773
+id_prefix: TPA
+description: >-
+  Før en aftale om IKT-tjenester indgås – også om en AI-model via API – skal leverandøren vurderes: funktionens
+  kritikalitet, risici, egnethed og sikkerhed, underleverandører, koncentrationsrisiko og AI-specifikke forhold.
+  Udarbejdes kun, når der indgår en ekstern IKT- eller AI-leverandør.
+trigger: {fact: req.DORA-ART28-4, eq: true}
+trigger_text: Systemet bruger en ekstern IKT- eller AI-leverandør
+satisfies: [DORA-ART28-4]
+format: document
+workflow:
+  review: IKT-risikostyring (2. linje)
+sections:
+  - id: scope
+    title: 1. Leverandør, tjeneste og funktion
+    reference: DORA art. 28(4)(a)
+    kind: text
+    required: review
+    guidance: "Hvilken leverandør og tjeneste vurderes, og understøtter den en kritisk eller vigtig funktion? Kritikaliteten afgør, hvor grundig vurderingen skal være (proportionalitet)."
+    prefill: [vendor, sourcing, uses_gpai, ict_contract_reference, business_service, supports_critical_function]
+  - id: due_diligence
+    title: 2. Due diligence
+    reference: DORA art. 28(4)(c); delegeret forordning (EU) 2024/1773
+    kind: text
+    required: review
+    guidance: "Leverandørens egnethed: forretningsmæssigt omdømme, finansiel styrke, ressourcer og ekspertise, informationssikkerhed (fx ISO 27001, SOC 2), beredskab og hændelseshistorik."
+  - id: risks
+    title: 3. Risici og koncentrationsrisiko
+    reference: DORA art. 28(4)(b) og art. 29
+    kind: text
+    required: review
+    guidance: "Operationelle, juridiske og omdømmemæssige risici. Er leverandøren svær at erstatte, eller bruges den allerede til mange tjenester (koncentration)? Underleverandørkæden og hvor data og tjenesten befinder sig."
+    prefill: [hosting, third_country_access]
+  - id: ai
+    title: 4. AI-specifikke forhold
+    reference: AI Act art. 25-26 og art. 53; GDPR art. 28
+    kind: text
+    required: review
+    guidance: "Bruger leverandøren virksomhedens input, output eller data til at træne sine modeller? Foreligger brugsanvisning og modeldokumentation (art. 13 og 53)? Hvordan håndteres modelopdateringer, fejl og bias, og hvem bærer AI Act-forpligtelserne?"
+    prefill: [modifies_purchased_system, training_data_sources]
+  - id: data_protection
+    title: 5. Databeskyttelse
+    reference: GDPR art. 28 og kapitel V
+    kind: text
+    required: review
+    when: {fact: gdpr.personal_data, eq: true}
+    guidance: "Databehandleraftale, underdatabehandlere og overførselsgrundlag."
+    value: "[[Overførselsgrundlag: {a:transfer_mechanism}. ]][[Se TIA {doc:tia:id}. ]]"
+  - id: conflicts
+    title: 6. Interessekonflikter
+    reference: DORA art. 28(4)(e)
+    kind: text
+    required: review
+    guidance: "Er der interessekonflikter i forbindelse med aftalen (fx ejerskab, andre kunderelationer, personlige relationer)?"
+  - id: conclusion
+    title: 7. Konklusion
+    reference: DORA art. 28(4)-(5)
+    kind: text
+    required: approve
+    guidance: "Kan aftalen indgås, og på hvilke betingelser (kontraktvilkår efter art. 30, foranstaltninger, exitstrategi)? Hvornår genvurderes leverandøren?"
+    value: "[[Exitstrategi: {doc:dora_exit:id}. ]][[Outsourcingvurdering: {doc:sii_outsourcing:id}.]]"

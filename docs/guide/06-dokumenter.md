@@ -10,6 +10,8 @@ en vejledning.
 | **FRIA** – konsekvensanalyse for grundlæggende rettigheder | Højrisiko-AI efter bilag III pkt. 5 c (liv/sundhed) | AI Act art. 27 |
 | **Input til fortegnelsen (art. 30)** | Systemet behandler personoplysninger | GDPR art. 30 |
 | **Linje i DORA-informationsregistret** | Ekstern IKT-leverandør indgår | DORA art. 28(3), ITS om informationsregistret |
+| **TIA** – vurdering af overførslens virkning | Personoplysninger kan overføres til eller tilgås fra et land uden for EU/EØS på standardkontraktbestemmelser, BCR eller uafklaret grundlag – **ikke** ved tilstrækkelighedsafgørelse (fx EU-US Data Privacy Framework) | GDPR art. 46(1), C-311/18 (Schrems II), EDPB-anbefalinger 01/2020 |
+| **TPA** – leverandørvurdering | Ekstern IKT- eller AI-leverandør indgår | DORA art. 28(4)-(5) og art. 29 |
 | **Exitstrategi for IKT-tjeneste** | Ekstern leverandør og kritisk/vigtig funktion | DORA art. 28(8) |
 | **Tekster til kunder og andre berørte** | Gennemsigtighedspligt, art. 22-afgørelser, forklaringsret | AI Act art. 50 og 86, GDPR art. 13-14 og 22 |
 | **Outsourcingvurdering** | Leverandøren udfører en kritisk/vigtig funktion for selskabet (outsourcing efter Solvens II – ikke det samme som en IKT-tjeneste) | Solvens II art. 49, FIL |
@@ -27,6 +29,21 @@ Når linjen er overført, markeres dokumentet **Overført til fortegnelsen**.
 ## DORA-informationsregistret
 Linjen indeholder felterne fra ITS-skabelonerne (B_02.02, B_05.01, B_06.01, B_07.01) og eksporteres på samme
 måde som art. 30-linjen.
+
+## TIA og leverandørvurdering (TPA)
+De to dokumenter udløses kun, når de er relevante:
+
+- **TIA** kræver tre ting: systemet behandler personoplysninger, data kan overføres til eller tilgås fra et
+  tredjeland (cloud uden for EU/EØS, eller leverandørens support og underdatabehandlere), og overførslen bygger på
+  standardkontraktbestemmelser eller BCR. Ved en tilstrækkelighedsafgørelse kræves ingen TIA. Bygger overførslen
+  på en undtagelse i art. 49, sendes grundlaget til Legal/DPO. "Ved ikke" behandles som en overførsel, der
+  kræver en TIA. TIA'en følger EDPB's seks trin og godkendes af DPO.
+- **TPA** udløses, når en ekstern IKT- eller AI-leverandør indgår – ikke for systemer, der er udviklet og drives
+  internt uden eksterne tjenester. Den vurderer leverandøren før aftaleindgåelse: kritikalitet, due diligence,
+  risici og koncentration, AI-specifikke forhold (fx om leverandøren træner på jeres data) og interessekonflikter.
+
+For fasttrack-agenter er begge dokumenter lavet én gang for Microsoft-aftalen og vises som **Dækket af platformen**.
+Fortegnelsens linje om tredjelandsoverførsel viser grundlaget og henviser til TIA'en.
 
 ## Arbejdsgang
 **Udkast → Til gennemgang → Godkendt** (gennemgang kun, hvor dokumenttypen kræver det, fx FRIA hos Compliance).

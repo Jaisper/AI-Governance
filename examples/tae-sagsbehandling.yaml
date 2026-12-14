@@ -17,6 +17,7 @@ answers:
   uses_gpai: true
   develops_gpai: false
   hosting: eu_cloud
+  third_country_access: "no"
   prohibited_practices: [none]
   use_cases: [claims_disability, document_processing]
   feeds_annex_iii_decision: [none]

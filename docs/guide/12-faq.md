@@ -49,6 +49,12 @@ hændelser med højrisiko-AI, altid DORA-klassifikation – og behandler systeme
 33-34 (Datatilsynet inden 72 timer). Kortet **Ved en hændelse** på vurderingen viser pligter og frister for netop
 dit system. Se [Vurderingen](04-vurdering.md) og [Integration](07-integration.md).
 
+## Hvornår skal jeg lave en TIA eller en leverandørvurdering (TPA)?
+En TIA kun, når personoplysninger overføres til eller kan tilgås fra et land uden for EU/EØS, og overførslen ikke
+er dækket af en tilstrækkelighedsafgørelse (fx EU-US Data Privacy Framework). En TPA, når systemet bruger en
+ekstern IKT- eller AI-leverandør. Løsningen udløser dem automatisk ud fra registreringen. Se
+[Dokumenter](06-dokumenter.md).
+
 ## Hvornår skal jeg lave en FRIA?
 Når systemet er højrisiko efter bilag III pkt. 5 c (risikovurdering og prisfastsættelse ved liv- og
 sundhedsforsikring) og selskabet anvender det (idriftsætter). FRIA'en skal være lavet, før systemet tages i

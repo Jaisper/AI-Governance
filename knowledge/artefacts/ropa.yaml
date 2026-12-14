@@ -98,10 +98,10 @@ sections:
     kind: line
     required: review
     value:
-      - when: {fact: answers.hosting, eq: non_eu_cloud}
-        text: "Ja – cloud uden for EU/EØS[[ ({a:vendor})]]. Overførselsgrundlag skal angives."
       - when: {fact: answers.hosting, in: [mixed, null]}
         text: "Uafklaret – placering af data skal afklares"
+      - when: {fact: gdpr.third_country_transfer, eq: true}
+        text: "Ja[[ ({a:vendor})]] – grundlag: [[{a:transfer_mechanism}]][[; TIA {doc:tia:id}]]"
       - text: "Nej (behandles i EU/EØS)"
   - id: retention
     title: Slettefrister

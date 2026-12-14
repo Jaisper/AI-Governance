@@ -109,9 +109,40 @@ requirements:
     title: Databehandleraftale
     summary: Ekstern leverandør, der behandler personoplysninger i/for AI-systemet, kræver databehandleraftale og vurdering af tredjelandsoverførsler.
     applies_when: {all: [{fact: gdpr.personal_data, eq: true}, {fact: dora.third_party, eq: true}]}
-    control: Databehandleraftale og evt. TIA på plads.
-    evidence: [DBA, TIA]
+    control: Databehandleraftale på plads (TIA ved tredjelandsoverførsel, se GDPR-TIA).
+    evidence: [DBA]
     system_of_record: decision_focus
+
+  - id: GDPR-ART44-46
+    verification: "unverified"
+    verification_note: "Tilføjet 14.12.2026 (specs/015). Ikke kontrolleret mod primærkilden i denne session."
+    reference: Art. 44-46
+    title: Overførsel til tredjelande
+    summary: >-
+      Personoplysninger må kun overføres til – eller tilgås fra – lande uden for EU/EØS på et grundlag i kapitel V:
+      tilstrækkelighedsafgørelse (art. 45), fx EU-US Data Privacy Framework, eller fornødne garantier (art. 46-47),
+      fx standardkontraktbestemmelser. Undtagelserne i art. 49 kan kun bruges lejlighedsvis.
+    applies_when: {fact: gdpr.third_country_transfer, eq: true}
+    control: Overførselsgrundlaget er angivet i databehandleraftalen og i fortegnelsen (art. 30(1)(e)).
+    evidence: [Databehandleraftale, Liste over underdatabehandlere]
+    system_of_record: decision_focus
+    interpretation: specs/015 FR-1
+
+  - id: GDPR-TIA
+    verification: "unverified"
+    verification_note: "Tilføjet 14.12.2026 (specs/015). Ikke kontrolleret mod primærkilden i denne session."
+    reference: Art. 46(1); C-311/18 (Schrems II); EDPB-anbefalinger 01/2020
+    title: Vurdering af overførslens virkning (TIA)
+    summary: >-
+      Bygger overførslen på standardkontraktbestemmelser eller BCR, skal dataeksportøren vurdere, om lovgivning og
+      praksis i modtagerlandet forhindrer modtageren i at overholde garantierne – og i givet fald indføre supplerende
+      foranstaltninger eller undlade overførslen (C-311/18, præmis 134-135).
+    applies_when: {fact: gdpr.tia_required, eq: true}
+    control: TIA udarbejdet efter EDPB's seks trin, godkendt og genvurderet ved ændringer hos leverandøren eller i modtagerlandet.
+    evidence: [TIA]
+    system_of_record: decision_focus
+    source_type: supervisory
+    interpretation: specs/015 FR-1
 
   - id: GDPR-ART13-14
     verification: "unverified"

@@ -1,0 +1,60 @@
+id: tia
+order: 25
+title: Vurdering af overførslens virkning (TIA)
+short: TIA
+reference: GDPR art. 46(1); C-311/18 (Schrems II); EDPB-anbefalinger 01/2020
+id_prefix: TIA
+description: >-
+  Overføres personoplysninger – eller tilgås de – fra et land uden for EU/EØS på grundlag af
+  standardkontraktbestemmelser eller BCR, skal det vurderes, om modtagerlandets lovgivning og praksis forhindrer
+  modtageren i at overholde garantierne. Udarbejdes kun, når der ikke er en tilstrækkelighedsafgørelse.
+trigger: {fact: gdpr.tia_required, eq: true}
+trigger_text: Personoplysninger overføres til et tredjeland på standardkontraktbestemmelser, BCR eller uafklaret grundlag
+satisfies: [GDPR-TIA]
+format: document
+workflow:
+  review: DPO
+sections:
+  - id: mapping
+    title: 1. Kortlæg overførslen
+    reference: EDPB-anbefalinger 01/2020, trin 1
+    kind: text
+    required: review
+    guidance: "Hvilke personoplysninger, om hvem, til hvilken modtager (leverandør og underdatabehandlere), i hvilke lande, til hvilket formål, og hvordan (lagring, fjernadgang, support)? Medtag videreoverførsler."
+    prefill: [vendor, hosting, third_country_access, data_subjects, data_subject_count, special_categories, purpose]
+  - id: mechanism
+    title: 2. Overførselsgrundlag
+    reference: GDPR art. 46-47; EDPB-anbefalinger 01/2020, trin 2
+    kind: text
+    required: review
+    guidance: "Hvilket grundlag i kapitel V bruges, og hvor står det (databehandleraftale, standardkontraktmodul)? Tjek, om modtageren er certificeret under EU-US Data Privacy Framework – så kræves ingen TIA."
+    value:
+      - when: {fact: answers.transfer_mechanism, eq: scc}
+        text: "Standardkontraktbestemmelser (Kommissionens afgørelse (EU) 2021/914). Modul: [ ]. Reference i aftalen: [ ]."
+      - when: {fact: answers.transfer_mechanism, eq: bcr}
+        text: "Bindende virksomhedsregler (art. 47) godkendt af: [ ]."
+      - text: "Grundlaget er ikke afklaret – angiv det, før overførslen sker."
+  - id: law
+    title: 3. Modtagerlandets lovgivning og praksis
+    reference: C-311/18, præmis 126-135; EDPB-anbefalinger 01/2020, trin 3; EDPB-anbefalinger 02/2020
+    kind: text
+    required: review
+    guidance: "Giver lovgivningen offentlige myndigheder adgang til oplysningerne ud over det nødvendige og forholdsmæssige (de europæiske væsentlige garantier)? Er modtageren omfattet af fx overvågningslove? Brug objektive og dokumenterede kilder."
+  - id: measures
+    title: 4. Supplerende foranstaltninger
+    reference: EDPB-anbefalinger 01/2020, trin 4 og bilag 2
+    kind: text
+    required: review
+    guidance: "Tekniske (kryptering med nøgler i EU, pseudonymisering), kontraktuelle (gennemsigtighed om myndighedsanmodninger, pligt til at anfægte) og organisatoriske foranstaltninger. Vurdér, om de er effektive i netop denne overførsel."
+  - id: procedure
+    title: 5. Proceduremæssige skridt
+    reference: EDPB-anbefalinger 01/2020, trin 5
+    kind: text
+    required: review
+    guidance: "Kræver foranstaltningerne ændringer af standardkontrakten eller godkendelse fra Datatilsynet?"
+  - id: conclusion
+    title: 6. Konklusion og genvurdering
+    reference: EDPB-anbefalinger 01/2020, trin 6
+    kind: text
+    required: approve
+    guidance: "Kan overførslen ske med det fornødne beskyttelsesniveau? Hvis ikke: suspendér eller undlad overførslen. Angiv, hvornår og ved hvilke hændelser vurderingen genbesøges (ny underdatabehandler, ny lovgivning, ny tilstrækkelighedsafgørelse)."

@@ -32,6 +32,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/006-dpia/`](specs/006-dpia/) – DPIA-screening og konsekvensanalyse
 - [`specs/007-dokumenter/`](specs/007-dokumenter/) – dokumentmotor: FRIA, art. 30-input, DORA-register og exit, kundetekster, outsourcing, art. 6(4)
 - [`specs/008-brugervejledning/`](specs/008-brugervejledning/) – samlet brugervejledning med søgning og "Spørg vejledningen" (Claude)
+- [`specs/015-tia-tpa/`](specs/015-tia-tpa/) – TIA (tredjelandsoverførsel) og leverandørvurdering (TPA), kun når de er relevante
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 
@@ -146,6 +147,8 @@ afsnit, forudfyldning, godkendelse og det krav, dokumentet opfylder – så Comp
 | FRIA (AI Act art. 27) | Højrisiko 5(b)/5(c) som idriftsætter | Dokument, genbruger DPIA'en (art. 27(4)) |
 | Input til art. 30-fortegnelsen | Personoplysninger | Linje til jeres Excel-fortegnelse (kopiér/CSV, samlet eksport) |
 | DORA-informationsregister (ITS 2024/2956) | Ekstern IKT-leverandør | Registerlinje |
+| TIA (GDPR art. 46, Schrems II) | Overførsel til tredjeland uden tilstrækkelighedsafgørelse | Dokument (EDPB's seks trin) |
+| Leverandørvurdering/TPA (DORA art. 28(4)) | Ekstern IKT- eller AI-leverandør | Dokument |
 | Exitstrategi (DORA art. 28(8)) | Leverandør + kritisk/vigtig funktion | Dokument |
 | Kundetekster (AI Act art. 50/86, GDPR art. 13-14/22) | Chat, genereret indhold, afgørelser | Dokument med betingede afsnit |
 | Outsourcing og underretning (Solvens II art. 49) | Leverandør + kritisk/vigtig funktion | Dokument |

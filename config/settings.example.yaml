@@ -18,6 +18,9 @@ fasttrack:
     privacy_by_design: "EKSEMPEL Copilot Studio-tenantkonfiguration (IT-SEC-112)"
     security: "EKSEMPEL Microsoft 365-sikkerhedsbaseline 2026"
     incident_process: "EKSEMPEL Procedure for brud på persondatasikkerheden (DPO-07)"
+    tia: "EKSEMPEL TIA-2026-003 Microsoft (SCC, USA)"
+    transfer_basis: "EKSEMPEL Microsoft Products and Services DPA, bilag om SCC"
+    tpa: "EKSEMPEL TPA-2026-011 Microsoft Corporation"
 
 # Roller (specs/014 FR-4): DPO'en rådgiver, men godkender ikke DPIA'en og træffer ikke DPIA-beslutningen.
 # Bruger-id (som i X-Remote-User) → visningsnavn. Når listen er udfyldt, vælges DPO'en fra den, og en bruger på

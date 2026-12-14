@@ -464,6 +464,39 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
     else:
         setf("gdpr.personal_data", pd, "Behandler personoplysninger." if pd else "Ingen personoplysninger.", "GDPR art. 4(1)")
 
+    # Tredjelandsoverførsel og TIA (specs/015) – kun relevant ved personoplysninger
+    hosting, tca, mech = answers.get("hosting"), answers.get("third_country_access"), answers.get("transfer_mechanism")
+    if not pd:
+        transfer, t_reason = False, "Ingen personoplysninger – kapitel V er ikke relevant."
+    elif hosting == "non_eu_cloud":
+        transfer, t_reason = True, "Data behandles i cloud uden for EU/EØS."
+    elif hosting == "mixed":
+        transfer, t_reason = True, "Placeringen af data er blandet/ukendt – overførsel antages."
+    elif tca == "yes":
+        transfer, t_reason = True, "Leverandøren eller dens underleverandører kan tilgå data fra tredjelande."
+    elif tca == "unknown":
+        transfer, t_reason = True, "Det er ikke afklaret, om data kan tilgås fra tredjelande – overførsel antages."
+        open_points.append("Afklar med leverandøren, om personoplysningerne kan tilgås fra lande uden for EU/EØS "
+                           "(support, drift, underdatabehandlere) – indtil da antages en overførsel (GDPR art. 44).")
+    else:
+        transfer, t_reason = False, "Ingen overførsel til tredjelande oplyst."
+    setf("gdpr.third_country_transfer", transfer, t_reason, "GDPR art. 44")
+    if transfer and mech == "adequacy":
+        tia, tia_reason = False, "Tilstrækkelighedsafgørelse (art. 45) – en TIA er ikke nødvendig. Kontrollér modtagerens certificering."
+    elif transfer and mech == "derogation":
+        tia, tia_reason = False, "Undtagelse i art. 49 – ingen TIA, men grundlaget skal vurderes af Legal."
+        flag("Overførslen bygger på en undtagelse i art. 49. Undtagelserne kan kun bruges lejlighedsvis og ikke til en "
+             "løbende tjeneste (EDPB-retningslinjer 2/2018) – Legal/DPO skal vurdere grundlaget.",
+             "legal_review", "art49_gdpr_derogation", "GDPR art. 49")
+    elif transfer:
+        tia = True
+        tia_reason = {"scc": "Standardkontraktbestemmelser (art. 46(2)(c)) – modtagerlandet skal vurderes (TIA).",
+                      "bcr": "Bindende virksomhedsregler (art. 47) – modtagerlandet skal vurderes (TIA)."}.get(
+            mech, "Overførselsgrundlaget er ikke oplyst – en TIA antages nødvendig.")
+    else:
+        tia, tia_reason = False, "Ingen overførsel til tredjelande."
+    setf("gdpr.tia_required", tia, tia_reason, "GDPR art. 46(1); C-311/18")
+
     # Art. 22 – også når output er afgørende (C-634/21 SCHUFA) (FR-9)
     d_role, effect, determining = answers.get("decision_role"), answers.get("legal_or_similar_effect"), answers.get("output_determining")
     if affects is False or effect is False or d_role == "no_decision":

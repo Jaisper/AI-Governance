@@ -755,6 +755,42 @@ questions:
     type: bool
     required: true
 
+
+  # specs/015: tredjelandsoverførsel – kun relevant ved personoplysninger og en ekstern leverandør eller cloud
+  - id: third_country_access
+    section: data
+    informs: [gdpr]
+    text: Kan leverandøren eller dens underleverandører tilgå personoplysningerne fra lande uden for EU/EØS (fx support, drift eller modellens udbyder)?
+    help: "Også fjernadgang er en overførsel, selv om data ligger i EU. Se leverandørens databehandleraftale og liste over underdatabehandlere. Vælg 'Ved ikke', hvis det ikke er afklaret."
+    why: "Overførsel til tredjelande kræver et grundlag efter GDPR kapitel V – og ved standardkontraktbestemmelser en vurdering af modtagerlandet (TIA)."
+    reference: "GDPR art. 44-46; EDPB-retningslinjer 05/2021"
+    type: choice
+    when: {all: [{fact: personal_data, ne: false}, {fact: hosting, in: [on_prem, eu_cloud]},
+                 {any: [{fact: external_services, eq: true}, {fact: vendor, exists: true}]}]}
+    required: true
+    options:
+      "yes": Ja
+      "no": Nej
+      unknown: Ved ikke
+
+  - id: transfer_mechanism
+    section: data
+    informs: [gdpr]
+    text: Hvilket grundlag bruges til overførslen til tredjelandet?
+    help: "Se databehandleraftalen. Tilstrækkelighedsafgørelse omfatter fx en amerikansk modtager, der er certificeret under EU-US Data Privacy Framework."
+    why: "Ved tilstrækkelighedsafgørelse (art. 45) kræves ingen TIA. Ved standardkontraktbestemmelser eller BCR (art. 46-47) skal modtagerlandets lovgivning og praksis vurderes (TIA, C-311/18 Schrems II)."
+    reference: "GDPR art. 45-47 og 49; C-311/18"
+    type: choice
+    when: {all: [{fact: personal_data, ne: false},
+                 {any: [{fact: hosting, in: [non_eu_cloud, mixed]}, {fact: third_country_access, in: ["yes", unknown]}]}]}
+    required: true
+    options:
+      adequacy: Tilstrækkelighedsafgørelse (art. 45), fx EU-US Data Privacy Framework
+      scc: Standardkontraktbestemmelser (art. 46(2)(c))
+      bcr: Bindende virksomhedsregler (art. 47)
+      derogation: Undtagelse i art. 49 (fx samtykke)
+      unknown: Ved ikke
+
   - id: special_categories
     section: data
     informs: [gdpr]

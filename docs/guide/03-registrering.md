@@ -54,6 +54,8 @@ behandler personoplysninger, så art. 30 gælder. Men det er platformens behandl
   platformen, at agentskabelonen oplyser brugerne om, at de taler med en AI. Brug skabelonen, så er kravet dækket.
 - **GDPR-krav til platformen:** oplysningstekst (art. 13-14), privacy by design (art. 25), behandlingssikkerhed
   (art. 32) og brudproces (art. 33-34) dokumenteres én gang for platformen.
+- **TIA og leverandørvurdering (TPA):** overførslen til tredjelande og vurderingen af Microsoft som leverandør er
+  lavet én gang for Microsoft-aftalen.
 
 Referencerne angives af Compliance/DPO i `config/settings.yaml` (`fasttrack.copilot_studio`). Er de angivet,
 står kravene som implementeret med henvisning (**Dækket af platformen**). Mangler de, står kravene som

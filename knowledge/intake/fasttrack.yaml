@@ -58,6 +58,12 @@ profiles:
         Medarbejdere er sårbare registrerede efter EDPB WP248 (ulige magtforhold), så sammen med ny teknologi
         kræver platformen en DPIA (Datatilsynets liste pkt. 4). Den dækkes af platformens fælles DPIA.
       minors_affected: Nej – agenten bruges kun af medarbejdere og har ikke adgang til kundedata (stopspørgsmål 1 og 4).
+      third_country_access: >-
+        Ja (forsigtigt): Microsofts support og underdatabehandlere kan i begrænsede tilfælde tilgå data uden for EU/EØS,
+        selv om data ligger i EU Data Boundary. Overførslen vurderes én gang for Microsoft-aftalen (platformens TIA).
+      transfer_mechanism: >-
+        Standardkontraktbestemmelser i Microsofts databehandleraftale (forsigtigt). Vurderingen af modtagerlandet
+        (TIA) udarbejdes én gang for Microsoft-aftalen – ikke for den enkelte agent.
       data_subject_count: Under 1.000 – agenten bruges i ét team eller én afdeling (stopspørgsmål 8).
       data_combination: Nej – ingen kunde-, register- eller følsomme data (stopspørgsmål 4 og 5).
       supports_critical_function: Nej – stopspørgsmål 7.
@@ -125,6 +131,26 @@ profiles:
         basis: >-
           GDPR art. 33-34: hændelser med agenten håndteres i den fælles brudproces (vurdering, anmeldelse inden 72
           timer). Der skal ikke etableres en proces pr. agent.
+      # specs/015: TIA og leverandørvurdering er lavet én gang for Microsoft-aftalen
+      - key: tia
+        requirement: GDPR-TIA
+        document: tia
+        label: TIA for Microsoft-aftalen
+        basis: >-
+          GDPR art. 46(1) og C-311/18: vurderingen af modtagerlandet gælder overførslen under Microsofts
+          databehandleraftale. Agenten overfører ikke andre oplysninger end platformens (stopspørgsmål 4 og 5).
+      - key: transfer_basis
+        requirement: GDPR-ART44-46
+        label: Overførselsgrundlag i Microsofts databehandleraftale
+        basis: >-
+          GDPR kapitel V: grundlaget for overførsel følger af Microsoft-aftalen og gælder alle agenter på platformen.
+      - key: tpa
+        requirement: DORA-ART28-4
+        document: tpa
+        label: Leverandørvurdering af Microsoft
+        basis: >-
+          DORA art. 28(4): leverandøren vurderes før indgåelse af aftalen om IKT-tjenesten. Agenten bruger den
+          eksisterende Microsoft-aftale og kræver ingen ny leverandørvurdering.
     ask: [system_name, description, purpose, business_unit, system_owner, lifecycle_stage]
     checks:
       - id: external_users
@@ -179,6 +205,10 @@ profiles:
       develops_gpai: false
       # IT bekræfter tenantens dataplacering (EU Data Boundary). Ændres her, hvis det ikke gælder.
       hosting: eu_cloud
+      # specs/015: overførslen og TIA'en hører til Microsoft-aftalen. DPO ændrer her, hvis aftalen bygger på
+      # EU-US Data Privacy Framework (transfer_mechanism: adequacy) – så kræves ingen TIA.
+      third_country_access: "yes"
+      transfer_mechanism: scc
       key_function: none
       business_service: Medarbejderproduktivitet (Microsoft 365)
       # Software, som egne medarbejdere bruger – ikke outsourcing af en funktion efter Solvens II art. 13(28)
