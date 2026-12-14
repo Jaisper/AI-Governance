@@ -12,7 +12,7 @@ Hver test får sin egen SQLite-database i en midlertidig mappe (`tests/conftest.
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                 # 351 bestået, 1 sprunget over (≈ 12 s)
+pytest -q                 # 363 bestået, 1 sprunget over (≈ 13 s)
 ```
 
 Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og kører, når den er installeret.
@@ -41,7 +41,8 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_tia_tpa.py` | 10 | TIA og TPA kun når relevante |
 | `test_review_fixes.py` | 21 | R5-01 – R5-07, herunder udrulning mod gamle godkendelser |
 | `test_tech_docs.py` | 7 | Teknisk dokumentation: kapitler, links, ingen private data, søgning, API, demo, menupunkt |
-| **I alt** | **300** | 352 testtilfælde inkl. parametrisering |
+| `test_security.py` | 12 | Sikkerhedsrettelser (specs/018): sessioner pr. bruger, kun mennesker bekræfter, CSRF, headere, OpenAPI, SSO-krav, forankring af revisionssporet |
+| **I alt** | **312** | 364 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:

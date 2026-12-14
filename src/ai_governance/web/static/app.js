@@ -27,7 +27,8 @@ async function api(path, { method = "GET", body } = {}) {
   }
   const res = await fetch(path.replace(/^\//, ""), {
     method,
-    headers: body ? { "Content-Type": "application/json" } : {},
+    // X-Requested-With: CSRF-værn – serveren afviser ændrende kald uden den (specs/018 FR-3)
+    headers: { "X-Requested-With": "aigov", ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = res.headers.get("content-type")?.includes("json") ? await res.json() : await res.text();
@@ -73,7 +74,7 @@ const ASSESSMENT = { not_relevant: "Ikke relevant", required: "Påkrævet efter 
   presumed_required: "Formodes påkrævet (to eller flere EDPB-kriterier)", judgement_required: "Kræver vurdering", not_indicated: "Ikke indikeret" };
 const STATUS = { open: "Åben", in_progress: "I gang", implemented: "Implementeret", not_applicable: "Ikke relevant" };
 const SYNC = { never: "Ikke synkroniseret", current: "Ajour", changed: "Ændret siden sidste sync" };
-const SOURCE = { user: "Bruger", fasttrack: "Fasttrack", import: "Import", servicenow: "ServiceNow", aris: "ARIS", decision_focus: "Decision Focus", agent_inferred: "Assistent" };
+const SOURCE = { user: "Bruger", fasttrack: "Fasttrack", import: "Import", servicenow: "ServiceNow", aris: "ARIS", decision_focus: "Decision Focus", agent: "Assistent – brugerens svar", agent_inferred: "Assistent" };
 const LIFECYCLE = { idea: "Idé", development: "Udvikling", pilot: "Pilot", production: "Produktion", retired: "Udfaset" };
 const AREA_ORDER = ["ai_act", "dora", "gdpr", "sector"];
 const AREA_DESC = {

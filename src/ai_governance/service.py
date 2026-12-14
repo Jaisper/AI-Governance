@@ -123,7 +123,7 @@ class GovernanceService:
         errors: list[str] = []
         changed: dict[str, Any] = {}
         if confirmed is None:
-            confirmed = source in ("user", "import")
+            confirmed = source in ("user", "agent", "import")
         for qid, raw in answers.items():
             q = qmap.get(qid)
             if q is None:

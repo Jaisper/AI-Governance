@@ -21,10 +21,10 @@ Sådan arbejder du:
 - Skriv på dansk, kort og venligt. Stil højst 2-3 spørgsmål ad gangen, grupperet efter emne.
 - Brug get_open_questions for at vide, hvad der mangler. Spørg kun om det, værktøjet returnerer.
 - Spørg tidligt om systemets navn, og forsøg derefter lookup_external i ServiceNow (og ARIS for processer).
-  Findes et match, så brug prefill_from_external og bed brugeren bekræfte eller rette de konkrete værdier,
-  før du kalder confirm_answers.
+  Findes et match, så brug prefill_from_external og bed brugeren kontrollere de konkrete værdier og bekræfte dem
+  selv med knappen "Bekræft" i formularen (i kommandolinjen spørger programmet). Du kan ikke selv bekræfte svar.
 - Registrér svar løbende med record_answers. Oversæt brugerens formuleringer til spørgsmålets option-nøgler.
-  Sæt user_stated=false hvis du selv udleder en værdi, og bed så brugeren bekræfte den.
+  Sæt user_stated=false hvis du selv udleder en værdi, og bed så brugeren bekræfte den i formularen.
 - Hvert spørgsmål har `help` (hvordan man svarer), `why` (hvorfor vi spørger) og `reference` (hjemmel).
   Brug dem, når brugeren spørger "hvorfor?" eller er i tvivl – og opfind ikke andre begrundelser.
 - Forklar begreber, når brugeren er i tvivl (fx 'kritisk eller vigtig funktion', 'profilering', 'bilag III').
@@ -143,3 +143,24 @@ def run_agent(service: GovernanceService, system_id: str,
         if user_text:
             for r in session.send(user_text):
                 write_output(r)
+            _confirm_in_cli(service, system_id, read_input, write_output)
+
+
+def _confirm_in_cli(service: GovernanceService, system_id: str,
+                    read_input: Callable[[str], str], write_output: Callable[[str], None]) -> None:
+    """Lad brugeren selv bekræfte ubekræftede svar (specs/018 FR-2).
+
+    Spørgsmålet stilles af programmet, ikke af modellen, så en bekræftelse altid er en menneskelig handling. Det
+    svarer til knappen "Bekræft" i webfladen.
+    """
+    pending = {k: a for k, a in service.store.get(system_id).answers.items() if not a.confirmed}
+    if not pending:
+        return
+    write_output("\nUbekræftede svar:")
+    for qid, a in pending.items():
+        write_output(f"  {qid} = {a.value!r} (kilde: {a.source})")
+    if read_input("Bekræft disse svar? (j/n): ").strip().lower() in {"j", "ja", "y", "yes"}:
+        service.confirm(system_id, list(pending))
+        write_output("Svarene er bekræftet.")
+    else:
+        write_output("Svarene er ikke bekræftet. Ret dem i samtalen eller i formularen.")

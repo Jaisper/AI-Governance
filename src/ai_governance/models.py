@@ -9,7 +9,9 @@ from pydantic import BaseModel, Field
 QuestionType = Literal["text", "longtext", "bool", "choice", "multichoice"]
 Target = Literal["servicenow", "decision_focus", "aris", "governance_store"]
 Area = Literal["inventory", "ai_act", "dora", "gdpr", "sector"]
-AnswerSource = Literal["user", "agent_inferred", "servicenow", "aris", "decision_focus", "import", "fasttrack"]
+# "agent": brugerens eget svar, givet i samtalen med assistenten (specs/018 FR-2); "agent_inferred": udledt af
+# assistenten og derfor ubekræftet, indtil brugeren bekræfter det.
+AnswerSource = Literal["user", "agent", "agent_inferred", "servicenow", "aris", "decision_focus", "import", "fasttrack"]
 # Kildetyper (specs/011 FR-12): bindende ret, tilsynsforventning eller intern politik/fortolkning.
 SourceType = Literal["binding_eu", "binding_dk", "supervisory", "supervisory_by_analogy", "internal_policy",
                      "internal_interpretation"]

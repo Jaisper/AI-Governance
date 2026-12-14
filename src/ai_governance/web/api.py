@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any, Callable
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -35,6 +36,8 @@ class ApiError(Exception):
 
 MAX_FIELD = 10_000  # tegn pr. tekstfelt (specs/014 FR-8)
 MAX_ITEMS = 500
+SESSION_IDLE_SECONDS = 30 * 60  # assistentsamtaler udløber efter 30 minutters inaktivitet (specs/018 FR-1)
+MAX_SESSIONS = 200              # loft over samtidige samtaler i hukommelsen; den ældste fjernes først
 
 
 def check_size(value: Any, path: str = "") -> None:
@@ -75,7 +78,10 @@ class GovernanceApi:
         self.connector_factory = connector_factory
         self.agent_factory = agent_factory or _default_agent_factory
         self.guide_answerer = guide_answerer or guide.default_answerer()
-        self.sessions: dict[str, Any] = {}
+        # Assistentsamtaler pr. (system, bruger) -> (sidst brugt, session). En samtale deles aldrig mellem brugere,
+        # og værktøjskald logges med den bruger, der har samtalen (specs/018 FR-1).
+        self.sessions: dict[tuple[str, str], tuple[float, Any]] = {}
+        self.clock: Callable[[], float] = time.monotonic
 
     # ------------------------------------------------------------------ hjælpere
     def svc(self, actor: str) -> GovernanceService:
@@ -181,17 +187,33 @@ class GovernanceApi:
     def chat(self, system_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
         from ..intake.agent import AgentUnavailable
         self.writable(system_id)
+        key = (system_id, actor)
         try:
-            session = self.sessions.get(system_id)
+            session = self._session(key)
             if session is None:
                 session = self.agent_factory(self.svc(actor), system_id)
-                self.sessions[system_id] = session
                 replies = session.start() if not body.get("message") else session.send(str(body["message"]))
             else:
                 replies = session.send(str(body.get("message", "")))
         except AgentUnavailable as exc:
             raise ApiError(503, str(exc))
+        self._keep_session(key, session)
         return {"replies": replies, "state": views.state(self.store, self.store.get(system_id))}
+
+    def _session(self, key: tuple[str, str]) -> Any:
+        """Brugerens igangværende samtale om systemet – eller None, hvis den ikke findes eller er udløbet."""
+        now = self.clock()
+        for k, (used, _) in list(self.sessions.items()):
+            if now - used > SESSION_IDLE_SECONDS:
+                del self.sessions[k]
+        hit = self.sessions.get(key)
+        return hit[1] if hit else None
+
+    def _keep_session(self, key: tuple[str, str], session: Any) -> None:
+        self.sessions[key] = (self.clock(), session)
+        while len(self.sessions) > MAX_SESSIONS:
+            oldest = min(self.sessions, key=lambda k: self.sessions[k][0])
+            del self.sessions[oldest]
 
     # ------------------------------------------------------------------ vurdering
     def obligation(self, system_id: str, requirement_id: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
@@ -416,9 +438,14 @@ class GovernanceApi:
             out["ai"] = {"available": False, "reason": str(exc)}
         return out
 
-    def verify(self) -> dict[str, Any]:
-        ok, msg = self.store.verify_audit_chain()
-        return {"ok": ok, "message": msg}
+    def verify(self, query: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Verificér hash-kæden – og, med `anchor=SEQ:HASH`, at den ikke er omskrevet siden forankringen (specs/018 FR-7)."""
+        anchor = (query or {}).get("anchor")
+        try:
+            ok, msg = self.store.verify_audit_chain(anchor=anchor)
+        except ValueError as exc:
+            raise ApiError(400, str(exc))
+        return {"ok": ok, "message": msg, "head": self.store.head()}
 
 
 # ---------------------------------------------------------------------- generisk dispatch (bruges af demoen)
@@ -483,7 +510,7 @@ _route("GET", "/api/guide")(lambda api, **_: api.guide())
 _route("POST", "/api/guide/ask")(lambda api, body, **_: api.guide_ask(body))
 _route("GET", "/api/tech-docs")(lambda api, **_: api.tech_docs())
 _route("POST", "/api/tech-docs/search")(lambda api, body, **_: api.tech_search(body))
-_route("GET", "/api/audit/verify")(lambda api, **_: api.verify())
+_route("GET", "/api/audit/verify")(lambda api, query, **_: api.verify(query))
 
 
 def dispatch(api: GovernanceApi, method: str, url: str, body: Any = None, actor: str = "web") -> tuple[int, Any]:

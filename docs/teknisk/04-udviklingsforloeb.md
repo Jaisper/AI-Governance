@@ -16,13 +16,14 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 | F. Review efter fase 4 | 13.12 | Review (9 fund) → driftshærdning | 014 | `edc3ce5` |
 | G. TIA og TPA | 14.12 | Tredjelandsoverførsel og leverandørvurdering, kun når de er relevante | 015 | `a286a65` |
 | H. Review efter TIA/TPA | 14.12 | Review (7 fund) → udrulningssikre godkendelser m.m. | 016 | `4c1c58e` |
+| I. Teknisk dokumentation og sikkerhed | 14.12 | Dokumentation til IT-sikkerhed og udvikling. Sikkerhedsfund fra dokumentationen rettet | 017, 018 | `94f7f8b` ff. |
 
 **I tal**
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 300 (352: 351 bestået, 1 sprunget over) |
-| Testfiler | 5 | 20 |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 312 (364: 363 bestået, 1 sprunget over) |
+| Testfiler | 5 | 21 |
 | Krav i vidensbasen | – | 85 (56 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 79 |
 | Dokumenttyper | 0 | 9 + DPIA |
@@ -128,6 +129,19 @@ Review af `a286a65` gav 7 fund (R5-01 – R5-07). Afhjælpningen (`4c1c58e`, spe
 - Strukturerede konklusioner (`outcome`) på TIA og TPA. En negativ konklusion opfylder ikke kravet.
 - Legal-beslutningen `gdpr_art49` for undtagelser efter GDPR art. 49.
 - Revurdering af TIA mindst årligt.
+
+## 9a. Fase I – teknisk dokumentation og sikkerhedsrettelser (14.12)
+- `94f7f8b` (specs/017): denne dokumentation, også i appen under **Teknisk dokumentation**.
+- specs/018: Under arbejdet med dokumentationen blev der fundet sikkerhedssvagheder i koden. De blev rettet før
+  den formelle kodegennemgang:
+  - assistentsamtaler pr. bruger
+  - kun mennesker bekræfter svar
+  - CSRF-værn og sikkerhedsheadere
+  - lukket OpenAPI
+  - valgfrit krav om SSO-bruger
+  - forankring af revisionssporet
+- Næste skridt er specs/019: omstrukturering og kommentering, så koden kan gennemgås og godkendes formelt af en
+  udvikler.
 
 ## 10. Review-rapporter
 Revisionen og reviewene er udført som selvstændige gennemgange af en navngiven commit, uden ændringer i repoet.

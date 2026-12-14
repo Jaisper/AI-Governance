@@ -35,6 +35,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/015-tia-tpa/`](specs/015-tia-tpa/) – TIA (tredjelandsoverførsel) og leverandørvurdering (TPA), kun når de er relevante
 - [`specs/016-review-fixes/`](specs/016-review-fixes/) – udrulningssikre godkendelser, konservative overførselssvar, strukturerede konklusioner og art. 49-beslutning
 - [`specs/017-teknisk-dokumentation/`](specs/017-teknisk-dokumentation/) – teknisk dokumentation til IT-sikkerhed og udviklingsorganisationen
+- [`specs/018-sikkerhedsrettelser/`](specs/018-sikkerhedsrettelser/) – assistentsamtaler pr. bruger, kun mennesker bekræfter svar, CSRF-værn, sikkerhedsheadere, lukket OpenAPI, krav om SSO-bruger og forankring af revisionssporet
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 

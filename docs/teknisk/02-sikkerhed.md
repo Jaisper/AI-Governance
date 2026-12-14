@@ -7,13 +7,14 @@ lige så tydeligt som styrkerne. De er samlet og prioriteret i [kapitel 10](10-k
 
 | Område | Status |
 |---|---|
-| Autentificering | **Ikke i applikationen.** Forudsætter SSO/reverse proxy, der sætter `X-Remote-User` |
+| Autentificering | **Ikke i applikationen.** Forudsætter SSO/reverse proxy, der sætter `X-Remote-User`. Med `AIGOV_REQUIRE_REMOTE_USER=1` afvises API-kald uden bruger (401) |
 | Autorisation | **Ingen rollebaseret adgangsstyring.** Alle autentificerede brugere kan alt i appen. Den eneste rollekontrol er, at en konfigureret DPO ikke kan godkende eller træffe DPIA-beslutningen |
 | Transport | TLS skal termineres i proxyen. Appen lytter som standard på `127.0.0.1:8000` |
 | Data i hvile | SQLite-fil uden kryptering i applikationen. Beskyttes af værtens diskkryptering og filrettigheder |
-| Revisionsspor | Append-only, SHA-256-hash-kæde, verificerbar (`aigov audit --verify`). Afslører ændringer, men forhindrer dem ikke (se §6) |
+| Revisionsspor | Append-only, SHA-256-hash-kæde, verificerbar (`aigov audit --verify`). Afslører ændringer, men forhindrer dem ikke. Forankring uden for databasen (`--head`/`--anchor`) opdager en omskrevet kæde (se §6) |
 | Input | Størrelsesgrænser (10.000 tegn pr. felt, 500 elementer), pydantic-validering, betingelsesmotor uden `eval` |
-| Output/XSS | Al tekst escapes i frontenden (`html```-template). Markdown-visningen escaper før formatering og tillader kun `https://`-links |
+| Output/XSS | Al tekst escapes i frontenden (`html```-template). Markdown-visningen escaper før formatering og tillader kun `https://`-links. Content-Security-Policy tillader kun egne scripts |
+| CSRF og headere | Ændrende kald kræver `X-Requested-With: aigov` og et matchende `Origin`. CSP, `nosniff`, `X-Frame-Options: DENY` og `Referrer-Policy` på alle svar (specs/018) |
 | Hemmeligheder | Kun i miljøvariabler. Settings indeholder kun variabelnavne. Intet i repoet |
 | Integrationer | Dry-run/fil som standard. Skrivning kræver eksplicit bekræftelse (`--apply` / `confirm`). Kun mappede felter sendes |
 | Claude | Valgfri. Data, der sendes, er beskrevet i [kap. 03](03-claude-i-loesningen.md). Ingen systemdata i "Spørg vejledningen" |
@@ -42,19 +43,20 @@ revisionslogs. Det er en beslutning for DPO'en (se kap. 10).
 
 | Trussel | Eksempel | Modforanstaltning i løsningen | Rest / krav til omgivelserne |
 |---|---|---|---|
-| **S**poofing | Klient sætter selv `X-Remote-User` | Ingen i appen | Proxyen **skal** fjerne indkommende `X-Remote-User` og sætte den fra SSO. Appen må kun kunne nås via proxyen |
-| **T**ampering | Ændring af en godkendelse direkte i databasen | Hash-kæde + `verify` | Den, der har skriveadgang til filen, kan genberegne hele kæden. Kræver forankring (§6) |
+| **S**poofing | Klient sætter selv `X-Remote-User` | Valgfrit krav om headeren (`AIGOV_REQUIRE_REMOTE_USER=1`). Appen kan ikke selv se, om headeren er ægte | Proxyen **skal** fjerne indkommende `X-Remote-User` og sætte den fra SSO. Appen må kun kunne nås via proxyen |
+| **T**ampering | Ændring af en godkendelse direkte i databasen | Hash-kæde + `verify`. Forankring med `--anchor` opdager en genberegnet kæde | Forankringen skal gemmes uden for databasen, fx i SIEM (§6) |
 | **R**epudiation | "Det var ikke mig, der godkendte" | Aktør, tidspunkt og før/efter-værdier logges for alle ændringer | Kun så stærk som SSO-identiteten |
 | **I**nformation disclosure | Læsning af hele inventaret | Ingen adgangsstyring pr. system | Adgang til appen bør begrænses til relevante grupper i SSO |
 | **D**enial of service | Store kroppe, mange kald | Størrelsesgrænser (413). SQLite busy-timeout 30 s | Ingen rate limiting. Placér i proxyen |
 | **E**levation of privilege | Almindelig bruger godkender DPIA eller træffer art. 6(3)-beslutning | Kun DPO-spærringen. Fire-øjne håndhæves ikke | RBAC er ikke implementeret. Procedurer skal dække det |
-| CSRF | Ondsindet side poster til API'et med brugerens SSO-cookie | JSON-kroppe kræver `application/json`, så formularer og `text/plain` afvises med 422. Det er afprøvet | Kald **uden krop** (fx `POST /api/systems`, `POST /api/reassess`) kan udløses cross-site. Proxyen bør kræve `SameSite=Strict`-cookies eller tjekke `Origin` |
-| XSS | Ondsindet tekst i et svar vises for en kollega | Al output escapes. Links kun `https://` med `rel="noopener"` | Content-Security-Policy anbefales i proxyen |
+| CSRF | Ondsindet side poster til API'et med brugerens SSO-cookie | Ændrende kald kræver `X-Requested-With: aigov`, som en fremmed side ikke kan sætte uden CORS, og et `Origin` fra appens egen vært (specs/018). Afprøvet | `SameSite=Strict`-cookies i proxyen som ekstra lag |
+| XSS | Ondsindet tekst i et svar vises for en kollega | Al output escapes. Links kun `https://` med `rel="noopener"`. CSP: kun egne scripts | – |
 | Injektion | SQL eller kode via YAML/svar | Parametriserede SQL-kald. `yaml.safe_load`. Betingelser fortolkes af egen motor uden `eval` | – |
-| Prompt injection | Tekst i et svar eller opslag styrer assistenten | Assistenten kan kun kalde 6 snævre værktøjer. Den kan ikke ændre klassifikation, beslutninger, godkendelser eller synkronisere. Alle kald logges | Assistenten kan registrere forkerte svar. De vises som svar med kilde og skal bekræftes (se kap. 03) |
+| Prompt injection | Tekst i et svar eller opslag styrer assistenten | Assistenten kan kun kalde 5 snævre værktøjer. Den kan ikke bekræfte svar, ændre klassifikation, beslutninger eller godkendelser eller synkronisere. Alle kald logges | Assistenten kan registrere forkerte svar. De har kilden `agent`/`agent_inferred` i revisionssporet (se kap. 03) |
 
 ## 4. Autentificering og identitet
-- `web/app.py` bruger `X-Remote-User` som aktør. Mangler headeren, bruges `AIGOV_ACTOR` eller `"web"`.
+- `web/app.py` bruger `X-Remote-User` som aktør. Mangler headeren, bruges `AIGOV_ACTOR` eller `"web"`, medmindre
+  `AIGOV_REQUIRE_REMOTE_USER=1` er sat. Så afvises API-kaldet med 401. Det anbefales i produktion.
 - Uden en korrekt konfigureret proxy kan alle udgive sig for alle. **Krav til drift:** appen bindes til
   localhost eller et lukket netværkssegment, og proxyen overskriver headeren.
 - CLI'en bruger `--actor` eller OS-brugernavnet (`cli.py`). Den bør kun køres af drift på serveren.
@@ -75,10 +77,13 @@ godkende dokumenter, træffe beslutninger, synkronisere og arkivere. Det kan lø
   (`aigov audit --verify`) og API (`GET /api/audit/verify`).
 - Skrivelåsen tages, **før** seneste hash læses. Kæden forbliver derfor lineær med flere processer
   (specs/014, testet i `test_operations.py`).
-- **Grænse:** Kæden er ikke forankret uden for databasen. En angriber med skriveadgang til SQLite-filen kan
-  omskrive historikken og genberegne alle hashes. Anbefaling: eksportér periodisk den seneste hash til et
-  uafhængigt, append-only system (fx SIEM eller WORM-lager) og sammenlign ved verifikation.
-- Agentens værktøjskald logges som `agent.tool.<navn>` med argumenterne. Selve samtaleteksten logges ikke.
+- **Forankring (specs/018):** Kæden alene kan ikke opdage en angriber med skriveadgang til SQLite-filen, der
+  omskriver historikken og genberegner alle hashes. Derfor udskriver `aigov audit --head` seneste hændelse som
+  `SEQ:HASH`. Den gemmes dagligt i et uafhængigt, append-only system (fx SIEM eller WORM-lager).
+  `aigov audit --verify --anchor SEQ:HASH` (eller `GET /api/audit/verify?anchor=…`) melder fejl, hvis hændelsen
+  er ændret eller væk. Det er testet med en fuldt genberegnet kæde.
+- Agentens værktøjskald logges som `agent.tool.<navn>` med argumenterne og den bruger, der har samtalen.
+  Selve samtaleteksten logges ikke.
 
 ## 7. Hemmeligheder og konfiguration
 - `config/settings.yaml` er gitignored og indeholder kun **navne** på miljøvariabler (`base_url_env`,
@@ -124,16 +129,19 @@ godkende dokumenter, træffe beslutninger, synkronisere og arkivere. Det kan lø
   (se [kap. 05](05-udviklingsproces-og-claude-code.md)). Overvej at gøre repoet privat før produktion. Pages fra
   et privat repo kræver en betalt GitHub-plan.
 
-## 11. Kendte sikkerhedsfund i koden (åbne)
-1. **Ingen RBAC**, og identiteten afhænger helt af proxyen (§4–5).
-2. **Assistentsessioner deles pr. system, ikke pr. bruger** (`web/api.py`, `self.sessions[system_id]`):
-   bruger B fortsætter bruger A's samtale og ser dens historik, værktøjskald logges med den aktør, der startede
-   sessionen, og sessionerne ligger i hukommelsen uden udløb. Bør rettes før produktion: nøgle
-   `(system_id, actor)`, udløb og aktør pr. kald.
-3. **Hash-kæden er ikke forankret eksternt** (§6).
-4. **CSRF på kald uden krop** (§3).
-5. **Ingen sikkerhedsheadere** (CSP, HSTS, X-Frame-Options) fra appen. De sættes i proxyen.
-6. **OpenAPI-dokumentation er åben** på `/api/docs`. Den bør lukkes i produktion eller kun gives til drift.
-7. **Afhængigheder er ikke låst**, og der er ingen automatisk sårbarhedsscanning (§9).
-8. **Ingen applikationslogning** ud over revisionssporet (fx fejl og adgangsforsøg). Proxyens adgangslog dækker
-   delvist.
+## 11. Sikkerhedsfund i koden
+**Rettet i specs/018** (14.12.2026):
+- Assistentsamtaler er pr. bruger og system, med udløb efter 30 minutter og loft over antallet. Værktøjskald
+  logges med samtalens bruger.
+- Assistenten kan ikke bekræfte svar. Kun brugeren kan, med **Bekræft** eller det faste ja/nej i `aigov agent`.
+- CSRF-værn på ændrende kald og sikkerhedsheadere (CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`).
+- OpenAPI-dokumentationen (`/api/docs`, `/openapi.json`) er lukket som standard (`AIGOV_API_DOCS=1` åbner).
+- Valgfrit krav om SSO-bruger (`AIGOV_REQUIRE_REMOTE_USER=1`).
+- Forankring af revisionssporet (`audit --head`, `--anchor`).
+
+**Åbne:**
+1. **Ingen RBAC**, og identiteten afhænger af proxyen (§4–5).
+2. **Afhængigheder er ikke låst**, og der er ingen automatisk sårbarhedsscanning (§9).
+3. **Ingen rate limiting** i appen (§3).
+4. **Ingen struktureret applikationslog** ud over revisionssporet. Proxyens adgangslog dækker delvist.
+5. **HSTS** sættes ikke af appen, fordi TLS termineres i proxyen. Proxyen skal sætte den.

@@ -46,7 +46,7 @@ def test_search_is_separate_from_guide():
 
 def test_api_and_demo(tmp_path, monkeypatch):
     monkeypatch.setenv("AIGOV_REASSESS_ON_START", "0")
-    c = TestClient(create_app(str(tmp_path / "t.db")))
+    c = TestClient(create_app(str(tmp_path / "t.db")), headers={"X-Requested-With": "aigov"})
     r = c.get("/api/tech-docs")
     assert r.status_code == 200 and len(r.json()["sections"]) == 10
     r = c.post("/api/tech-docs/search", json={"question": "backup gendannelse"})

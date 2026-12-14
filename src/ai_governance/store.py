@@ -168,9 +168,28 @@ class Store:
         return iter(rows)
 
     @_locked
-    def verify_audit_chain(self) -> tuple[bool, str]:
+    def head(self) -> dict[str, Any]:
+        """Seneste hændelse i kæden (nummer og hash) – gemmes uden for databasen som forankring (specs/018 FR-7)."""
+        row = self.conn.execute("SELECT seq, hash FROM audit_events ORDER BY seq DESC LIMIT 1").fetchone()
+        return {"seq": row["seq"], "hash": row["hash"]} if row else {"seq": 0, "hash": GENESIS}
+
+    @_locked
+    def verify_audit_chain(self, anchor: str | None = None) -> tuple[bool, str]:
+        """Genberegn hele kæden. Med `anchor` ("SEQ:HASH", fx fra `head()`) kontrolleres desuden, at hændelse SEQ
+        stadig har den forankrede hash.
+
+        Kæden alene afslører ændringer i enkelte hændelser, men ikke en angriber med skriveadgang, der genberegner
+        hele kæden. Den forankrede hash ligger uden for databasen og opdager også det.
+        """
+        want: tuple[int, str] | None = None
+        if anchor:
+            seq_s, _, hash_s = anchor.partition(":")
+            if not seq_s.strip().isdigit() or len(hash_s.strip()) != 64:
+                raise ValueError("Forankringen skal have formen SEQ:HASH (hændelsesnummer og 64 tegns hash)")
+            want = (int(seq_s), hash_s.strip().lower())
         prev = GENESIS
         n = 0
+        anchored = want is None
         for row in self.conn.execute("SELECT * FROM audit_events ORDER BY seq"):
             n += 1
             if row["prev_hash"] != prev:
@@ -181,8 +200,15 @@ class Store:
             })
             if hashlib.sha256(body.encode()).hexdigest() != row["hash"]:
                 return False, f"Hændelse {row['seq']} er ændret efter registrering"
+            if want and row["seq"] == want[0]:
+                if row["hash"] != want[1]:
+                    return False, f"Hændelse {want[0]} svarer ikke til forankringen – kæden er omskrevet"
+                anchored = True
             prev = row["hash"]
-        return True, f"Revisionssporet er intakt ({n} hændelser)"
+        if not anchored:
+            return False, f"Hændelse {want[0]} fra forankringen findes ikke – kæden er afkortet"
+        suffix = f", forankring ved hændelse {want[0]} passer" if want else ""
+        return True, f"Revisionssporet er intakt ({n} hændelser{suffix})"
 
     # ------------------------------------------------------------------ sync state
     @_locked

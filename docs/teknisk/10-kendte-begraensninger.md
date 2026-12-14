@@ -1,19 +1,19 @@
 # 10 – Kendte begrænsninger og anbefalinger før produktion
 
-Samlet og prioriteret liste. **P1** skal være løst før produktion. **P2** bør være løst før eller kort efter.
+Samlet og prioriteret liste. Punkter, der er rettet, står overstreget med henvisning til spec'en. **P1** skal være løst før produktion. **P2** bør være løst før eller kort efter.
 **P3** er forbedringer. Henvisningerne peger på det kapitel, der beskriver punktet.
 
 ## Sikkerhed og adgang
 | # | Pri. | Begrænsning | Anbefaling | Kap. |
 |---|---|---|---|---|
-| S1 | P1 | Ingen autentificering i appen. Identiteten kommer fra `X-Remote-User` | SSO-proxy, der overskriver headeren. Appen kan kun nås via proxyen | 02 §4, 08 §1 |
+| S1 | P1 | Ingen autentificering i appen. Identiteten kommer fra `X-Remote-User`. *Delvist afhjulpet (specs/018): `AIGOV_REQUIRE_REMOTE_USER=1` afviser kald uden bruger* | SSO-proxy, der overskriver headeren. Appen kan kun nås via proxyen | 02 §4, 08 §1 |
 | S2 | P1 | Ingen rollebaseret adgangsstyring. Alle kan godkende, beslutte, synkronisere og arkivere | RBAC via SSO-grupper: systemejer, governance, Compliance/Legal, dataansvarlig, DPO, læser | 02 §5 |
-| S3 | P1 | Assistentsessioner deles pr. system: historik på tværs af brugere, forkert aktør på værktøjskald, ingen udløb | Nøgle `(system_id, actor)`, aktør pr. kald, udløb | 02 §11 |
-| S4 | P2 | Hash-kæden er ikke forankret eksternt | Daglig eksport af seneste hash til SIEM/WORM | 02 §6 |
-| S5 | P2 | CSRF på kald uden krop. Ingen sikkerhedsheadere | `SameSite=Strict`, Origin-tjek, CSP/HSTS i proxyen | 02 §3 |
-| S6 | P2 | `/api/docs` er åben | Spær i proxyen, eller slå fra i produktion | 02 §11 |
+| S3 | ~~P1~~ | ~~Assistentsessioner deles pr. system: historik på tværs af brugere, forkert aktør på værktøjskald, ingen udløb~~ **Rettet i specs/018** | – | 02 §11 |
+| S4 | ~~P2~~ | ~~Hash-kæden er ikke forankret eksternt~~ **Rettet i specs/018** | – | 02 §6 |
+| S5 | ~~P2~~ | ~~CSRF på kald uden krop. Ingen sikkerhedsheadere~~ **Rettet i specs/018** | – | 02 §3 |
+| S6 | ~~P2~~ | ~~`/api/docs` er åben~~ **Rettet i specs/018** | – | 02 §11 |
 | S7 | P2 | Afhængigheder er ikke låst. Actions er pinnet på tag. Ingen scanning | Låsefil med hashes, SHA-pinning, Dependabot, `pip-audit`, CodeQL, secret scanning | 02 §9, 07 §3 |
-| S8 | P2 | `confirm_answers` kan kaldes af modellen uden en brugerhandling | Bekræftelse kun fra UI, eller eksplicit brugerhandling | 03 §5 |
+| S8 | ~~P2~~ | ~~`confirm_answers` kan kaldes af modellen uden en brugerhandling~~ **Rettet i specs/018** | – | 03 §5 |
 | S9 | P2 | Ingen rate limiting | I proxyen | 02 §3 |
 | S10 | P3 | Ingen struktureret applikationslog | JSON-log af fejl og adgang uden personoplysninger | 08 §8 |
 

@@ -100,6 +100,11 @@ markeret med kilden og er **ubekræftede**, indtil du har bekræftet dem – ube
 udfylder formularen. Du kan skrive i formularen og samtalen på skift. Assistenten er kun tilgængelig i
 serverinstallationen (se [Demo eller serverinstallation](11-demo-server.md)).
 
+Samtalen er din egen. Kolleger, der åbner assistenten på samme system, får hver deres samtale. Svar, du selv giver
+i samtalen, gemmes som dine svar. Værdier, som assistenten foreslår eller henter fra ServiceNow/ARIS, er
+**ubekræftede**, og **kun du kan bekræfte dem** med **Bekræft** ved spørgsmålet. Assistenten kan ikke selv
+bekræfte noget.
+
 ## Hvornår er registreringen færdig?
 Når alle påkrævede svar er givet og bekræftet. Indtil da er vurderingen **foreløbig**, og der vises et
 banner. Du kan sagtens se den foreløbige vurdering undervejs.

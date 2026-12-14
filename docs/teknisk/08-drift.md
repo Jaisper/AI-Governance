@@ -17,9 +17,10 @@ flowchart LR
 **Krav til omgivelserne**
 - SSO-proxyen fjerner klientens `X-Remote-User` og sætter den ud fra SSO.
 - Appen kan kun nås via proxyen.
-- Proxyen sætter `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`/`frame-ancestors`
-  og cookies med `SameSite=Strict`.
-- Proxyen spærrer `/api/docs` for andre end drift.
+- Appen sætter selv `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options` og
+  `Referrer-Policy` (specs/018). Proxyen sætter `Strict-Transport-Security` og cookies med `SameSite=Strict`.
+- Sæt `AIGOV_REQUIRE_REMOTE_USER=1`, så kald uden SSO-bruger afvises.
+- Scripts og andre klienter, der ændrer data via API'et, skal sende headeren `X-Requested-With: aigov` (CSRF-værn).
 
 ## 2. Installation
 ```bash
@@ -32,8 +33,8 @@ aigov serve --host 127.0.0.1 --port 8000
 - I produktion bør afhængighederne låses (kap. 02 §9). Kør appen som en dedikeret, ikke-privilegeret bruger
   under en servicemanager (fx systemd).
 - `aigov serve` starter én uvicorn-proces. Flere workers eller processer kan dele databasen, fordi
-  skrivninger er transaktionelle (specs/014). Assistentens sessioner ligger dog i den enkelte proces'
-  hukommelse, så proxyen skal bruge sticky sessions, eller der skal køres én proces.
+  skrivninger er transaktionelle (specs/014). Assistentens samtaler (pr. bruger og system) ligger dog i den
+  enkelte proces' hukommelse, så proxyen skal bruge sticky sessions, eller der skal køres én proces.
 
 ## 3. Konfiguration
 | Kilde | Indhold |
@@ -50,6 +51,8 @@ Uden `settings.yaml` bruges eksempelfilen. Den indeholder **EKSEMPEL**-værdier,
 | `AIGOV_KNOWLEDGE_DIR` | Alternativ vidensbase (fx til test) | `knowledge/` |
 | `AIGOV_REASSESS_ON_START` | `0` slår genberegning ved opstart fra | `1` |
 | `AIGOV_ACTOR` | Aktør, når `X-Remote-User` mangler (bør ikke bruges i produktion) | `web` |
+| `AIGOV_REQUIRE_REMOTE_USER` | `1` afviser API-kald uden `X-Remote-User` (401). Anbefales i produktion | `0` |
+| `AIGOV_API_DOCS` | `1` åbner OpenAPI-dokumentationen på `/api/docs` | `0` (lukket) |
 | `SERVICENOW_BASE_URL`, `SERVICENOW_USER`, `SERVICENOW_PASSWORD` / `SERVICENOW_TOKEN` | ServiceNow | – |
 | `DECISION_FOCUS_BASE_URL`, `DECISION_FOCUS_TOKEN` | Decision Focus (kun `mode: rest`) | – |
 | `ARIS_BASE_URL`, `ARIS_TOKEN` | ARIS (kun `mode: rest`) | – |
@@ -68,7 +71,8 @@ Opsætning af felter og rettigheder i målsystemerne: [integrationer.md](../inte
 |---|---|
 | `serve` | Starter webappen |
 | `reassess` | Genberegner forældede vurderinger. Køres **dagligt** (anvendelsesdatoer) og efter hver udrulning af en ny vidensbase |
-| `audit --verify` | Verificerer hash-kæden. Exitkode 2 ved brud. Køres dagligt og overvåges |
+| `audit --verify [--anchor SEQ:HASH]` | Verificerer hash-kæden og eventuelt forankringen. Exitkode 2 ved brud. Køres dagligt og overvåges |
+| `audit --head` | Udskriver seneste hændelse som `SEQ:HASH` til forankring uden for databasen |
 | `audit [ID]` | Viser revisionsspor |
 | `list`, `show`, `classify`, `report`, `plan` | Opslag og dossier |
 | `sync <ID> --target … [--apply]`, `export` | Synkronisering og fil-eksport |
@@ -81,8 +85,8 @@ Fælles parametre: `--db` (ellers `AIGOV_DB`) og `--actor` (ellers OS-brugernavn
 | Job | Kadence | Alarm |
 |---|---|---|
 | `aigov reassess` | Dagligt + efter udrulning | Ved fejl |
-| `aigov audit --verify` | Dagligt | Exitkode ≠ 0 → sikkerhedshændelse |
-| Eksport af seneste audit-hash til SIEM/WORM | Dagligt | Afvigelse ved næste verifikation |
+| `aigov audit --verify --anchor <seneste forankring>` | Dagligt | Exitkode ≠ 0 → sikkerhedshændelse |
+| `aigov audit --head` → SIEM/WORM | Dagligt, efter verifikationen | Ved fejl |
 | Backup af databasen | Mindst dagligt | Ved fejl |
 | Gendannelsestest | Kvartalsvis | – |
 
@@ -110,7 +114,7 @@ standardværdier.
 
 ## 8. Overvågning
 - **Sundhed:** `GET /api/meta` returnerer 200, når appen kører.
-- **Integritet:** `GET /api/audit/verify` eller CLI'en.
+- **Integritet:** `GET /api/audit/verify[?anchor=SEQ:HASH]` eller CLI'en.
 - **Logs:** uvicorn kører med `log_level="warning"`. Appen har ingen struktureret applikationslog ud over
   revisionssporet. Proxyens adgangslog bruges til adgang og fejl.
 - **Kapacitet:** SQLite med busy-timeout på 30 s er dimensioneret til et lille antal samtidige brugere

@@ -3,15 +3,19 @@
 Start: `aigov serve` (kræver `pip install 'ai-governance[web]'`).
 Autentificering forventes håndteret af en SSO/reverse proxy, der sætter `X-Remote-User`.
 Endpoint-logikken ligger i `api.py` og deles med browser-demoen (specs/004-pages-demo).
+
+Sikkerhed i HTTP-laget (specs/018): sikkerhedsheadere på alle svar, CSRF-værn på ændrende kald, valgfrit krav om
+SSO-bruger (`AIGOV_REQUIRE_REMOTE_USER=1`) og lukket OpenAPI-dokumentation (åbnes med `AIGOV_API_DOCS=1`).
 """
 from __future__ import annotations
 
 import os
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..connectors.registry import get_connector
@@ -21,10 +25,61 @@ from .assets import asset_version, versioned
 
 STATIC = Path(__file__).parent / "static"
 
+# Sikkerhedsheadere på alle svar (specs/018 FR-4). Webfladen bruger kun egne scripts og styles; inline style-
+# attributter bruges i skabelonerne, derfor 'unsafe-inline' for styles (ikke for scripts).
+SECURITY_HEADERS = {
+    "Content-Security-Policy": ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                                "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+                                "form-action 'self'; frame-ancestors 'none'"),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+}
+CSRF_HEADER = ("x-requested-with", "aigov")   # sættes af app.js på alle kald (specs/018 FR-3)
+UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+def _flag(name: str) -> bool:
+    return os.environ.get(name, "0").strip().lower() in {"1", "true", "yes", "ja"}
+
+
+def request_problem(method: str, path: str, headers: dict[str, str], host: str | None) -> tuple[int, str] | None:
+    """Afvis en API-forespørgsel før endpoint-logikken? Returnerer (status, besked) eller None.
+
+    - CSRF (FR-3): ændrende kald skal have `X-Requested-With: aigov`. En fremmed hjemmeside kan ikke sætte en
+      brugerdefineret header uden CORS-tilladelse (preflight), og appen giver ingen. Sender browseren `Origin`,
+      skal den pege på appens egen vært.
+    - SSO (FR-6): med `AIGOV_REQUIRE_REMOTE_USER=1` kræves `X-Remote-User` på alle API-kald.
+    `headers` har nøgler med små bogstaver.
+    """
+    if not path.startswith("/api/"):
+        return None
+    if _flag("AIGOV_REQUIRE_REMOTE_USER") and not headers.get("x-remote-user", "").strip():
+        return 401, "Ingen bruger fra SSO (X-Remote-User mangler)"
+    if method.upper() in UNSAFE_METHODS:
+        if headers.get(CSRF_HEADER[0], "").lower() != CSRF_HEADER[1]:
+            return 403, "Forespørgslen mangler headeren X-Requested-With: aigov (CSRF-værn)"
+        origin = headers.get("origin")
+        if origin and host and urlsplit(origin).netloc.lower() != host.lower():
+            return 403, "Forespørgslen kommer fra en anden hjemmeside (Origin passer ikke)"
+    return None
+
 
 def create_app(db_path: str | None = None, connector_factory=get_connector, agent_factory=None,
                guide_answerer=None) -> FastAPI:
-    app = FastAPI(title="AI Governance", docs_url="/api/docs", redoc_url=None)
+    docs = _flag("AIGOV_API_DOCS")   # OpenAPI er lukket som standard (specs/018 FR-5)
+    app = FastAPI(title="AI Governance", docs_url="/api/docs" if docs else None, redoc_url=None,
+                  openapi_url="/openapi.json" if docs else None)
+
+    @app.middleware("http")
+    async def security(request: Request, call_next):
+        problem = request_problem(request.method, request.url.path, {k.lower(): v for k, v in request.headers.items()},
+                                  request.headers.get("host"))
+        response = JSONResponse({"detail": problem[1]}, status_code=problem[0]) if problem else await call_next(request)
+        for k, v in SECURITY_HEADERS.items():
+            response.headers.setdefault(k, v)
+        return response
+
     api = GovernanceApi(Store(db_path), connector_factory=connector_factory, agent_factory=agent_factory,
                         guide_answerer=guide_answerer)
     # specs/012 FR-2: forældede vurderinger (passerede datoer, ny vidensbase) genberegnes ved opstart
@@ -224,8 +279,8 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
         return call(api.tech_search, body)
 
     @app.get("/api/audit/verify")
-    def verify() -> dict[str, Any]:
-        return api.verify()
+    def verify(anchor: str | None = None) -> dict[str, Any]:
+        return call(api.verify, {"anchor": anchor} if anchor else {})
 
     # ------------------------------------------------------------------ frontend
     app.mount("/static", StaticFiles(directory=STATIC), name="static")

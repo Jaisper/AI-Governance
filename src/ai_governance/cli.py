@@ -231,8 +231,16 @@ def cmd_report(args) -> int:
 
 def cmd_audit(args) -> int:
     store = _svc(args).store
+    if args.head:   # specs/018 FR-7: gem outputtet uden for databasen og verificér senere med --anchor
+        h = store.head()
+        print(f"{h['seq']}:{h['hash']}")
+        return 0
     if args.verify:
-        ok, msg = store.verify_audit_chain()
+        try:
+            ok, msg = store.verify_audit_chain(anchor=args.anchor)
+        except ValueError as exc:
+            print(exc)
+            return 2
         print(msg)
         return 0 if ok else 2
     for e in store.events(args.id):
@@ -329,6 +337,8 @@ def build_parser() -> argparse.ArgumentParser:
     x = sub.add_parser("audit", help="Vis/verificér revisionsspor")
     x.add_argument("id", nargs="?")
     x.add_argument("--verify", action="store_true")
+    x.add_argument("--anchor", help="SEQ:HASH fra et tidligere 'audit --head' – opdager en omskrevet kæde")
+    x.add_argument("--head", action="store_true", help="Udskriv seneste hændelse som SEQ:HASH til forankring")
     x.set_defaults(fn=cmd_audit)
     x = sub.add_parser("serve", help="Start webbrugerfladen")
     x.add_argument("--host", default="127.0.0.1")

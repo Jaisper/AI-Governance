@@ -42,13 +42,13 @@ revisionssporet som `agent.tool.<navn>` med argumenterne.
 | Værktøj | Gør | Kan ikke |
 |---|---|---|
 | `get_open_questions` | Henter de næste relevante spørgsmål med hjælpetekst, "hvorfor" og hjemmel | – |
-| `record_answers` | Registrerer svar. Svar, som modellen selv udleder (`user_stated=false`), gemmes som `agent_inferred` og **ubekræftede** | Ændre klassifikationen direkte |
-| `confirm_answers` | Markerer svar som bekræftede | – (se §5) |
+| `record_answers` | Registrerer svar. Brugerens egne svar gemmes med kilden `agent`. Svar, som modellen selv udleder (`user_stated=false`), gemmes som `agent_inferred` og **ubekræftede** | Bekræfte svar. Et svar, der allerede er ubekræftet, forbliver ubekræftet (specs/018) |
 | `lookup_external` | Søger kandidater i ServiceNow/ARIS/Decision Focus | Skrive til målsystemer |
 | `prefill_from_external` | Henter felter fra et kildesystem som **ubekræftede** svar | – |
 | `get_classification` | Læser den deterministiske klassifikation og begrundelserne | Ændre den |
 
 Assistenten har **ingen** værktøjer til at:
+- bekræfte svar (værktøjet `confirm_answers` er fjernet i specs/018)
 - træffe eller ændre beslutninger (art. 6(3), DPIA, art. 111(2), art. 49)
 - godkende DPIA eller dokumenter
 - ændre kravstatus
@@ -81,10 +81,15 @@ AI Act art. 50 måtte medføre. Appen viser "✦ Assistent" tydeligt som AI.
 - **Ubekræftede svar:** Både udledte og forudfyldte svar gemmes som ubekræftede med kilde. Klassifikationen
   bruger dem, men registreringen er ikke "færdig", og den kan ikke synkroniseres, før svarene er bekræftet
   (specs/009).
-- **Bekræftelse er prompt-styret:** `confirm_answers` kan teknisk kaldes af modellen uden menneskelig
-  bekræftelse. Systemprompten kræver brugerens accept, og kaldet logges, men det håndhæves ikke i koden.
-  Anbefaling: lad kun brugergrænsefladen bekræfte, eller kræv en eksplicit brugerhandling (kap. 10).
-- **Sessioner** deles pr. system og ligger i hukommelsen (kap. 02 §11, punkt 2).
+- **Kun mennesker bekræfter (specs/018):**
+  - Assistenten har intet værktøj til at bekræfte svar. Brugeren bekræfter med **Bekræft** i formularen.
+  - I `aigov agent` stiller programmet selv et fast ja/nej-spørgsmål efter hvert svar fra assistenten.
+  - Et svar, der allerede er ubekræftet, kan ikke gøres bekræftet ved at blive registreret igen som
+    "brugerens svar".
+  - Restrisiko: modellen kan påstå, at en ny værdi er brugerens eget svar (`user_stated=true`). Den gemmes så
+    med kilden `agent`, så den kan skelnes fra formularsvar i revisionssporet.
+- **Sessioner** er pr. bruger og system, ligger i hukommelsen, udløber efter 30 minutters inaktivitet og har et
+  loft på 200.
 - **Prompt injection** via opslagsdata eller brugertekst kan højst føre til forkerte, ubekræftede svar. Den kan
   ikke føre til beslutninger eller synkronisering, fordi værktøjerne ikke findes.
 - **Kvalitet:** Der er ingen automatiseret evaluering af assistentens samtaler. Testene dækker værktøjerne uden

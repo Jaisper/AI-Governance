@@ -39,7 +39,8 @@ def test_agent_tools_flow(svc):
     assert not err
     sys_ = svc.store.get(s.id)
     assert sys_.answers["system_owner"].confirmed is False and sys_.answers["system_owner"].source == "servicenow"
-    tb.execute("confirm_answers", {"question_ids": ["system_owner"]})
+    out, err = tb.execute("confirm_answers", {"question_ids": ["system_owner"]})   # fjernet (specs/018 FR-2)
+    assert err and svc.store.get(s.id).answers["system_owner"].confirmed is False
     out, err = tb.execute("record_answers", {"answers": [
         {"question_id": "sourcing", "value": "saas", "user_stated": True},
         {"question_id": "uses_gpai", "value": True, "user_stated": False},

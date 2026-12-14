@@ -184,7 +184,7 @@ def test_render_and_decision_focus_payload(svc, make_system, load_example):
 
 
 def test_dpia_api(tmp_path, load_example):
-    c = TestClient(create_app(str(tmp_path / "d.db")))
+    c = TestClient(create_app(str(tmp_path / "d.db")), headers={"X-Requested-With": "aigov"})
     sid = c.post("/api/systems").json()["system"]["id"]
     c.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("pensionsraadgiver-chat.yaml")})
     r = c.get(f"/api/systems/{sid}/dpia").json()

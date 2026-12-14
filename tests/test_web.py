@@ -40,7 +40,7 @@ class FakeAgent:
 def client(tmp_path):
     fake = FakeConn()
     app = create_app(str(tmp_path / "w.db"), connector_factory=lambda name: fake, agent_factory=FakeAgent)
-    c = TestClient(app)
+    c = TestClient(app, headers={"X-Requested-With": "aigov"})
     c.fake = fake
     return c
 
@@ -99,7 +99,7 @@ def test_lookup_not_configured_returns_503(tmp_path):
     class Down(Connector):
         def lookup(self, q):
             raise NotConfigured("ServiceNow er ikke konfigureret")
-    c = TestClient(create_app(str(tmp_path / "d.db"), connector_factory=lambda n: Down()))
+    c = TestClient(create_app(str(tmp_path / "d.db"), connector_factory=lambda n: Down()), headers={"X-Requested-With": "aigov"})
     assert c.get("/api/lookup/servicenow", params={"q": "x"}).status_code == 503
 
 
@@ -148,7 +148,7 @@ def test_chat_and_unavailable(client, tmp_path):
 
     def unavailable(svc, sid):
         raise AgentUnavailable("Claude API er ikke konfigureret")
-    c = TestClient(create_app(str(tmp_path / "u.db"), agent_factory=unavailable))
+    c = TestClient(create_app(str(tmp_path / "u.db"), agent_factory=unavailable), headers={"X-Requested-With": "aigov"})
     sid2 = c.post("/api/systems").json()["system"]["id"]
     assert c.post(f"/api/systems/{sid2}/chat", json={}).status_code == 503
 

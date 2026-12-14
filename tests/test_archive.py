@@ -35,7 +35,7 @@ def test_archive_keeps_history_and_blocks_changes(svc, make_system, load_example
 
 
 def test_archive_api_flow(tmp_path, load_example):
-    c = TestClient(create_app(str(tmp_path / "a.db")))
+    c = TestClient(create_app(str(tmp_path / "a.db")), headers={"X-Requested-With": "aigov"})
     sid = c.post("/api/systems").json()["system"]["id"]
     c.patch(f"/api/systems/{sid}/answers", json={"answers": load_example("pensionsraadgiver-chat.yaml")})
     assert c.post(f"/api/systems/{sid}/archive", json={"reason": "Dublet"}).status_code == 400  # mangler confirm

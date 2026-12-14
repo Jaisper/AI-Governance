@@ -115,7 +115,7 @@ juridisk validering eller en uafhængig sikkerhedsgennemgang.
 Organisationen kan fortsætte med samme metode:
 
 1. Start en Claude Code-session på repoet (cloud eller lokalt). `CLAUDE.md` indlæses automatisk.
-2. Beskriv ønsket eller fundet. Bed om en spec først (næste ledige nummer er `specs/018-…`).
+2. Beskriv ønsket eller fundet. Bed om en spec først (næste ledige nummer fremgår af `specs/`).
 3. Gennemgå spec og plan, før der kodes.
 4. Lad Claude implementere og køre tests. Afprøv UI'et i demoen.
 5. Gennemgå diffen (`git diff main...`), og godkend commit og merge eksplicit.

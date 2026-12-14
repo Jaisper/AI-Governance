@@ -36,11 +36,6 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         }, ["answers"]),
     },
     {
-        "name": "confirm_answers",
-        "description": "Markér forudfyldte/udledte svar som bekræftede. Må KUN kaldes efter brugeren eksplicit har bekræftet de konkrete værdier.",
-        "input_schema": _obj({"question_ids": {"type": "array", "items": {"type": "string"}}}, ["question_ids"]),
-    },
-    {
         "name": "lookup_external",
         "description": "Søg efter systemet i ServiceNow (CMDB), ARIS (processer) eller Decision Focus (aktiver), så kendte oplysninger kan genbruges.",
         "input_schema": _obj({"system": {"type": "string", "enum": SYSTEMS}, "query": {"type": "string"}}, ["system", "query"]),
@@ -111,22 +106,32 @@ class AgentToolbox:
                 "unconfirmed_answers": unconfirmed}
 
     def _t_record_answers(self, answers: list[dict[str, Any]]) -> dict[str, Any]:
-        stated = {a["question_id"]: a["value"] for a in answers if a.get("user_stated")}
-        inferred = {a["question_id"]: a["value"] for a in answers if not a.get("user_stated")}
+        """Registrér svar fra samtalen.
+
+        Kun mennesker bekræfter svar (specs/018 FR-2): svar, assistenten selv udleder, gemmes ubekræftede. Har et
+        spørgsmål allerede et ubekræftet svar (forudfyldt eller udledt), kan assistenten heller ikke gøre det
+        bekræftet ved at registrere det igen som "brugerens svar" – det forbliver ubekræftet, til brugeren klikker
+        "Bekræft" i formularen.
+        """
+        current = self.svc.store.get(self.system_id).answers
+        pending = {qid for qid, a in current.items() if not a.confirmed}
+        stated = {a["question_id"]: a["value"] for a in answers
+                  if a.get("user_stated") and a["question_id"] not in pending}
+        inferred = {a["question_id"]: a["value"] for a in answers if a["question_id"] not in stated}
         errors: list[str] = []
         system = None
         if stated:
-            system, e = self.svc.record_answers(self.system_id, stated, source="user")
+            system, e = self.svc.record_answers(self.system_id, stated, source="agent")
             errors += e
         if inferred:
             system, e = self.svc.record_answers(self.system_id, inferred, source="agent_inferred", confirmed=False)
             errors += e
         system = system or self.svc.store.get(self.system_id)
-        return {"errors": errors, "classification": classification_summary(system)}
-
-    def _t_confirm_answers(self, question_ids: list[str]) -> dict[str, Any]:
-        system = self.svc.confirm(self.system_id, question_ids)
-        return {"confirmed": [q for q in question_ids if q in system.answers and system.answers[q].confirmed]}
+        out: dict[str, Any] = {"errors": errors, "classification": classification_summary(system)}
+        if inferred:
+            out["awaiting_user_confirmation"] = sorted(inferred)
+            out["note"] = "Disse svar er ubekræftede. Brugeren bekræfter dem selv med 'Bekræft' i formularen."
+        return out
 
     def _t_lookup_external(self, system: str, query: str) -> dict[str, Any]:
         return {"candidates": self.connector_factory(system).lookup(query)}
@@ -136,7 +141,8 @@ class AgentToolbox:
         if not values:
             return {"prefilled": {}, "note": "Ingen felter fundet"}
         _, errors = self.svc.record_answers(self.system_id, values, source=system, confirmed=False)  # type: ignore[arg-type]
-        return {"prefilled": values, "errors": errors, "note": "Registreret som ubekræftet – bed brugeren bekræfte"}
+        return {"prefilled": values, "errors": errors,
+                "note": "Registreret som ubekræftet. Brugeren bekræfter selv værdierne (knappen 'Bekræft' i formularen)."}
 
     def _t_get_classification(self) -> dict[str, Any]:
         system = self.svc.store.get(self.system_id)
