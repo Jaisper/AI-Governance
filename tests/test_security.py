@@ -126,7 +126,7 @@ def test_security_headers_on_all_responses(tmp_path):
 
 def test_frontend_sends_csrf_header():
     from pathlib import Path
-    js = (Path(api_mod.__file__).parent / "static" / "app.js").read_text(encoding="utf-8")
+    js = "\n".join(f.read_text(encoding="utf-8") for f in sorted((Path(api_mod.__file__).parent / "static").rglob("*.js")))
     assert '"X-Requested-With": "aigov"' in js
 
 

@@ -192,3 +192,17 @@ def test_downloads_and_bad_json(client):
     r = client.patch(f"/api/systems/{sid}/answers", content=b"{ikke json", headers={"Content-Type": "application/json"})
     assert r.status_code == 422
 
+
+def test_es_modules_are_served_with_versioned_imports(client):
+    """specs/019 FR-4: importerne mellem ES-modulerne bærer samme version som index.html (cache-busting)."""
+    import re
+    index = client.get("/").text
+    version = re.search(r'static/app\.js\?v=(\w+)', index).group(1)
+    app_js = client.get(f"/static/app.js?v={version}")
+    assert app_js.status_code == 200 and "javascript" in app_js.headers["content-type"]
+    imports = re.findall(r'from "(\.[^"]+)"', app_js.text)
+    assert imports and all(i.endswith(f"?v={version}") for i in imports)
+    core = client.get(f"/static/js/core.js?v={version}")
+    assert core.status_code == 200 and "export async function api" in core.text
+    assert client.get("/static/js/findes-ikke.js").status_code == 404
+    assert client.get("/static/app.css").status_code == 200

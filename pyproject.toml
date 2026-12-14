@@ -26,7 +26,7 @@ aigov = "ai_governance.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ai_governance = ["web/static/*"]
+ai_governance = ["web/static/*", "web/static/js/*.js", "web/static/js/views/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

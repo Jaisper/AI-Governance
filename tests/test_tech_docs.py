@@ -61,7 +61,7 @@ def test_menu_link_like_the_guide():
     static = Path(__file__).resolve().parents[1] / "src" / "ai_governance" / "web" / "static"
     index = (static / "index.html").read_text(encoding="utf-8")
     assert 'href="#/guide"' in index and 'href="#/teknisk"' in index
-    js = (static / "app.js").read_text(encoding="utf-8")
+    js = "\n".join(f.read_text(encoding="utf-8") for f in sorted(static.rglob("*.js")))
     assert '"/api/tech-docs"' in js and '"/api/tech-docs/search"' in js
 
 

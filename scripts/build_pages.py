@@ -85,7 +85,10 @@ def main() -> None:
     assert module in index, "index.html har ændret struktur"
     index = index.replace(module, '<script src="pyodide/pyodide.js"></script>\n  <script src="static/demo.js"></script>\n  ' + module)
     index = index.replace("<head>", '<head>\n  <meta name="robots" content="noindex">', 1)
-    index = _assets.versioned(index, _assets.asset_version(STATIC))  # ny app.js/app.css hentes altid efter deploy
+    version = _assets.asset_version(STATIC)
+    index = _assets.versioned(index, version)  # ny app.js/app.css hentes altid efter deploy
+    for name, source in _assets.versioned_modules(STATIC, version).items():   # også imports mellem ES-moduler
+        (out / "static" / name).write_text(source, encoding="utf-8")
     (out / "index.html").write_text(index, encoding="utf-8")
     (out / ".nojekyll").write_text("")
 

@@ -35,7 +35,7 @@ def test_screens_have_a_guide_section():
     """Kontekstlinks i webfladen skal pege på eksisterende afsnit."""
     from pathlib import Path
     from ai_governance.web import api as api_mod
-    js = (Path(api_mod.__file__).parent / "static" / "app.js").read_text(encoding="utf-8")
+    js = "\n".join(f.read_text(encoding="utf-8") for f in sorted((Path(api_mod.__file__).parent / "static").rglob("*.js")))
     mapping = re.search(r"const GUIDE_FOR = \{(.*?)\};", js, re.S).group(1)
     ids = {s["id"] for s in guide.sections()}
     for target in re.findall(r':\s*"([a-z-]+)"', mapping):
@@ -148,7 +148,7 @@ def test_card_and_field_links_point_to_existing_subsections():
     """'?'-links i webfladen (gq, DOC_GUIDE) må ikke pege på afsnit, der ikke findes."""
     from pathlib import Path
     from ai_governance.web import api as api_mod
-    js = (Path(api_mod.__file__).parent / "static" / "app.js").read_text(encoding="utf-8")
+    js = "\n".join(f.read_text(encoding="utf-8") for f in sorted((Path(api_mod.__file__).parent / "static").rglob("*.js")))
     sections = "|".join(s["id"] for s in guide.sections())
     targets = set(re.findall(rf'"((?:{sections})/[a-z0-9-]+)"', js))
     assert len(targets) >= 10

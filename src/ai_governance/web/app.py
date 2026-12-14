@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from ..connectors.registry import get_connector
 from ..store import Store
 from .api import _ROUTES, ApiError, GovernanceApi, Route, call_route
-from .assets import asset_version, versioned
+from .assets import asset_version, versioned, versioned_modules
 
 STATIC = Path(__file__).parent / "static"
 
@@ -121,9 +121,19 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
         app.add_api_route(route.pattern, endpoint(route), methods=[route.method], include_in_schema=docs)
 
     # ------------------------------------------------------------------ frontend
+    version = asset_version(STATIC)
+    modules = versioned_modules(STATIC, version)   # læses én gang; stien slås op i en ordbog, ikke i filsystemet
+
+    @app.get("/static/{name:path}.js", include_in_schema=False)
+    def module(name: str) -> Response:
+        source = modules.get(f"{name}.js")
+        if source is None:
+            raise HTTPException(404, "Not Found")
+        return Response(source, media_type="text/javascript; charset=utf-8")
+
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
-    index_html = versioned((STATIC / "index.html").read_text(encoding="utf-8"), asset_version(STATIC))
+    index_html = versioned((STATIC / "index.html").read_text(encoding="utf-8"), version)
 
     @app.get("/")
     def index() -> HTMLResponse:

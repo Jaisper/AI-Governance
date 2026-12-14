@@ -72,7 +72,7 @@ def test_frontend_routes_are_dispatchable():
     import re
     from pathlib import Path
     from ai_governance.web import api as api_mod
-    js = (Path(api_mod.__file__).parent / "static" / "app.js").read_text(encoding="utf-8")
+    js = "\n".join(f.read_text(encoding="utf-8") for f in sorted((Path(api_mod.__file__).parent / "static").rglob("*.js")))
     paths = set(re.findall(r'["`](/api/[^"`?]*)', js))
     assert paths
     for p in paths:
