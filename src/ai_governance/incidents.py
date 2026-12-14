@@ -35,6 +35,7 @@ CONDITION_LABEL = {
 
 
 def deadline_text(d: dict[str, Any]) -> str:
+    """Fristen i læsbar form ("senest 24 timer", "straks")."""
     if "deadline_hours" in d:
         return f"senest {d['deadline_hours']} timer"
     if "deadline_days" in d:
@@ -51,6 +52,7 @@ def overview(classification: Classification | None) -> dict[str, Any] | None:
     rule = data["rules"][rule_id]
 
     def row(d: dict[str, Any], track: str) -> dict[str, Any]:
+        """Én hændelsespligt som række til visning."""
         return {"id": d["id"], "track": track, "text": d["text"], "reference": d.get("reference", ""),
                 "deadline": deadline_text(d), "condition": CONDITION_LABEL.get(d.get("when", ""), "")}
 

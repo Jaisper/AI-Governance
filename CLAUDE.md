@@ -12,11 +12,12 @@
 - Hver klassifikationskonklusion skal have `reference` (testes).
 - Kun felter i `knowledge/mappings/data_ownership.yaml` må sendes til målsystemer.
 - Brugertekst på dansk, kode på engelsk.
-- Kør `pytest` før commit.
+- Kør `ruff check .` og `pytest` før commit. `tests/test_golden_master.py` fejler, hvis klassifikationen ændres:
+  er ændringen bevidst, kør `python scripts/golden_master.py --update` og forklar antallet af ændrede tilfælde (specs/019).
 
 ## Struktur
 - `src/ai_governance/` – `classification.py` (regler), `obligations.py`, `store.py` (audit), `service.py`,
-  `mapping.py`, `sync.py`, `views.py`, `web/` (`api.py` = al endpoint-logik, delt af FastAPI `app.py` og browser-demoen `demo.py`; vanilla JS, ingen build), `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
+  `mapping.py`, `sync.py`, `views.py`, `web/` (`api.py` = al endpoint-logik og rutetabellen `_ROUTES`, som FastAPI `app.py` og browser-demoen `demo.py` bygges fra; frontend i `static/`: vanilla JS i ES-moduler, ingen build – `app.js` + `js/core.js`, `js/labels.js`, `js/views/*.js`), `connectors/`, `intake/` (engine, CLI-intake, Claude-agent + værktøjer), `cli.py`
 - `knowledge/rules/classification.yaml` – fortolkningsregler til klassifikationen (indbygget profilering, krydstjek mod art. 5, spørgsmål der skal besvares før risikoklassen fastlægges; specs/009)
 - `lifecycle.py` – godkendelsers grundlag (needs_review), forældede vurderinger og genberegning (`reassess`) (specs/012)
 - `knowledge/rules/incidents.yaml` – rollebestemte hændelsesregler (art. 73 / art. 26(5) / DORA); motor i `incidents.py` (specs/011)
@@ -31,4 +32,6 @@
 - `knowledge/artefacts/` – udløste dokumenttyper (YAML; motor i `artefacts.py`, se README i mappen)
 - `docs/guide/` – brugervejledningen (markdown; vises i appen via `guide.py`, se specs/008) – opdatér den, når flowet ændres
 - `examples/` – referencescenarier, som tests bygger på
-- `scripts/build_pages.py` – bygger GitHub Pages-demoen (nye API-ruter skal også i `_ROUTES` i `web/api.py` – testes)
+- `scripts/build_pages.py` – bygger GitHub Pages-demoen (nye API-ruter tilføjes kun i `_ROUTES` i `web/api.py` – testes)
+- `classification.py` er delt i navngivne trin, der deler `_State`; nye mellemresultater erklæres i `_State` (specs/019)
+- `docs/teknisk/11-kodegennemgang.md` – gennemgangspakker, invarianter og godkendelseslog til den formelle kodegennemgang

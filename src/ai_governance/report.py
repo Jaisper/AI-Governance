@@ -21,6 +21,8 @@ SYSTEM_LABEL = {"servicenow": "ServiceNow", "decision_focus": "Decision Focus", 
 
 
 def render(system: AISystem) -> str:
+    """Dossieret som Markdown: hændelsespligter, beslutninger, åbne punkter, svar, klassifikation med begrundelser,
+    krav og frister."""
     q = knowledge.questionnaire()
     qmap = q.by_id()
     c = system.classification

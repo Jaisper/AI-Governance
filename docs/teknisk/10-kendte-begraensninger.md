@@ -16,6 +16,7 @@ Samlet og prioriteret liste. Punkter, der er rettet, står overstreget med henvi
 | S8 | ~~P2~~ | ~~`confirm_answers` kan kaldes af modellen uden en brugerhandling~~ **Rettet i specs/018** | – | 03 §5 |
 | S9 | P2 | Ingen rate limiting | I proxyen | 02 §3 |
 | S10 | P3 | Ingen struktureret applikationslog | JSON-log af fejl og adgang uden personoplysninger | 08 §8 |
+| S11 | P2 | CSV-eksporten (udløste dokumenter og samlet register, fx art. 30) beskytter ikke mod formelinjektion: en fritekst, der begynder med `=`, `+`, `-` eller `@`, kan blive til en formel, når filen åbnes i Excel. *Fundet ved forberedelsen af kodegennemgangen (specs/019)* | Præfiks sådanne celler med `'` i `artefacts.to_csv` og test det | 11 §3 |
 
 ## Data og compliance
 | # | Pri. | Begrænsning | Anbefaling | Kap. |
@@ -33,7 +34,7 @@ Samlet og prioriteret liste. Punkter, der er rettet, står overstreget med henvi
 | Q1 | P1 | Koden er AI-genereret og ikke kodereviewet linje for linje af et menneske | Menneskelig gennemgang af de sikkerhedskritiske moduler + penetrationstest | 05 §5.3 |
 | Q2 | P1 | Integrationerne er ikke testet mod rigtige instanser | Integrationstest i testmiljøer for ServiceNow, Decision Focus og ARIS | 06 §5 |
 | Q3 | P2 | Ingen branch protection eller CODEOWNERS. Godkendelse sikres kun af processen | Kræv PR + review. `knowledge/` → Compliance | 07 §3 |
-| Q4 | P2 | Ingen dækningsmåling, linter eller automatiserede browsertests i CI | `pytest-cov`, `ruff`, Playwright-røgtest | 06 §5 |
+| Q4 | P2 | Ingen automatiserede browsertests i CI. *Delvist afhjulpet (specs/019): dækningsmåling (min. 80 %), `ruff` og syntakstjek af JS i CI* | Playwright-røgtest af demoen | 06 §5 |
 | Q5 | P2 | Ingen licens. Repoet er offentligt | Afklar licens og synlighed med Legal | 05 §5.3, 07 §3 |
 | Q6 | P3 | Kodeversionen bruges ikke | Semantisk versionering + release-noter med regelversion | 09 §3 |
 | Q7 | P3 | Ingen evaluering af assistentens samtaler | Lille evalueringssæt over referencescenarierne | 03 §5 |

@@ -3,7 +3,6 @@
 Testene afprøver grænsetilfælde, modstridende svar og forsøg på at omgå kontrollerne. De dokumenterer, hvad
 værktøjet gør – ikke at en vurdering er juridisk korrekt i en konkret sag.
 """
-from datetime import date
 
 import pytest
 

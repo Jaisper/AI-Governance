@@ -15,6 +15,7 @@ CHECK_VALUES = ("yes", "no", "unknown")
 
 
 class FastTrackError(ValueError):
+    """Fasttracket kan ikke bruges eller er udfyldt forkert (vises for brugeren)."""
     pass
 
 
@@ -65,6 +66,7 @@ def coverage_refs(profile_id: str) -> dict[str, str | None]:
 
 
 def coverage(profile: dict[str, Any]) -> list[dict[str, Any]]:
+    """Hvad platformen dækker for profilen (fx Copilot Studio), med Compliance' reference, hvis den er angivet."""
     refs = coverage_refs(profile["id"])
     return [{**c, "reference": refs.get(c["key"])} for c in profile.get("platform_coverage") or []]
 
@@ -125,6 +127,9 @@ def apply_coverage(system: AISystem) -> list[str]:
 
 
 def status(system: AISystem) -> dict[str, Any] | None:
+    """Fasttrack-status for et system (profil, stopspørgsmål, om det er henvist til fuld registrering) – None, hvis
+    systemet ikke er oprettet via fasttrack.
+    """
     ft = system.fasttrack
     if ft is None:
         return None

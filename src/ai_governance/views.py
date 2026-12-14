@@ -32,6 +32,7 @@ REGULATION_AREA = {"EU AI Act": "ai_act", "DORA": "dora", "GDPR": "gdpr", "Pensi
 
 
 def fact_area(fact: str) -> str:
+    """Området (ai_act, dora, gdpr eller sector) for et faktum ud fra dets præfiks."""
     prefix = fact.split(".", 1)[0]
     return {"ai_act": "ai_act", "dora": "dora", "gdpr": "gdpr"}.get(prefix, "sector")
 
@@ -55,6 +56,7 @@ def answer_destinations() -> dict[str, list[str]]:
 
 
 def meta() -> dict[str, Any]:
+    """Data, som webfladen henter én gang: områder, målsystemer, spørgeskema, afsnit og hvor hvert svar sendes hen."""
     q = knowledge.questionnaire()
     dest = answer_destinations()
     return {
@@ -73,6 +75,7 @@ def meta() -> dict[str, Any]:
 
 
 def sync_status(store: Store, system: AISystem) -> dict[str, str]:
+    """Synkroniseringsstatus pr. målsystem: aldrig, ajour eller ændret siden sidste sync (sammenligner payload-hash)."""
     out = {}
     for t in TARGETS:
         st = store.get_sync(system.id, t)
@@ -84,6 +87,9 @@ def sync_status(store: Store, system: AISystem) -> dict[str, str]:
 
 
 def state(store: Store, system: AISystem) -> dict[str, Any]:
+    """Hele billedet af ét system til webfladen: svar, afsnit, manglende og ubekræftede svar, klassifikation, krav,
+    dokumenter, livscyklus og næste skridt.
+    """
     q = knowledge.questionnaire()
     applicable = applicable_questions(system)
     app_ids = [x.id for x in applicable]
@@ -136,6 +142,7 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
 
 
 def summary(store: Store, system: AISystem) -> dict[str, Any]:
+    """Én linje i porteføljen: risikoklasse, niveau, status og fremdrift."""
     st = state(store, system)
     c = system.classification
     facts = c.facts if c else {}
@@ -169,6 +176,7 @@ def summary(store: Store, system: AISystem) -> dict[str, Any]:
 
 
 def integration(store: Store, system: AISystem) -> dict[str, Any]:
+    """Integrationsvisningen: indholdet til hvert målsystem, hvilke felter der ejes hvor, og synkroniseringsstatus."""
     m = knowledge.data_ownership()
     status = sync_status(store, system)
     targets = {}

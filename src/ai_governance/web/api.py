@@ -2,6 +2,11 @@
 
 Al endpoint-logik ligger her og bruges af både FastAPI-appen (`app.py`) og browser-demoen (`demo.py`),
 så der kun findes én implementering. Kræver ikke FastAPI.
+
+Konvention for review: hver offentlig metode på `GovernanceApi` er én rute i `_ROUTES` nederst. Metoderne
+validerer input, kalder `GovernanceService` (der står for ændringer og revisionsspor) og returnerer
+`views.state(...)`, så webfladen altid får hele det opdaterede billede. Fejl kastes som `ApiError(status, besked)`;
+beskeden vises for brugeren. Brugeren (`actor`) kommer fra HTTP-laget.
 """
 from __future__ import annotations
 
@@ -28,6 +33,9 @@ LOOKUP_SYSTEMS = {"servicenow", "aris", "decision_focus"}
 
 
 class ApiError(Exception):
+    """En fejl, der vises for brugeren med HTTP-status (400 ugyldigt input, 404 findes ikke, 409 konflikt, 413 for stort,
+    503 ekstern tjeneste utilgængelig).
+    """
     def __init__(self, status: int, detail: str):
         super().__init__(detail)
         self.status = status
@@ -71,6 +79,7 @@ def _str_dict(value: Any) -> dict[str, str]:
 
 
 class GovernanceApi:
+    """Endpoint-logikken. Én instans pr. server (eller demo); holder databasen og assistentsessionerne."""
     def __init__(self, store: Store, connector_factory: Callable[[str], Any] = get_connector,
                  agent_factory: Callable[..., Any] | None = None,
                  guide_answerer: Callable[[str], dict[str, Any]] | None = None):
@@ -455,6 +464,7 @@ class GovernanceApi:
 # Download-ruter (`download` = medietype) returnerer (filnavn, indhold).
 
 class Route(NamedTuple):
+    """Én rute i rutetabellen."""
     method: str
     pattern: str                       # FastAPI-syntaks, fx /api/systems/{system_id}
     rx: re.Pattern[str]

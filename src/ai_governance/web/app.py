@@ -71,12 +71,17 @@ def request_problem(method: str, path: str, headers: dict[str, str], host: str |
 
 def create_app(db_path: str | None = None, connector_factory=get_connector, agent_factory=None,
                guide_answerer=None) -> FastAPI:
+    """Byg FastAPI-appen: sikkerhedsmiddleware, API-ruterne fra `_ROUTES` og den statiske frontend.
+
+    Fabrikkerne (`connector_factory`, `agent_factory`, `guide_answerer`) kan udskiftes i tests.
+    """
     docs = _flag("AIGOV_API_DOCS")   # OpenAPI er lukket som standard (specs/018 FR-5)
     app = FastAPI(title="AI Governance", docs_url="/api/docs" if docs else None, redoc_url=None,
                   openapi_url="/openapi.json" if docs else None)
 
     @app.middleware("http")
     async def security(request: Request, call_next):
+        """Afvis forespørgsler, der ikke må nå API'et (CSRF, manglende SSO-bruger), og sæt sikkerhedsheadere på alle svar."""
         problem = request_problem(request.method, request.url.path, {k.lower(): v for k, v in request.headers.items()},
                                   request.headers.get("host"))
         response = JSONResponse({"detail": problem[1]}, status_code=problem[0]) if problem else await call_next(request)
@@ -95,6 +100,7 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
         return request.headers.get("X-Remote-User") or os.environ.get("AIGOV_ACTOR") or "web"
 
     def endpoint(route: Route):
+        """Lav en FastAPI-handler for én rute i rutetabellen."""
         async def handle(request: Request) -> Response:
             raw = await request.body()
             try:
@@ -126,6 +132,7 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
 
     @app.get("/static/{name:path}.js", include_in_schema=False)
     def module(name: str) -> Response:
+        """Server ES-moduler med versionerede imports (cache-busting, se `assets.versioned_modules`)."""
         source = modules.get(f"{name}.js")
         if source is None:
             raise HTTPException(404, "Not Found")
@@ -137,6 +144,7 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
 
     @app.get("/")
     def index() -> HTMLResponse:
+        """Forsiden. Må ikke caches, så en ny version altid henter de nye, versionerede filer."""
         return HTMLResponse(index_html, headers={"Cache-Control": "no-cache"})
 
     return app

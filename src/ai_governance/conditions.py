@@ -25,6 +25,12 @@ def get_fact(facts: Mapping[str, Any], name: str) -> Any:
 
 
 def evaluate(cond: Mapping[str, Any] | None, facts: Mapping[str, Any]) -> bool:
+    """Evaluér en betingelse mod fakta/svar. En tom betingelse er sand.
+
+    Et fakta, der ikke findes, gør alle sammenligninger falske – også `ne` – så en regel aldrig udløses af et
+    manglende svar. Konservative antagelser for manglende svar ligger i klassifikationen, ikke her. Brug
+    `exists: false` for at teste for et manglende svar.
+    """
     if not cond:
         return True
     if "all" in cond:

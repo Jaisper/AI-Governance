@@ -30,6 +30,9 @@ _F = re.compile(r"\{f:([^{}]+)\}")
 
 
 def digest(obj: Any) -> str:
+    """Kort, stabil hash (16 tegn) af en JSON-serialiserbar værdi med sorterede nøgler – bruges til at binde
+    godkendelser til deres grundlag.
+    """
     return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
@@ -111,7 +114,10 @@ def _content_matches(system: AISystem, kind: str, keys: set[tuple[str, str]] | N
         sections, suggest = art_mod.visible_sections(t, system), art_mod.suggest
     if obj is None:
         return False
-    norm = lambda x: " ".join(str(x or "").split())
+
+    def norm(x: Any) -> str:
+        return " ".join(str(x or "").split())
+
     for sec in sections:
         if keys is not None and not (_section_keys(sec) & keys):
             continue
@@ -224,6 +230,7 @@ def _reconfirm(system: AISystem, ids: set[str]) -> None:
 
 
 def approval_basis(system: AISystem, kind: str) -> str:
+    """Det aktuelle grundlag (hash) for en godkendelse: DPIA'en eller et udløst dokument (`kind` = dokumenttype)."""
     return dpia_basis(system) if kind == "dpia" else artefact_basis(system, kind)
 
 
@@ -258,7 +265,7 @@ def _alternatives(values: dict[str, Any]):
         return
     ids = [q for q, _ in pend]
     for combo in product(*(opts for _, opts in pend)):
-        yield dict(zip(ids, combo))
+        yield dict(zip(ids, combo, strict=True))
 
 
 def provisional_decisions(values: dict[str, Any], decisions: dict, as_of, c) -> frozenset[str]:

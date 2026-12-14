@@ -63,6 +63,7 @@ def _question_view(q) -> dict[str, Any]:
 
 
 def classification_summary(system: AISystem) -> dict[str, Any]:
+    """Kort udgave af klassifikationen, som assistenten får at se efter hvert værktøjskald."""
     c = system.classification
     if not c:
         return {"status": "ingen klassifikation endnu"}
@@ -81,6 +82,12 @@ def classification_summary(system: AISystem) -> dict[str, Any]:
 
 
 class AgentToolbox:
+    """Værktøjerne, Claude-assistenten må bruge under registreringen af ét system.
+
+    Hvert værktøj er en metode `_t_<navn>` og kalder `GovernanceService`, så samme validering og revisionsspor gælder
+    som for brugerfladen; hvert kald logges som `agent.tool.<navn>`. Assistenten kan registrere og forudfylde svar,
+    men ikke bekræfte dem eller træffe beslutninger (specs/018 FR-2).
+    """
     def __init__(self, service: GovernanceService, system_id: str, connector_factory: Callable = get_connector):
         self.svc = service
         self.system_id = system_id

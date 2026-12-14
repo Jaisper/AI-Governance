@@ -1,0 +1,28 @@
+# Forslag til kodeejere (specs/019). Omdøb til CODEOWNERS og erstat holdene med rigtige GitHub-brugere eller -teams.
+# Kræv godkendelse fra kodeejere i branch protection (docs/teknisk/07-github-og-ci-cd.md).
+# Den sidste matchende linje vinder.
+
+*                                         @ORG/ai-governance-udviklere
+
+# P1–P2: revisionsspor, lagring og HTTP-sikkerhed
+/src/ai_governance/store.py               @ORG/ai-governance-udviklere @ORG/it-sikkerhed
+/src/ai_governance/web/app.py             @ORG/ai-governance-udviklere @ORG/it-sikkerhed
+/src/ai_governance/web/api.py             @ORG/ai-governance-udviklere @ORG/it-sikkerhed
+
+# P3: klassifikationen og vidensbasen – kræver også Compliance
+/src/ai_governance/classification.py      @ORG/ai-governance-udviklere @ORG/compliance
+/knowledge/                               @ORG/compliance @ORG/ai-governance-udviklere
+/tests/golden/                            @ORG/ai-governance-udviklere @ORG/compliance
+
+# P5: Claude i løsningen
+/src/ai_governance/intake/agent.py        @ORG/ai-governance-udviklere @ORG/it-sikkerhed
+/src/ai_governance/intake/tools.py        @ORG/ai-governance-udviklere @ORG/it-sikkerhed
+/src/ai_governance/guide.py               @ORG/ai-governance-udviklere @ORG/it-sikkerhed
+
+# P6: integration og datamapping
+/knowledge/mappings/                      @ORG/compliance @ORG/it-sikkerhed
+/src/ai_governance/connectors/            @ORG/ai-governance-udviklere @ORG/it-sikkerhed
+
+# CI og forsyningskæde
+/.github/                                 @ORG/ai-governance-udviklere @ORG/it-sikkerhed
+/pyproject.toml                           @ORG/ai-governance-udviklere @ORG/it-sikkerhed

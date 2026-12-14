@@ -36,6 +36,7 @@ def _ask(q, current, read: Callable[[str], str], write: Callable[[str], None]) -
 
 def run_intake(service: GovernanceService, system_id: str, prefill: bool = False,
                read: Callable[[str], str] = input, write: Callable[[str], None] = print) -> None:
+    """`aigov intake`: regelbaseret registrering i terminalen uden AI, afsnit for afsnit."""
     if prefill:
         _try_prefill(service, system_id, read, write)
     skipped: set[str] = set()

@@ -46,10 +46,12 @@ class DemoConnector(Connector):
 
 
 def no_agent(service: GovernanceService, system_id: str) -> Any:
+    """Assistenten findes ikke i demoen."""
     raise AgentUnavailable("Claude-assistenten kræver en serverinstallation med API-adgang og er slået fra i demoen")
 
 
 def no_guide_ai(question: str) -> Any:
+    """AI-svar i vejledningen findes ikke i demoen (søgningen virker)."""
     raise AgentUnavailable("AI-svar kræver en serverinstallation med API-adgang og er slået fra i demoen – søgeresultaterne nedenfor virker")
 
 
@@ -82,6 +84,7 @@ def seed(store: Store) -> None:
 
 
 class Demo:
+    """Browser-demoens Python-side: samme `GovernanceApi` og rutetabel som serveren, med en database i IndexedDB."""
     def __init__(self, db_path: str):
         self.db_path = db_path
         self._open()
@@ -94,11 +97,13 @@ class Demo:
         self.api = GovernanceApi(store, connector_factory=DemoConnector, agent_factory=no_agent, guide_answerer=no_guide_ai)
 
     def handle(self, method: str, url: str, body_json: str | None = None) -> str:
+        """Kald en API-rute fra JavaScript (via Pyodide) og returnér svaret som JSON-tekst."""
         body = json.loads(body_json) if body_json else None
         status, data = dispatch(self.api, method, url, body, actor=ACTOR)
         return json.dumps({"status": status, "data": data, "text": isinstance(data, str)}, ensure_ascii=False, default=str)
 
     def reset(self) -> None:
+        """Slet demoens data og start forfra."""
         self.api.store.conn.close()
         if Path(self.db_path).exists():
             os.remove(self.db_path)

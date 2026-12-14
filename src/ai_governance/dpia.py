@@ -71,6 +71,7 @@ def screen(facts: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
 
 
 def screening_for(system: AISystem) -> dict[str, Any]:
+    """DPIA-screeningen for et system (se `screen`)."""
     facts = system.classification.facts if system.classification else {}
     return screen(facts, system.answer_values())
 
@@ -87,6 +88,7 @@ def _display(qid: str, value: Any) -> str:
 
 
 def prefill_section(section: dict[str, Any], system: AISystem) -> str:
+    """Forudfyld et DPIA-afsnit med de svar, skabelonen peger på."""
     qmap = knowledge.questionnaire().by_id()
     lines = []
     for qid in section.get("prefill", []):
@@ -106,12 +108,14 @@ def proposed_risks(system: AISystem) -> list[DpiaRisk]:
 
 
 def create(system: AISystem) -> Dpia:
+    """Opret DPIA-dokumentet med forudfyldte afsnit, foreslåede risici og screeningen på oprettelsestidspunktet."""
     sections = {s["id"]: prefill_section(s, system) for s in knowledge.dpia_template()["sections"]}
     return Dpia(id=f"DPIA-{system.id.removeprefix('AIS-')}", sections=sections, risks=proposed_risks(system),
                 screening_at_creation=screening_for(system)["met"])
 
 
 def score(likelihood: int | None, severity: int | None) -> int | None:
+    """Risikoscore = sandsynlighed × alvor (None, hvis én mangler)."""
     return likelihood * severity if likelihood and severity else None
 
 
@@ -158,11 +162,13 @@ def problems_for(d: Dpia, target: str) -> list[str]:
 
 
 def review_due(months: int) -> str:
+    """Dato for næste gennemgang, `months` måneder fra i dag."""
     return (datetime.now(timezone.utc) + timedelta(days=round(months * 30.44))).date().isoformat()
 
 
 # ---------------------------------------------------------------------- eksport
 def render(system: AISystem) -> str:
+    """DPIA'en som Markdown til eksport."""
     d = system.dpia
     if d is None:
         raise ValueError("Der er ikke oprettet en DPIA")

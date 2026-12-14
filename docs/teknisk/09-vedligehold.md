@@ -52,7 +52,7 @@ beskrevet i [kap. 05](05-udviklingsproces-og-claude-code.md). Den detaljerede ve
 | 4 | **Ny eller ændret dokumenttype** | `knowledge/artefacts/*.yaml` | Se [artefacts/README](../../knowledge/artefacts/README.md): `trigger`, `satisfies`, `sections`, `outcome`, `review_months`. Afprøv mod en kopi af produktionsdatabasen, før den udrulles, så godkendte dokumenter ikke forældes unødigt (specs/016) | `test_artefacts`, `test_review_fixes` |
 | 5 | **Ny fasttrack-profil** | `knowledge/intake/fasttrack.yaml` + refs i settings | Stopspørgsmål og faste svar. Klassifikationen er den samme | `test_fasttrack` |
 | 6 | **Ændring i målsystem** (nyt felt i ServiceNow) | `data_ownership.yaml`, connectors | Kun eksplicit mappede felter. Opdatér [integrationer.md](../integrationer.md) | `test_integration` |
-| 7 | **Ny funktion** | `src/`, `specs/NNN-…/` | Spec-driven (kap. 05). Ny rute også i `_ROUTES`. Opdatér `docs/guide/` ved ændret flow | Nye tests + `test_demo` |
+| 7 | **Ny funktion** | `src/`, `specs/NNN-…/` | Spec-driven (kap. 05). Nye ruter kun i `_ROUTES`. Opdatér `docs/guide/` ved ændret flow. Ændringer i P1–P6 ([kap. 11](11-kodegennemgang.md)) gennemgås af en anden udvikler | Nye tests + `test_demo`, `test_web` |
 | 8 | **Fejlrettelse** | `src/` | Regressionstest først, derefter rettelse. Lille ændring kan nøjes med `tasks.md` i den nærmeste spec eller en ny kort spec | Ny test |
 | 9 | **Sikkerhedsopdatering af afhængighed** | `pyproject.toml` / låsefil | Opdatér, kør tests og byg demoen | CI |
 | 10 | **Skift af Claude-model** | `config/settings.yaml` | Kap. 03 §6. Påvirker ikke klassifikationen | Manuel afprøvning |
@@ -76,8 +76,13 @@ regelversionen i release-noten (kap. 07 §3).
 - **Menneskelige beslutninger** (art. 6(3), DPIA, art. 111(2), art. 49) må aldrig afledes af svar alene.
 - **Skriv altid via `GovernanceService`.** Den sørger for, at klassifikation, krav og revisionsspor følges ad.
   Nye skrivninger i `store.py` skal ske i `_tx()`.
-- **Én API-implementering:** Endpoint-logik hører hjemme i `web/api.py`, ikke i `app.py`. Ellers virker demoen
-  ikke.
+- **Én API-implementering:** Endpoint-logik og ruter hører hjemme i `web/api.py` (`_ROUTES`). `app.py` bygger
+  FastAPI-ruterne derfra og tilføjer kun det, der er særligt for HTTP.
+- **Golden master:** Ændrer du klassifikationen eller vidensbasen, fejler `test_golden_master.py`. Er ændringen
+  bevidst, kør `python scripts/golden_master.py --update`, og forklar antallet af ændrede tilfælde i commit-beskeden.
+  En ren omstrukturering må give 0 afvigelser.
+- **Webfladens moduler:** Nye JS-filer lægges under `web/static/js/` og importeres med relative stier
+  (`"./core.js"`). Versionen sættes på ved udlevering. Kør `node --check` og afprøv server og demo i en browser.
 
 ## 5. Overdragelse og onboarding
 1. Læs constitution, `CLAUDE.md`, [kap. 01](01-loesningsbeskrivelse.md) og [kap. 04](04-udviklingsforloeb.md).

@@ -51,6 +51,7 @@ GENESIS = "0" * 64
 
 
 def default_db_path() -> Path:
+    """Databasefilen: `AIGOV_DB` eller `data/ai_governance.db`."""
     return Path(os.environ.get("AIGOV_DB", "data/ai_governance.db"))
 
 
@@ -72,6 +73,14 @@ class ConflictError(ValueError):
 
 
 class Store:
+    """Adgang til databasen: AI-systemer (versioneret JSON), revisionsspor (hash-kæde) og synkroniseringstilstand.
+
+    Invarianter, som review skal holde fast i:
+    - Al skrivning sker i `_tx()` (BEGIN IMMEDIATE), og hver ændring af et system skriver præcis én hændelse i
+      revisionssporet i samme transaktion – ændringen og sporet kan ikke komme ud af trit.
+    - `save()` afviser at overskrive en nyere version (`ConflictError`, optimistisk samtidighed).
+    - Revisionssporet ændres aldrig – der findes ingen UPDATE eller DELETE på `audit_events`.
+    """
     def __init__(self, path: str | Path | None = None):
         self.path = Path(path) if path else default_db_path()
         if str(self.path) != ":memory:":
@@ -107,12 +116,17 @@ class Store:
     # ------------------------------------------------------------------ systems
     @_locked
     def new_system(self, actor: str) -> AISystem:
+        """Opret et tomt AI-system med et tilfældigt id (AIS-XXXXXXXX) og log oprettelsen."""
         system = AISystem(id=f"AIS-{uuid.uuid4().hex[:8].upper()}")
         self.save(system, actor, "system.created")
         return system
 
     @_locked
     def save(self, system: AISystem, actor: str, action: str, detail: dict[str, Any] | None = None) -> AISystem:
+        """Gem systemet og skriv hændelsen `action` i revisionssporet – i samme transaktion.
+
+        `system.version` skal være den version, der blev læst; ellers `ConflictError`. Versionen tælles op her.
+        """
         with self._tx():
             # Optimistisk samtidighed (specs/014 FR-3): en anden proces må ikke have gemt systemet imellem
             row = self.conn.execute("SELECT version FROM ai_systems WHERE id=?", (system.id,)).fetchone()
@@ -132,6 +146,7 @@ class Store:
 
     @_locked
     def get(self, system_id: str) -> AISystem:
+        """Hent et system. `KeyError`, hvis det ikke findes."""
         row = self.conn.execute("SELECT data FROM ai_systems WHERE id=?", (system_id,)).fetchone()
         if not row:
             raise KeyError(f"AI-system {system_id} findes ikke")
@@ -139,11 +154,15 @@ class Store:
 
     @_locked
     def list(self) -> list[AISystem]:
+        """Alle systemer (også arkiverede), sorteret efter navn."""
         rows = self.conn.execute("SELECT data FROM ai_systems ORDER BY name").fetchall()
         return [AISystem.model_validate_json(r["data"]) for r in rows]
 
     # ------------------------------------------------------------------ audit
     def _append_event(self, system_id: str | None, actor: str, action: str, payload: dict[str, Any]) -> None:
+        # Kaldes KUN inde i `_tx()`: skrivelåsen er taget, før den seneste hash læses, så to processer ikke kan
+        # bygge videre på samme hash. Hashen dækker tid, system, aktør, handling, indhold og forrige hash i kanonisk
+        # JSON (sorterede nøgler) – samme serialisering som `verify_audit_chain` genberegner.
         last = self.conn.execute("SELECT hash FROM audit_events ORDER BY seq DESC LIMIT 1").fetchone()
         prev = last["hash"] if last else GENESIS
         ts = utcnow()
@@ -156,10 +175,12 @@ class Store:
 
     @_locked
     def log(self, system_id: str | None, actor: str, action: str, payload: dict[str, Any]) -> None:
+        """Skriv en hændelse i revisionssporet uden at ændre et system (fx agentens værktøjskald)."""
         with self._tx():
             self._append_event(system_id, actor, action, payload)
 
     def events(self, system_id: str | None = None) -> Iterator[sqlite3.Row]:
+        """Revisionssporets hændelser i rækkefølge – for ét system eller alle."""
         with self._lock:
             if system_id:
                 rows = self.conn.execute("SELECT * FROM audit_events WHERE system_id=? ORDER BY seq", (system_id,)).fetchall()
@@ -213,10 +234,12 @@ class Store:
     # ------------------------------------------------------------------ sync state
     @_locked
     def get_sync(self, system_id: str, target: str) -> sqlite3.Row | None:
+        """Seneste synkronisering af systemet til et målsystem (eller None)."""
         return self.conn.execute("SELECT * FROM sync_state WHERE system_id=? AND target=?", (system_id, target)).fetchone()
 
     @_locked
     def set_sync(self, system_id: str, target: str, external_id: str | None, payload_hash: str) -> None:
+        """Registrér en synkronisering: målsystemets id og hash af det sendte indhold (til "ændret siden sidste sync")."""
         with self._tx():
             self.conn.execute(
                 "INSERT INTO sync_state (system_id, target, external_id, payload_hash, synced_at) VALUES (?,?,?,?,?) "

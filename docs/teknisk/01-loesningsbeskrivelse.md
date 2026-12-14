@@ -66,7 +66,7 @@ til integrationer eller Claude.
 | `models.py` | Pydantic-modeller: spørgsmål, krav, svar, klassifikation, beslutninger, DPIA, dokumenter, AI-system | 001 |
 | `knowledge.py` | Indlæser vidensbasen og beregner **regelversionen** (hash af normativt indhold, `EDITORIAL_KEYS`) | 001, 013 |
 | `conditions.py` | Lille, sikker betingelsesmotor til `when`/`applies_when` i YAML (ingen `eval`) | 001 |
-| `classification.py` | Deterministisk klassifikation: `classify(answers, decisions, as_of, provisional)` giver fakta, begrundelser med hjemmel, åbne punkter og issues | 001, 009, 011–016 |
+| `classification.py` | Deterministisk klassifikation: `classify(answers, decisions, as_of, provisional)` giver fakta, begrundelser med hjemmel, åbne punkter og issues. Opdelt i navngivne trin pr. retsområde, der deler arbejdstilstanden `_State` | 001, 009, 011–016, 019 |
 | `obligations.py` | Afleder gældende krav fra fakta. Status bevares ved genberegning | 001, 011 |
 | `dpia.py` | DPIA-screening i fire lag og konsekvensanalyse (art. 35(7)) | 006, 011, 013 |
 | `artefacts.py` | Dokumentmotor: udløser, afsnit, forudfyldning, godkendelse, konklusion (`outcome`) | 007, 015, 016 |
@@ -80,10 +80,10 @@ til integrationer eller Claude.
 | `views.py`, `report.py` | Visninger til web-API og Markdown-dossier | 002, 001 |
 | `guide.py` | Brugervejledningen og den tekniske dokumentation: indlæsning og søgning. AI-svar kun for vejledningen, med den som eneste grundlag | 008, 017 |
 | `intake/` | `engine.py` (spørgeflow), `cli_intake.py`, `agent.py` + `tools.py` (Claude-assistent) | 001 |
-| `web/api.py` | **Al** endpoint-logik, transportuafhængig. Bruges af FastAPI og demoen. Rutetabel `_ROUTES` | 002, 004 |
-| `web/app.py` | FastAPI-app: HTTP-binding, aktør fra `X-Remote-User`, størrelsesgrænser, statiske filer | 002 |
+| `web/api.py` | **Al** endpoint-logik, transportuafhængig. Rutetabellen `_ROUTES` er den eneste liste over ruter; FastAPI og demoen bygges begge fra den | 002, 004, 019 |
+| `web/app.py` | FastAPI-app: sikkerhedsmiddleware, ruter genereret fra `_ROUTES`, aktør fra `X-Remote-User`, JSON-parsing, downloads, statiske filer og ES-moduler med versionerede imports | 002, 018, 019 |
 | `web/demo.py`, `static/demo.js` | Pyodide-transport til GitHub Pages-demoen | 004 |
-| `web/static/` | `index.html`, `app.js` (≈1.900 linjer vanilla JS, ingen build), `app.css` | 002 |
+| `web/static/` | `index.html`, `app.css` og vanilla JS i ES-moduler uden build: `app.js` (router, hændelser, opstart), `js/core.js` (html-skabelon, API-kald, tilstand), `js/labels.js` og én fil pr. skærm i `js/views/` | 002, 019 |
 | `cli.py` | `aigov` med 20 underkommandoer (se [kap. 08](08-drift.md)) | 001 ff. |
 
 ## 5. Vidensbasen (`knowledge/`)
@@ -130,7 +130,7 @@ JSON-API under `/api/`, 41 ruter (kontrakt: `specs/002-web-ux/contracts/api.md`)
 | Revision | `GET …/audit`, `GET …/report.md`, `GET /api/audit/verify` |
 | Vejledning og dokumentation | `GET /api/guide`, `POST /api/guide/ask`, `GET /api/tech-docs`, `POST /api/tech-docs/search` |
 
-Nye ruter skal registreres i `_ROUTES` i `web/api.py`, så de også virker i demoen. Det testes.
+Nye ruter tilføjes kun i `_ROUTES` i `web/api.py`; FastAPI og demoen bygges derfra (specs/019). En test sikrer, at de har de samme ruter.
 
 ## 8. Teknologi og afhængigheder
 | Område | Valg |

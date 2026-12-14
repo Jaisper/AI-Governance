@@ -12,10 +12,12 @@ FALSE_WORDS = {"nej", "n", "no", "false", "0", "falsk"}
 
 
 class ValidationError(ValueError):
+    """Et svar passer ikke til spørgsmålets type eller svarmuligheder."""
     pass
 
 
 def applicable_questions(system: AISystem) -> list[Question]:
+    """De spørgsmål, der er relevante for systemet ud fra de svar, der allerede er givet (`when`-betingelser)."""
     values = system.answer_values()
     return [q for q in knowledge.questionnaire().questions if evaluate(q.when, values)]
 
@@ -31,6 +33,7 @@ def open_questions(system: AISystem, include_unconfirmed: bool = True) -> list[Q
 
 
 def missing_required(system: AISystem) -> list[Question]:
+    """Relevante, påkrævede spørgsmål uden et bekræftet svar."""
     return [q for q in open_questions(system, include_unconfirmed=False) if q.required]
 
 

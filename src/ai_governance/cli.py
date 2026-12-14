@@ -1,4 +1,8 @@
-"""Kommandolinje `aigov` (contracts/cli.md)."""
+"""Kommandolinje `aigov` (contracts/cli.md).
+
+Hver underkommando er en funktion `cmd_<navn>(args, service)`, der kalder `GovernanceService` eller et
+læsemodul – samme regler og revisionsspor som webfladen. `build_parser` definerer kommandoerne og deres argumenter.
+"""
 from __future__ import annotations
 
 import argparse

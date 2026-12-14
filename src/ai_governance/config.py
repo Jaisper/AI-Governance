@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @lru_cache
 def settings() -> dict[str, Any]:
+    """Indstillinger fra `AIGOV_SETTINGS`, config/settings.yaml eller eksempelfilen – den første, der findes."""
     candidates = [os.environ.get("AIGOV_SETTINGS"), ROOT / "config" / "settings.yaml", ROOT / "config" / "settings.example.yaml"]
     for c in candidates:
         if c and Path(c).exists():
@@ -22,6 +23,7 @@ def settings() -> dict[str, Any]:
 
 
 def section(name: str) -> dict[str, Any]:
+    """Ét afsnit af indstillingerne (tom dict, hvis det mangler)."""
     return dict(settings().get(name) or {})
 
 

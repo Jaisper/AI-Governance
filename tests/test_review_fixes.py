@@ -121,7 +121,6 @@ def test_legacy_hash_only_approval_survives_if_content_unchanged(svc, make_syste
 def test_legacy_hash_only_approval_is_stale_if_content_changed(svc, make_system, internal):
     s = _approved_ropa(svc, make_system, internal)
     s, _ = svc.record_answers(s.id, {"purpose": "Et helt andet formål med behandlingen af kundedata"})
-    a = s.artefacts["ropa"]
     stale, _ = lifecycle.check_approval(s, "ropa", "0" * 64, None)
     assert stale
 

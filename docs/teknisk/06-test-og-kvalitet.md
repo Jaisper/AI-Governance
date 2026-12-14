@@ -12,7 +12,8 @@ Hver test får sin egen SQLite-database i en midlertidig mappe (`tests/conftest.
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                 # 363 bestået, 1 sprunget over (≈ 13 s)
+ruff check .              # lint (specs/019)
+pytest -q --cov=src/ai_governance   # 367 bestået, 1 sprunget over (≈ 15 s); grendækning 85 %, minimum 80 %
 ```
 
 Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og kører, når den er installeret.
@@ -26,7 +27,7 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_knowledge.py` | 6 | Vidensbasens konsistens: kendte fakta, betingelser kun på tidligere spørgsmål, unikke krav-id'er, hjælpetekster, EUR-Lex-kilder |
 | `test_integration.py` | 5 | Mapping, **dataminimering** (SC-003), **idempotens** (SC-005), fil-eksport |
 | `test_audit_report_agent.py` | 5 | Revisionsspor, dossier, agentens værktøjer uden API-kald |
-| `test_web.py` | 12 | JSON-API: flow, fejl, opslag, sync kræver `confirm`, aktør fra SSO-header, 404 |
+| `test_web.py` | 15 | JSON-API: flow, fejl, opslag, sync kræver `confirm`, aktør fra SSO-header, 404, **FastAPI-ruterne er præcis `_ROUTES`**, downloads, ugyldig JSON, ES-moduler med versionerede imports |
 | `test_demo.py` | 6 | Transportuafhængig API og Pyodide-demo (kørt med CPython), persistens, **alle frontend-ruter findes i `_ROUTES`** |
 | `test_archive.py` | 3 | Arkivering og gendannelse med bevaret historik |
 | `test_dpia.py` | 17 | DPIA-screening i fire lag, udkast, statusforløb |
@@ -42,7 +43,8 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_review_fixes.py` | 21 | R5-01 – R5-07, herunder udrulning mod gamle godkendelser |
 | `test_tech_docs.py` | 7 | Teknisk dokumentation: kapitler, links, ingen private data, søgning, API, demo, menupunkt |
 | `test_security.py` | 12 | Sikkerhedsrettelser (specs/018): sessioner pr. bruger, kun mennesker bekræfter, CSRF, headere, OpenAPI, SSO-krav, forankring af revisionssporet |
-| **I alt** | **312** | 364 testtilfælde inkl. parametrisering |
+| `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
+| **I alt** | **316** | 368 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:
@@ -58,6 +60,8 @@ Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:
 | Links fra skærme og felter peger på eksisterende vejledningsafsnit | `test_guide.py` |
 | Kun mappede felter sendes til målsystemer | `test_integration.py` |
 | Hash-kæden er intakt efter samtidige skrivninger fra flere processer | `test_operations.py` |
+| Klassifikationen er uændret for et fast sæt svarkombinationer (omstrukturering ændrer ikke adfærd) | `test_golden_master.py` |
+| FastAPI og demoen har præcis de samme API-ruter | `test_web.py` |
 
 ## 4. Manuelle og supplerende tjek
 - **Browsertjek:**
@@ -73,8 +77,8 @@ Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:
 ## 5. Huller (anbefalet at lukke)
 | Hul | Anbefaling |
 |---|---|
-| Ingen måling af kodedækning | `pytest-cov` i CI med en minimumsgrænse |
-| Ingen linter, formatter eller typetjek | `ruff` (lint + format) og eventuelt `mypy` på `src/` |
+| ~~Ingen måling af kodedækning~~ **Lukket i specs/019:** `pytest --cov` i CI, minimum 80 % grendækning | – |
+| ~~Ingen linter~~ **Lukket i specs/019:** `ruff check` i CI. Formatter og typetjek mangler stadig | `ruff format` ved en passende lejlighed; eventuelt `mypy` på `src/` |
 | Browser-tests køres kun manuelt | Playwright-røgtest i CI mod den byggede demo |
 | Ingen sikkerhedsscanning | `pip-audit`, Dependabot og CodeQL (gratis for offentlige repos) |
 | Ingen test mod rigtige ServiceNow-, Decision Focus- eller ARIS-instanser | Integrationstest i et testmiljø før produktion |

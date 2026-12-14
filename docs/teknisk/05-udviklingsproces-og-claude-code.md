@@ -34,11 +34,12 @@ struktur. Den er bevidst kort og henviser til constitution og specs. Ændres pro
 
 ### Definition of Done (praktiseret)
 - [ ] Spec, plan (med Constitution Check) og tasks findes, og alle tasks er `[X]`.
-- [ ] `pytest` er grøn lokalt.
+- [ ] `ruff check .` og `pytest` er grønne lokalt. Golden master er uændret, eller ændringen er bevidst og forklaret
+      (`scripts/golden_master.py`, specs/019).
 - [ ] Ændres vidensbasen: `scripts/build_traceability.py` er kørt, og ved ny regelversion er der en linje i
       `knowledge/CHANGELOG.md`. Begge dele testes.
 - [ ] Nye fakta i `classification.py` er beskrevet i en `data-model.md`.
-- [ ] Nye API-ruter er registreret i `_ROUTES`. Det testes.
+- [ ] Nye API-ruter er tilføjet i `_ROUTES` (FastAPI og demoen bygges derfra). Det testes.
 - [ ] `docs/guide/` er opdateret, hvis brugerflowet er ændret.
 - [ ] UI-ændringer er afprøvet i en rigtig browser (Playwright) mod den byggede Pages-demo uden konsolfejl.
 - [ ] Opdragsgiveren har godkendt commit og merge.

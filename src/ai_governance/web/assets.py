@@ -16,6 +16,7 @@ _IMPORT = re.compile(r'((?:\bfrom|^import)\s*")(\.{1,2}/[\w./-]+\.js)(")', re.MU
 
 
 def asset_version(static: Path) -> str:
+    """Hash af alle frontend-filer – skifter, når én af dem ændres."""
     h = hashlib.sha256()
     for p in sorted(static.rglob("*")):
         if p.is_file() and p.suffix in (".js", ".css", ".html"):
@@ -25,6 +26,7 @@ def asset_version(static: Path) -> str:
 
 
 def versioned(index_html: str, version: str) -> str:
+    """Tilføj versionen til `static/...`-referencer i index.html."""
     return _REF.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={version}{m.group(3)}", index_html)
 
 

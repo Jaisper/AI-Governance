@@ -16,6 +16,12 @@ TARGETS = ("servicenow", "decision_focus", "aris")
 
 
 def resolve(expr: str, system: AISystem) -> Any:
+    """Slå et kildeudtryk fra `knowledge/mappings/data_ownership.yaml` op på systemet.
+
+    Kun disse udtryk findes: `const:`, `answers.<id>`, `facts.<navn>`, `record.<felt>` og `obligations`. Et ukendt
+    udtryk er en fejl (ValueError) – så kan mappingen ikke sende felter, den ikke har fået lov til (CLAUDE.md: kun
+    felter i data_ownership.yaml må sendes til målsystemer).
+    """
     if expr.startswith("const:"):
         raw = expr[6:]
         return {"true": True, "false": False}.get(raw, raw)
@@ -64,6 +70,7 @@ def _fields(spec: dict[str, str], system: AISystem) -> dict[str, Any]:
 
 
 def build_payload(system: AISystem, target: str) -> dict[str, Any]:
+    """Byg det indhold, der sendes til målsystemet `target` (servicenow, decision_focus eller aris), ud fra mappingen."""
     m = knowledge.data_ownership()
     if target == "servicenow":
         spec = m["servicenow"]
@@ -119,4 +126,5 @@ def build_payload(system: AISystem, target: str) -> dict[str, Any]:
 
 
 def payload_hash(payload: dict[str, Any]) -> str:
+    """SHA-256 af indholdet i kanonisk JSON – grundlaget for "uændret siden sidste sync" (idempotens)."""
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()

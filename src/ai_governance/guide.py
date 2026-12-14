@@ -30,6 +30,7 @@ _SUFFIXES = ("eringer", "ering", "erne", "eret", "ende", "ede", "ene", "ing", "e
 
 
 def slug(text: str) -> str:
+    """Anker-id for en overskrift (æøå skrives som ae/oe/aa) – samme regel som `slugify` i webfladen."""
     t = unicodedata.normalize("NFKD", text.lower().replace("æ", "ae").replace("ø", "oe").replace("å", "aa"))
     return re.sub(r"[^a-z0-9]+", "-", t.encode("ascii", "ignore").decode()).strip("-")
 
@@ -42,6 +43,7 @@ def _stem(word: str) -> str:
 
 
 def tokens(text: str) -> list[str]:
+    """Søgeord fra en tekst: små bogstaver, uden accenter (men med æøå), og henvisninger som "35(3)" bevaret."""
     low = "".join(c for c in unicodedata.normalize("NFKD", text.lower().replace("å", "\0")) if not unicodedata.combining(c))
     low = low.replace("\0", "å")
     words = re.findall(r"[a-zæøå0-9]+(?:\([0-9a-z]+\))?", low)
@@ -85,10 +87,12 @@ def _load(folder: str) -> tuple[dict[str, Any], ...]:
 
 
 def sections(folder: Path | None = None) -> list[dict[str, Any]]:
+    """Kapitlerne i en dokumentationsmappe (brugervejledningen som standard)."""
     return list(_load(str(folder or GUIDE_DIR)))
 
 
 def section(section_id: str) -> dict[str, Any] | None:
+    """Ét kapitel i brugervejledningen (eller None)."""
     return next((s for s in sections() if s["id"] == section_id), None)
 
 
@@ -129,6 +133,9 @@ def _snippet(text: str, terms: list[str], width: int = 200) -> str:
 
 
 def search(query: str, limit: int = 6, folder: Path | None = None) -> list[dict[str, Any]]:
+    """Søg i vejledningen eller den tekniske dokumentation (`folder`). Rangering efter forekomst af søgeordene;
+    deterministisk og uden AI.
+    """
     terms = list(dict.fromkeys(tokens(query)))
     if not terms:
         return []
@@ -203,6 +210,7 @@ class GuideAssistant:
 
     def system(self) -> list[dict[str, Any]]:
         # Stabil præfiks → prompt caching af hele vejledningen
+        """Systemprompten: faste instruktioner og hele vejledningen. Præfikset er stabilt, så det kan caches (prompt caching)."""
         return [{"type": "text", "text": INSTRUCTIONS},
                 {"type": "text", "text": "<brugervejledning>\n" + full_text() + "\n</brugervejledning>",
                  "cache_control": {"type": "ephemeral"}}]
@@ -244,6 +252,7 @@ def default_answerer() -> Any:
     state: dict[str, Any] = {}
 
     def answer(question: str) -> dict[str, Any]:
+        """Svar på et spørgsmål om vejledningen med Claude (kræver API-adgang). Assistenten oprettes ved første kald."""
         if "a" not in state:
             state["a"] = GuideAssistant()
         return state["a"](question)

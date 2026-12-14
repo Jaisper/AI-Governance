@@ -14,6 +14,7 @@ from .store import Store
 
 @dataclass
 class SyncResult:
+    """Resultatet af én synkronisering: handlingen, målsystemets id, det (planlagte) indhold og en besked til brugeren."""
     target: str
     action: str  # dry_run | skipped_unchanged | created | updated | failed
     external_id: str | None
@@ -23,6 +24,13 @@ class SyncResult:
 
 def sync(store: Store, system_id: str, target: str, apply: bool = False, actor: str = "system",
          connector: Connector | None = None) -> SyncResult:
+    """Synkronisér et system til et målsystem.
+
+    Uden `apply` er det et dry-run, der kun viser indholdet. Med `apply` sendes intet, hvis systemet er arkiveret,
+    registreringen ikke er færdig eller bekræftet, svarene er modstridende, eller vurderingen er forældet – et
+    ufærdigt billede må ikke nå målsystemerne. Uændret indhold (samme hash) sendes ikke igen. Fejl hos målsystemet
+    logges i revisionssporet; en gennemført sync gemmer målsystemets id og logges som `sync.<target>`.
+    """
     system = store.get(system_id)
     payload = build_payload(system, target)
     digest = payload_hash(payload)

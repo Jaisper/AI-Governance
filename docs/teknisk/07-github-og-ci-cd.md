@@ -12,6 +12,7 @@
 ### Mappestruktur
 ```
 .github/workflows/   ci.yml, pages.yml
+.github/             pull_request_template.md (tjekliste), CODEOWNERS.example (forslag)
 .specify/memory/     constitution.md
 CLAUDE.md            arbejdsinstruks for Claude Code
 config/              settings.example.yaml (settings.yaml er gitignored)
@@ -30,7 +31,9 @@ tests/               pytest
 
 ### `ci.yml` – test
 - **Udløses** ved hvert push og hver pull request på alle grene.
-- **Kører** på `ubuntu-latest` med Python 3.12: `pip install -e ".[dev]"` og derefter `pytest -q`.
+- **Kører** på `ubuntu-latest` med Python 3.12: `pip install -e ".[dev]"`, derefter `ruff check .`,
+  `pytest -q --cov=src/ai_governance` (fejler under 80 % grendækning; omfatter golden master for klassifikationen) og et
+  syntakstjek af webfladens ES-moduler med `node --check` (specs/019).
 - **Rettigheder:** standard (læsning). Der bruges ingen hemmeligheder.
 
 ### `pages.yml` – demo
@@ -52,11 +55,11 @@ Der er ingen hemmeligheder i GitHub-miljøet. Demoen har ingen backend og intet 
 |---|---|---|
 | Synlighed | Overvej privat repo eller en intern fork som produktionskilde | Vidensbasens fortolkninger og arkitekturen er interne |
 | Branch protection på `main` | Kræv PR, grøn CI og mindst én menneskelig godkendelse. Forbyd force-push | I dag håndhæves godkendelsen kun af processen (kap. 05) |
-| CODEOWNERS | `knowledge/` → Compliance. `src/ai_governance/store.py`, `web/` og `.github/` → IT-sikkerhed/arkitektur | Constitution IV: ændringer i vidensbasen kræver Compliance-review |
+| CODEOWNERS | Forslag i `.github/CODEOWNERS.example` (pakkerne i [kap. 11](11-kodegennemgang.md)): `knowledge/` og klassifikationen → Compliance; lagring, HTTP-lag, Claude, integration og `.github/` → IT-sikkerhed | Constitution IV: ændringer i vidensbasen kræver Compliance-review |
 | Actions | Pin på commit-SHA. Begræns `GITHUB_TOKEN` til `contents: read` som standard | Forsyningskæde |
 | Dependabot | `pip` + `github-actions`, ugentligt | Sårbarheder i afhængigheder |
 | Code scanning | CodeQL (Python + JavaScript) og secret scanning med push protection | Statisk analyse og forebyggelse af lækkede nøgler |
-| CI-udvidelser | `ruff`, `pytest-cov`, `pip-audit`, Playwright-røgtest af demoen | Se kap. 06 §5 |
+| CI-udvidelser | `pip-audit`, Playwright-røgtest af demoen (`ruff` og `pytest-cov` er indført i specs/019) | Se kap. 06 §5 |
 | Releases | Tag versioner (`vX.Y.Z`) og angiv regelversionen i release-noten | Sporbarhed mellem kode, vidensbase og drift |
 | Produktionsbuild | Separat workflow, der bygger en wheel eller et container-image med låste afhængigheder og signerer det | Pages-workflowet er kun til demoen |
 

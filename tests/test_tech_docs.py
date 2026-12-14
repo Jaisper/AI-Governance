@@ -15,8 +15,8 @@ TECH = ROOT / "docs" / "teknisk"
 
 def test_chapters_load_with_titles_and_subsections():
     secs = guide.sections(guide.TECH_DIR)
-    assert len(secs) == 10
-    assert [s["order"] for s in secs] == list(range(1, 11))
+    assert len(secs) == 11
+    assert [s["order"] for s in secs] == list(range(1, 12))
     for s in secs:
         assert s["title"] and not re.match(r"^\d", s["title"]), s["title"]  # "01 – " fjernes fra titlen
         assert s["subsections"], s["id"]
@@ -48,13 +48,13 @@ def test_api_and_demo(tmp_path, monkeypatch):
     monkeypatch.setenv("AIGOV_REASSESS_ON_START", "0")
     c = TestClient(create_app(str(tmp_path / "t.db")), headers={"X-Requested-With": "aigov"})
     r = c.get("/api/tech-docs")
-    assert r.status_code == 200 and len(r.json()["sections"]) == 10
+    assert r.status_code == 200 and len(r.json()["sections"]) == 11
     r = c.post("/api/tech-docs/search", json={"question": "backup gendannelse"})
     assert r.status_code == 200 and r.json()["hits"][0]["section"] == "drift"
     assert c.post("/api/tech-docs/search", json={"question": " "}).status_code == 400
     d = Demo(str(tmp_path / "demo.db"))
     out = json.loads(d.handle("GET", "/api/tech-docs", "{}"))
-    assert out["status"] == 200 and len(out["data"]["sections"]) == 10
+    assert out["status"] == 200 and len(out["data"]["sections"]) == 11
 
 
 def test_menu_link_like_the_guide():

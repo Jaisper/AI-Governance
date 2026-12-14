@@ -17,13 +17,14 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 | G. TIA og TPA | 14.12 | Tredjelandsoverførsel og leverandørvurdering, kun når de er relevante | 015 | `a286a65` |
 | H. Review efter TIA/TPA | 14.12 | Review (7 fund) → udrulningssikre godkendelser m.m. | 016 | `4c1c58e` |
 | I. Teknisk dokumentation og sikkerhed | 14.12 | Dokumentation til IT-sikkerhed og udvikling. Sikkerhedsfund fra dokumentationen rettet | 017, 018 | `94f7f8b` ff. |
+| J. Klar til formel kodegennemgang | 14.12 | Golden master, klassifikationen i trin, én rutetabel, webfladen i moduler, docstrings, lint og dækning i CI | 019 | specs/019 |
 
 **I tal**
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 312 (364: 363 bestået, 1 sprunget over) |
-| Testfiler | 5 | 21 |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 316 (368: 367 bestået, 1 sprunget over) |
+| Testfiler | 5 | 23 |
 | Krav i vidensbasen | – | 85 (56 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 79 |
 | Dokumenttyper | 0 | 9 + DPIA |
@@ -140,8 +141,23 @@ Review af `a286a65` gav 7 fund (R5-01 – R5-07). Afhjælpningen (`4c1c58e`, spe
   - lukket OpenAPI
   - valgfrit krav om SSO-bruger
   - forankring af revisionssporet
-- Næste skridt er specs/019: omstrukturering og kommentering, så koden kan gennemgås og godkendes formelt af en
-  udvikler.
+
+## 9b. Fase J – klar til formel kodegennemgang (14.12)
+specs/019 forbereder koden til, at en udvikler kan gennemgå og godkende den formelt
+([kapitel 11](11-kodegennemgang.md)). Én commit pr. trin, så hvert trin kan gennemgås for sig:
+
+1. **Golden master:** 3.012 svarkombinationer klassificeres og sammenlignes med et gemt fingeraftryk. Det er
+   sikkerhedsnettet for resten af omstruktureringen.
+2. **`classify()` i navngivne trin:** Én funktion på ca. 630 linjer blev til 21 trin med docstring og retsgrundlag.
+   Golden master: 0 afvigelser; regelversionen er uændret.
+3. **Én rutetabel:** FastAPI-ruterne genereres fra `_ROUTES`. `create_app` gik fra 227 til 79 linjer.
+4. **Webfladen i ES-moduler:** `app.js` på 1.950 linjer blev til 16 moduler. HTML'en på 21 skærme er sammenlignet
+   før og efter og er identisk.
+5. **Hensigt i koden og værktøjer:** Modulhoveder og docstrings (offentlige funktioner og klasser med docstring: fra 89 til
+   231; resten er tynde API-handlere og CLI-kommandoer, hvis konvention står i modulhovedet), `ruff` og dækningsmåling i CI, PR-skabelon, forslag til CODEOWNERS og kapitel 11.
+
+Under arbejdet blev der fundet ét nyt sikkerhedsfund: CSV-eksporten mangler værn mod formelinjektion
+([kapitel 10](10-kendte-begraensninger.md), S11).
 
 ## 10. Review-rapporter
 Revisionen og reviewene er udført som selvstændige gennemgange af en navngiven commit, uden ændringer i repoet.

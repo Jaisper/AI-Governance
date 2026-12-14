@@ -21,15 +21,18 @@ ClassificationStatus = Literal["complete", "pending_answers", "inconsistent", "p
 
 
 def utcnow() -> str:
+    """Tidspunkt nu i UTC som ISO-tekst (sekunder) – bruges i alle tidsstempler."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 class Prefill(BaseModel):
+    """Hvor et svar kan forudfyldes fra (målsystem og felt)."""
     system: Literal["servicenow", "aris", "decision_focus"]
     field: str
 
 
 class Question(BaseModel):
+    """Et spørgsmål i spørgeskemaet: type, svarmuligheder, betingelse (`when`) og hvilke områder svaret oplyser."""
     id: str
     section: str
     text: str
@@ -48,6 +51,7 @@ class Question(BaseModel):
 
 
 class Section(BaseModel):
+    """Et afsnit i spørgeskemaet (fx "Basis", "Teknologi")."""
     id: str
     title: str
     description: str = ""
@@ -55,15 +59,18 @@ class Section(BaseModel):
 
 
 class Questionnaire(BaseModel):
+    """Hele spørgeskemaet (knowledge/intake/questionnaire.yaml)."""
     version: int
     sections: list[Section]
     questions: list[Question]
 
     def by_id(self) -> dict[str, Question]:
+        """Spørgsmålene slået op på id."""
         return {q.id: q for q in self.questions}
 
 
 class Requirement(BaseModel):
+    """Et krav fra vidensbasen med retsgrundlag, kildetype, verifikation, anvendelsesdato og betingelse (`applies_when`)."""
     id: str
     regulation: str = ""
     reference: str
@@ -90,6 +97,9 @@ class Requirement(BaseModel):
 
 
 class Answer(BaseModel):
+    """Et svar med kilde og bekræftelse. Ubekræftede svar (forudfyldt eller udledt) tæller ikke som besvaret, før et
+    menneske har bekræftet dem.
+    """
     value: Any
     source: AnswerSource = "user"
     confirmed: bool = True
@@ -98,6 +108,7 @@ class Answer(BaseModel):
 
 
 class Rationale(BaseModel):
+    """Begrundelsen for ét faktum i klassifikationen – med retsgrundlag (`reference`, testes)."""
     fact: str
     value: Any
     reason: str
@@ -113,6 +124,9 @@ class Issue(BaseModel):
 
 
 class Classification(BaseModel):
+    """Resultatet af `classification.classify()`: fakta, begrundelser, åbne punkter, forhold (issues) og status, med
+    vurderingsdato og regelversion, så resultatet kan genskabes.
+    """
     facts: dict[str, Any]
     rationale: list[Rationale]
     governance_tier: int
@@ -142,6 +156,9 @@ class Decision(BaseModel):
 
 
 class Obligation(BaseModel):
+    """Et krav, der gælder for systemet, med status og grundlag. `reconfirm` markerer, at kravets tekst er ændret,
+    efter status blev sat.
+    """
     requirement_id: str
     regulation: str
     reference: str
@@ -248,6 +265,7 @@ class FastTrack(BaseModel):
 
 
 class AISystem(BaseModel):
+    """Et AI-system i inventaret – det, der gemmes (som JSON) i `Store`. `version` bruges til optimistisk samtidighed."""
     id: str
     version: int = 0
     answers: dict[str, Answer] = Field(default_factory=dict)
@@ -264,8 +282,10 @@ class AISystem(BaseModel):
 
     @property
     def name(self) -> str:
+        """Systemets navn (svaret på `system_name`) eller "(unavngivet)"."""
         a = self.answers.get("system_name")
         return str(a.value) if a else "(unavngivet)"
 
     def answer_values(self) -> dict[str, Any]:
+        """Svarværdierne uden kilde og bekræftelse – input til regler og betingelser."""
         return {k: a.value for k, a in self.answers.items()}

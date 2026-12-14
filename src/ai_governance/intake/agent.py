@@ -45,10 +45,12 @@ Sådan arbejder du:
 
 
 class AgentUnavailable(RuntimeError):
+    """Assistenten kan ikke bruges (pakken mangler, ingen API-nøgle, eller den er slået fra i demoen)."""
     pass
 
 
 def make_client() -> Any:
+    """Opret Anthropic-klienten. Kaster `AgentUnavailable` med en forklaring, hvis pakken eller nøglen mangler."""
     try:
         import anthropic
     except ImportError as exc:
@@ -73,6 +75,7 @@ class AgentSession:
         self.messages: list[dict[str, Any]] = []
 
     def start(self) -> list[str]:
+        """Start samtalen: assistenten byder velkommen og begynder registreringen."""
         return self.send(f"[Session startet for AI-system {self.system_id}. Byd velkommen og start intake.]")
 
     def send(self, user_text: str) -> list[str]:
@@ -126,6 +129,9 @@ class AgentSession:
 def run_agent(service: GovernanceService, system_id: str,
               read_input: Callable[[str], str] = input,
               write_output: Callable[[str], None] = print) -> None:
+    """`aigov agent`: samtale i terminalen. Efter hver tur spørger programmet (ikke modellen) brugeren, om
+    ubekræftede svar skal bekræftes (specs/018 FR-2).
+    """
     try:
         session = AgentSession(service, system_id)
     except AgentUnavailable as exc:

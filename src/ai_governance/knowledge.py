@@ -15,6 +15,7 @@ from .models import Questionnaire, Requirement
 
 
 def knowledge_dir() -> Path:
+    """Vidensbasens mappe: `AIGOV_KNOWLEDGE_DIR` eller `knowledge/` i repoet. Filerne caches pr. proces (`lru_cache`)."""
     env = os.environ.get("AIGOV_KNOWLEDGE_DIR")
     if env:
         return Path(env)
@@ -28,6 +29,7 @@ def _load(path: Path) -> Any:
 
 @lru_cache
 def questionnaire() -> Questionnaire:
+    """Spørgeskemaet (knowledge/intake/questionnaire.yaml), valideret mod `Questionnaire`-modellen."""
     return Questionnaire.model_validate(_load(knowledge_dir() / "intake" / "questionnaire.yaml"))
 
 
@@ -38,6 +40,7 @@ def fasttrack_profiles() -> tuple[dict[str, Any], ...]:
 
 
 def fasttrack_profile(profile_id: str) -> dict[str, Any]:
+    """Én fasttrack-profil (specs/010). `KeyError`, hvis den ikke findes."""
     for p in fasttrack_profiles():
         if p["id"] == profile_id:
             return p
@@ -46,6 +49,7 @@ def fasttrack_profile(profile_id: str) -> dict[str, Any]:
 
 @lru_cache
 def sources() -> dict[str, Any]:
+    """Retskilderne med kildetype (bindende EU-ret, dansk ret, tilsynspraksis …) – grundlaget for sporbarheden."""
     return _load(knowledge_dir() / "regulations" / "sources.yaml")
 
 
@@ -69,6 +73,9 @@ VERIFICATION_KEYS = frozenset({"verification", "verified_on", "verification_note
 
 @lru_cache
 def requirements() -> tuple[Requirement, ...]:
+    """Alle krav fra knowledge/regulations/*.yaml, valideret mod `Requirement`. Hvert krav har kildetype,
+    verifikation og anvendelsesdato (specs/011, specs/014).
+    """
     reqs: list[Requirement] = []
     for path in sorted((knowledge_dir() / "regulations").glob("*.yaml")):
         doc = _load(path)
@@ -93,21 +100,25 @@ def requirements() -> tuple[Requirement, ...]:
 
 @lru_cache
 def data_ownership() -> dict[str, Any]:
+    """Datamappingen til målsystemerne. Kun felter herfra må sendes ud (CLAUDE.md)."""
     return _load(knowledge_dir() / "mappings" / "data_ownership.yaml")
 
 
 @lru_cache
 def dpia_rules() -> dict[str, Any]:
+    """DPIA-screeningens regler: art. 35(3), Datatilsynets liste, EDPB's kriterier og intern politik."""
     return _load(knowledge_dir() / "gdpr" / "dpia.yaml")
 
 
 @lru_cache
 def dpia_template() -> dict[str, Any]:
+    """DPIA-dokumentets afsnit og deres forudfyldning."""
     return _load(knowledge_dir() / "gdpr" / "dpia_template.yaml")
 
 
 @lru_cache
 def dpia_risks() -> dict[str, Any]:
+    """Kataloget over typiske risici, der foreslås i en ny DPIA."""
     return _load(knowledge_dir() / "gdpr" / "dpia_risks.yaml")
 
 
@@ -119,6 +130,7 @@ def classification_rules() -> dict[str, Any]:
 
 @lru_cache
 def timeline() -> list[dict[str, Any]]:
+    """Reguleringens milepæle (anvendelsesdatoer) til tidslinjen."""
     return _load(knowledge_dir() / "regulations" / "timeline.yaml")["milestones"]
 
 
@@ -188,6 +200,9 @@ def normative(node: Any) -> Any:
 
 
 def rule_version_of(root: Path) -> str:
+    """Regelversionen for en vidensbase i mappen `root`: hash af det normative indhold i alle YAML-filer, så ren
+    redaktionel tekst ikke ændrer versionen (se `normative`).
+    """
     h = hashlib.sha256()
     for p in sorted(root.rglob("*.yaml")):
         h.update(p.relative_to(root).as_posix().encode())

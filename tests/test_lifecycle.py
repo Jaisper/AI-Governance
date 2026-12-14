@@ -10,7 +10,6 @@ import pytest
 from ai_governance import lifecycle
 from ai_governance.classification import classify
 from ai_governance.mapping import build_payload
-from ai_governance.models import Decision
 from ai_governance.obligations import derive
 from ai_governance.service import GovernanceService
 from ai_governance.sync import sync
@@ -144,7 +143,7 @@ def test_rule_version_change_makes_assessment_stale(svc, make_system, uw):
 
 def test_stale_assessment_blocks_sync_until_reassessed(svc, make_system, uw):
     s = make_system(uw)
-    for qid, a in s.answers.items():
+    for a in s.answers.values():
         a.confirmed = True
     s.classification.rule_version = "000000000000"
     svc.store.save(s, "test", "simuleret gammel vurdering", {})

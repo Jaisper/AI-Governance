@@ -102,11 +102,19 @@ def _writable(system: AISystem) -> AISystem:
 
 
 class GovernanceService:
+    """Applikationslaget: ALLE ændringer af AI-systemer går gennem denne klasse.
+
+    Mønster: hver offentlig metode tager `store.lock` og kalder en privat `_metode`, der læser systemet, ændrer det,
+    genberegner (`_recompute`: klassifikation, krav og godkendelsers gyldighed) og gemmer med én hændelse i
+    revisionssporet. Låsen gør læs-ændr-skriv atomisk i processen; `Store.save` afviser samtidige ændringer fra andre
+    processer (`ConflictError`). `actor` er den bruger, hændelserne logges med.
+    """
     def __init__(self, store: Store, actor: str = "system"):
         self.store = store
         self.actor = actor
 
     def create(self) -> AISystem:
+        """Opret et nyt, tomt AI-system."""
         return self.store.new_system(self.actor)
 
     def _record_answers(
@@ -148,6 +156,7 @@ class GovernanceService:
         return system, errors
 
     def _confirm(self, system_id: str, question_ids: list[str]) -> AISystem:
+        """Bekræft forudfyldte/udledte svar. Kun et menneske bekræfter – assistenten har intet værktøj til det (specs/018)."""
         system = _writable(self.store.get(system_id))
         done = []
         for qid in question_ids:
@@ -159,11 +168,15 @@ class GovernanceService:
         return system
 
     def _reclassify(self, system_id: str) -> AISystem:
+        """Genberegn klassifikation og krav uden at ændre svar (fx efter ny vidensbase)."""
         system = _writable(self.store.get(system_id))
         removed = self._recompute(system)
         return self.store.save(system, self.actor, "classification.recomputed", {"excluded_not_applicable": removed})
 
     def _set_obligation_status(self, system_id: str, requirement_id: str, status: str, note: str = "") -> AISystem:
+        """Sæt status på et krav. Status bekræftes mod kravets aktuelle tekst (`status_hash`), så en senere ændring af
+        kravet kan markeres til genbekræftelse.
+        """
         system = _writable(self.store.get(system_id))
         for ob in system.obligations:
             if ob.requirement_id == requirement_id:
@@ -254,6 +267,7 @@ class GovernanceService:
         return self.store.save(system, self.actor, "decision.recorded", detail)
 
     def _archive(self, system_id: str, reason: str) -> AISystem:
+        """Arkivér systemet (logisk sletning). Historikken bevares; systemet kan ikke ændres, før det er gendannet."""
         reason = (reason or "").strip()
         if not reason:
             raise ValueError("Angiv en begrundelse for arkiveringen")
@@ -263,6 +277,7 @@ class GovernanceService:
                                {"reason": reason, "external_refs": system.archived.external_refs})
 
     def _restore(self, system_id: str, note: str = "") -> AISystem:
+        """Gendan et arkiveret system."""
         system = self.store.get(system_id)
         if not system.archived:
             raise ValueError(f"{system_id} er ikke arkiveret")
@@ -312,6 +327,7 @@ class GovernanceService:
         return self._finish_fasttrack(system, profile, checks, passed, reasons, "fasttrack.passed" if passed else "fasttrack.referred")
 
     def _recheck_fasttrack(self, system_id: str, checks: dict[str, Any]) -> AISystem:
+        """Besvar fasttrack-profilens stopspørgsmål igen for et eksisterende system (gentjek)."""
         system = _writable(self.store.get(system_id))
         st = ft_mod.status(system)
         if st is None:
@@ -341,6 +357,7 @@ class GovernanceService:
 
     # ------------------------------------------------------------------ DPIA (specs/006-dpia)
     def _create_dpia(self, system_id: str) -> AISystem:
+        """Opret DPIA-dokumentet (specs/006) – kun når klassifikationen viser personoplysninger."""
         system = _writable(self.store.get(system_id))
         if system.dpia:
             raise ValueError("Der er allerede oprettet en DPIA for systemet")
@@ -352,6 +369,7 @@ class GovernanceService:
                                 "proposed_risks": [r.id for r in system.dpia.risks]})
 
     def _update_dpia(self, system_id: str, patch: dict[str, Any]) -> AISystem:
+        """Ret DPIA'ens afsnit, risici og DPO-felter. En godkendt DPIA skal genåbnes, før den kan rettes."""
         system = _writable(self.store.get(system_id))
         d = system.dpia
         if d is None:
@@ -392,6 +410,7 @@ class GovernanceService:
         return system
 
     def _set_dpia_status(self, system_id: str, status: str, note: str = "") -> AISystem:
+        """Flyt DPIA'en i status-flowet (udkast → DPO-vurdering → godkendt). Overgangene kontrolleres i `dpia.py`."""
         system = _writable(self.store.get(system_id))
         d = system.dpia
         if d is None:
@@ -425,6 +444,7 @@ class GovernanceService:
 
     # ------------------------------------------------------------------ dokumenter (specs/007-dokumenter)
     def _create_artefact(self, system_id: str, type_id: str) -> AISystem:
+        """Opret et udløst dokument (specs/007), fx FRIA eller art. 30-input."""
         system = _writable(self.store.get(system_id))
         t = art_mod.get_type(type_id)
         if type_id in system.artefacts:
@@ -442,6 +462,7 @@ class GovernanceService:
         return t, a
 
     def _update_artefact(self, system_id: str, type_id: str, patch: dict[str, Any]) -> AISystem:
+        """Ret et udløst dokuments felter. Et godkendt dokument skal genåbnes, før det kan rettes."""
         system = _writable(self.store.get(system_id))
         t, a = self._artefact(system, type_id)
         if a.status == "approved":
@@ -474,6 +495,7 @@ class GovernanceService:
         return system
 
     def _set_artefact_status(self, system_id: str, type_id: str, status: str, note: str = "") -> AISystem:
+        """Flyt et udløst dokument i status-flowet; godkendelse binder dokumentet til sit grundlag (specs/012)."""
         system = _writable(self.store.get(system_id))
         t, a = self._artefact(system, type_id)
         labels = art_mod.status_labels(t)
@@ -509,62 +531,77 @@ class GovernanceService:
         return self.store.save(system, self.actor, "artefact.status", detail)
 
     def create_artefact(self, *a, **kw):
+        """Opret et udløst dokument (se `_create_artefact`)."""
         with self.store.lock:
             return self._create_artefact(*a, **kw)
 
     def update_artefact(self, *a, **kw):
+        """Ret et udløst dokument (se `_update_artefact`)."""
         with self.store.lock:
             return self._update_artefact(*a, **kw)
 
     def set_artefact_status(self, *a, **kw):
+        """Skift status på et udløst dokument (se `_set_artefact_status`)."""
         with self.store.lock:
             return self._set_artefact_status(*a, **kw)
 
     def start_fasttrack(self, *a, **kw):
+        """Opret et system via fasttrack (se `_start_fasttrack`)."""
         with self.store.lock:
             return self._start_fasttrack(*a, **kw)
 
     def recheck_fasttrack(self, *a, **kw):
+        """Gentjek fasttrack-stopspørgsmål (se `_recheck_fasttrack`)."""
         with self.store.lock:
             return self._recheck_fasttrack(*a, **kw)
 
     def create_dpia(self, *a, **kw):
+        """Opret DPIA (se `_create_dpia`)."""
         with self.store.lock:
             return self._create_dpia(*a, **kw)
 
     def update_dpia(self, *a, **kw):
+        """Ret DPIA (se `_update_dpia`)."""
         with self.store.lock:
             return self._update_dpia(*a, **kw)
 
     def set_dpia_status(self, *a, **kw):
+        """Skift DPIA-status (se `_set_dpia_status`)."""
         with self.store.lock:
             return self._set_dpia_status(*a, **kw)
 
     def record_decision(self, *a, **kw):
+        """Registrér en styret beslutning (se `_record_decision`)."""
         with self.store.lock:
             return self._record_decision(*a, **kw)
 
     def archive(self, *a, **kw):
+        """Arkivér systemet (se `_archive`)."""
         with self.store.lock:
             return self._archive(*a, **kw)
 
     def restore(self, *a, **kw):
+        """Gendan systemet (se `_restore`)."""
         with self.store.lock:
             return self._restore(*a, **kw)
 
     def record_answers(self, *a, **kw):
+        """Registrér svar (se `_record_answers`)."""
         with self.store.lock:
             return self._record_answers(*a, **kw)
 
     def confirm(self, *a, **kw):
+        """Bekræft svar (se `_confirm`)."""
         with self.store.lock:
             return self._confirm(*a, **kw)
 
     def reclassify(self, *a, **kw):
+        """Genberegn klassifikationen (se `_reclassify`)."""
         with self.store.lock:
             return self._reclassify(*a, **kw)
 
     def set_obligation_status(self, *a, **kw):
+        """Sæt kravstatus (se `_set_obligation_status`)."""
         with self.store.lock:
             return self._set_obligation_status(*a, **kw)
 
@@ -587,6 +624,7 @@ class GovernanceService:
         return out
 
     def reassess(self, *a, **kw):
+        """Genberegn forældede vurderinger (se `_reassess`)."""
         with self.store.lock:
             return self._reassess(*a, **kw)
 

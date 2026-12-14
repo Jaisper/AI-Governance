@@ -7,7 +7,7 @@ Dokumentationen kan også læses i appen under **Teknisk dokumentation** i menue
 søgning som brugervejledningen. Det gælder også demoen. Mermaid-diagrammerne vises grafisk her på GitHub og som
 kilde i appen.
 
-Dokumentationen beskriver løsningen, som den er på `main` pr. 14.12.2026 (commit `4c1c58e`, regelversion
+Dokumentationen beskriver løsningen, som den er på `main` pr. 14.12.2026 efter specs/019 (regelversion
 `58501d3f8092`). Alt, der står her, kan efterprøves i koden, testene, specs og git-historikken.
 
 ## Kapitler
@@ -24,6 +24,7 @@ Dokumentationen beskriver løsningen, som den er på `main` pr. 14.12.2026 (comm
 | 08 | [Drift](08-drift.md) | Installation, konfiguration, miljøvariabler, backup, opgradering, overvågning |
 | 09 | [Vedligehold fremadrettet](09-vedligehold.md) | Roller, kadence, ændringstyper og procedurer |
 | 10 | [Kendte begrænsninger og anbefalinger](10-kendte-begraensninger.md) | Samlet liste før produktion, prioriteret |
+| 11 | [Formel kodegennemgang](11-kodegennemgang.md) | Værktøjer, gennemgangspakker i risikorækkefølge, invarianter, tjekliste og godkendelseslog |
 
 ## Læsevejledning
 
@@ -31,6 +32,7 @@ Dokumentationen beskriver løsningen, som den er på `main` pr. 14.12.2026 (comm
 |---|---|---|
 | IT-sikkerhed | 02, 10 | 03, 08, 07 |
 | Udviklingsorganisation / arkitekter | 01, 04, 05 | 06, 07, 09 |
+| Udvikler, der gennemgår koden formelt | 11 | 01, 06, 02 |
 | Drift | 08 | 02, 09 |
 | Vedligeholdere (IT + Compliance) | 09 | 05, 06, [vedligehold af vidensbasen](../vedligehold.md) |
 | Ledelse / AI-komité | 04 (overblik), 10 | 03 |
@@ -39,7 +41,7 @@ Dokumentationen beskriver løsningen, som den er på `main` pr. 14.12.2026 (comm
 - [Arkitektur (kort)](../arkitektur.md), [Integrationer](../integrationer.md),
   [Vedligehold af vidensbasen](../vedligehold.md), [Sporbarhedsmatrice](../traceability.md)
 - [Constitution](../../.specify/memory/constitution.md) – principperne, der går forud for alt andet
-- [Specs 001–017](../../specs/) – kravspecifikation, plan og opgaver for hver feature
+- [Specs 001–019](../../specs/) – kravspecifikation, plan og opgaver for hver feature
 - [`knowledge/CHANGELOG.md`](../../knowledge/CHANGELOG.md) – vidensbasens regelversioner
 
 > **Status:** Løsningen er et beslutningsstøtteværktøj og en fungerende prototype med demo på GitHub Pages. Den er

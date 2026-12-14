@@ -21,10 +21,12 @@ BASE_LABEL = {"draft": "Udkast", "review": "Til gennemgang", "approved": "Godken
 
 # ---------------------------------------------------------------------- typer
 def types() -> dict[str, dict[str, Any]]:
+    """Dokumenttyperne i knowledge/artefacts/, slået op på id."""
     return {t["id"]: t for t in knowledge.artefact_types()}
 
 
 def get_type(type_id: str) -> dict[str, Any]:
+    """Én dokumenttype. `KeyError`, hvis den ikke findes."""
     t = types().get(type_id)
     if t is None:
         raise KeyError(f"Ukendt dokumenttype: {type_id}")
@@ -32,6 +34,7 @@ def get_type(type_id: str) -> dict[str, Any]:
 
 
 def status_labels(t: dict[str, Any]) -> dict[str, str]:
+    """Statusnavne for typen (fx "Til gennemgang (DPO)")."""
     wf = t.get("workflow") or {}
     out = dict(BASE_LABEL)
     if wf.get("review"):
@@ -42,6 +45,7 @@ def status_labels(t: dict[str, Any]) -> dict[str, str]:
 
 
 def transitions(t: dict[str, Any]) -> dict[str, set[str]]:
+    """Tilladte statusskift: med gennemgang draft → review → approved, ellers draft → approved. Godkendt kan genåbnes."""
     if (t.get("workflow") or {}).get("review"):
         return {"draft": {"review"}, "review": {"approved", "draft"}, "approved": {"draft"}}
     return {"draft": {"approved"}, "approved": {"draft"}}
@@ -49,6 +53,7 @@ def transitions(t: dict[str, Any]) -> dict[str, set[str]]:
 
 # ---------------------------------------------------------------------- kontekst og udløsning
 def context(system: AISystem) -> dict[str, Any]:
+    """Fakta, svar og krav, som udløsere og betingelser i dokumenttyperne evalueres mod."""
     facts = system.classification.facts if system.classification else {}
     ctx = dpia_mod.context(facts, system.answer_values())
     for o in system.obligations:
@@ -63,15 +68,18 @@ def context(system: AISystem) -> dict[str, Any]:
 
 
 def is_triggered(t: dict[str, Any], system: AISystem, ctx: dict[str, Any] | None = None) -> bool:
+    """Udløses dokumenttypen for systemet (typens `trigger`)?"""
     return bool(system.classification) and evaluate(t["trigger"], ctx if ctx is not None else context(system))
 
 
 def triggered_types(system: AISystem) -> list[dict[str, Any]]:
+    """De dokumenttyper, systemet udløser."""
     ctx = context(system)
     return [t for t in types().values() if is_triggered(t, system, ctx)]
 
 
 def visible_sections(t: dict[str, Any], system: AISystem, ctx: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Typens afsnit, der er relevante for systemet (`when`)."""
     ctx = ctx if ctx is not None else context(system)
     return [s for s in t["sections"] if evaluate(s.get("when"), ctx)]
 
@@ -140,6 +148,9 @@ def _resolve(kind: str, arg: str | None, system: AISystem) -> str:
 
 
 def render_template(text: str, system: AISystem) -> str:
+    """Udfyld pladsholdere ({a:svar}, {f:faktum}) i en forudfyldningstekst. Et segment i [[…]] udelades, hvis én af
+    dets pladsholdere er tom.
+    """
     def segment(m: re.Match[str]) -> str:
         inner = m.group(1)
         vals = [_resolve(k, a, system) for k, a in _PH.findall(inner)]
@@ -170,6 +181,7 @@ def suggest(section: dict[str, Any], system: AISystem, ctx: dict[str, Any] | Non
 
 # ---------------------------------------------------------------------- opret og validering
 def create(system: AISystem, type_id: str) -> Artefact:
+    """Opret et udløst dokument med forudfyldte afsnit. `ValueError`, hvis typen ikke udløses for systemet."""
     t = get_type(type_id)
     ctx = context(system)
     if not is_triggered(t, system, ctx):
@@ -224,6 +236,7 @@ def satisfied_requirements(system: AISystem) -> set[str]:
 
 # ---------------------------------------------------------------------- oversigt
 def overview(system: AISystem) -> list[dict[str, Any]]:
+    """Oversigt over systemets dokumenter (DPIA og udløste typer) med status til vurderingssiden."""
     facts = system.classification.facts if system.classification else {}
     out: list[dict[str, Any]] = []
     if facts.get("gdpr.dpia_required") or system.dpia:
@@ -257,6 +270,7 @@ def _require(system: AISystem, type_id: str) -> tuple[dict[str, Any], Artefact]:
 
 
 def render(system: AISystem, type_id: str) -> str:
+    """Dokumentet som Markdown til eksport."""
     t, a = _require(system, type_id)
     out = [f"# {t['title']}: {system.name}", "", f"*{t['reference']}*", "",
            f"- **Dokument-id:** {a.id}  ", f"- **AI-system:** {system.id}  ",
@@ -284,6 +298,7 @@ def render(system: AISystem, type_id: str) -> str:
 
 
 def row(system: AISystem, type_id: str) -> tuple[list[str], list[str]]:
+    """Dokumentets afsnit som én CSV-række (overskrifter, værdier)."""
     t, a = _require(system, type_id)
     secs = t["sections"]
     return [s["title"] for s in secs], [(a.sections.get(s["id"]) or "").strip() for s in secs]
@@ -304,6 +319,7 @@ def to_tsv(values: list[str]) -> str:
 
 
 def export_all(systems: list[AISystem], type_id: str) -> str:
+    """Samlet CSV for en dokumenttype på tværs af systemer (fx art. 30-fortegnelsen til Excel)."""
     t = get_type(type_id)
     header = [s["title"] for s in t["sections"]] + ["Dokumentstatus"]
     rows = []

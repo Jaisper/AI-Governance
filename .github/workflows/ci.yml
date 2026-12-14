@@ -9,4 +9,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Tests med dækningsmåling (inkl. golden master for klassifikationen)
+        run: pytest -q --cov=src/ai_governance --cov-report=term-missing:skip-covered
+      - name: Syntakstjek af webfladens ES-moduler
+        run: for f in $(find src/ai_governance/web/static -name '*.js'); do node --check "$f" || exit 1; done
