@@ -34,6 +34,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/008-brugervejledning/`](specs/008-brugervejledning/) – samlet brugervejledning med søgning og "Spørg vejledningen" (Claude)
 - [`specs/015-tia-tpa/`](specs/015-tia-tpa/) – TIA (tredjelandsoverførsel) og leverandørvurdering (TPA), kun når de er relevante
 - [`specs/016-review-fixes/`](specs/016-review-fixes/) – udrulningssikre godkendelser, konservative overførselssvar, strukturerede konklusioner og art. 49-beslutning
+- [`specs/017-teknisk-dokumentation/`](specs/017-teknisk-dokumentation/) – teknisk dokumentation til IT-sikkerhed og udviklingsorganisationen
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 
@@ -170,6 +171,7 @@ Kopiér `config/settings.example.yaml` til `config/settings.yaml`. Hemmeligheder
 Decision Focus og ARIS kører som standard med fil-eksport – se [docs/integrationer.md](docs/integrationer.md).
 
 ## Dokumentation
+- [**Teknisk dokumentation**](docs/teknisk/README.md) – løsning, sikkerhed, Claude, udviklingsforløb, proces, test, GitHub/CI, drift, vedligehold og kendte begrænsninger (til IT-sikkerhed og udviklingsorganisationen)
 - [Arkitektur](docs/arkitektur.md)
 - [Integrationer](docs/integrationer.md)
 - [Vedligehold af vidensbasen](docs/vedligehold.md)

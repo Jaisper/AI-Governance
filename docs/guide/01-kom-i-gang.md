@@ -37,6 +37,8 @@ samtale og udfylder formularen for dig (kun i serverinstallationen).
 - **Læs mere i vejledningen →** står under "Hvorfor spørger vi?" ved de spørgsmål, hvor vejledningen uddyber.
 - **Spørg vejledningen** (i Brugervejledning) – skriv et spørgsmål med egne ord. Du får de relevante afsnit og,
   i serverinstallationen, et kort AI-svar med kildehenvisninger.
+- **Teknisk dokumentation** (i menuen) er til IT-sikkerhed, udvikling og drift: løsningens opbygning, sikkerhed,
+  brugen af Claude, udviklingsforløbet, test, drift og vedligehold. Den har samme indholdsfortegnelse og søgning.
 
 ## Hvad AI'en gør – og ikke gør
 Klassifikationen og kravene beregnes **altid** af faste regler i vidensbasen, så samme svar giver samme

@@ -214,6 +214,15 @@ def create_app(db_path: str | None = None, connector_factory=get_connector, agen
     def guide_ask(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
         return call(api.guide_ask, body)
 
+    # ------------------------------------------------------------------ teknisk dokumentation (specs/017)
+    @app.get("/api/tech-docs")
+    def tech_docs() -> dict[str, Any]:
+        return api.tech_docs()
+
+    @app.post("/api/tech-docs/search")
+    def tech_search(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        return call(api.tech_search, body)
+
     @app.get("/api/audit/verify")
     def verify() -> dict[str, Any]:
         return api.verify()

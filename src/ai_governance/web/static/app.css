@@ -384,6 +384,9 @@ table.lib .bar { flex: 1; min-width: 40px; }
 .guide-link { gap: 6px; }
 .guide-link .gq { margin-left: 0; }
 .guide { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; align-items: start; }
+.md-code { background: #f4f6f5; border: 1px solid #dde3e0; border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.45; margin: 8px 0 12px; }
+.md-diagram { margin: 8px 0 12px; } .md-diagram summary { cursor: pointer; font-size: 13px; color: #4b5b55; }
+.md-quote { border-left: 3px solid #c9d6d1; background: #f7f9f8; margin: 8px 0 12px; padding: 8px 12px; color: #33433d; border-radius: 0 8px 8px 0; }
 .g-toc { position: sticky; top: 76px; padding: 12px; max-height: calc(100vh - 96px); overflow: auto; }
 .g-toc .search { width: 100%; min-width: 0; margin-bottom: 10px; }
 .g-toc nav { display: flex; flex-direction: column; }

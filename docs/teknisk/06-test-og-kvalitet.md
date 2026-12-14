@@ -1,0 +1,81 @@
+# 06 – Test og kvalitet
+
+## 1. Strategi
+Testene er den primære kvalitetsport (constitution princip VIII):
+
+- Hver regel i klassifikationen og hvert krav i vidensbasen skal være dækket.
+- Referencescenarierne skal altid bestå.
+- Review-fund bliver til regressionstests, før de lukkes.
+
+Testene er skrevet med **pytest** og kører uden netværk. Claude API og målsystemer erstattes af falske klienter.
+Hver test får sin egen SQLite-database i en midlertidig mappe (`tests/conftest.py`).
+
+```bash
+pip install -e ".[dev]"
+pytest -q                 # 351 bestået, 1 sprunget over (≈ 12 s)
+```
+
+Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og kører, når den er installeret.
+
+## 2. Testsuiter
+
+| Fil | Funktioner | Dækker |
+|---|---|---|
+| `test_classification.py` | 20 | Referencescenarierne (SC-002): TAE-helbredsvurdering, TAE-sagsbehandling, pensionsassistent, levetidsmodel, forbudt praksis, art. 6(3) |
+| `test_intake.py` | 8 | Spørgeskema, betingelser, validering, kilder og bekræftelse |
+| `test_knowledge.py` | 6 | Vidensbasens konsistens: kendte fakta, betingelser kun på tidligere spørgsmål, unikke krav-id'er, hjælpetekster, EUR-Lex-kilder |
+| `test_integration.py` | 5 | Mapping, **dataminimering** (SC-003), **idempotens** (SC-005), fil-eksport |
+| `test_audit_report_agent.py` | 5 | Revisionsspor, dossier, agentens værktøjer uden API-kald |
+| `test_web.py` | 12 | JSON-API: flow, fejl, opslag, sync kræver `confirm`, aktør fra SSO-header, 404 |
+| `test_demo.py` | 6 | Transportuafhængig API og Pyodide-demo (kørt med CPython), persistens, **alle frontend-ruter findes i `_ROUTES`** |
+| `test_archive.py` | 3 | Arkivering og gendannelse med bevaret historik |
+| `test_dpia.py` | 17 | DPIA-screening i fire lag, udkast, statusforløb |
+| `test_artefacts.py` | 17 | Dokumentmotor: udløsere, forudfyldning, godkendelse, eksport |
+| `test_guide.py` | 13 | Vejledning: links, søgning, **AI-svar sender aldrig systemdata**, assets er versionerede |
+| `test_audit_phase0.py` | 17 | Revisionsfund fase 0: ingen falske grønne klassifikationer |
+| `test_fasttrack.py` | 17 | Fasttrack: stopspørgsmål, faste svar, dækning via platformen |
+| `test_legal_remediation.py` | 45 | Adversarielle grænsetilfælde for R2-01 – R2-31 |
+| `test_lifecycle.py` | 30 | Godkendelser og vurderinger, der forældes, `reassess`, art. 111(2) |
+| `test_gdpr_completeness.py` | 18 | Børn, brud, normativ regelversion, CHANGELOG ajour |
+| `test_operations.py` | 23 | Samtidighed på tværs af processer, hash-kæde, migrering, DPO-identitet, størrelsesgrænser |
+| `test_tia_tpa.py` | 10 | TIA og TPA kun når relevante |
+| `test_review_fixes.py` | 21 | R5-01 – R5-07, herunder udrulning mod gamle godkendelser |
+| `test_tech_docs.py` | 7 | Teknisk dokumentation: kapitler, links, ingen private data, søgning, API, demo, menupunkt |
+| **I alt** | **300** | 352 testtilfælde inkl. parametrisering |
+
+## 3. Invarianttests (fanger glemte trin)
+Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:
+
+| Invariant | Test |
+|---|---|
+| Hver klassifikationskonklusion har `reference` (hjemmel) | `test_classification.py`, `test_audit_phase0.py` |
+| `docs/traceability.md` er ajour med vidensbasen | `test_legal_remediation.py` (genererer og sammenligner) |
+| Den aktuelle regelversion står i `knowledge/CHANGELOG.md` | `test_gdpr_completeness.py` |
+| Verifikation angives pr. krav og ikke i `defaults` | `test_operations.py` |
+| Krav refererer kun til kendte fakta, og betingelser kun til tidligere spørgsmål | `test_knowledge.py` |
+| Alle frontend-kald findes i rutetabellen (demoen virker) | `test_demo.py` |
+| Links fra skærme og felter peger på eksisterende vejledningsafsnit | `test_guide.py` |
+| Kun mappede felter sendes til målsystemer | `test_integration.py` |
+| Hash-kæden er intakt efter samtidige skrivninger fra flere processer | `test_operations.py` |
+
+## 4. Manuelle og supplerende tjek
+- **Browsertjek:**
+  - Ved UI-ændringer bygges Pages-demoen lokalt (`scripts/build_pages.py`).
+  - Den afprøves med Playwright (Chromium) i desktop- og mobilformat. Det dækker de berørte flows og eventuelle
+    konsolfejl.
+  - Scripts og skærmbilleder gemmes ikke i repoet.
+- **Udrulningsprober:** Ved ændringer i vidensbasen eller godkendelseslogikken genereres en database med den
+  tidligere version. Derefter køres `reassess` med den nye kode, og det kontrolleres, hvilke godkendelser der
+  bevares eller forældes, og at revisionssporet er intakt. Det blev gjort i specs/014 og 016.
+- **Reviews:** se [kap. 05 §4](05-udviklingsproces-og-claude-code.md#4-review--og-afhjælpningscyklus).
+
+## 5. Huller (anbefalet at lukke)
+| Hul | Anbefaling |
+|---|---|
+| Ingen måling af kodedækning | `pytest-cov` i CI med en minimumsgrænse |
+| Ingen linter, formatter eller typetjek | `ruff` (lint + format) og eventuelt `mypy` på `src/` |
+| Browser-tests køres kun manuelt | Playwright-røgtest i CI mod den byggede demo |
+| Ingen sikkerhedsscanning | `pip-audit`, Dependabot og CodeQL (gratis for offentlige repos) |
+| Ingen test mod rigtige ServiceNow-, Decision Focus- eller ARIS-instanser | Integrationstest i et testmiljø før produktion |
+| Ingen evaluering af assistentens samtaler | Et lille evalueringssæt over referencescenarierne |
+| Ingen belastningstest | Test med det forventede antal samtidige brugere. SQLite er dimensioneret til et lille antal |

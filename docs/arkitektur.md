@@ -1,5 +1,7 @@
 # Arkitektur
 
+Kort overblik. Den fulde tekniske dokumentation står i [`docs/teknisk/`](teknisk/README.md).
+
 ```mermaid
 flowchart LR
   U[Systemejer] -->|samtale| A[Claude-agent]

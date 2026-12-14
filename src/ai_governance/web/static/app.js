@@ -157,13 +157,15 @@ const assessedRisk = (st) => st.classification?.facts["ai_act.risk_class"] ?? nu
 // ------------------------------------------------------------------ router
 async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  S.book = parts[0] === "guide" || parts[0] === "teknisk" ? parts[0] : null;
   $$(".mainnav a").forEach((a) => a.classList.toggle("active",
     (parts[0] === "krav" && a.dataset.nav === "krav") || (parts[0] === "guide" && a.dataset.nav === "guide") ||
+    (parts[0] === "teknisk" && a.dataset.nav === "teknisk") ||
     ((!parts[0] || parts[0] === "system") && a.dataset.nav === "inventar")));
   try {
     if (!parts.length) return await viewPortfolio();
     if (parts[0] === "krav") return await viewLibrary();
-    if (parts[0] === "guide") return await viewGuide(parts[1], parts[2]);
+    if (parts[0] === "guide" || parts[0] === "teknisk") return await viewGuide(parts[1], parts[2], parts[0]);
     if (parts[0] === "fasttrack" && parts[1]) return await viewFastTrack(decodeURIComponent(parts[1]));
     if (parts[0] === "system" && parts[1]) {
       const sid = decodeURIComponent(parts[1]);
@@ -1548,6 +1550,27 @@ const DOC_GUIDE = { fria: { notification: "dokumenter/fria-underretning" } };
 const GUIDE_EXAMPLES = ["Hvornår skal jeg lave en FRIA?", "Hvordan får jeg art. 30-linjen over i Excel?",
   "Hvorfor giver \"ved ikke\" strengere krav?", "Hvad sendes til Decision Focus?"];
 
+// Dokumentsæt, der vises med samme læser: brugervejledningen (specs/008) og den tekniske dokumentation (specs/017)
+const BOOKS = {
+  guide: { api: "/api/guide", search: "/api/guide/ask", title: "Brugervejledning",
+    intro: "Alt om AI Control Tower – fra registrering til dossier. Søg, bladr eller spørg.",
+    placeholder: "Søg i vejledningen…", ask: true },
+  teknisk: { api: "/api/tech-docs", search: "/api/tech-docs/search", title: "Teknisk dokumentation",
+    intro: "Til IT-sikkerhed, udviklingsorganisationen og drift: løsning, sikkerhed, Claude, udviklingsforløb, proces, test, GitHub, drift, vedligehold og kendte begrænsninger.",
+    placeholder: "Søg i den tekniske dokumentation…", ask: false },
+};
+S.books = {};
+const book = () => S.books[S.book || "guide"];
+// Link til et kapitel (NN-id.md#anker) i det viste dokumentsæt – ellers i brugervejledningen
+function bookLink(id, anchor) {
+  for (const key of [S.book, "guide"]) {
+    const sec = key && S.books[key]?.data?.sections.find((x) => x.id === id);
+    const sub = anchor && slugify(decodeURIComponent(anchor));
+    if (sec) return `#/${key}/${id}${sub && sec.subsections.some((x) => x.id === sub) ? "/" + sub : ""}`;
+  }
+  return null;
+}
+
 // Sikker, minimal markdown: teksten escapes først; kun overskrifter, lister, tabeller, fed/kursiv/kode og links.
 function mdInline(s) {
   let t = esc(s);
@@ -1555,8 +1578,9 @@ function mdInline(s) {
   t = t.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   t = t.replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
   t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
-    const g = url.match(/^(?:\d+-)?([a-z0-9-]+)\.md(?:#([a-z0-9-]+))?$/);
-    if (g && S.guide?.sections.some((x) => x.id === g[1])) return `<a href="#/guide/${g[1]}${g[2] ? "/" + g[2] : ""}">${label}</a>`;
+    const g = url.match(/^(?:\d+-)?([a-z0-9-]+)\.md(?:#([^)\s]+))?$/);
+    const href = g && bookLink(g[1], g[2]);
+    if (href) return `<a href="${href}">${label}</a>`;
     if (/^https:\/\//.test(url)) return `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
     return label;
   });
@@ -1571,6 +1595,20 @@ function md(src) {
     const l = lines[i];
     let m;
     if (!l.trim()) { flush(); i++; continue; }
+    if ((m = l.match(/^```(\w*)/))) {
+      flush(); const code = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
+      i++;
+      const pre = `<pre class="md-code"><code>${esc(code.join("\n"))}</code></pre>`;
+      out += m[1] === "mermaid" ? `<details class="md-diagram"><summary>Diagram (Mermaid-kilde – vises grafisk på GitHub)</summary>${pre}</details>` : pre;
+      continue;
+    }
+    if (/^>\s?/.test(l)) {
+      flush(); const q = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, ""));
+      out += `<blockquote class="md-quote">${mdInline(q.join(" "))}</blockquote>`;
+      continue;
+    }
     if ((m = l.match(/^(#{2,4})\s+(.*)$/))) {
       flush(); const n = m[1].length;
       out += `<h${n} id="g-${slugify(m[2])}">${mdInline(m[2])}</h${n}>`; i++; continue;
@@ -1604,28 +1642,34 @@ function md(src) {
   return raw(out);
 }
 
-async function viewGuide(id, sub) {
+async function viewGuide(id, sub, key = "guide") {
   S.sid = null;
-  if (!S.guide) S.guide = await api("/api/guide");
-  S.gq = S.gq || { search: "", hits: null, ask: null, busy: false };
-  S.gsec = id || null;
+  S.book = key;
+  const b = S.books[key] = S.books[key] || { data: null, gq: { search: "", hits: null, ask: null, busy: false }, sec: null };
+  if (!b.data) b.data = await api(BOOKS[key].api);
+  if (key === "guide") S.guide = b.data;
+  if (key !== "guide" && !S.books.guide?.data) {   // links fra den tekniske dokumentation til vejledningen
+    try { S.books.guide = { data: S.guide = await api("/api/guide"), gq: { search: "", hits: null, ask: null, busy: false }, sec: null }; } catch { /* kun links */ }
+  }
+  b.sec = id || null;
   renderGuide();
   const target = sub ? document.getElementById(`g-${sub}`) : null;
   if (target) target.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
 }
 function guideHits(hits) {
-  if (!hits.length) return html`<p class="muted small">Ingen afsnit matcher. Prøv andre ord – eller stil spørgsmålet til vejledningen.</p>`;
-  return html`<ul class="g-hits">${hits.map((h) => html`<li><a href="#/guide/${h.section}${h.sub ? "/" + h.sub : ""}">
+  if (!hits.length) return html`<p class="muted small">Ingen afsnit matcher. Prøv andre ord${BOOKS[S.book || "guide"].ask ? " – eller stil spørgsmålet til vejledningen" : ""}.</p>`;
+  return html`<ul class="g-hits">${hits.map((h) => html`<li><a href="#/${S.book || "guide"}/${h.section}${h.sub ? "/" + h.sub : ""}">
     <b>${h.title}</b>${h.sub ? html` <span class="tiny muted">· ${h.section_title}</span>` : ""}</a><div class="small muted">${h.snippet}</div></li>`)}</ul>`;
 }
 function renderGuide() {
-  const G = S.guide, Q = S.gq;
+  const key = S.book || "guide", cfg = BOOKS[key], b = book();
+  const G = b.data, Q = b.gq, base = `#/${key}`;
   const secs = G.sections;
-  const cur = secs.find((s) => s.id === S.gsec);
+  const cur = secs.find((s) => s.id === b.sec);
   const idx = cur ? secs.indexOf(cur) : -1;
   const titleOf = (id) => secs.find((s) => s.id === id)?.title || id;
   const ask = Q.ask;
-  const askCard = html`
+  const askCard = !cfg.ask ? "" : html`
     <div class="card card-pad g-ask">
       <h3>✦ Spørg vejledningen</h3>
       <p class="small muted">Skriv et spørgsmål med egne ord. Du får de relevante afsnit – og i serverinstallationen et kort AI-svar med kilder.</p>
@@ -1649,44 +1693,45 @@ function renderGuide() {
       <div class="card card-pad"><h2>Søgeresultater for „${Q.search}“</h2>${Q.hits ? guideHits(Q.hits) : html`<p class="muted">Søger…</p>`}</div>`
     : cur ? html`
       <article class="card card-pad guide-doc">
-        <div class="tiny muted">Brugervejledning · ${idx + 1} af ${secs.length}</div>
+        <div class="tiny muted">${cfg.title} · ${idx + 1} af ${secs.length}</div>
         <h1>${cur.title}</h1>
-        ${cur.subsections.length > 1 ? html`<nav class="g-intoc" aria-label="På denne side">${cur.subsections.map((s) => html`<a href="#/guide/${cur.id}/${s.id}">${s.title}</a>`)}</nav>` : ""}
+        ${cur.subsections.length > 1 ? html`<nav class="g-intoc" aria-label="På denne side">${cur.subsections.map((s) => html`<a href="${base}/${cur.id}/${s.id}">${s.title}</a>`)}</nav>` : ""}
         ${md(cur.markdown)}
         <div class="row g-pager">
-          ${idx > 0 ? html`<a class="btn btn-ghost" href="#/guide/${secs[idx - 1].id}">← ${secs[idx - 1].title}</a>` : ""}
+          ${idx > 0 ? html`<a class="btn btn-ghost" href="${base}/${secs[idx - 1].id}">← ${secs[idx - 1].title}</a>` : ""}
           <span class="spacer"></span>
-          ${idx < secs.length - 1 ? html`<a class="btn" href="#/guide/${secs[idx + 1].id}">${secs[idx + 1].title} →</a>` : ""}
+          ${idx < secs.length - 1 ? html`<a class="btn" href="${base}/${secs[idx + 1].id}">${secs[idx + 1].title} →</a>` : ""}
         </div>
       </article>
       ${askCard}`
     : html`
       ${askCard}
-      <div class="g-cards">${secs.map((s, i) => html`<a class="card card-pad g-card" href="#/guide/${s.id}">
+      <div class="g-cards">${secs.map((s, i) => html`<a class="card card-pad g-card" href="${base}/${s.id}">
         <span class="tiny muted">${i + 1}</span><b>${s.title}</b>
         <span class="small muted">${s.subsections.slice(0, 4).map((x) => x.title).join(" · ")}</span></a>`)}</div>`;
   main().innerHTML = html`
-    <div class="page-head"><div><h1>Brugervejledning</h1><p class="muted">Alt om AI Control Tower – fra registrering til dossier. Søg, bladr eller spørg.</p></div></div>
+    <div class="page-head"><div><h1>${cfg.title}</h1><p class="muted">${cfg.intro}</p></div></div>
     <div class="guide">
       <aside class="card g-toc" aria-label="Indhold">
-        <input class="search" type="search" placeholder="Søg i vejledningen…" value="${Q.search}" data-input="guide-q" aria-label="Søg i vejledningen">
+        <input class="search" type="search" placeholder="${cfg.placeholder}" value="${Q.search}" data-input="guide-q" aria-label="${cfg.placeholder.replace("…", "")}">
         <nav>
-          <a href="#/guide" class="${!cur && !Q.search ? "active" : ""}">Oversigt</a>
-          ${secs.map((s, i) => html`<a href="#/guide/${s.id}" class="${cur === s && !Q.search ? "active" : ""}" ${cur === s ? raw('aria-current="page"') : ""}><span class="n">${i + 1}</span>${s.title}</a>
-            ${cur === s && !Q.search ? html`<div class="g-sub">${s.subsections.map((x) => html`<a href="#/guide/${s.id}/${x.id}">${x.title}</a>`)}</div>` : ""}`)}
+          <a href="${base}" class="${!cur && !Q.search ? "active" : ""}">Oversigt</a>
+          ${secs.map((s, i) => html`<a href="${base}/${s.id}" class="${cur === s && !Q.search ? "active" : ""}" ${cur === s ? raw('aria-current="page"') : ""}><span class="n">${i + 1}</span>${s.title}</a>
+            ${cur === s && !Q.search ? html`<div class="g-sub">${s.subsections.map((x) => html`<a href="${base}/${s.id}/${x.id}">${x.title}</a>`)}</div>` : ""}`)}
         </nav>
       </aside>
       <div class="g-main">${body}</div>
     </div>`.s;
 }
 async function guideSearch(q) {
-  S.gq.search = q;
-  S.gq.hits = null;
+  const Q = book().gq, url = BOOKS[S.book || "guide"].search;
+  Q.search = q;
+  Q.hits = null;
   clearTimeout(guideSearch._t);
-  if (!q.trim()) { S.gq.search = ""; return rerenderKeepFocus(); }
+  if (!q.trim()) { Q.search = ""; return rerenderKeepFocus(); }
   rerenderKeepFocus();
   guideSearch._t = setTimeout(async () => {
-    try { const r = await api("/api/guide/ask", { method: "POST", body: { question: q, ai: false } }); if (S.gq.search === q) { S.gq.hits = r.hits; rerenderKeepFocus(); } }
+    try { const r = await api(url, { method: "POST", body: { question: q, ai: false } }); if (Q.search === q) { Q.hits = r.hits; rerenderKeepFocus(); } }
     catch (e) { toast(e.message, true); }
   }, 180);
 }
@@ -1696,12 +1741,13 @@ function rerenderKeepFocus() {
   if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
 }
 async function guideAsk(question) {
-  if (!question.trim() || S.gq.busy) return;
-  S.gq.busy = true; S.gq.ask = { question, hits: [] };
+  const Q = book().gq;
+  if (!question.trim() || Q.busy) return;
+  Q.busy = true; Q.ask = { question, hits: [] };
   renderGuide();
-  try { S.gq.ask = await api("/api/guide/ask", { method: "POST", body: { question } }); }
-  catch (e) { S.gq.ask = null; toast(e.message, true); }
-  S.gq.busy = false;
+  try { Q.ask = await api("/api/guide/ask", { method: "POST", body: { question } }); }
+  catch (e) { Q.ask = null; toast(e.message, true); }
+  Q.busy = false;
   renderGuide();
 }
 
@@ -1711,7 +1757,7 @@ document.addEventListener("click", async (ev) => {
   const a = el.dataset.action;
   if (a === "new-system") return newSystem();
   if (a === "guide-example") return guideAsk(el.dataset.v);
-  if (a === "guide-clear") { S.gq.ask = null; return renderGuide(); }
+  if (a === "guide-clear") { book().gq.ask = null; return renderGuide(); }
   if (a === "open-system") {
     const item = S.portfolio.items.find((i) => i.id === el.dataset.id);
     location.hash = `#/system/${el.dataset.id}/${item?.next_step || "vurdering"}`;

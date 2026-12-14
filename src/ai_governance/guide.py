@@ -1,6 +1,7 @@
 """Brugervejledningen (specs/008-brugervejledning): indlæsning, søgning og AI-svar.
 
-Vejledningen ligger som markdown i `docs/guide/NN-<id>.md`. Søgningen er deterministisk og virker uden netværk
+Vejledningen ligger som markdown i `docs/guide/NN-<id>.md`. Den tekniske dokumentation (`docs/teknisk/`, specs/017)
+indlæses og søges på samme måde, men uden AI-svar. Søgningen er deterministisk og virker uden netværk
 (også i browser-demoen). `GuideAssistant` lader Claude svare på spørgsmål med vejledningen som eneste grundlag.
 """
 from __future__ import annotations
@@ -16,6 +17,7 @@ from typing import Any
 from . import config
 
 GUIDE_DIR = config.ROOT / "docs" / "guide"
+TECH_DIR = config.ROOT / "docs" / "teknisk"   # teknisk dokumentation (specs/017)
 _FILE = re.compile(r"^(\d+)-([a-z0-9-]+)\.md$")
 
 _STOP = set("""
@@ -77,7 +79,7 @@ def _load(folder: str) -> tuple[dict[str, Any], ...]:
         for block in re.split(r"(?m)^## ", body)[1:]:
             head, _, sub_body = block.partition("\n")
             subs.append({"id": slug(head), "title": head.strip(), "markdown": sub_body.strip()})
-        out.append({"id": m.group(2), "order": int(m.group(1)), "title": first[2:].strip(),
+        out.append({"id": m.group(2), "order": int(m.group(1)), "title": re.sub(r"^\d+\s+–\s+", "", first[2:].strip()),
                     "markdown": body.strip(), "subsections": subs, "file": p.name})
     return tuple(out)
 
@@ -95,9 +97,9 @@ def full_text() -> str:
     return "\n\n".join(f'<section id="{s["id"]}">\n# {s["title"]}\n\n{s["markdown"]}\n</section>' for s in sections())
 
 
-def _chunks() -> list[dict[str, Any]]:
+def _chunks(folder: Path | None = None) -> list[dict[str, Any]]:
     out = []
-    for s in sections():
+    for s in sections(folder):
         intro = re.split(r"(?m)^## ", s["markdown"])[0]
         out.append({"section": s["id"], "sub": None, "title": s["title"], "section_title": s["title"], "text": intro})
         for sub in s["subsections"]:
@@ -126,11 +128,11 @@ def _snippet(text: str, terms: list[str], width: int = 200) -> str:
     return ("… " if start else "") + snip
 
 
-def search(query: str, limit: int = 6) -> list[dict[str, Any]]:
+def search(query: str, limit: int = 6, folder: Path | None = None) -> list[dict[str, Any]]:
     terms = list(dict.fromkeys(tokens(query)))
     if not terms:
         return []
-    chunks = _chunks()
+    chunks = _chunks(folder)
     for c in chunks:
         c["_body"] = tokens(c["text"])
         c["_title"] = tokens(c["title"] + " " + c["section_title"])

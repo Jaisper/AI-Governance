@@ -391,6 +391,16 @@ class GovernanceApi:
     def guide(self) -> dict[str, Any]:
         return {"sections": guide.sections()}
 
+    def tech_docs(self) -> dict[str, Any]:
+        """Den tekniske dokumentation (specs/017) – vises i appen som brugervejledningen."""
+        return {"sections": guide.sections(guide.TECH_DIR)}
+
+    def tech_search(self, body: dict[str, Any]) -> dict[str, Any]:
+        q = str(body.get("question", "")).strip()[:500]
+        if not q:
+            raise ApiError(400, "Skriv et søgeord")
+        return {"question": q, "hits": guide.search(q, folder=guide.TECH_DIR)}
+
     def guide_ask(self, body: dict[str, Any]) -> dict[str, Any]:
         """Søgning (altid) + AI-svar med vejledningen som eneste grundlag (når Claude er tilgængelig og ai≠false)."""
         from ..intake.agent import AgentUnavailable
@@ -471,6 +481,8 @@ _route("GET", "/api/systems/{system_id}/audit")(lambda api, system_id, **_: api.
 _route("GET", "/api/systems/{system_id}/report.md")(lambda api, system_id, **_: api.report(system_id)[1])
 _route("GET", "/api/guide")(lambda api, **_: api.guide())
 _route("POST", "/api/guide/ask")(lambda api, body, **_: api.guide_ask(body))
+_route("GET", "/api/tech-docs")(lambda api, **_: api.tech_docs())
+_route("POST", "/api/tech-docs/search")(lambda api, body, **_: api.tech_search(body))
 _route("GET", "/api/audit/verify")(lambda api, **_: api.verify())
 
 
