@@ -60,7 +60,8 @@ def test_derogation_goes_to_legal(chat):
 def test_unknown_access_assumes_transfer_with_open_point(chat):
     c = classify(chat | {"third_country_access": "unknown", "transfer_mechanism": "scc"})
     assert c.facts["gdpr.tia_required"] is True
-    assert any("tilgås fra lande uden for EU/EØS" in p for p in c.open_points)
+    assert any("lande uden for EU/EØS" in p for p in c.open_points)
+    assert any(i.id == "third_country_access_unclear" for i in c.issues)
 
 
 def test_non_eu_cloud_asks_mechanism_directly(make_system, chat):

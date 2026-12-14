@@ -93,7 +93,8 @@ Den gælder foreløbigt, hvis et svar på det nye spørgsmål kan føre til samm
 besvare det. Først når dit svar ændrer grundlaget, bortfalder beslutningen. Se [Vurderingen](04-vurdering.md).
 
 ## Hvorfor skal en godkendt DPIA eller FRIA "genbekræftes"?
-Fordi svarene, den byggede på, er ændret efter godkendelsen. Gennemgå dokumentet og godkend det igen. Se
+Fordi svarene, den byggede på, er ændret efter godkendelsen. Gennemgå dokumentet og godkend det igen. En ny
+version af løsningen gør kun et dokument *Skal genbekræftes*, hvis det ændrer det forudfyldte indhold. Se
 [DPIA](05-dpia.md) og [Dokumenter](06-dokumenter.md).
 
 ## Kan jeg slette et system?

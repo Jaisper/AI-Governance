@@ -876,6 +876,17 @@ function decisionCards(st, f) {
         : html`${d.decided_by}, ${d.decided_at.slice(0, 10)}: ${d.rationale}`}</p></div>
       ${st.system.archived ? "" : html`<button class="btn ${t111 === "claimed" ? "btn-primary" : ""}" data-action="decide" data-kind="art111_2">${t111 === "claimed" ? "Træf beslutning" : "Ny beslutning"}</button>`}</div>`);
   }
+  // Art. 49-undtagelse ved tredjelandsoverførsel (specs/016 FR-4)
+  const g49 = f["gdpr.art49_status"];
+  if (["claimed", "approved", "rejected"].includes(g49)) {
+    const d = dec.gdpr_art49;
+    out.push(html`<div class="card card-pad dpia-card ${g49 === "claimed" ? "todo" : ""}"><div>
+      <div class="row"><span class="chip area-gdpr">GDPR art. 49</span><h3>Overførsel efter en undtagelse</h3>
+        <span class="pill ${g49 === "approved" ? "pill-ok" : g49 === "rejected" ? "pill-bad" : "pill-warn"}">${{ claimed: "Afventer Legal", approved: "Godkendt", rejected: "Afvist" }[g49]}</span></div>
+      <p class="small" style="margin-top:6px">${g49 === "claimed" ? "Overførslen til tredjelandet bygger på en undtagelse i art. 49. Undtagelserne kan kun bruges lejlighedsvis – Legal vurderer, om de kan bruges her."
+        : html`${d.decided_by}, ${d.decided_at.slice(0, 10)}: ${d.rationale}`}</p></div>
+      ${st.system.archived ? "" : html`<button class="btn ${g49 === "claimed" ? "btn-primary" : ""}" data-action="decide" data-kind="gdpr_art49">${g49 === "claimed" ? "Træf beslutning" : "Ny beslutning"}</button>`}</div>`);
+  }
   const ds = f["gdpr.dpia_status"];
   if (["pending_controller_decision", "decided_required", "decided_not_required"].includes(ds) && !st.system.fasttrack?.covered?.includes("GDPR-ART35")) {
     const d = dec.dpia_screening;
@@ -891,8 +902,9 @@ function decisionCards(st, f) {
 
 async function decide(kind) {
   const f = S.state.classification.facts;
-  const a63 = kind === "art6_3", t111 = kind === "art111_2";
+  const a63 = kind === "art6_3", t111 = kind === "art111_2", g49 = kind === "gdpr_art49";
   const opts = a63 ? [["approved", "Godkend undtagelsen (art. 6(4)-vurderingen er dokumenteret)"], ["rejected", "Afvis – systemet er højrisiko"]]
+    : g49 ? [["approved", "Godkend – lejlighedsvis overførsel efter art. 49"], ["rejected", "Afvis – overførslen må ikke ske"]]
     : t111 ? [["confirmed", "Bekræft – systemet er taget i brug før 2.12.2027, og designet ændres ikke væsentligt"], ["rejected", "Afvis – højrisikokravene gælder"]]
     : [["dpia_required", "Der skal udføres en DPIA"], ["no_high_risk", "Behandlingen indebærer sandsynligvis ikke høj risiko"]];
   // Formodning om DPIA (WP248: to eller flere kriterier): fravalg kræver begrundelse pr. kriterium (specs/013 FR-5)
@@ -900,8 +912,9 @@ async function decide(kind) {
   const crit = presumed ? (await api(`/api/systems/${S.sid}/dpia`)).screening.criteria.filter((c) => c.met) : [];
   const root = $("#modal-root");
   root.innerHTML = html`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
-    <div class="mb"><h2 id="m-t">${a63 ? "Beslutning om art. 6(3)-undtagelsen" : t111 ? "Beslutning om overgangsreglen (art. 111(2))" : "Den dataansvarliges DPIA-beslutning"}</h2>
+    <div class="mb"><h2 id="m-t">${a63 ? "Beslutning om art. 6(3)-undtagelsen" : g49 ? "Beslutning om overførsel efter art. 49" : t111 ? "Beslutning om overgangsreglen (art. 111(2))" : "Den dataansvarliges DPIA-beslutning"}</h2>
       <p class="small muted">${a63 ? "Beslutningen bindes til de svar, den bygger på. Ændres de, bortfalder den, og systemet behandles igen som højrisiko."
+        : g49 ? "Beslutningen bindes til placering, leverandør, formål og følsomme oplysninger. Ændres de, bortfalder den. Undtagelserne i art. 49 kan kun bruges lejlighedsvis (EDPB-retningslinjer 2/2018)."
         : t111 ? html`Ibrugtagning: <b>${f["ai_act.art111_2_basis"]?.placed_on_market_date}</b>. Beslutningen bindes til datoen og svaret om designændringer og bortfalder, hvis de ændres. Test under virkelige forhold er ikke ibrugtagning (art. 3(57)).`
         : html`Screeningen: <b>${ASSESSMENT[f["gdpr.dpia_assessment"]]}</b>. Beslutningen bindes til screeningen og bortfalder, hvis den ændres. DPO'ens rådgivning skal registreres (art. 35(2)).`}</p>
       ${opts.map(([v, l], i) => html`<label class="row small" style="margin-top:6px"><input type="radio" name="m-out" value="${v}" ${i === 0 ? raw("checked") : ""}> ${l}</label>`)}
@@ -911,7 +924,7 @@ async function decide(kind) {
           ${crit.map((c) => html`<label class="m-label" for="m-crit-${c.id}">${c.title} <span class="ref">${c.reference}</span></label><textarea id="m-crit-${c.id}" data-crit="${c.id}" rows="2"></textarea>`)}
         </div>` : ""}
       ${a63 ? html`<label class="m-label" for="m-ref">Registrering i EU-databasen (art. 49(2))${f["ai_act.is_provider"] ? " – kan tilføjes senere; indtil da står et åbent punkt" : ""}</label><input id="m-ref" class="text">`
-        : t111 ? ""
+        : t111 || g49 ? ""
         : html`<label class="m-label" for="m-dpo-name">DPO'en, der har rådgivet</label>${dpoInput("", 'id="m-dpo-name"')}
           <label class="m-label" for="m-dpo">DPO'ens rådgivning</label><textarea id="m-dpo" rows="3"></textarea>`}
       <div class="m-err" role="alert"></div></div>
@@ -1164,6 +1177,15 @@ function renderDoc() {
         <button class="btn btn-primary" data-action="doc-create" ${D.triggered ? "" : raw("disabled")}>Opret ${T.short}</button>
       </div>`) : html`
       <section class="card card-pad dpia-sec ${reg ? "reg-grid" : ""}">${D.sections.map(field)}</section>
+      ${T.outcome ? html`<section class="card card-pad dpia-sec">
+        <div class="row"><h3>${T.outcome.label}</h3><span class="req" title="Påkrævet ved godkendelse"> * (ved godkendelse)</span></div>
+        <select class="text" data-doc-field="outcome" ${ro ? raw("disabled") : ""} aria-label="${T.outcome.label}">
+          <option value="">Vælg …</option>
+          ${Object.entries(T.outcome.options).map(([k, o]) => html`<option value="${k}" ${a.outcome === k ? raw("selected") : ""}>${o.label}</option>`)}
+        </select>
+        ${a.outcome && T.outcome.options[a.outcome] && !T.outcome.options[a.outcome].satisfies
+          ? html`<div class="banner banner-warn" style="margin:10px 0 0">${T.outcome.options[a.outcome].issue}</div>` : ""}
+      </section>` : ""}
       ${D.review_role ? html`<section class="card card-pad dpia-sec">
         <div class="row"><h3>Gennemgang</h3><span class="spacer"></span><span class="ref">${D.review_role}</span></div>
         <input class="text" placeholder="Gennemgået af (navn)" value="${a.reviewer}" data-doc-field="reviewer" ${ro ? raw("disabled") : ""} aria-label="Gennemgået af">

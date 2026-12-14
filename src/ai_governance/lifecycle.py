@@ -14,6 +14,7 @@ from datetime import date
 from typing import Any
 
 from . import artefacts as art_mod
+from . import dpia as dpia_mod
 from . import fasttrack as ft_mod
 from . import knowledge
 from .classification import classify, status_from
@@ -65,20 +66,88 @@ def _values(system: AISystem, refs: dict[str, set[str]]) -> dict[str, Any]:
             "requirements": {k: k in obs for k in sorted(refs["req"])}}
 
 
+def basis_values(system: AISystem, kind: str) -> dict[str, Any]:
+    """De værdier, en godkendelse bygger på: screeningen eller udløsningen og de svar, fakta og krav, skabelonen bruger."""
+    refs: dict[str, set[str]] = {"a": set(), "f": set(), "req": set()}
+    if kind == "dpia":
+        _refs(knowledge.dpia_template()["sections"], refs)
+        facts = system.classification.facts if system.classification else {}
+        base: dict[str, Any] = {"screening": facts.get("gdpr.dpia_basis")}
+    else:
+        t = art_mod.get_type(kind)
+        _refs(t, refs)
+        base = {"triggered": art_mod.is_triggered(t, system)}
+    return {**base, **_values(system, refs)}
+
+
 def dpia_basis(system: AISystem) -> str:
     """DPIA: screeningens grundlag og svarene på skabelonens forudfyldte spørgsmål."""
-    refs: dict[str, set[str]] = {"a": set(), "f": set(), "req": set()}
-    _refs(knowledge.dpia_template()["sections"], refs)
-    facts = system.classification.facts if system.classification else {}
-    return digest({"screening": facts.get("gdpr.dpia_basis"), **_values(system, refs)})
+    return digest(basis_values(system, "dpia"))
 
 
 def artefact_basis(system: AISystem, type_id: str) -> str:
     """Dokument: om det stadig udløses, og de svar, fakta og krav, dokumenttypen bygger på."""
-    t = art_mod.get_type(type_id)
+    return digest(basis_values(system, type_id))
+
+
+_GROUPS = ("answers", "facts", "requirements")
+
+
+def _section_keys(section: dict[str, Any]) -> set[tuple[str, str]]:
     refs: dict[str, set[str]] = {"a": set(), "f": set(), "req": set()}
-    _refs(t, refs)
-    return digest({"triggered": art_mod.is_triggered(t, system), **_values(system, refs)})
+    _refs(section, refs)
+    return ({("answers", k) for k in refs["a"]} | {("facts", k) for k in refs["f"]}
+            | {("requirements", k) for k in refs["req"]})
+
+
+def _content_matches(system: AISystem, kind: str, keys: set[tuple[str, str]] | None) -> bool:
+    """Svarer det godkendte indhold stadig til det, registreringen giver i dag? Kun afsnit med forudfyldning tæller;
+    med `keys` kun de afsnit, der bruger en af referencerne."""
+    if kind == "dpia":
+        obj, sections, suggest = system.dpia, knowledge.dpia_template()["sections"], dpia_mod.prefill_section
+    else:
+        obj = system.artefacts.get(kind)
+        t = art_mod.get_type(kind)
+        sections, suggest = art_mod.visible_sections(t, system), art_mod.suggest
+    if obj is None:
+        return False
+    norm = lambda x: " ".join(str(x or "").split())
+    for sec in sections:
+        if keys is not None and not (_section_keys(sec) & keys):
+            continue
+        proposal = norm(suggest(sec, system))
+        if proposal and proposal != norm(obj.sections.get(sec["id"])):
+            return False
+    return True
+
+
+def check_approval(system: AISystem, kind: str, approved_basis: str | None,
+                   approved_values: dict[str, Any] | None) -> tuple[bool, dict[str, Any] | None]:
+    """Er godkendelsens grundlag ændret? Returnerer (forældet, værdier at gemme).
+
+    specs/016 FR-2 (R5-01): godkendelsen bindes til de værdier, den bygger på. Kommer der nye referencer til i
+    skabelonen, er godkendelsen kun forældet, hvis de ændrer det forudfyldte indhold. Godkendelser med kun et hash
+    (fra før specs/016) bevares, hvis hashet passer, eller hvis det godkendte indhold svarer til det, registreringen
+    giver i dag."""
+    cur = basis_values(system, kind)
+    if approved_values is None:
+        if approved_basis is None or digest(cur) == approved_basis:
+            return False, cur
+        return (False, cur) if _content_matches(system, kind, None) else (True, None)
+    for top, old in approved_values.items():
+        if top in _GROUPS:
+            new = cur.get(top) or {}
+            if any(new.get(k, _MISSING_REF) != v for k, v in (old or {}).items() if k in new):
+                return True, None
+        elif cur.get(top) != old:
+            return True, None
+    added = {(g, k) for g in _GROUPS for k in (cur.get(g) or {}) if k not in (approved_values.get(g) or {})}
+    if not added:
+        return False, approved_values
+    return (False, cur) if _content_matches(system, kind, added) else (True, None)
+
+
+_MISSING_REF = object()
 
 
 def _stale_issue(system: AISystem, key: str, message: str, ref: str) -> None:
@@ -96,11 +165,11 @@ def apply_approvals(system: AISystem) -> list[str]:
     newly: list[str] = []
     d = system.dpia
     if d is not None and d.status == "approved":
-        cur = dpia_basis(system)
-        if d.approved_basis is None:
-            d.approved_basis = cur
-        stale = cur != d.approved_basis
-        if stale and _holds_under_pending(system, lambda s: dpia_basis(s) == d.approved_basis):
+        stale, keep = check_approval(system, "dpia", d.approved_basis, d.approved_values)
+        if keep is not None:
+            d.approved_values, d.approved_basis = keep, digest(keep)
+        if stale and _holds_under_pending(
+                system, lambda s: not check_approval(s, "dpia", d.approved_basis, d.approved_values)[0]):
             stale = False
             _provisional_point(system, "DPIA'en")
         if stale and not d.needs_review:
@@ -120,11 +189,19 @@ def apply_approvals(system: AISystem) -> list[str]:
             t = art_mod.get_type(tid)
         except KeyError:
             continue
-        cur = artefact_basis(system, tid)
-        if a.approved_basis is None:
-            a.approved_basis = cur
-        stale = cur != a.approved_basis
-        if stale and _holds_under_pending(system, lambda s, tid=tid, b=a.approved_basis: artefact_basis(s, tid) == b):
+        opt = art_mod.outcome_option(t, a)
+        if opt and not opt.get("satisfies") and system.classification is not None:
+            # specs/016 FR-3 (R5-03): en negativ konklusion er et juridisk forhold, ikke et opfyldt krav
+            msg = opt.get("issue") or f"{t['short']} konkluderer: {opt['label']}."
+            system.classification.issues.append(Issue(kind="legal_review", id=f"outcome.{tid}", message=msg.strip(),
+                                                      reference=opt.get("reference") or t.get("reference")))
+            if msg.strip() not in system.classification.open_points:
+                system.classification.open_points.append(msg.strip())
+        stale, keep = check_approval(system, tid, a.approved_basis, a.approved_values)
+        if keep is not None:
+            a.approved_values, a.approved_basis = keep, digest(keep)
+        if stale and _holds_under_pending(
+                system, lambda s, tid=tid, a=a: not check_approval(s, tid, a.approved_basis, a.approved_values)[0]):
             stale = False
             _provisional_point(system, t["short"])
         if stale and not a.needs_review:
@@ -152,7 +229,7 @@ def approval_basis(system: AISystem, kind: str) -> str:
 
 # ---------------------------------------------------------------------- nye spørgsmål (specs/014 FR-1)
 _STALE_DECISION = {"art6_3": "art6_3_decision_stale", "art111_2": "art111_2_decision_stale",
-                   "dpia_screening": "dpia_decision_stale"}
+                   "dpia_screening": "dpia_decision_stale", "gdpr_art49": "gdpr_art49_decision_stale"}
 _MAX_COMBINATIONS = 32
 
 

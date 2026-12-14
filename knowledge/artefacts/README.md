@@ -9,6 +9,9 @@
 - `satisfies` – krav, der sættes til *implementeret*, når (alle udløste dokumenter for kravet er) godkendt
 - `format` – `document` (Markdown) eller `register` (én linje; CSV/kopiér til Excel)
 - `workflow.review` – rolle der gennemgår (udelades: udkast → godkendt); `workflow.approved_label`
+- `review_months` – valgfrit fast interval for revurdering (ellers governance-niveauets interval, specs/016)
+- `outcome` – valgfri struktureret konklusion (`label`, `options` med `label`, `satisfies` og ved afvisning `issue` og
+  `reference`). Konklusionen skal vælges før godkendelse; kun udfald med `satisfies: true` opfylder kravet (specs/016)
 - `sections` – `id`, `title`, `reference`, `kind` (`text`/`line`), `required` (`review`/`approve`/false),
   `when`, `guidance`, `value` (skabelon eller liste af `{when, text}`; første match bruges) og `prefill`
   (spørgsmål, der indsættes som "spørgsmål → svar", hvis `value` er tom)

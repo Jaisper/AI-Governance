@@ -33,6 +33,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/007-dokumenter/`](specs/007-dokumenter/) – dokumentmotor: FRIA, art. 30-input, DORA-register og exit, kundetekster, outsourcing, art. 6(4)
 - [`specs/008-brugervejledning/`](specs/008-brugervejledning/) – samlet brugervejledning med søgning og "Spørg vejledningen" (Claude)
 - [`specs/015-tia-tpa/`](specs/015-tia-tpa/) – TIA (tredjelandsoverførsel) og leverandørvurdering (TPA), kun når de er relevante
+- [`specs/016-review-fixes/`](specs/016-review-fixes/) – udrulningssikre godkendelser, konservative overførselssvar, strukturerede konklusioner og art. 49-beslutning
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 

@@ -187,8 +187,26 @@ def problems_for(system: AISystem, a: Artefact, target: str) -> list[str]:
         return []
     t = get_type(a.type)
     levels = {"review", True} | ({"approve"} if target == "approved" else set())
-    return [f"'{s['title']}' er ikke udfyldt" for s in visible_sections(t, system)
-            if s.get("required") in levels and not (a.sections.get(s["id"]) or "").strip()]
+    out = [f"'{s['title']}' er ikke udfyldt" for s in visible_sections(t, system)
+           if s.get("required") in levels and not (a.sections.get(s["id"]) or "").strip()]
+    if target == "approved" and t.get("outcome") and a.outcome not in (t["outcome"].get("options") or {}):
+        out.append(f"Vælg '{t['outcome'].get('label', 'Konklusion')}'")
+    return out
+
+
+def outcome_option(t: dict[str, Any], a: Artefact | None) -> dict[str, Any] | None:
+    """Den valgte konklusion (specs/016 FR-3) eller None."""
+    if a is None or not t.get("outcome"):
+        return None
+    return (t["outcome"].get("options") or {}).get(a.outcome)
+
+
+def outcome_ok(t: dict[str, Any], a: Artefact) -> bool:
+    """Opfylder dokumentet sit krav? Uden struktureret konklusion: ja; ellers kun et udfald med `satisfies`."""
+    if not t.get("outcome"):
+        return True
+    opt = outcome_option(t, a)
+    return bool(opt and opt.get("satisfies"))
 
 
 def satisfied_requirements(system: AISystem) -> set[str]:
@@ -198,7 +216,8 @@ def satisfied_requirements(system: AISystem) -> set[str]:
     out = set()
     for req in {r for t in trig for r in t.get("satisfies") or []}:
         needed = [t["id"] for t in trig if req in (t.get("satisfies") or [])]
-        if all(system.artefacts.get(tid) and system.artefacts[tid].status == "approved" for tid in needed):
+        if all(system.artefacts.get(tid) and system.artefacts[tid].status == "approved"
+               and outcome_ok(types()[tid], system.artefacts[tid]) for tid in needed):
             out.add(req)
     return out
 
@@ -246,6 +265,9 @@ def render(system: AISystem, type_id: str) -> str:
         out.append(f"- **Godkendt:** {a.approved_at} af {a.approved_by}" + (f" – revurderes senest {a.review_due}" if a.review_due else ""))
     if a.reviewer or a.review_note:
         out.append(f"- **Gennemgået af:** {a.reviewer or '–'}" + (f" – {a.review_note}" if a.review_note else ""))
+    opt = outcome_option(t, a)
+    if t.get("outcome"):
+        out.append(f"- **{t['outcome'].get('label', 'Konklusion')}:** {opt['label'] if opt else 'ikke valgt'}")
     if not is_triggered(t, system):
         out += ["", "> Dokumentet udløses ikke længere af systemets klassifikation."]
     if t.get("description"):

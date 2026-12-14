@@ -74,7 +74,8 @@ def derogation_basis(answers: Mapping[str, Any], annex: list[str]) -> dict[str, 
 
 _DECISION_LABEL = {"art6_3": "Beslutningen om art. 6(3)-undtagelsen",
                    "art111_2": "Legals beslutning om overgangsreglen (art. 111(2))",
-                   "dpia_screening": "Den dataansvarliges DPIA-beslutning"}
+                   "dpia_screening": "Den dataansvarliges DPIA-beslutning",
+                   "gdpr_art49": "Legals beslutning om overførsel efter art. 49"}
 
 
 def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None = None,
@@ -472,22 +473,27 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
         transfer, t_reason = True, "Data behandles i cloud uden for EU/EØS."
     elif hosting == "mixed":
         transfer, t_reason = True, "Placeringen af data er blandet/ukendt – overførsel antages."
+    elif hosting is None:
+        # specs/016 FR-1 (R5-02): uafklaret placering behandles konservativt
+        transfer, t_reason = True, "Placeringen af data er ikke oplyst – overførsel antages."
+        flag("Det er ikke oplyst, hvor systemet afvikles, og hvor data behandles (hosting) – en overførsel til "
+             "tredjelande antages, indtil det er afklaret (GDPR art. 44).", id="hosting_unclear", ref="GDPR art. 44")
     elif tca == "yes":
         transfer, t_reason = True, "Leverandøren eller dens underleverandører kan tilgå data fra tredjelande."
-    elif tca == "unknown":
-        transfer, t_reason = True, "Det er ikke afklaret, om data kan tilgås fra tredjelande – overførsel antages."
-        open_points.append("Afklar med leverandøren, om personoplysningerne kan tilgås fra lande uden for EU/EØS "
-                           "(support, drift, underdatabehandlere) – indtil da antages en overførsel (GDPR art. 44).")
+    elif tca == "no" or not (purchased or answers.get("vendor") or answers.get("external_services") is True):
+        transfer, t_reason = False, "Ingen overførsel til tredjelande – data behandles i EU/EØS uden adgang fra tredjelande."
     else:
-        transfer, t_reason = False, "Ingen overførsel til tredjelande oplyst."
+        # "ved ikke" eller ubesvaret: et manglende svar må ikke give et bedre resultat end "ved ikke" (R5-02)
+        transfer, t_reason = True, "Det er ikke afklaret, om data kan tilgås fra tredjelande – overførsel antages."
+        flag("Det er ikke afklaret, om leverandøren eller dens underleverandører kan tilgå personoplysningerne fra lande "
+             "uden for EU/EØS (third_country_access) – indtil da antages en overførsel (GDPR art. 44).",
+             id="third_country_access_unclear", ref="GDPR art. 44")
+    facts["gdpr.transfer_unclear"] = bool(transfer and (hosting in (None, "mixed") or tca in UNKNOWN))
     setf("gdpr.third_country_transfer", transfer, t_reason, "GDPR art. 44")
     if transfer and mech == "adequacy":
         tia, tia_reason = False, "Tilstrækkelighedsafgørelse (art. 45) – en TIA er ikke nødvendig. Kontrollér modtagerens certificering."
     elif transfer and mech == "derogation":
         tia, tia_reason = False, "Undtagelse i art. 49 – ingen TIA, men grundlaget skal vurderes af Legal."
-        flag("Overførslen bygger på en undtagelse i art. 49. Undtagelserne kan kun bruges lejlighedsvis og ikke til en "
-             "løbende tjeneste (EDPB-retningslinjer 2/2018) – Legal/DPO skal vurdere grundlaget.",
-             "legal_review", "art49_gdpr_derogation", "GDPR art. 49")
     elif transfer:
         tia = True
         tia_reason = {"scc": "Standardkontraktbestemmelser (art. 46(2)(c)) – modtagerlandet skal vurderes (TIA).",
@@ -496,6 +502,35 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
     else:
         tia, tia_reason = False, "Ingen overførsel til tredjelande."
     setf("gdpr.tia_required", tia, tia_reason, "GDPR art. 46(1); C-311/18")
+
+    # Art. 49-undtagelse: Legal træffer en styret beslutning, bundet til grundlaget (specs/016 FR-4, R5-04)
+    if transfer and mech == "derogation":
+        b49 = {"mechanism": mech, "hosting": hosting, "third_country_access": tca, "vendor": answers.get("vendor"),
+               "purpose": answers.get("purpose"), "special_categories": answers.get("special_categories")}
+        facts["gdpr.art49_basis"] = b49
+        dec49 = decisions.get("gdpr_art49")
+        if _holds("gdpr_art49", dec49, b49):
+            s49 = "approved" if dec49.outcome == "approved" else "rejected"
+            if s49 == "rejected":
+                flag("Legal har afvist, at overførslen kan ske efter en undtagelse i art. 49. Overførslen må ikke ske – vælg "
+                     "et andet grundlag (art. 45-47) eller undlad overførslen.", "legal_review", "art49_gdpr_rejected",
+                     "GDPR art. 49")
+        else:
+            s49 = "claimed"
+            if dec49:
+                flag("Beslutningen om art. 49-undtagelsen er bortfaldet, fordi de svar, den bygger på, er ændret – den skal "
+                     "træffes igen.", "legal_review", "gdpr_art49_decision_stale", "GDPR art. 49")
+            flag("Overførslen bygger på en undtagelse i art. 49. Undtagelserne kan kun bruges lejlighedsvis og ikke til en "
+                 "løbende tjeneste (EDPB-retningslinjer 2/2018) – Legal skal træffe en beslutning om grundlaget.",
+                 "legal_review", "art49_gdpr_derogation", "GDPR art. 49")
+    else:
+        s49 = "not_applicable"
+    setf("gdpr.art49_status", s49, {
+        "not_applicable": "Overførslen bygger ikke på en undtagelse i art. 49.",
+        "claimed": "Undtagelsen i art. 49 er angivet og afventer Legals beslutning.",
+        "approved": "Legal har godkendt, at overførslen kan ske efter art. 49.",
+        "rejected": "Legal har afvist undtagelsen i art. 49 – overførslen må ikke ske.",
+    }[s49], "GDPR art. 49")
 
     # Art. 22 – også når output er afgørende (C-634/21 SCHUFA) (FR-9)
     d_role, effect, determining = answers.get("decision_role"), answers.get("legal_or_similar_effect"), answers.get("output_determining")

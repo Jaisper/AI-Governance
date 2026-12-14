@@ -323,7 +323,8 @@ class GovernanceApi:
         sections = [{**{k: v for k, v in sec.items() if k not in ("value", "when")},
                      "suggestion": art_mod.suggest(sec, s, ctx)} for sec in art_mod.visible_sections(t, s, ctx)]
         out = {
-            "type": {k: t.get(k) for k in ("id", "title", "short", "reference", "description", "trigger_text", "satisfies", "format")},
+            "type": {k: t.get(k) for k in ("id", "title", "short", "reference", "description", "trigger_text", "satisfies", "format",
+                                           "outcome")},
             "review_role": (t.get("workflow") or {}).get("review"),
             "statuses": art_mod.status_labels(t),
             "steps": ["draft", "review", "approved"] if (t.get("workflow") or {}).get("review") else ["draft", "approved"],

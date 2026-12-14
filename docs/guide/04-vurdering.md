@@ -80,6 +80,12 @@ Hvert krav viser også:
   skal vurderes af Legal.
 - **Skal genbekræftes** – kravets tekst er ændret, siden status blev sat.
 
+## Overførsel efter art. 49
+Bygger en overførsel til et tredjeland på en undtagelse i GDPR art. 49 (fx samtykke), vises kortet **Overførsel efter
+en undtagelse**. Undtagelserne kan kun bruges lejlighedsvis, så Legal træffer en beslutning med begrundelse
+(**Træf beslutning**). Beslutningen bindes til placering, leverandør, formål og følsomme oplysninger og bortfalder,
+hvis de ændres. Afviser Legal, må overførslen ikke ske, og vurderingen afventer juridisk vurdering.
+
 ## Overgangsreglen (art. 111(2))
 Overgangsreglen kan kun påberåbes for højrisikosystemer, der **faktisk er taget i brug** før 2. december 2027:
 - Ibrugtagningsdatoen skal ligge før skæringsdatoen og må ikke ligge i fremtiden – en planlagt dato tæller ikke.

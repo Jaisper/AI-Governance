@@ -766,7 +766,8 @@ questions:
     reference: "GDPR art. 44-46; EDPB-retningslinjer 05/2021"
     type: choice
     when: {all: [{fact: personal_data, ne: false}, {fact: hosting, in: [on_prem, eu_cloud]},
-                 {any: [{fact: external_services, eq: true}, {fact: vendor, exists: true}]}]}
+                 {any: [{fact: external_services, eq: true}, {fact: vendor, exists: true},
+                        {fact: sourcing, in: [purchased, saas]}]}]}
     required: true
     options:
       "yes": Ja

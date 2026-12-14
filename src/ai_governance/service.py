@@ -20,7 +20,7 @@ class ArchivedError(ValueError):
 
 
 DECISION_OUTCOMES = {"art6_3": ("approved", "rejected"), "dpia_screening": ("dpia_required", "no_high_risk"),
-                     "art111_2": ("confirmed", "rejected")}
+                     "art111_2": ("confirmed", "rejected"), "gdpr_art49": ("approved", "rejected")}
 
 
 def same_person(a: str | None, b: str | None) -> bool:
@@ -202,6 +202,10 @@ class GovernanceService:
                 raise ValueError("Overgangsreglen i art. 111(2) er ikke gjort gældende med et fuldstændigt grundlag – "
                                  "der er intet at bekræfte")
             basis = facts["ai_act.art111_2_basis"]
+        elif kind == "gdpr_art49":
+            if facts.get("gdpr.art49_status") not in ("claimed", "approved", "rejected"):
+                raise ValueError("Overførslen bygger ikke på en undtagelse i art. 49 – der er intet at vurdere")
+            basis = facts["gdpr.art49_basis"]
         else:
             if not facts.get("gdpr.personal_data"):
                 raise ValueError("Systemet behandler ikke personoplysninger – en DPIA-beslutning er ikke relevant")
@@ -407,14 +411,14 @@ class GovernanceService:
         if status == "approved":
             months = system.classification.review_interval_months if system.classification else 12
             d.approved_by, d.approved_at, d.review_due = self.actor, utcnow(), dpia_mod.review_due(months)
-            d.approved_basis, d.needs_review = None, False   # grundlaget fastlægges ved genberegningen nedenfor
+            d.approved_basis, d.approved_values, d.needs_review = None, None, False   # grundlaget fastlægges ved genberegningen nedenfor
             detail["prior_consultation_required"] = dpia_mod.requires_prior_consultation(d)
             for ob in system.obligations:
                 if ob.requirement_id == "GDPR-ART35" and ob.status != "implemented":
                     detail["obligation"] = {"requirement": "GDPR-ART35", "old": ob.status, "new": "implemented"}
                     ob.status, ob.status_hash, ob.reconfirm = "implemented", ob.definition_hash, False
         elif old == "approved":
-            d.approved_by = d.approved_at = d.review_due = d.approved_basis = None
+            d.approved_by = d.approved_at = d.review_due = d.approved_basis = d.approved_values = None
             d.needs_review = False
         self._recompute(system)
         return self.store.save(system, self.actor, "dpia.status", detail)
@@ -454,8 +458,19 @@ class GovernanceService:
             if key in patch and getattr(a, key) != str(patch[key] or ""):
                 setattr(a, key, str(patch[key] or ""))
                 changed.append(key)
+        if "outcome" in patch:
+            value = str(patch["outcome"] or "")
+            options = (t.get("outcome") or {}).get("options") or {}
+            if value and value not in options:
+                raise ValueError(f"Ukendt konklusion for {t['short']}: {value}")
+            if a.outcome != value:
+                a.outcome = value
+                changed.append("outcome")
         if changed:
-            self.store.save(system, self.actor, "artefact.updated", {"artefact_id": a.id, "type": type_id, "fields": changed})
+            detail: dict[str, Any] = {"artefact_id": a.id, "type": type_id, "fields": changed}
+            if "outcome" in changed:
+                detail["outcome"] = a.outcome
+            self.store.save(system, self.actor, "artefact.updated", detail)
         return system
 
     def _set_artefact_status(self, system_id: str, type_id: str, status: str, note: str = "") -> AISystem:
@@ -472,10 +487,13 @@ class GovernanceService:
         old = a.status
         a.status = status  # type: ignore[assignment]
         detail: dict[str, Any] = {"artefact_id": a.id, "type": type_id, "old": old, "new": status, "note": note}
+        if status == "approved" and t.get("outcome"):
+            detail["outcome"] = a.outcome
         if status == "approved":
             months = system.classification.review_interval_months if system.classification else 12
+            months = min(months, int(t.get("review_months") or months))   # fx TIA: mindst årligt (specs/016 FR-5)
             a.approved_by, a.approved_at, a.review_due = self.actor, utcnow(), dpia_mod.review_due(months)
-            a.approved_basis, a.needs_review = None, False   # grundlaget fastlægges ved genberegningen nedenfor
+            a.approved_basis, a.approved_values, a.needs_review = None, None, False   # grundlaget fastlægges ved genberegningen nedenfor
             done = art_mod.satisfied_requirements(system) & set(t.get("satisfies") or [])
             changes = []
             for ob in system.obligations:
@@ -485,7 +503,7 @@ class GovernanceService:
             if changes:
                 detail["obligations"] = changes
         elif old == "approved":
-            a.approved_by = a.approved_at = a.review_due = a.approved_basis = None
+            a.approved_by = a.approved_at = a.review_due = a.approved_basis = a.approved_values = None
             a.needs_review = False
         self._recompute(system)
         return self.store.save(system, self.actor, "artefact.status", detail)

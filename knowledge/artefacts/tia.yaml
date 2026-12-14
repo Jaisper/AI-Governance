@@ -12,8 +12,28 @@ trigger: {fact: gdpr.tia_required, eq: true}
 trigger_text: Personoplysninger overføres til et tredjeland på standardkontraktbestemmelser, BCR eller uafklaret grundlag
 satisfies: [GDPR-TIA]
 format: document
+# specs/016 FR-5 (R5-06): genvurderes mindst årligt – og straks ved ny underdatabehandler, ny lovgivning i
+# modtagerlandet eller en ny tilstrækkelighedsafgørelse (genåbn dokumentet med begrundelse)
+review_months: 12
 workflow:
   review: DPO
+# specs/016 FR-3 (R5-03): konklusionen er struktureret – kun de udfald, der tillader overførslen, opfylder kravet
+outcome:
+  label: Konklusion
+  options:
+    permitted:
+      label: Overførslen kan ske – garantierne er effektive i modtagerlandet
+      satisfies: true
+    permitted_with_measures:
+      label: Overførslen kan ske med de supplerende foranstaltninger i afsnit 4
+      satisfies: true
+    not_permitted:
+      label: Overførslen må ikke ske
+      satisfies: false
+      issue: >-
+        TIA'en konkluderer, at overførslen ikke må ske. Overførslen skal suspenderes eller undlades, og behandlingen
+        ændres (fx anden leverandør eller placering), før systemet bruges med personoplysninger.
+      reference: GDPR art. 46(1); C-311/18, præmis 135
 sections:
   - id: mapping
     title: 1. Kortlæg overførslen

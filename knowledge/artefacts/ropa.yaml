@@ -98,8 +98,8 @@ sections:
     kind: line
     required: review
     value:
-      - when: {fact: answers.hosting, in: [mixed, null]}
-        text: "Uafklaret – placering af data skal afklares"
+      - when: {fact: gdpr.transfer_unclear, eq: true}
+        text: "Uafklaret – placering af data eller adgang fra tredjelande skal afklares"
       - when: {fact: gdpr.third_country_transfer, eq: true}
         text: "Ja[[ ({a:vendor})]] – grundlag: [[{a:transfer_mechanism}]][[; TIA {doc:tia:id}]]"
       - text: "Nej (behandles i EU/EØS)"

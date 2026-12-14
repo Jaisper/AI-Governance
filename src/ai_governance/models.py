@@ -199,6 +199,7 @@ class Dpia(BaseModel):
     approved_at: str | None = None
     review_due: str | None = None
     approved_basis: str | None = None        # fingeraftryk af grundlaget ved godkendelsen (specs/012 FR-1)
+    approved_values: dict[str, Any] | None = None  # de værdier, godkendelsen bygger på (specs/016 FR-2)
     needs_review: bool = False               # grundlaget er ændret siden godkendelsen
 
 
@@ -213,12 +214,14 @@ class Artefact(BaseModel):
     sections: dict[str, str] = Field(default_factory=dict)
     reviewer: str = ""
     review_note: str = ""
+    outcome: str = ""                         # struktureret konklusion (specs/016 FR-3)
     trigger_at_creation: list[str] = Field(default_factory=list)
     created_at: str = Field(default_factory=utcnow)
     approved_by: str | None = None
     approved_at: str | None = None
     review_due: str | None = None
     approved_basis: str | None = None        # fingeraftryk af grundlaget ved godkendelsen (specs/012 FR-1)
+    approved_values: dict[str, Any] | None = None  # de værdier, godkendelsen bygger på (specs/016 FR-2)
     needs_review: bool = False               # grundlaget er ændret siden godkendelsen
 
 

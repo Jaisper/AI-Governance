@@ -14,7 +14,31 @@ satisfies: [DORA-ART28-4]
 format: document
 workflow:
   review: IKT-risikostyring (2. linje)
+# specs/016 FR-3 (R5-03): konklusionen er struktureret
+outcome:
+  label: Konklusion
+  options:
+    approved:
+      label: Leverandøren er godkendt
+      satisfies: true
+    approved_with_conditions:
+      label: Leverandøren er godkendt på betingelser (afsnit 7)
+      satisfies: true
+    rejected:
+      label: Leverandøren er ikke godkendt
+      satisfies: false
+      issue: >-
+        Leverandørvurderingen konkluderer, at leverandøren ikke kan godkendes. Aftalen må ikke indgås – eller skal
+        afvikles efter exitstrategien – før systemet tages i brug.
+      reference: DORA art. 28(4)-(5)
 sections:
+  - id: contract_status
+    title: 0. Aftalens status
+    reference: DORA art. 28(2) og (4)
+    kind: line
+    required: review
+    guidance: "Er aftalen allerede indgået? Angiv dato. Vurderingen skal ske før aftaleindgåelse (art. 28(4)); for en eksisterende aftale er den en efterfølgende vurdering efter IKT-tredjepartspolitikken (art. 28(2)) – angiv i så fald, hvorfor den ikke blev lavet før."
+    value: "[[Aftale: {a:ict_contract_reference}. ]]Indgået: [ ] nej – vurderes før indgåelse [ ] ja, dato: ____ (efterfølgende vurdering)"
   - id: scope
     title: 1. Leverandør, tjeneste og funktion
     reference: DORA art. 28(4)(a)

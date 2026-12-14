@@ -65,6 +65,12 @@ resultat (ændret vidensbase eller en indtrådt anvendelsesdato). Genberegningen
 Kravstatus bevares; nye krav oprettes som `open`. Godkendte DPIA'er og dokumenter, hvis grundlag er ændret,
 markeres *Skal genbekræftes* (`approval.needs_review`).
 
+En godkendelse gemmer de værdier, den bygger på (`approved_values`, specs/016 FR-2). Tilføjes en ny reference til
+en skabelon (en pladsholder, et `prefill`-spørgsmål eller en betingelse), bliver godkendte dokumenter kun forældede,
+hvis den nye reference ændrer det forudfyldte indhold. Godkendelser fra før specs/016 (kun et hash) bevares, hvis
+det godkendte indhold svarer til det, registreringen giver i dag. Afprøv alligevel en skabelonændring mod en kopi
+af produktionsdatabasen med `aigov reassess`, før den udrulles.
+
 ## Beslutninger, der kræver mennesker
 Art. 6(3)-undtagelsen og den dataansvarliges DPIA-beslutning (art. 35(1)) træffes i appen af Legal/Compliance og
 den dataansvarlige – aldrig via svar. Beslutningen bindes til sit grundlag og bortfalder, hvis svarene ændres.
@@ -74,7 +80,8 @@ liste, login gemmes på beslutningen, og en DPO kan ikke træffe eller godkende 
 ind med login eller navn. Uden `roles.dpo` er feltet fritekst. Begrundelser og DPO-rådgivning skal være på mindst
 20 tegn og må ikke være pladsholdere; en EU-databasereference skal indeholde et nummer (FR-8).
 Overgangsreglen i art. 111(2) påberåbes ud fra svarene, men skal bekræftes eller afvises af Legal (beslutningen
-`art111_2`); først en bekræftelse gør højrisikokravene til "kommende".
+`art111_2`); først en bekræftelse gør højrisikokravene til "kommende". En overførsel efter en undtagelse i GDPR art.
+49 kræver Legals beslutning `gdpr_art49` (specs/016 FR-4).
 
 ## Periodisk review
 - Kvartalsvis: `timeline.yaml` (punkter med `verify: true`), nye retningslinjer fra Kommissionen, EBA, ESMA,

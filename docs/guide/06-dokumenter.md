@@ -37,10 +37,18 @@ De to dokumenter udløses kun, når de er relevante:
   tredjeland (cloud uden for EU/EØS, eller leverandørens support og underdatabehandlere), og overførslen bygger på
   standardkontraktbestemmelser eller BCR. Ved en tilstrækkelighedsafgørelse kræves ingen TIA. Bygger overførslen
   på en undtagelse i art. 49, sendes grundlaget til Legal/DPO. "Ved ikke" behandles som en overførsel, der
-  kræver en TIA. TIA'en følger EDPB's seks trin og godkendes af DPO.
+  kræver en TIA – også når spørgsmålet ikke er besvaret, eller det ikke er oplyst, hvor data behandles. TIA'en
+  følger EDPB's seks trin, godkendes af DPO og revurderes mindst hvert år. Genåbn den straks ved en ny
+  underdatabehandler, ny lovgivning i modtagerlandet eller en ny tilstrækkelighedsafgørelse.
 - **TPA** udløses, når en ekstern IKT- eller AI-leverandør indgår – ikke for systemer, der er udviklet og drives
   internt uden eksterne tjenester. Den vurderer leverandøren før aftaleindgåelse: kritikalitet, due diligence,
   risici og koncentration, AI-specifikke forhold (fx om leverandøren træner på jeres data) og interessekonflikter.
+  Første afsnit angiver, om aftalen allerede er indgået – så er vurderingen en efterfølgende vurdering.
+
+**Konklusion:** TIA og TPA har en fast konklusion, der skal vælges før godkendelse. Kun en positiv konklusion
+("Overførslen kan ske …" / "Leverandøren er godkendt …") opfylder kravet. Konkluderer TIA'en, at overførslen ikke
+må ske, eller afvises leverandøren, står kravet fortsat åbent, og vurderingen afventer juridisk vurdering, indtil
+overførslen er stoppet eller aftalen er afviklet.
 
 For fasttrack-agenter er begge dokumenter lavet én gang for Microsoft-aftalen og vises som **Dækket af platformen**.
 Fortegnelsens linje om tredjelandsoverførsel viser grundlaget og henviser til TIA'en.
@@ -51,7 +59,9 @@ Fortegnelsens linje om tredjelandsoverførsel viser grundlaget og henviser til T
 godkendt, sættes kravet automatisk til **Implementeret**.
 
 En godkendelse gælder det grundlag, dokumentet blev godkendt på (de svar og fakta, dokumentet bygger på). Ændres
-dette grundlag, markeres dokumentet **Skal genbekræftes**, kravet skal genbekræftes, og vurderingen afventer
+dette grundlag, markeres dokumentet **Skal genbekræftes**. Udvides en dokumenttype med nye felter i en ny version
+af løsningen, bliver dokumentet kun *Skal genbekræftes*, hvis det ændrer det forudfyldte indhold. Er dokumentet
+markeret, kravet skal genbekræftes, og vurderingen afventer
 juridisk vurdering, indtil dokumentet er gennemgået og godkendt igen. Status til målsystemerne er da
 `needs_review`.
 

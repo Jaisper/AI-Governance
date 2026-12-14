@@ -29,8 +29,12 @@ def fill_required(svc, s, type_id, level=("review", True, "approve")):
     return svc.update_artefact(s.id, type_id, {"sections": patch}) if patch else s
 
 
-def approve(svc, s, type_id):
+def approve(svc, s, type_id, outcome=None):
     s = fill_required(svc, s, type_id)
+    t = A.get_type(type_id)
+    if t.get("outcome"):  # specs/016: struktureret konklusion – første udfald, der opfylder kravet
+        outcome = outcome or next(k for k, o in t["outcome"]["options"].items() if o.get("satisfies"))
+        s = svc.update_artefact(s.id, type_id, {"outcome": outcome})
     if "review" in A.transitions(A.get_type(type_id))[s.artefacts[type_id].status]:
         s = svc.set_artefact_status(s.id, type_id, "review")
     return svc.set_artefact_status(s.id, type_id, "approved")

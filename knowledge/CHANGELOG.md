@@ -10,6 +10,7 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `58501d3f8092` | 2026-12-14 | specs/016: tredjelandsspørgsmålet stilles efter DORA's leverandørbegreb; art. 30-linjen viser uafklaret overførsel; TIA og TPA har en struktureret konklusion; TIA revurderes mindst årligt; TPA angiver aftalens status. |
 | `5fa795cffff2` | 2026-12-14 | specs/015: spørgsmål om adgang fra tredjelande og overførselsgrundlag; krav GDPR-ART44-46, GDPR-TIA og DORA-ART28-4 (ikke kontrolleret); dokumenttyperne TIA og TPA, kun når de er relevante; fasttrack dækker dem via Microsoft-aftalen. |
 | `092d68bb8fc7` | 2026-12-13 | specs/014: verifikation angives pr. krav (de fem krav fra specs/013 er ikke kontrolleret); fasttrack dækker GDPR-ART13-14, -ART25, -ART32 og -ART33-34 via platformen; spørgsmåls- og stopspørgsmålstekster og skabelonernes struktur er normative; art. 49(2)-registrering er en opfølgning, ikke et juridisk spørgsmål. |
 | `1366db5e1d07` | 2026-12-13 | specs/013: regelversionen beregnes kun af normativt indhold. Nyt spørgsmål om børn under 18 (WP248 kriterium 7, AI Act art. 9(9)); krav GDPR-ART13-14, -ART25, -ART32, -ART33-34 og AIA-ART9-9; GDPR-brud som parallelt hændelsesspor; art. 49(2)-registrering kan afvente. |
