@@ -78,8 +78,12 @@ sections:
     kind: line
     required: review
     value:
-      - when: {fact: gdpr.special_categories, eq: true}
+      - when: {all: [{fact: gdpr.art9_data, eq: true}, {fact: gdpr.criminal_data, eq: true}]}
+        text: "Almindelige personoplysninger, følsomme oplysninger (art. 9, fx helbred) og oplysninger om strafbare forhold (art. 10)"
+      - when: {fact: gdpr.art9_data, eq: true}
         text: "Almindelige personoplysninger og følsomme oplysninger (art. 9, fx helbred)"
+      - when: {fact: gdpr.criminal_data, eq: true}
+        text: "Almindelige personoplysninger og oplysninger om strafbare forhold (art. 10)"
       - text: "Almindelige personoplysninger"
   - id: recipients
     title: Modtagere

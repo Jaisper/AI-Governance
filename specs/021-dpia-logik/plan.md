@@ -25,6 +25,16 @@ Det eksisterende faktum `ai_act.profiling_effective` bruges fortsat både for AI
 ikke af AI Act-scope). For et bilag III-system betyder det, at svindel- eller hvidvaskprofilering også udelukker
 art. 6(3)-undtagelsen. Det er i tråd med art. 6(3), sidste afsnit.
 
+## F3
+| Krav | Hvor |
+|---|---|
+| FR-11, FR-12 | `classification._special_categories_and_minors`: `gdpr.art9_data`, `gdpr.criminal_data` (`ART9_TYPES`) |
+| FR-13 | `dpia.yaml` (pkt. 7), `regulations/gdpr.yaml` (GDPR-ART22-4), `regulations/pension.yaml` (PEN-HEALTH-DATA), `dpia_risks.yaml`, `classification._pension_and_insurance`, `questionnaire.yaml` (`art9_basis.when`) |
+| FR-14 | `questionnaire.yaml` (`art10_basis`), `classification._special_categories_and_minors` |
+| FR-15 | `regulations/gdpr.yaml` (GDPR-ART10) |
+| FR-16 | `artefacts/ropa.yaml` |
+| Tests | `tests/test_gdpr_completeness.py` |
+
 ## Constitution Check
 | Princip | Vurdering |
 |---|---|

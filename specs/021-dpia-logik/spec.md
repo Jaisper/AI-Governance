@@ -1,6 +1,6 @@
 # Spec 021 – Skærpet DPIA-logik
 
-**Status:** I gang (F8 og F4 implementeret) · **Kilde:** intern gennemgang af vurderingslogikken (15.12.2026), fund F1–F8
+**Status:** I gang (F8, F4 og F3 implementeret) · **Kilde:** intern gennemgang af vurderingslogikken (15.12.2026), fund F1–F8
 
 ## Baggrund
 En gennemgang af DPIA-screeningen fandt otte svagheder i, hvordan ukendte og forkerte svar behandles. Specen
@@ -10,7 +10,7 @@ samler rettelserne. De implementeres i rækkefølgen F8, F4, F3, F1, F7, F5/F6 o
 |---|---|---|
 | F8 | "Ingen høj risiko" kan besluttes, mens afgørende svar er ukendte → falsk grøn | **Implementeret** |
 | F4 | Profilering er ikke indbygget for svindel, AML, markedsføring og skade | **Implementeret** |
-| F3 | Strafbare forhold (art. 10) behandles som art. 9-oplysninger | Planlagt |
+| F3 | Strafbare forhold (art. 10) behandles som art. 9-oplysninger | **Implementeret** |
 | F1 | Hårdt "påkrævet" på antagelser vises som konstateret lovkrav | Planlagt |
 | F7 | Godkendt DPIA genvurderes ikke, når svar bag risikokataloget ændres | Planlagt |
 | F5 | DPIA-visning og -dokument screener på rå svar | Planlagt |
@@ -73,3 +73,41 @@ ingen profilering. Det strider mod forsigtighedsprincippet.
 Kategorierne overlapper.
 
 Regelversionen ændres fra `58501d3f8092` til `d006b9d5d4f8` (CHANGELOG).
+
+## F3 – Strafbare forhold (art. 10) adskilles fra art. 9
+
+### Problem
+Spørgsmålet `special_categories` omfatter både følsomme oplysninger efter art. 9 og strafbare forhold efter art. 10,
+og alt efterfølgende brugte det samlede svar. Oplysninger om strafbare forhold alene (fx hvidvaskovervågning) udløste
+derfor regler, der kun gælder art. 9:
+- Datatilsynets liste pkt. 7 ("følsomme oplysninger (særlige kategorier)");
+- art. 22(4)-flaget og kravet GDPR-ART22-4, selv om art. 22(4) kun henviser til art. 9(1);
+- spørgsmålet om grundlag i art. 9(2), selv om art. 10 kræver hjemmel i national ret (databeskyttelsesloven § 8);
+- kravet PEN-HEALTH-DATA og risikoen for brud på helbredsoplysninger.
+
+### Krav
+- **FR-11** `gdpr.special_categories` bevares som det brede begreb (art. 9 og 10). Det bruges, hvor begge er omfattet:
+  WP248 kriterium 4, art. 35(3)(b) og stort omfang.
+- **FR-12** Nye fakta `gdpr.art9_data` og `gdpr.criminal_data` afledes af `special_data_types`. Er typerne ikke
+  oplyst, antages art. 9-oplysninger (konservativt). Strafbare forhold kræver, at typen er valgt.
+- **FR-13** Datatilsynets liste pkt. 7, art. 22(4)-flaget, GDPR-ART22-4, PEN-HEALTH-DATA, art. 9-grundlaget
+  (spørgsmål og flag) og risikoen `health_breach` gælder kun `gdpr.art9_data`.
+- **FR-14** Nyt spørgsmål `art10_basis` (databeskyttelsesloven § 8, stk. 3, eller særlov), når strafbare forhold er
+  valgt. Ubesvaret giver et åbent punkt; "ved ikke" giver juridisk vurdering (`art10_basis`).
+- **FR-15** Nyt krav GDPR-ART10 (art. 10; databeskyttelsesloven § 8, stk. 3-5), verificeret i primærkilden
+  (EUR-Lex og LBK nr. 289 af 2024).
+- **FR-16** Art. 30-fortegnelsens kategorilinje skelner mellem art. 9 og art. 10.
+
+### Golden master
+Det nye spørgsmål forskyder golden masters tilfældige svargenerator, så alle 3012 fingeraftryk er nye
+(`--update`). For at kunne forklare ændringen er de samme 3012 input klassificeret før og efter rettelsen.
+290 tilfælde ændrer sig materielt:
+- 290 får kravet GDPR-ART10 (strafbare forhold valgt).
+- 262 får et nyt åbent punkt (hjemlen for strafbare forhold mangler).
+- 30 mister art. 22(4)-flaget og GDPR-ART22-4 (kun art. 10-oplysninger).
+- 13 mister PEN-HEALTH-DATA, og 3 mister art. 9-grundlagsflaget.
+- 11 mister Datatilsynets liste pkt. 7. DPIA-vurderingen er uændret i alle tilfælde, fordi andre grundlag gælder.
+- 1 skifter status fra "complete" til "pending_answers".
+Kategorierne overlapper.
+
+Regelversionen ændres fra `d006b9d5d4f8` til `d59f0e7cbf71` (CHANGELOG).

@@ -84,6 +84,25 @@ requirements:
     system_of_record: aris
     interpretation: specs/011 FR-9
 
+  - id: GDPR-ART10
+    verification: "verified_primary"
+    verified_on: "2026-12-15"
+    verification_note: "Forordning (EU) 2016/679 art. 10 (EUR-Lex) og databeskyttelsesloven § 8 (LBK nr. 289 af 2024, Retsinformation)"
+    source_type: binding_dk
+    reference: Art. 10; databeskyttelsesloven § 8, stk. 3-5
+    title: Oplysninger om strafbare forhold
+    summary: >-
+      Oplysninger om strafbare forhold må kun behandles med hjemmel i national ret (art. 10). Private må behandle dem med
+      den registreredes udtrykkelige samtykke eller, når det er nødvendigt for en berettiget interesse, der klart
+      overstiger hensynet til den registrerede (databeskyttelsesloven § 8, stk. 3), eller efter en særlov. Oplysningerne
+      må ikke videregives uden samtykke, medmindre interesserne klart overstiger hensynet til hemmeligholdelse (§ 8, stk. 4).
+    applies_when: {fact: gdpr.criminal_data, eq: true}
+    control: Hjemmel efter databeskyttelsesloven § 8 eller særlov angivet og juridisk vurderet; videregivelse begrænset efter § 8, stk. 4.
+    evidence: [Hjemmelsvurdering art. 10 / § 8]
+    system_of_record: governance_store
+    severity: high
+    interpretation: specs/021 F3
+
   - id: GDPR-ART22-4
     verified_on: "2026-12-12"
     reference: Art. 22(4); art. 9(2)(a) og (g); databeskyttelsesloven § 7, stk. 4
@@ -92,7 +111,7 @@ requirements:
       Afgørelser efter art. 22(2) må ikke bygge på særlige kategorier af oplysninger (fx helbred), medmindre art. 9(2)(a)
       (udtrykkeligt samtykke) eller (g) (væsentlige samfundsinteresser) gælder, og der er passende garantier. I Danmark
       kræver behandling efter art. 9(2)(g) for private dataansvarlige Datatilsynets tilladelse (databeskyttelsesloven § 7, stk. 4).
-    applies_when: {all: [{fact: gdpr.art22, eq: true}, {fact: gdpr.special_categories, eq: true}]}
+    applies_when: {all: [{fact: gdpr.art22, eq: true}, {fact: gdpr.art9_data, eq: true}]}
     control: Juridisk vurdering af grundlaget efter art. 22(4); uden udtrykkeligt samtykke eller tilladelse må afgørelsen ikke træffes automatisk.
     evidence: [Juridisk vurdering, Samtykkedokumentation eller tilladelse]
     system_of_record: governance_store

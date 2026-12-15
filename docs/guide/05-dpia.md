@@ -26,6 +26,16 @@ så svaret kan kontrolleres.
 4. **Intern politik** – fx DPIA for alle højrisiko-AI-systemer med personoplysninger. Det er ikke et lovkrav og
    vises som intern politik.
 
+**Følsomme oplysninger og strafbare forhold** tæller begge i art. 35(3) og som WP248-kriterium, men ellers gælder
+der forskellige regler:
+- **Følsomme oplysninger efter art. 9** (helbred, genetik, biometri m.fl.) kræver et grundlag i art. 9(2). Automatiske
+  afgørelser er begrænset af art. 22(4), og de tæller i Datatilsynets liste pkt. 7.
+- **Strafbare forhold (art. 10)**, fx i hvidvaskovervågning, kræver hjemmel i national ret: databeskyttelsesloven
+  § 8, stk. 3, eller en særlov som hvidvaskloven. Du bliver spurgt om hjemlen. Art. 9(2), art. 22(4) og pkt. 7
+  gælder ikke for disse oplysninger alene.
+
+Har du ikke angivet typen af følsomme oplysninger, antages oplysninger efter art. 9.
+
 Er DPIA'en ikke påkrævet efter lag 1-2, træffer **den dataansvarlige** beslutningen efter DPO'ens rådgivning
 (knappen **Træf beslutning** på vurderingen). Beslutningen gemmes med begrundelse og DPO'ens rådgivning i
 revisionssporet. Ændres svarene, så screeningen ændres, bortfalder beslutningen og skal træffes igen. Indtil

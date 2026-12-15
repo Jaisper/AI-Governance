@@ -1,20 +1,20 @@
 # Sporbarhedsmatrice
 
-Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `d006b9d5d4f8`.
+Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `d59f0e7cbf71`.
 
 Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det udløses. Den er ikke en juridisk validering: krav markeret *ikke verificeret* eller *afventer juridisk vurdering* skal gennemgås af Legal.
 
 ## Oversigt
 
-- 85 krav
-- Dansk ret (bindende): 8
+- 86 krav
+- Dansk ret (bindende): 9
 - EU-ret (bindende): 72
 - Intern politik: 1
 - Tilsynspraksis: 3
 - Tilsynspraksis (analogt): 1
 - Afventer juridisk vurdering: 8
 - Ikke verificeret: 21
-- Verificeret i primærkilde: 56
+- Verificeret i primærkilde: 57
 
 ## Krav
 
@@ -76,7 +76,8 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | **GDPR-ART35** Konsekvensanalyse (DPIA) | GDPR Art. 35 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.dpia_required eq True` | test_audit_phase0, test_classification, test_dpia, test_fasttrack, test_lifecycle |
 | **GDPR-DPIA-SCREEN** Den dataansvarliges vurdering af, om der skal laves en DPIA | GDPR Art. 35(1) | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `(gdpr.personal_data eq True ∧ gdpr.dpia_required eq False)` | test_dpia, test_legal_remediation |
 | **GDPR-ART22** Automatiske individuelle afgørelser | GDPR Art. 22, art. 13-15 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `gdpr.art22 eq True` | – |
-| **GDPR-ART22-4** Automatiske afgørelser på grundlag af følsomme oplysninger | GDPR Art. 22(4); art. 9(2)(a) og (g); databeskyttelsesloven § 7, stk. 4 | EU-ret (bindende) | Afventer juridisk vurdering (2026-12-12) – Art. 22(4) og databeskyttelsesloven § 7 er læst i primærkilden; anvendelsen på tegning og skadesbehandling kræver juridisk vurdering (U-5). | 2018-05-25 | – | `(gdpr.art22 eq True ∧ gdpr.special_categories eq True)` | – |
+| **GDPR-ART10** Oplysninger om strafbare forhold | GDPR Art. 10; databeskyttelsesloven § 8, stk. 3-5 | Dansk ret (bindende) | Verificeret i primærkilde (2026-12-15) – Forordning (EU) 2016/679 art. 10 (EUR-Lex) og databeskyttelsesloven § 8 (LBK nr. 289 af 2024, Retsinformation) | 2018-05-25 | – | `gdpr.criminal_data eq True` | test_gdpr_completeness |
+| **GDPR-ART22-4** Automatiske afgørelser på grundlag af følsomme oplysninger | GDPR Art. 22(4); art. 9(2)(a) og (g); databeskyttelsesloven § 7, stk. 4 | EU-ret (bindende) | Afventer juridisk vurdering (2026-12-12) – Art. 22(4) og databeskyttelsesloven § 7 er læst i primærkilden; anvendelsen på tegning og skadesbehandling kræver juridisk vurdering (U-5). | 2018-05-25 | – | `(gdpr.art22 eq True ∧ gdpr.art9_data eq True)` | test_gdpr_completeness |
 | **GDPR-ART28** Databehandleraftale | GDPR Art. 28 | EU-ret (bindende) | Verificeret i primærkilde (2026-12-12) – Forordning (EU) 2016/679 (EUR-Lex) | 2018-05-25 | – | `(gdpr.personal_data eq True ∧ dora.third_party eq True)` | test_audit_phase0, test_classification |
 | **GDPR-ART44-46** Overførsel til tredjelande | GDPR Art. 44-46 | EU-ret (bindende) | Ikke verificeret – Tilføjet 14.12.2026 (specs/015). Ikke kontrolleret mod primærkilden i denne session. | 2018-05-25 | – | `gdpr.third_country_transfer eq True` | test_fasttrack, test_tia_tpa |
 | **GDPR-TIA** Vurdering af overførslens virkning (TIA) | GDPR Art. 46(1); C-311/18 (Schrems II); EDPB-anbefalinger 01/2020 | Tilsynspraksis | Ikke verificeret – Tilføjet 14.12.2026 (specs/015). Ikke kontrolleret mod primærkilden i denne session. | 2018-05-25 | – | `gdpr.tia_required eq True` | test_fasttrack, test_review_fixes, test_tia_tpa |
@@ -96,7 +97,7 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | **PEN-FAL3A** Oplysninger om arveanlæg eller slægtninges sygdomme indgår | Pension og forsikring Forsikringsaftaleloven § 3 a | Dansk ret (bindende) | Verificeret i primærkilde (2026-12-12) – retsinformation.dk – LBK 1237/2015 § 3 a og LOV 638/2016 § 1. | – | – | `dk.fal3a_risk eq True` | test_classification, test_knowledge |
 | **PEN-FAL3B** Begrundelse for afslag og opsigelse | Pension og forsikring Forsikringsaftaleloven § 3 b | Dansk ret (bindende) | Verificeret i primærkilde (2026-12-12) – retsinformation.dk – LBK 1237/2015 § 3 b. | – | – | `use.underwriting eq True` | test_knowledge |
 | **PEN-CLAIMS** AI i skadesbehandling (TAE, kritisk sygdom, sundhed) | Pension og forsikring FIL § 43 og god skik-bekendtgørelsen for forsikringsselskaber – verificér; praksis i Ankenævnet for Forsikring | Dansk ret (bindende) | Ikke verificeret | – | – | `use.claims eq True` | test_classification, test_knowledge |
-| **PEN-HEALTH-DATA** Grundlag for helbredsoplysninger i tegning og skadesbehandling | Pension og forsikring GDPR art. 9(2); databeskyttelsesloven § 7 | Dansk ret (bindende) | Afventer juridisk vurdering – Databeskyttelsesloven § 7 er læst i primærkilden; valget af grundlag ved tegning (art. 9(2)(a) eller (f)) kræver juridisk vurdering (U-5). | – | – | `(gdpr.special_categories eq True ∧ (use.underwriting eq True ∨ use.claims eq True))` | test_classification |
+| **PEN-HEALTH-DATA** Grundlag for helbredsoplysninger i tegning og skadesbehandling | Pension og forsikring GDPR art. 9(2); databeskyttelsesloven § 7 | Dansk ret (bindende) | Afventer juridisk vurdering – Databeskyttelsesloven § 7 er læst i primærkilden; valget af grundlag ved tegning (art. 9(2)(a) eller (f)) kræver juridisk vurdering (U-5). | – | – | `(gdpr.art9_data eq True ∧ (use.underwriting eq True ∨ use.claims eq True))` | test_classification, test_gdpr_completeness |
 | **PEN-IDD-20** Kundens krav og behov ved forsikringsdistribution | Pension og forsikring IDD (direktiv (EU) 2016/97) art. 20 | EU-ret (bindende) | Ikke verificeret | – | – | `use.pension_advice eq True` | test_classification |
 | **PEN-IDD-30** Egnethedsvurdering for forsikringsbaserede investeringsprodukter | Pension og forsikring IDD art. 30; Delegeret forordning (EU) 2017/2359 | EU-ret (bindende) | Afventer juridisk vurdering – Afgrænsningen af forsikringsbaserede investeringsprodukter for danske pensionsprodukter skal vurderes (U-11). | – | – | `(use.pension_advice eq True ∧ pen.ibip eq True)` | test_legal_remediation |
 | **PEN-DK-GODSKIK** God skik ved pensionsrådgivning | Pension og forsikring FIL § 43; bekendtgørelse om god skik for forsikringsdistribution – verificér | Dansk ret (bindende) | Ikke verificeret | – | – | `use.pension_advice eq True` | test_knowledge |
@@ -160,5 +161,5 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | 2 – Datatilsynets liste | dk4_new_technology (pkt. 4) | GDPR art. 35(4) | `(dpia.criteria_met contains innovative_technology ∧ dpia.criteria_met contains_any [evaluation_scoring, automated_decision, systematic_monitoring, sensitive_data, large_scale, matching_datasets, vulnerable_subjects, prevents_rights])` |
 | 2 – Datatilsynets liste | dk5_automated_access (pkt. 5) | GDPR art. 35(4) | `(answers.affects_natural_persons ne False ∧ answers.legal_or_similar_effect in [True, None] ∧ dpia.automated_element eq True)` |
 | 2 – Datatilsynets liste | dk6_large_scale_profiling (pkt. 6) | GDPR art. 35(4) | `(ai_act.profiling_effective eq True ∧ dpia.large_scale eq True)` |
-| 2 – Datatilsynets liste | dk7_vulnerable_or_sensitive_automated (pkt. 7) | GDPR art. 35(4) | `((dpia.criteria_met contains vulnerable_subjects ∨ gdpr.special_categories eq True) ∧ dpia.automated_element eq True)` |
+| 2 – Datatilsynets liste | dk7_vulnerable_or_sensitive_automated (pkt. 7) | GDPR art. 35(4) | `((dpia.criteria_met contains vulnerable_subjects ∨ gdpr.art9_data eq True) ∧ dpia.automated_element eq True)` |
 | 2 – Datatilsynets liste | dk8_physical_harm (pkt. 8) | GDPR art. 35(4) | `answers.breach_physical_harm eq True` |

@@ -10,6 +10,7 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `d59f0e7cbf71` | 2026-12-15 | specs/021 F3: oplysninger om strafbare forhold (art. 10) adskilles fra art. 9 (`gdpr.art9_data`, `gdpr.criminal_data`). Datatilsynets liste pkt. 7, GDPR-ART22-4, PEN-HEALTH-DATA, art. 9-grundlaget og risikoen for brud på følsomme oplysninger gælder kun art. 9. Nyt spørgsmål `art10_basis` og krav GDPR-ART10 (databeskyttelsesloven § 8). |
 | `d006b9d5d4f8` | 2026-12-15 | specs/021 F4: profilering efter GDPR art. 4(4) ud fra anvendelsen (`gdpr_profiling`): tegning, svindel og hvidvask er altid profilering; markedsføring, skade og HR antages profilering, når svaret mangler. Hvidvaskovervågning, der angives ikke at påvirke personer, er en modstrid. |
 | `58501d3f8092` | 2026-12-14 | specs/016: tredjelandsspørgsmålet stilles efter DORA's leverandørbegreb; art. 30-linjen viser uafklaret overførsel; TIA og TPA har en struktureret konklusion; TIA revurderes mindst årligt; TPA angiver aftalens status. |
 | `5fa795cffff2` | 2026-12-14 | specs/015: spørgsmål om adgang fra tredjelande og overførselsgrundlag; krav GDPR-ART44-46, GDPR-TIA og DORA-ART28-4 (ikke kontrolleret); dokumenttyperne TIA og TPA, kun når de er relevante; fasttrack dækker dem via Microsoft-aftalen. |

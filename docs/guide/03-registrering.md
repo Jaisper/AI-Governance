@@ -71,7 +71,7 @@ fasttrack-agenter dem automatisk ved næste genberegning. Det står i revisionss
 | **Identifikation** | Navn, beskrivelse, formål, forretningsenhed, systemejer, livscyklus, faktisk ibrugtagningsdato (ikke en planlagt), om en pilot er reel anvendelse, væsentlige ændringer | Inventar, ServiceNow CI, overgangsreglen (art. 111(2)) |
 | **Teknologi og leverandør** | Teknikker (ML, generativ AI, regler…), egenudviklet/købt/SaaS, leverandør, tilpasning, GPAI-model, hosting | AI-definitionen (art. 3), udbyder/idriftsætter, DORA tredjepart |
 | **Anvendelse og påvirkning** | Forbudt praksis, anvendelsestilfælde (tegning, skade/TAE, rådgivning, aktuar…), forsikringsklasser, arvelige egenskaber, beslutningsrolle, retsvirkning, profilering, art. 6(3)-undtagelse, interaktion med personer, genereret indhold | Risikoklasse (bilag III), art. 22, art. 50, sektorkrav |
-| **Data og personoplysninger** | Personoplysninger, særlige kategorier (fx helbred), registrerede og antal, sammenkøring, træningsdata, reference til art. 30-fortegnelsen | GDPR, DPIA-screening, art. 30 |
+| **Data og personoplysninger** | Personoplysninger, særlige kategorier (fx helbred) og strafbare forhold med hjemmel (art. 9(2) og databeskyttelsesloven § 8), registrerede og antal, sammenkøring, træningsdata, reference til art. 30-fortegnelsen | GDPR, DPIA-screening, art. 30 |
 | **Drift og kritikalitet** | ServiceNow-CI, forretningsservice, kritisk/vigtig funktion, IKT-kontrakt, overvågning | DORA, ServiceNow |
 | **Proces og kontrol** | ARIS-processer, menneskeligt tilsyn, nødprocedure | Kontrolpunkter i ARIS, AI Act art. 14 og 26 |
 

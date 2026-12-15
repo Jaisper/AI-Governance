@@ -762,6 +762,10 @@ def _art22(s: _State) -> None:
     s.setf("gdpr.art22", bool(s.pd and art22), art22_reason, "GDPR art. 22")
 
 
+# Typer i `special_data_types`, der er særlige kategorier efter art. 9(1) (resten: strafbare forhold, art. 10)
+ART9_TYPES = frozenset({"health", "genetic", "biometric", "other_art9"})
+
+
 def _special_categories_and_minors(s: _State) -> None:
     """Følsomme oplysninger (GDPR art. 9), børn under 18 (specs/013 FR-1: WP248 kriterium 7 og AI Act art. 9(9))
     og kombinationen af automatisk afgørelse og følsomme oplysninger (art. 22(4)). "Ved ikke" og manglende svar
@@ -773,7 +777,26 @@ def _special_categories_and_minors(s: _State) -> None:
         s.setf("gdpr.special_categories", True, "Ikke oplyst – følsomme oplysninger antages.", "GDPR art. 9")
         s.flag("Det er ikke oplyst, om systemet behandler følsomme oplysninger (fx helbred) – det antages.")
     else:
-        s.setf("gdpr.special_categories", special, "Behandler følsomme oplysninger (fx helbred)." if special else "Ingen følsomme oplysninger.", "GDPR art. 9")
+        s.setf("gdpr.special_categories", special, "Behandler følsomme oplysninger (art. 9) eller oplysninger om strafbare "
+               "forhold (art. 10)." if special else "Ingen følsomme oplysninger.", "GDPR art. 9 og 10")
+    # specs/021 F3: art. 9 og art. 10 har forskellige regler (art. 22(4), Datatilsynets liste pkt. 7, hjemmel).
+    # Er typerne ikke oplyst, antages art. 9-oplysninger; strafbare forhold kun, når de er valgt.
+    types = set(_as_list(a.get("special_data_types")))
+    art9 = special and (not types or bool(types & ART9_TYPES))
+    criminal = special and "criminal" in types
+    s.setf("gdpr.art9_data", art9, ("Typerne er ikke oplyst – følsomme oplysninger efter art. 9 antages." if special and not types
+                                     else "Behandler følsomme oplysninger efter art. 9 (fx helbred)." if art9
+                                     else "Ingen følsomme oplysninger efter art. 9."), "GDPR art. 9(1)")
+    s.setf("gdpr.criminal_data", criminal, "Behandler oplysninger om strafbare forhold." if criminal
+           else "Ingen oplysninger om strafbare forhold.", "GDPR art. 10; databeskyttelsesloven § 8")
+    if criminal:
+        basis10 = _as_list(a.get("art10_basis"))
+        if not basis10:
+            s.flag("Angiv hjemlen for oplysninger om strafbare forhold (art10_basis) – art. 10 kræver hjemmel i national ret.")
+        elif "unknown" in basis10:
+            s.flag("Hjemlen for oplysninger om strafbare forhold er ikke vurderet – juridisk vurdering påkrævet (databeskyttelsesloven § 8).",
+                   "legal_review", "art10_basis", "GDPR art. 10; databeskyttelsesloven § 8")
+        s.facts["gdpr.art10_basis"] = basis10
     minors_answer = a.get("minors_affected")
     if not (s.pd or s.affects is True):
         s.setf("subjects.minors", False, "Ikke relevant – ingen personoplysninger, og output påvirker ikke personer.", "AI Act art. 9(9); WP248 kriterium 7")
@@ -784,7 +807,7 @@ def _special_categories_and_minors(s: _State) -> None:
         minors = minors_answer == "yes"
         s.setf("subjects.minors", minors, "Børn under 18 år kan berøres." if minors else "Børn under 18 år berøres ikke.",
                "AI Act art. 9(9); WP248 kriterium 7")
-    if s.facts["gdpr.art22"] and special:
+    if s.facts["gdpr.art22"] and art9:
         s.flag("Automatisk afgørelse med følsomme oplysninger: art. 22(4) kræver udtrykkeligt samtykke (art. 9(2)(a)) eller væsentlige "
                "samfundsinteresser (art. 9(2)(g)), som i Danmark kræver Datatilsynets tilladelse for private (databeskyttelsesloven § 7, stk. 4).",
                "legal_review", "art22_4", "GDPR art. 22(4); databeskyttelsesloven § 7")
@@ -895,7 +918,7 @@ def _pension_and_insurance(s: _State) -> None:
     else:
         f["dk.fal3a_risk"] = False
 
-    if s.special and (underwriting or claims):
+    if f["gdpr.art9_data"] and (underwriting or claims):
         basis9 = _as_list(a.get("art9_basis"))
         if not basis9:
             s.flag("Angiv grundlaget i art. 9(2) for helbredsoplysninger (art9_basis) – der er ingen standard.")

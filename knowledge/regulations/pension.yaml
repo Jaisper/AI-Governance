@@ -194,7 +194,7 @@ requirements:
       og (f); § 7, stk. 4, kræver Datatilsynets tilladelse for private dataansvarliges behandling efter art. 9(2)(g).
       Adgang til lægelige oplysninger begrænses til relevante medarbejdere, og genbrug til træning kræver vurdering af
       formålsforenelighed.
-    applies_when: {all: [{fact: gdpr.special_categories, eq: true}, {any: [{fact: use.underwriting, eq: true}, {fact: use.claims, eq: true}]}]}
+    applies_when: {all: [{fact: gdpr.art9_data, eq: true}, {any: [{fact: use.underwriting, eq: true}, {fact: use.claims, eq: true}]}]}
     control: Art. 9-grundlag angivet og juridisk vurderet for drift og træning; adgangsstyring; vurdering af formålsforenelighed ved genbrug til træning.
     evidence: [Grundlagsvurdering art. 9, Adgangsrettighedsoversigt]
     system_of_record: governance_store

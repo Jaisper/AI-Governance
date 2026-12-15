@@ -239,3 +239,57 @@ def test_stored_no_high_risk_with_unknown_answers_is_not_relied_on(life):
     full = classify(life).facts["gdpr.dpia_basis"]
     c = classify(life, {"dpia_screening": dec.model_copy(update={"basis": full})})
     assert c.facts["gdpr.dpia_status"] == "decided_not_required"
+
+
+# ---------------------------------------------------------------- specs/021 F3 art. 9 og art. 10 adskilt
+_AML = dict(system_name="X", techniques=["machine_learning"], technology_maturity="established", sourcing="in_house",
+            prohibited_practices=["none"], interacts_with_persons=False, generates_content=False, external_services=False,
+            hosting="on_prem", supports_critical_function="no", personal_data=True, data_subjects=["customers"],
+            data_subject_count="small", share_of_customer_base="small", processing_duration="recurring", data_combination=False,
+            location_data=False, breach_physical_harm=False, minors_affected="no", use_cases=["aml_monitoring"],
+            special_categories=True, special_data_types=["criminal"], affects_natural_persons=True,
+            decision_role="fully_automated", legal_or_similar_effect=True, profiling=True, evaluation_systematic=True)
+
+
+def test_criminal_data_only_is_not_art9():
+    c = classify(_AML)
+    f = c.facts
+    assert f["gdpr.special_categories"] is True        # WP248 kriterium 4 og art. 35(3)(b) omfatter art. 10
+    assert f["gdpr.art9_data"] is False and f["gdpr.criminal_data"] is True
+    assert "sensitive_data" in f["gdpr.dpia_criteria"]
+    assert not any(i.id == "art22_4" for i in c.issues)  # art. 22(4) gælder kun art. 9(1)
+    assert {"GDPR-ART10"} <= ids(c) and not {"GDPR-ART22-4", "PEN-HEALTH-DATA"} & ids(c)
+    # Datatilsynets liste pkt. 7 ("særlige kategorier") udløses ikke af art. 10-oplysninger alene
+    assert "dk7_vulnerable_or_sensitive_automated" not in f["gdpr.dpia_national_basis"]
+    q = knowledge.questionnaire().by_id()
+    from ai_governance.conditions import evaluate
+    assert not evaluate(q["art9_basis"].when, _AML) and evaluate(q["art10_basis"].when, _AML)
+
+
+def test_art10_basis_unknown_needs_legal_review():
+    c = classify(_AML)
+    assert any("art10_basis" in p for p in c.open_points)
+    c = classify(_AML | {"art10_basis": ["unknown"]})
+    assert any(i.id == "art10_basis" and i.kind == "legal_review" for i in c.issues)
+    c = classify(_AML | {"art10_basis": ["special_law"]})
+    assert c.facts["gdpr.art10_basis"] == ["special_law"]
+    assert not any("art10_basis" in p for p in c.open_points)
+
+
+def test_art9_still_applies_with_health_or_unknown_types(uw):
+    c = classify(uw | {"decision_role": "fully_automated"})
+    assert c.facts["gdpr.art9_data"] is True and c.facts["gdpr.criminal_data"] is False
+    assert any(i.id == "art22_4" for i in c.issues)
+    # Typerne ikke oplyst → art. 9 antages (konservativt)
+    c = classify({k: v for k, v in uw.items() if k != "special_data_types"})
+    assert c.facts["gdpr.art9_data"] is True
+    # Begge typer → begge regelsæt
+    both = classify(_AML | {"special_data_types": ["criminal", "health"]})
+    assert both.facts["gdpr.art9_data"] is True and both.facts["gdpr.criminal_data"] is True
+    assert {"GDPR-ART10", "GDPR-ART22-4"} <= ids(both)
+
+
+def test_ropa_category_names_criminal_data(make_system):
+    from ai_governance import artefacts
+    cats = artefacts.create(make_system(_AML), "ropa").sections["data"]
+    assert cats == "Almindelige personoplysninger og oplysninger om strafbare forhold (art. 10)"

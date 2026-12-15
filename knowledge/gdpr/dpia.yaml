@@ -209,7 +209,7 @@ national_list:
       all:
         - any:
             - {fact: dpia.criteria_met, contains: vulnerable_subjects}
-            - {fact: gdpr.special_categories, eq: true}
+            - {fact: gdpr.art9_data, eq: true}
         - {fact: dpia.automated_element, eq: true}
   - id: dk8_physical_harm
     item: 8

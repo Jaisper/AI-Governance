@@ -829,13 +829,36 @@ questions:
     why: "Behandling af følsomme oplysninger kræver et grundlag i art. 9(2) – der er ingen standard. Databeskyttelsesloven § 7 bestemmer, hvilke grundlag der kan bruges i Danmark, og art. 22(4) begrænser automatiske afgørelser til udtrykkeligt samtykke eller væsentlige samfundsinteresser."
     reference: "GDPR art. 9(2), art. 22(4); databeskyttelsesloven § 7"
     type: multichoice
-    when: {fact: special_categories, eq: true}
+    # Kun når der kan være art. 9-oplysninger – ikke ved alene strafbare forhold (art. 10, specs/021 F3)
+    when:
+      all:
+        - {fact: special_categories, eq: true}
+        - any:
+            - {fact: special_data_types, exists: false}
+            - {fact: special_data_types, contains_any: [health, genetic, biometric, other_art9]}
     required: true
     options:
       explicit_consent: Udtrykkeligt samtykke (art. 9(2)(a))
       employment: Arbejds- og socialret (art. 9(2)(b))
       legal_claims: Retskrav (art. 9(2)(f))
       substantial_public_interest: Væsentlige samfundsinteresser (art. 9(2)(g))
+      other: Andet grundlag
+      unknown: Ved ikke
+
+  - id: art10_basis
+    section: data
+    informs: [gdpr]
+    text: Hvilket grundlag har behandlingen af oplysninger om strafbare forhold?
+    help: "Angiv det grundlag, Legal/DPO har vurderet. Vælg 'Ved ikke', hvis det ikke er vurderet."
+    why: "Oplysninger om strafbare forhold (art. 10) må kun behandles med hjemmel i national ret. For private følger den af databeskyttelsesloven § 8, stk. 3, eller af en særlov, fx hvidvaskloven. Art. 9(2) gælder ikke for disse oplysninger."
+    reference: "GDPR art. 10; databeskyttelsesloven § 8"
+    type: multichoice
+    when: {fact: special_data_types, contains: criminal}
+    required: true
+    options:
+      explicit_consent: Udtrykkeligt samtykke (databeskyttelsesloven § 8, stk. 3, 1. pkt.)
+      overriding_interest: Nødvendigt for en berettiget interesse, der klart overstiger hensynet til den registrerede (§ 8, stk. 3, 2. pkt.)
+      special_law: Retlig forpligtelse i en særlov (fx hvidvaskloven)
       other: Andet grundlag
       unknown: Ved ikke
 

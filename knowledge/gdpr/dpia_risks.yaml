@@ -44,12 +44,12 @@ risks:
     measures: Træning (AI Act art. 4); krav om selvstændig begrundelse; måling af override-rate.
     when: {fact: answers.decision_role, eq: decision_support}
   - id: health_breach
-    title: Brud på sikkerheden for helbredsoplysninger
-    description: Uautoriseret adgang til eller læk af helbredsoplysninger kan have alvorlige konsekvenser for de registrerede.
+    title: Brud på sikkerheden for følsomme oplysninger (fx helbred)
+    description: Uautoriseret adgang til eller læk af følsomme oplysninger, fx helbredsoplysninger, kan have alvorlige konsekvenser for de registrerede.
     likelihood: 2
     severity: 4
     measures: Adgangsstyring efter arbejdsbetinget behov; kryptering; logning og opfølgning på adgang; pseudonymisering i træningsdata.
-    when: {fact: gdpr.special_categories, eq: true}
+    when: {fact: gdpr.art9_data, eq: true}
   - id: function_creep
     title: Formålsglidning ved genbrug til træning
     description: Oplysninger indsamlet til ét formål (fx en skadesag) genbruges til træning af modeller uden foreneligt formål eller grundlag.
