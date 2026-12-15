@@ -12,6 +12,13 @@
 | `gdpr.dpia_status` | `_dpia` | Ny værdi `required_pending_answers`: alle hårde grundlag hviler på antagelser (F1) |
 | `ai_act.profiling_effective` | `_profiling` | Ændret: omfatter nu også `gdpr.inherent_profiling` og ubesvaret profilering ved `gdpr_profiling.presumed` (F4) |
 
+## Funktioner
+
+| Funktion | Betydning |
+|---|---|
+| `classification.effective_answers` | Svarene efter konsistenstjekkenes antagelser (F5) |
+| `dpia.answers_for` | Relevante svar efter konsistenstjek – grundlag for screening, risikoforslag og artefakter (F5) |
+
 ## Godkendelsesgrundlag og API
 
 | Felt | Betydning |
@@ -25,6 +32,8 @@
 |---|---|
 | `gdpr_profiling.inherent.use_cases` | Anvendelser, der altid er profilering; svaret "nej" tilsidesættes |
 | `gdpr_profiling.presumed.use_cases` | Anvendelser, hvor profilering antages, når svaret mangler |
+| `dpia.yaml: decisive_answers` | Udvidet med seks svar (F6) |
+| `dpia.yaml: not_decisive` | Svar, screeningen bruger uden at være afgørende, med begrundelse (F6) |
 | `dpia.yaml: assumptions` | Gunstigste svar og afledte fakta pr. ubesvaret spørgsmål, til at afgøre antagne grundlag (F1) |
 
 ## Spørgsmål og krav

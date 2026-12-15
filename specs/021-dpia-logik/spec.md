@@ -13,8 +13,8 @@ samler rettelserne. De implementeres i rækkefølgen F8, F4, F3, F1, F7, F5/F6 o
 | F3 | Strafbare forhold (art. 10) behandles som art. 9-oplysninger | **Implementeret** |
 | F1 | Hårdt "påkrævet" på antagelser vises som konstateret lovkrav | **Implementeret** |
 | F7 | Godkendt DPIA genvurderes ikke, når svar bag risikokataloget ændres | **Implementeret** |
-| F5 | DPIA-visning og -dokument screener på rå svar | Planlagt |
-| F6 | Huller i listen over afgørende svar | Planlagt |
+| F5 | DPIA-visning og -dokument screener på rå svar | Rettet |
+| F6 | Huller i listen over afgørende svar | Rettet |
 | F2 | Generativ AI tæller altid som ny teknologi | Afventer DPO |
 
 ## F8 – Ingen fravalg af DPIA på ukendte afgørende svar
@@ -165,3 +165,43 @@ om en begrundelse i afsnittet om foranstaltninger. Det blokerer ikke status-flow
 
 ### Golden master og regelversion
 Klassifikationen er uændret (0 af 3012 afviger), og vidensbasen er uændret, så regelversionen er fortsat `c4d24ab1eaff`.
+
+## F5 – Screening på de samme svar som klassifikationen
+
+### Problem
+Klassifikationen anvender konsistenstjekkenes antagelser (fx "tegning, men påvirker ikke personer" → påvirker
+personer) og ser bort fra svar på spørgsmål, der ikke længere er relevante. DPIA-siden, DPIA-dokumentet, artefakterne og
+risikoforslagene screenede derimod på de rå svar. I et tegningstilfælde med det modstridende svar viste DPIA-siden
+derfor færre grundlag (uden art. 35(3)(a) og Datatilsynets liste pkt. 5) end vurderingen.
+
+### Krav
+- **FR-25** `classification.effective_answers` giver svarene efter konsistenstjekkenes antagelser; `_inputs` bruger
+  samme funktion (`_apply_consistency`).
+- **FR-26** `dpia.answers_for(system)` udelader svar på ikke-relevante spørgsmål (`stale_answers`, som
+  `lifecycle.recompute`) og anvender `effective_answers`. Den bruges af `screening_for` (DPIA-side, API, CLI og
+  dokument), `proposed_risks` og artefakternes kontekst.
+
+## F6 – Komplette afgørende svar
+
+### Problem
+Listen over afgørende svar (`decisive_answers`), der forhindrer vurderingen "ikke indikeret", manglede svar, som
+screeningen bygger på: hvilke følsomme oplysninger, hvilke registrerede, varighed, beslutningsrolle, outputtets
+betydning og systematisk evaluering. Var de ubesvaret, kunne screeningen ende som "ikke indikeret".
+
+### Krav
+- **FR-27** `decisive_answers` udvides med `special_data_types`, `data_subjects`, `processing_duration`,
+  `decision_role`, `output_determining` og `evaluation_systematic`. Et spørgsmål tæller kun, når det er relevant.
+- **FR-28** Svar, som screeningen bruger uden at være afgørende, står i `not_decisive` med begrundelse: `use_cases`
+  (skal besvares før risikoklassen, eget åbent punkt) og `techniques` (eget åbent punkt; ny teknologi afgøres af
+  `technology_maturity`).
+- **FR-29** En test kontrollerer, at hvert `answers.X` i `dpia.yaml` står i én af de to lister, og at svarene bag de
+  fakta, screeningen bruger, er afgørende.
+
+### Golden master
+Listen over ukendte afgørende svar indgår i beslutningsgrundlaget `gdpr.dpia_basis`, så 1176 af 3012 fingeraftryk
+ændres (`--update`). På de samme input ændres kun ét tilfælde materielt: en tidligere "DPIA påkrævet"-beslutning er
+truffet på et grundlag, hvor listen over ukendte svar nu er længere, og bliver derfor forældet (status afventer
+juridisk vurdering). Ingen screeningsvurdering ændres. F5 ændrer ikke klassifikationen, som allerede brugte de
+justerede svar.
+
+Regelversionen ændres fra `c4d24ab1eaff` til `f6760a3699b4` (CHANGELOG).

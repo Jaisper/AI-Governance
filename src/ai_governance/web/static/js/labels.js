@@ -74,8 +74,8 @@ const FACT_DEPS = {
   "dora.third_party": ["sourcing", "external_services"],
   "gdpr.personal_data": ["personal_data"],
   "gdpr.art22": ["affects_natural_persons", "decision_role", "legal_or_similar_effect"],
-  "gdpr.dpia_required": ["personal_data", "special_categories", "data_subjects", "data_subject_count", "technology_maturity",
-    "share_of_customer_base", "processing_duration", "location_data", "breach_physical_harm"],
+  "gdpr.dpia_required": ["personal_data", "special_categories", "special_data_types", "data_subjects", "data_subject_count", "technology_maturity",
+    "share_of_customer_base", "processing_duration", "location_data", "breach_physical_harm", "minors_affected", "data_combination"],
 };
 export function factMissing(key, st) {
   const deps = FACT_DEPS[key] || [];

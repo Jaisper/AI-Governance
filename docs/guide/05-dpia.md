@@ -46,10 +46,16 @@ Er DPIA'en ikke påkrævet efter lag 1-2, træffer **den dataansvarlige** beslut
 revisionssporet. Ændres svarene, så screeningen ændres, bortfalder beslutningen og skal træffes igen. Indtil
 beslutningen er truffet, lægges en DPIA til grund, når to eller flere kriterier er opfyldt.
 
+**DPIA-siden og -dokumentet bygger på de samme svar som vurderingen.** Er to svar i modstrid, og vurderingen
+derfor lægger det strengeste til grund (fx at tegning påvirker personer), gør screeningen det samme. Svar på
+spørgsmål, der ikke længere er relevante, indgår ikke.
+
 **Afgørende spørgsmål skal være besvaret**, før den dataansvarlige kan beslutte, at behandlingen ikke sandsynligvis
 indebærer høj risiko. Det gælder fx antal registrerede, sammenkøring, lokationsdata og om et brud kan skade en
 persons fysiske helbred. Ét af dem kan alene gøre DPIA'en påkrævet. Er et af dem ukendt, kan udfaldet ikke vælges i
 beslutningen, og dialogen viser, hvilke spørgsmål der mangler. Du kan stadig beslutte, at der skal udføres en DPIA.
+Det gælder også, hvilke følsomme oplysninger og hvilke registrerede der behandles, hvor længe, systemets rolle i
+beslutninger og om personer evalueres systematisk.
 En ældre beslutning om "ikke høj risiko", der er truffet med ubesvarede afgørende spørgsmål, lægges ikke til grund,
 før spørgsmålene er besvaret, og en ny beslutning er truffet.
 

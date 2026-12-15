@@ -55,7 +55,7 @@ def transitions(t: dict[str, Any]) -> dict[str, set[str]]:
 def context(system: AISystem) -> dict[str, Any]:
     """Fakta, svar og krav, som udløsere og betingelser i dokumenttyperne evalueres mod."""
     facts = system.classification.facts if system.classification else {}
-    ctx = dpia_mod.context(facts, system.answer_values())
+    ctx = dpia_mod.context(facts, dpia_mod.answers_for(system))   # specs/021 F5
     for o in system.obligations:
         ctx[f"req.{o.requirement_id}"] = True
     ctx["dpia.exists"] = system.dpia is not None

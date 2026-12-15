@@ -24,7 +24,7 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 335 (387: 386 bestået, 1 sprunget over) |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 340 (392: 391 bestået, 1 sprunget over) |
 | Testfiler | 5 | 23 |
 | Krav i vidensbasen | – | 86 (57 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 80 |
@@ -171,7 +171,9 @@ forhold (art. 10) adskilles fra følsomme oplysninger efter art. 9, med nyt hjem
 (regelversion `d59f0e7cbf71`). Til sidst F1: et hårdt DPIA-krav, der kun bygger på ubesvarede
 spørgsmål, vises som "påkrævet, indtil spørgsmål er besvaret", og begrundelsen markerer antagelserne
 (regelversion `c4d24ab1eaff`). F7: en godkendt DPIA genvurderes også, når de risici, registreringen
-foreslår, ændres, og nye katalogrisici foreslås på eksisterende DPIA'er.
+foreslår, ændres, og nye katalogrisici foreslås på eksisterende DPIA'er. F5/F6: DPIA-siden, -dokumentet og
+risikoforslagene screener på de samme justerede svar som vurderingen, og listen over afgørende svar er udvidet med
+seks svar (regelversion `f6760a3699b4`).
 
 ## 10. Review-rapporter
 Revisionen og reviewene er udført som selvstændige gennemgange af en navngiven commit, uden ændringer i repoet.
@@ -198,7 +200,8 @@ Regelversionen er et hash af vidensbasens normative indhold. Hver ændring står
 | `1366db5e1d07` | 13.12 | 013 (første version med normativ hashing og CHANGELOG) |
 | `092d68bb8fc7` | 13.12 | 014 |
 | `5fa795cffff2` | 14.12 | 015 |
-| `c4d24ab1eaff` | 15.12 | 021 F1 (aktuel) |
+| `f6760a3699b4` | 15.12 | 021 F5/F6 (aktuel) |
+| `c4d24ab1eaff` | 15.12 | 021 F1 |
 | `d59f0e7cbf71` | 15.12 | 021 F3 |
 | `d006b9d5d4f8` | 15.12 | 021 F4 |
 | `58501d3f8092` | 14.12 | 016 |

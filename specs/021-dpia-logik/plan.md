@@ -55,6 +55,16 @@ ubesvarede spørgsmål. Golden master (3012 tilfælde) kører stadig på få sek
 | FR-24 | `lifecycle.apply_approvals` |
 | Tests | `tests/test_operations.py` |
 
+## F5/F6
+| Krav | Hvor |
+|---|---|
+| FR-25 | `classification._apply_consistency`, `classification.effective_answers` |
+| FR-26 | `dpia.answers_for`, `dpia.screening_for`, `dpia.proposed_risks`, `artefacts.context` |
+| FR-27, FR-28 | `knowledge/gdpr/dpia.yaml` (`decisive_answers`, `not_decisive`); afhængigheder i `web/static/js/labels.js` |
+| FR-29 | `tests/test_gdpr_completeness.py` |
+
+`dpia.answers_for` importerer `classification` og `intake.engine` lokalt, fordi `classification` importerer `dpia`.
+
 ## Constitution Check
 | Princip | Vurdering |
 |---|---|

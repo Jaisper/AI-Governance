@@ -10,5 +10,5 @@
 - [X] T7 F3 Adskil art. 9- og art. 10-oplysninger (golden master: 290 materielle ændringer på samme input, se spec)
 - [X] T8 F1 Antagelser i hårde krav (golden master: 1174 materielle ændringer på samme input, se spec)
 - [X] T9 F7 Genvurdering ved ændret risikokatalog (golden master og regelversion uændret)
-- [ ] T10 F5/F6 Screening på justerede svar; komplette afgørende svar
+- [X] T10 F5/F6 Screening på justerede svar; komplette afgørende svar
 - [ ] T11 F2 Generativ AI og modenhed (efter DPO-beslutning)

@@ -1,6 +1,6 @@
 # Sporbarhedsmatrice
 
-Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `c4d24ab1eaff`.
+Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `f6760a3699b4`.
 
 Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det udløses. Den er ikke en juridisk validering: krav markeret *ikke verificeret* eller *afventer juridisk vurdering* skal gennemgås af Legal.
 

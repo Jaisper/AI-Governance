@@ -201,6 +201,29 @@ def classify(answers: dict[str, Any], decisions: Mapping[str, Decision] | None =
 # AI Act
 # =====================================================================================================================
 
+def _apply_consistency(a: dict[str, Any], rules: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Normalisér ældre svar og anvend konsistenstjekkenes antagelser (`assume`) på `a` (ændres). Returnerer de
+    tjek, der slog ud."""
+    mod_raw = a.get("modifies_purchased_system")
+    if isinstance(mod_raw, bool):  # svar fra før specs/011 (ja/nej)
+        a["modifies_purchased_system"] = "substantial" if mod_raw else "none"
+    hits = []
+    for chk in rules.get("consistency_checks", []):
+        if evaluate(chk["when"], _ctx(a)):
+            for k, v in (chk.get("assume") or {}).items():
+                a[k] = v
+            hits.append(chk)
+    return hits
+
+
+def effective_answers(answers: Mapping[str, Any]) -> dict[str, Any]:
+    """Svarene, som klassifikationen lægger til grund – efter konsistenstjekkenes antagelser (specs/021 F5).
+    Bruges af DPIA-screening, -dokument og risikoforslag, så de ikke viser et andet grundlag end vurderingen."""
+    a = dict(answers)
+    _apply_consistency(a, knowledge.classification_rules())
+    return a
+
+
 def _inputs(s: _State) -> None:
     """Konsistenstjek (specs/011 FR-8) og afledte input – før selve klassifikationen.
 
@@ -208,14 +231,8 @@ def _inputs(s: _State) -> None:
     "inconsistency" og kan erstatte svar med en konservativ antagelse (`assume`).
     """
     a = s.answers
-    mod_raw = a.get("modifies_purchased_system")
-    if isinstance(mod_raw, bool):  # svar fra før specs/011 (ja/nej)
-        a["modifies_purchased_system"] = "substantial" if mod_raw else "none"
-    for chk in s.rules.get("consistency_checks", []):
-        if evaluate(chk["when"], _ctx(a)):
-            for k, v in (chk.get("assume") or {}).items():
-                a[k] = v
-            s.flag(f"Modstridende svar: {chk['message']}", "inconsistency", chk["id"], chk.get("reference"))
+    for chk in _apply_consistency(a, s.rules):
+        s.flag(f"Modstridende svar: {chk['message']}", "inconsistency", chk["id"], chk.get("reference"))
     s.use_cases = set(_as_list(a.get("use_cases")))
     s.gating_missing = [g for g in _gating(s.rules, a) if not _as_list(a.get(g))]
 

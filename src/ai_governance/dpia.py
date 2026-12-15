@@ -116,10 +116,19 @@ def unknown_labels(qids: list[str]) -> str:
     return "; ".join(f"»{qmap[q].text}«" if q in qmap else q for q in qids)
 
 
+def answers_for(system: AISystem) -> dict[str, Any]:
+    """De svar, klassifikationen bygger på: uden svar på spørgsmål, der ikke længere er relevante, og efter
+    konsistenstjekkenes antagelser – samme grundlag som `lifecycle.recompute` (specs/021 F5)."""
+    from .classification import effective_answers   # sen import: classification importerer dpia
+    from .intake.engine import stale_answers
+    excluded = set(stale_answers(system))
+    return effective_answers({k: a.value for k, a in system.answers.items() if k not in excluded})
+
+
 def screening_for(system: AISystem) -> dict[str, Any]:
-    """DPIA-screeningen for et system (se `screen`)."""
+    """DPIA-screeningen for et system (se `screen`) – på samme svar som klassifikationen (specs/021 F5)."""
     facts = system.classification.facts if system.classification else {}
-    return screen(facts, system.answer_values())
+    return screen(facts, answers_for(system))
 
 
 # ---------------------------------------------------------------------- dokument
@@ -147,7 +156,7 @@ def prefill_section(section: dict[str, Any], system: AISystem) -> str:
 def proposed_risks(system: AISystem) -> list[DpiaRisk]:
     """Risici fra kataloget – uden score. Katalogets værdier vises kun som "typisk niveau" (specs/011 FR-10)."""
     facts = system.classification.facts if system.classification else {}
-    ctx = context(facts, system.answer_values())
+    ctx = context(facts, answers_for(system))
     return [DpiaRisk(id=r["id"], title=r["title"], description=r.get("description", ""), measures=r.get("measures", ""),
                      proposed=True, typical_likelihood=r.get("likelihood"), typical_severity=r.get("severity"))
             for r in knowledge.dpia_risks()["risks"] if evaluate(r["when"], ctx)]

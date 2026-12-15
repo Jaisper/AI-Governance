@@ -239,7 +239,14 @@ assumptions:
   - {answer: monitors_public_area, benign: "no"}
 
 # Svar, der er afgørende for screeningen. Er et af dem ukendt, kan vurderingen ikke være "ikke indikeret".
-decisive_answers: [minors_affected, special_categories, data_subject_count, share_of_customer_base, affects_natural_persons, legal_or_similar_effect, profiling, data_combination, location_data, breach_physical_harm, technology_maturity, monitors_public_area]
+# Et spørgsmål tæller kun, når det er relevant (dets `when` i spørgeskemaet er opfyldt).
+decisive_answers: [minors_affected, special_categories, special_data_types, data_subjects, data_subject_count, share_of_customer_base, processing_duration, affects_natural_persons, decision_role, output_determining, legal_or_similar_effect, profiling, evaluation_systematic, data_combination, location_data, breach_physical_harm, technology_maturity, monitors_public_area]
+
+# Svar, som screeningen bruger, men som ikke er afgørende – med begrundelse (specs/021 F6). Testen
+# test_every_screening_answer_is_decisive_or_exempt kontrollerer, at alle svar i reglerne står i en af listerne.
+not_decisive:
+  use_cases: Skal besvares, før risikoklassen kan fastlægges (risk_gating) – et manglende svar giver sit eget åbne punkt.
+  techniques: Et manglende svar giver sit eget åbne punkt (AI Act art. 3(1)); ny teknologi afgøres også af technology_maturity, der er afgørende.
 
 policy:
   - id: policy_high_risk_ai

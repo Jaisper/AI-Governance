@@ -10,6 +10,7 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `f6760a3699b4` | 2026-12-15 | specs/021 F5/F6: `decisive_answers` i dpia.yaml udvidet med special_data_types, data_subjects, processing_duration, decision_role, output_determining og evaluation_systematic; ny `not_decisive` med begrundelse for use_cases og techniques. DPIA-screening, -dokument og risikoforslag bruger de samme justerede svar som klassifikationen. |
 | `c4d24ab1eaff` | 2026-12-15 | specs/021 F1: `assumptions` i dpia.yaml. Et hårdt DPIA-grundlag, der kun er opfyldt på grund af ubesvarede spørgsmål, markeres som antaget; hviler hele grundlaget på antagelser, er DPIA'en påkrævet, indtil spørgsmålene er besvaret. |
 | `d59f0e7cbf71` | 2026-12-15 | specs/021 F3: oplysninger om strafbare forhold (art. 10) adskilles fra art. 9 (`gdpr.art9_data`, `gdpr.criminal_data`). Datatilsynets liste pkt. 7, GDPR-ART22-4, PEN-HEALTH-DATA, art. 9-grundlaget og risikoen for brud på følsomme oplysninger gælder kun art. 9. Nyt spørgsmål `art10_basis` og krav GDPR-ART10 (databeskyttelsesloven § 8). |
 | `d006b9d5d4f8` | 2026-12-15 | specs/021 F4: profilering efter GDPR art. 4(4) ud fra anvendelsen (`gdpr_profiling`): tegning, svindel og hvidvask er altid profilering; markedsføring, skade og HR antages profilering, når svaret mangler. Hvidvaskovervågning, der angives ikke at påvirke personer, er en modstrid. |

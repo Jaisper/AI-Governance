@@ -340,3 +340,60 @@ def test_inherent_profiling_is_not_assumed_away():
     a = next(x for x in rules["assumptions"] if x["answer"] == "profiling")
     facts2, _ = dpia._benign({"ai_act.profiling_effective": True, "gdpr.inherent_profiling": True}, {}, [a])
     assert facts2["ai_act.profiling_effective"] is True
+
+
+# ---------------------------------------------------------------- specs/021 F5/F6
+def test_screening_uses_same_answers_as_classification(svc, make_system, uw):
+    """F5: modstridende svar (tegning, men »påvirker ikke personer«) – screening og klassifikation er enige."""
+    from ai_governance.dpia import answers_for, screening_for
+    s = make_system(uw | {"affects_natural_persons": False})
+    f = s.classification.facts
+    sc = screening_for(s)
+    assert answers_for(s)["affects_natural_persons"] is True
+    assert sc["assessment"] == f["gdpr.dpia_assessment"]
+    assert sc["met"] == f["gdpr.dpia_criteria"]
+    assert sc["mandatory_basis"] == f["gdpr.dpia_mandatory_basis"]
+    assert sc["national_basis"] == f["gdpr.dpia_national_basis"]
+
+
+def test_screening_ignores_stale_answers(svc, make_system, life):
+    """F5: svar på spørgsmål, der ikke længere er relevante, indgår ikke i screeningen."""
+    from ai_governance.dpia import answers_for
+    from ai_governance.intake.engine import stale_answers
+    s = make_system(life)
+    s.answers["vendor_name_not_a_question"] = s.answers["system_name"]
+    assert "vendor_name_not_a_question" in stale_answers(s)
+    assert "vendor_name_not_a_question" not in answers_for(s)
+
+
+def _screening_answer_refs():
+    import re
+    text = (knowledge.knowledge_dir() / "gdpr" / "dpia.yaml").read_text(encoding="utf-8")
+    return set(re.findall(r"\banswers\.(\w+)", text))
+
+
+def test_every_screening_answer_is_decisive_or_exempt():
+    """F6: alle svar, screeningen bygger på, er afgørende – eller undtaget med en begrundelse."""
+    rules = knowledge.dpia_rules()
+    decisive, exempt = set(rules["decisive_answers"]), rules["not_decisive"]
+    assert not decisive & set(exempt)
+    assert all(str(why).strip() for why in exempt.values())
+    assert _screening_answer_refs() <= decisive | set(exempt)
+    qids = set(knowledge.questionnaire().by_id())
+    assert decisive | set(exempt) <= qids
+
+
+def test_answers_behind_screening_facts_are_decisive():
+    """F6: svarene bag de fakta, screeningen bruger (art. 9, børn, profilering, afgørelser), er afgørende."""
+    decisive = set(knowledge.dpia_rules()["decisive_answers"])
+    assert {"special_categories", "special_data_types", "minors_affected", "profiling", "output_determining",
+            "decision_role", "legal_or_similar_effect", "affects_natural_persons"} <= decisive
+
+
+def test_unknown_special_data_types_blocks_not_indicated(life):
+    """F6: følsomme oplysninger ja, men typerne ubesvaret – screeningen kan ikke være »ikke indikeret«."""
+    a = life | {"special_categories": True}
+    a.pop("special_data_types", None)
+    c = classify(a)
+    assert "special_data_types" in c.facts["gdpr.dpia_basis"]["unknown"]
+    assert c.facts["gdpr.dpia_assessment"] != "not_indicated"
