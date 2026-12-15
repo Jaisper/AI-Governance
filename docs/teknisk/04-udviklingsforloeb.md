@@ -200,7 +200,8 @@ Regelversionen er et hash af vidensbasens normative indhold. Hver ændring står
 | `1366db5e1d07` | 13.12 | 013 (første version med normativ hashing og CHANGELOG) |
 | `092d68bb8fc7` | 13.12 | 014 |
 | `5fa795cffff2` | 14.12 | 015 |
-| `f6760a3699b4` | 15.12 | 021 F5/F6 (aktuel) |
+| `b5a5460ccc33` | 15.12 | Forretningsservice og ARIS-processer omformuleret (aktuel) |
+| `f6760a3699b4` | 15.12 | 021 F5/F6 |
 | `c4d24ab1eaff` | 15.12 | 021 F1 |
 | `d59f0e7cbf71` | 15.12 | 021 F3 |
 | `d006b9d5d4f8` | 15.12 | 021 F4 |

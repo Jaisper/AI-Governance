@@ -1031,8 +1031,8 @@ questions:
   - id: business_service
     section: drift
     informs: [dora]
-    text: Hvilken forretningsservice understøtter systemet?
-    help: "Forretningsservicen i CMDB'en, fx 'Tegning af forsikringsdækninger' eller 'Udbetaling af pensioner'."
+    text: Hvilken forretningsservice i CMDB'en hører systemet under?
+    help: "Den service, virksomheden leverer til kunder eller internt, som systemet er en del af – typisk én, fx 'Tegning af forsikringsdækninger' eller 'Udbetaling af pensioner'. Det er det overordnede niveau. De konkrete procestrin, hvor systemets output bruges, angives under Proces og kontrol."
     why: "Forbinder systemet med de forretningsfunktioner, DORA kræver kortlagt, og bruges i informationsregistret."
     reference: "DORA art. 8(1)-(2)"
     type: text
@@ -1115,8 +1115,8 @@ questions:
   - id: aris_processes
     section: proces
     informs: [ai_act, dora]
-    text: Hvilke processer i ARIS anvender systemet? (proces-id eller navn)
-    help: "Proces-id eller navn i ARIS, fx 'P-TEG-020 Helbredsvurdering'. Adskil flere med komma."
+    text: I hvilke procestrin i ARIS bruges systemets output? (proces-id eller navn)
+    help: "De konkrete processer i ARIS-procesmodellen, hvor systemet bruges, fx 'P-TEG-020 Helbredsvurdering'. Adskil flere med komma. En forretningsservice (under Drift og kritikalitet) består typisk af flere processer – her angives de processer, hvor kontrolpunkterne for menneskeligt tilsyn skal ligge."
     why: "Placerer systemet i procesmodellen, så kontrolpunkterne for menneskeligt tilsyn kan modelleres og testes."
     reference: "Solvens II art. 41; AI Act art. 26(1)"
     guide: integration/hvad-sendes-hvorhen
