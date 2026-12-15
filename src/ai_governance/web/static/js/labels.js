@@ -22,7 +22,7 @@ export const CSTATUS = {
 };
 export const SOURCE_TYPE = { binding_eu: "EU-ret", binding_dk: "Dansk ret", supervisory: "Tilsynspraksis", supervisory_by_analogy: "Tilsynspraksis (analogt)",
   internal_policy: "Intern politik", internal_interpretation: "Intern fortolkning" };
-export const DPIA_ST = { not_relevant: "Ikke relevant", required: "Påkrævet", decided_required: "Påkrævet (beslutning)",
+export const DPIA_ST = { not_relevant: "Ikke relevant", required: "Påkrævet", required_pending_answers: "Påkrævet, indtil spørgsmål er besvaret", decided_required: "Påkrævet (beslutning)",
   decided_not_required: "Ikke påkrævet (beslutning)", pending_controller_decision: "Afventer beslutning", required_by_policy: "Påkrævet (intern politik)" };
 export const ASSESSMENT = { not_relevant: "Ikke relevant", required: "Påkrævet efter loven (art. 35(3) eller Datatilsynets liste)",
   presumed_required: "Formodes påkrævet (to eller flere EDPB-kriterier)", judgement_required: "Kræver vurdering", not_indicated: "Ikke indikeret" };

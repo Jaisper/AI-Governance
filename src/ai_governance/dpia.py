@@ -28,8 +28,32 @@ def _unknown(v: Any) -> bool:
     return v is None or v == "unknown" or (isinstance(v, list) and "unknown" in v)
 
 
-def screen(facts: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
-    """DPIA-screening i fire lag (specs/011 FR-4). Returnerer vurderingen – ikke en juridisk konklusion."""
+def _assumed(answers: dict[str, Any], rules: dict[str, Any]) -> list[dict[str, Any]]:
+    """Antagelser i `assumptions`, hvis spørgsmål er relevant og ubesvaret (specs/021 F1)."""
+    qmap = knowledge.questionnaire().by_id()
+    return [a for a in rules.get("assumptions", [])
+            if a["answer"] in qmap and evaluate(qmap[a["answer"]].when, answers) and _unknown(answers.get(a["answer"]))]
+
+
+def _benign(facts: dict[str, Any], answers: dict[str, Any], assumptions: list[dict[str, Any]]) -> tuple[dict, dict]:
+    """Fakta og svar med det gunstigste svar på de givne antagelser."""
+    facts2, answers2 = dict(facts), dict(answers)
+    for a in assumptions:
+        answers2[a["answer"]] = a["benign"]
+        if not any(facts.get(u) for u in a.get("unless", [])):
+            facts2.update(a.get("facts") or {})
+    return facts2, answers2
+
+
+def _hard_basis(sc: dict[str, Any]) -> set[str]:
+    return set(sc["mandatory_basis"]) | set(sc["national_basis"])
+
+
+def screen(facts: dict[str, Any], answers: dict[str, Any], _check_assumptions: bool = True) -> dict[str, Any]:
+    """DPIA-screening i fire lag (specs/011 FR-4). Returnerer vurderingen – ikke en juridisk konklusion.
+
+    `assumed_basis` er de hårde grundlag (lag 1-2), der kun er opfyldt på grund af ubesvarede spørgsmål
+    (`assumed_answers`), se `assumptions` i dpia.yaml (specs/021 F1)."""
     rules = knowledge.dpia_rules()
     ctx = context(facts, answers)
     for d in rules.get("derived", []):
@@ -62,10 +86,26 @@ def screen(facts: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
         assessment = "judgement_required"
     else:
         assessment = "not_indicated"
+    assumed_basis: list[str] = []
+    assumed_answers: list[str] = []
+    if _check_assumptions and personal and (basis or nat_basis):
+        assumptions = _assumed(answers, rules)
+        if assumptions:
+            kept = _hard_basis(screen(*_benign(facts, answers, assumptions), _check_assumptions=False))
+            assumed_basis = [b for b in basis + nat_basis if b not in kept]
+        if assumed_basis:
+            # De spørgsmål, der hver for sig kan fjerne et antaget grundlag (ellers alle de ubesvarede)
+            full = set(basis) | set(nat_basis)
+            assumed_answers = [a["answer"] for a in assumptions
+                               if full - _hard_basis(screen(*_benign(facts, answers, [a]), _check_assumptions=False))]
+            assumed_answers = assumed_answers or [a["answer"] for a in assumptions]
     return {"personal_data": personal, "threshold": rules["threshold"], "criteria": criteria, "mandatory": mandatory,
             "national_list": national, "policy": policy, "met": met, "strong": strong, "mandatory_basis": basis,
             "national_basis": nat_basis, "policy_basis": [p["id"] for p in policy if p["met"]] if personal else [],
             "decisive_unknown": decisive_unknown, "assessment": assessment,
+            "assumed_basis": assumed_basis, "assumed_answers": assumed_answers,
+            # Alle hårde grundlag hviler på antagelser: påkrævet, indtil spørgsmålene er besvaret
+            "provisional": bool(assumed_basis) and set(assumed_basis) == set(basis) | set(nat_basis),
             # `required`: lovens krav (lag 1-2) eller formodning (lag 3) – før den dataansvarliges beslutning
             "required": assessment in ("required", "presumed_required")}
 

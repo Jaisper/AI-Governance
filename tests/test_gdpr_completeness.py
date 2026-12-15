@@ -293,3 +293,50 @@ def test_ropa_category_names_criminal_data(make_system):
     from ai_governance import artefacts
     cats = artefacts.create(make_system(_AML), "ropa").sections["data"]
     assert cats == "Almindelige personoplysninger og oplysninger om strafbare forhold (art. 10)"
+
+
+# ---------------------------------------------------------------- specs/021 F1 antagelser i hårde DPIA-grundlag
+def test_unanswered_registration_is_required_pending_answers():
+    c = classify({"personal_data": True})
+    f = c.facts
+    assert f["gdpr.dpia_assessment"] == "required" and f["gdpr.dpia_required"] is True
+    assert f["gdpr.dpia_status"] == "required_pending_answers"
+    assert set(f["gdpr.dpia_assumed_basis"]) == set(f["gdpr.dpia_mandatory_basis"]) | set(f["gdpr.dpia_national_basis"])
+    reason = next(r.reason for r in c.rationale if r.fact == "gdpr.dpia_required")
+    assert reason.startswith("DPIA påkrævet, indtil spørgsmålene er besvaret") and "antaget" in reason
+    assert "Hvor mange registrerede" in reason           # det spørgsmål, der alene kan fjerne et grundlag
+    issue = next(i for i in c.issues if i.id == "dpia_required_assumed")
+    assert issue.kind == "missing_answer" and c.status == "pending_answers"
+
+
+def test_firm_basis_is_not_marked_assumed(uw):
+    c = classify(uw)
+    f = c.facts
+    assert f["gdpr.dpia_status"] == "required" and f["gdpr.dpia_assumed_basis"] == []
+    assert not any(i.id == "dpia_required_assumed" for i in c.issues)
+
+
+def test_partly_assumed_basis_stays_required():
+    """Brud med fysisk skade (pkt. 8) er sikkert; pkt. 5 hviler på et ubesvaret spørgsmål om virkning."""
+    base = {"personal_data": True, "special_categories": False, "minors_affected": "no", "data_subject_count": "small",
+            "share_of_customer_base": "small", "affects_natural_persons": True, "decision_role": "fully_automated",
+            "data_combination": False, "location_data": False, "breach_physical_harm": True, "use_cases": ["other"],
+            "technology_maturity": "established"}
+    c = classify(base)
+    f = c.facts
+    assert "dk8_physical_harm" in f["gdpr.dpia_national_basis"] and "dk5_automated_access" in f["gdpr.dpia_national_basis"]
+    assert f["gdpr.dpia_assumed_basis"] == ["dk5_automated_access"]
+    assert f["gdpr.dpia_status"] == "required"
+    assert any(i.id == "dpia_required_assumed" for i in c.issues)
+    # Besvares spørgsmålet, er der ingen antagelser tilbage
+    c = classify(base | {"legal_or_similar_effect": False})
+    assert c.facts["gdpr.dpia_assumed_basis"] == [] and c.facts["gdpr.dpia_national_basis"] == ["dk8_physical_harm"]
+
+
+def test_inherent_profiling_is_not_assumed_away():
+    """Indbygget profilering (F4) er ikke en antagelse – et ubesvaret profileringsspørgsmål ændrer det ikke."""
+    from ai_governance import dpia
+    rules = knowledge.dpia_rules()
+    a = next(x for x in rules["assumptions"] if x["answer"] == "profiling")
+    facts2, _ = dpia._benign({"ai_act.profiling_effective": True, "gdpr.inherent_profiling": True}, {}, [a])
+    assert facts2["ai_act.profiling_effective"] is True

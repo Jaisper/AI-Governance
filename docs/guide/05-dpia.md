@@ -36,6 +36,11 @@ der forskellige regler:
 
 Har du ikke angivet typen af følsomme oplysninger, antages oplysninger efter art. 9.
 
+**Ubesvarede spørgsmål antages på den strengeste måde** – fx antages et ukendt antal registrerede at være stort.
+Bygger et krav i lag 1-2 kun på sådanne antagelser, står DPIA'en som **"Påkrævet, indtil spørgsmål er besvaret"**.
+Begrundelsen markerer de antagne grundlag og nævner de spørgsmål, der kan ændre resultatet. Besvar dem i
+registreringen. Indtil da kan DPIA'en ikke fravælges.
+
 Er DPIA'en ikke påkrævet efter lag 1-2, træffer **den dataansvarlige** beslutningen efter DPO'ens rådgivning
 (knappen **Træf beslutning** på vurderingen). Beslutningen gemmes med begrundelse og DPO'ens rådgivning i
 revisionssporet. Ændres svarene, så screeningen ændres, bortfalder beslutningen og skal træffes igen. Indtil

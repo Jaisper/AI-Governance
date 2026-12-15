@@ -35,6 +35,17 @@ art. 6(3)-undtagelsen. Det er i tråd med art. 6(3), sidste afsnit.
 | FR-16 | `artefacts/ropa.yaml` |
 | Tests | `tests/test_gdpr_completeness.py` |
 
+## F1
+| Krav | Hvor |
+|---|---|
+| FR-17 | `knowledge/gdpr/dpia.yaml`: `assumptions` |
+| FR-18 | `dpia.screen` (`_assumed`, `_benign`, `assumed_basis`, `assumed_answers`, `provisional`) |
+| FR-19, FR-20 | `classification._dpia`; etiketter i `report.py` og `web/static/js/labels.js`; screeningsbanneret i `web/static/js/views/dpia.js` (antagne grundlag og spørgsmål i klar tekst) |
+| Tests | `tests/test_gdpr_completeness.py` |
+
+Screeningen køres op til én gang pr. relevant antagelse ekstra, men kun når et hårdt grundlag er opfyldt og der er
+ubesvarede spørgsmål. Golden master (3012 tilfælde) kører stadig på få sekunder.
+
 ## Constitution Check
 | Princip | Vurdering |
 |---|---|

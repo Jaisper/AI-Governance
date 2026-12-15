@@ -1,6 +1,6 @@
 # Spec 021 – Skærpet DPIA-logik
 
-**Status:** I gang (F8, F4 og F3 implementeret) · **Kilde:** intern gennemgang af vurderingslogikken (15.12.2026), fund F1–F8
+**Status:** I gang (F8, F4, F3 og F1 implementeret) · **Kilde:** intern gennemgang af vurderingslogikken (15.12.2026), fund F1–F8
 
 ## Baggrund
 En gennemgang af DPIA-screeningen fandt otte svagheder i, hvordan ukendte og forkerte svar behandles. Specen
@@ -11,7 +11,7 @@ samler rettelserne. De implementeres i rækkefølgen F8, F4, F3, F1, F7, F5/F6 o
 | F8 | "Ingen høj risiko" kan besluttes, mens afgørende svar er ukendte → falsk grøn | **Implementeret** |
 | F4 | Profilering er ikke indbygget for svindel, AML, markedsføring og skade | **Implementeret** |
 | F3 | Strafbare forhold (art. 10) behandles som art. 9-oplysninger | **Implementeret** |
-| F1 | Hårdt "påkrævet" på antagelser vises som konstateret lovkrav | Planlagt |
+| F1 | Hårdt "påkrævet" på antagelser vises som konstateret lovkrav | **Implementeret** |
 | F7 | Godkendt DPIA genvurderes ikke, når svar bag risikokataloget ændres | Planlagt |
 | F5 | DPIA-visning og -dokument screener på rå svar | Planlagt |
 | F6 | Huller i listen over afgørende svar | Planlagt |
@@ -111,3 +111,33 @@ Det nye spørgsmål forskyder golden masters tilfældige svargenerator, så alle
 Kategorierne overlapper.
 
 Regelversionen ændres fra `d006b9d5d4f8` til `d59f0e7cbf71` (CHANGELOG).
+
+## F1 – Antagelser i hårde DPIA-grundlag
+
+### Problem
+Ubesvarede spørgsmål antages på den strengeste måde (fx følsomme oplysninger, stort omfang, art. 22, børn). En næsten
+tom registrering gav derfor "DPIA påkrævet" efter art. 35(3)(b) og Datatilsynets liste pkt. 5 og 7. Begrundelsen
+fremstillede antagelserne som konstaterede lovkrav, og statusbilledet skelnede ikke mellem "påkrævet" og
+"påkrævet, indtil spørgsmålene er besvaret".
+
+### Krav
+- **FR-17** `knowledge/gdpr/dpia.yaml` får `assumptions`: for hvert spørgsmål det gunstigste svar (`benign`) og de
+  afledte fakta, der byggede på antagelsen (`facts`). Indbygget profilering (F4) er ikke en antagelse (`unless`).
+- **FR-18** Er et hårdt grundlag (lag 1-2) opfyldt, screenes igen med det gunstigste svar på alle relevante, ubesvarede
+  spørgsmål i `assumptions`. Grundlag, der ikke længere er opfyldt, er antaget (`assumed_basis`, faktum
+  `gdpr.dpia_assumed_basis`). De spørgsmål, der hver for sig kan fjerne et antaget grundlag, nævnes; kan intet
+  spørgsmål det alene, nævnes alle.
+- **FR-19** Hviler alle hårde grundlag på antagelser, er status `required_pending_answers` ("Påkrævet, indtil
+  spørgsmål er besvaret"). Vurderingen er fortsat `required`: DPIA'en kan ikke fravælges, og `gdpr.dpia_required` er sand.
+- **FR-20** Begrundelsen markerer antagne grundlag og nævner spørgsmålene. Der rejses et åbent punkt
+  (`dpia_required_assumed`, `missing_answer`), så vurderingen afventer svar.
+
+### Golden master
+Det nye faktum `gdpr.dpia_assumed_basis` indgår i alle fingeraftryk, så alle 3012 er nye (`--update`). På de samme
+input ændrer 1174 tilfælde sig materielt:
+- 1174 får det åbne punkt `dpia_required_assumed` (mindst ét hårdt grundlag hviler på antagelser).
+- 64 skifter status fra `required` til `required_pending_answers` (alle hårde grundlag er antaget).
+- 13 skifter vurderingsstatus til "afventer svar" (11 fra "complete", 2 fra "afventer juridisk vurdering").
+- Om en DPIA er påkrævet (`gdpr.dpia_required`), ændres i intet tilfælde.
+
+Regelversionen ændres fra `d59f0e7cbf71` til `c4d24ab1eaff` (CHANGELOG).

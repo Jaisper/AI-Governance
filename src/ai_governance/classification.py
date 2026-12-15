@@ -828,6 +828,7 @@ def _dpia(s: _State) -> None:
     f["gdpr.dpia_national_basis"] = sc["national_basis"]
     f["gdpr.dpia_policy_basis"] = sc["policy_basis"]
     f["gdpr.dpia_assessment"] = sc["assessment"]
+    f["gdpr.dpia_assumed_basis"] = sc["assumed_basis"]
     dpia_b = {"assessment": sc["assessment"], "criteria": sc["met"], "mandatory": sc["mandatory_basis"],
               "national": sc["national_basis"], "unknown": sc["decisive_unknown"]}
     f["gdpr.dpia_basis"] = dpia_b
@@ -842,10 +843,22 @@ def _dpia(s: _State) -> None:
         dpia_required, dpia_status = False, "not_relevant"
         reason = "Ingen personoplysninger – DPIA ikke relevant."
     elif sc["assessment"] == "required":
-        dpia_required, dpia_status = True, "required"
-        parts = [f"{m['title']} ({m['reference']})" for m in sc["mandatory"] if m["met"]]
-        parts += [f"Datatilsynets liste pkt. {n['item']}: {n['title'].lower()}" for n in sc["national_list"] if n["met"]]
-        reason = "DPIA påkrævet – " + "; ".join(parts) + "."
+        # specs/021 F1: hvilke grundlag hviler på antagelser (ubesvarede spørgsmål)?
+        assumed = set(sc["assumed_basis"])
+        mark = lambda i: " – antaget" if i in assumed else ""  # noqa: E731
+        dpia_required = True
+        dpia_status = "required_pending_answers" if sc["provisional"] else "required"
+        parts = [f"{m['title']} ({m['reference']}{mark(m['id'])})" for m in sc["mandatory"] if m["met"]]
+        parts += [f"Datatilsynets liste pkt. {n['item']}: {n['title'].lower()}{' (antaget)' if n['id'] in assumed else ''}"
+                  for n in sc["national_list"] if n["met"]]
+        reason = ("DPIA påkrævet, indtil spørgsmålene er besvaret – " if sc["provisional"] else "DPIA påkrævet – ") + "; ".join(parts) + "."
+        if assumed:
+            questions = unknown_labels(sc["assumed_answers"])
+            reason += (" Grundlag markeret som antaget bygger på ubesvarede spørgsmål, der antages på den strengeste måde: "
+                       f"{questions}.")
+            s.flag(("Afklar om en DPIA er påkrævet: grundlaget hviler på antagelser. " if sc["provisional"]
+                    else "En del af DPIA-grundlaget hviler på antagelser. ") + f"Besvar {questions}.",
+                   "missing_answer", "dpia_required_assumed", "GDPR art. 35(1), (3) og (4)")
     elif dec_holds and not dec_blocked:
         dpia_required = dec.outcome == "dpia_required"
         dpia_status = "decided_required" if dpia_required else "decided_not_required"

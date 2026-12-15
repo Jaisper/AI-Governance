@@ -8,7 +8,7 @@
   "ingen høj risiko"-beslutning med ukendte afgørende svar, så `--update` er ikke nødvendig)
 - [X] T6 F4 Profilering indbygget for svindel, AML, markedsføring og skade (golden master: 855 tilfælde opdateret, se spec)
 - [X] T7 F3 Adskil art. 9- og art. 10-oplysninger (golden master: 290 materielle ændringer på samme input, se spec)
-- [ ] T8 F1 Antagelser i hårde krav
+- [X] T8 F1 Antagelser i hårde krav (golden master: 1174 materielle ændringer på samme input, se spec)
 - [ ] T9 F7 Genvurdering ved ændret risikokatalog
 - [ ] T10 F5/F6 Screening på justerede svar; komplette afgørende svar
 - [ ] T11 F2 Generativ AI og modenhed (efter DPO-beslutning)

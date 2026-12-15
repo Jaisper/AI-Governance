@@ -1,6 +1,6 @@
 // DPIA (specs/006): kortet på vurderingen og selve DPIA-dokumentet med status-flow.
 
-import { $, S, api, confirmModal, dpoInput, html, main, raw, toast } from "../core.js";
+import { $, S, api, confirmModal, dpoInput, html, main, qById, raw, toast } from "../core.js";
 import { ASSESSMENT, DPIA_ST, factMissing, fmtTime } from "../labels.js";
 import { gq } from "./guide.js";
 import { systemShell } from "./shell.js";
@@ -103,9 +103,10 @@ export function renderDpia() {
       <div class="row"><h3>Screening – er en DPIA påkrævet? ${gq("dpia/screeningen", "Kriterierne i screeningen")}</h3><span class="spacer"></span><span class="ref">Art. 35(1) og (3); EDPB WP248 rev.01</span></div>
       ${!sc.personal_data ? html`<p class="muted" style="margin-top:8px">Systemet behandler ikke personoplysninger – en DPIA er ikke relevant.</p>` : html`
       <div class="dpia-verdict ${sc.required ? "req" : "ok"}">
-        <b>${ASSESSMENT[sc.assessment] || (sc.required ? "DPIA er påkrævet" : "DPIA er ikke påkrævet")}</b>
-        <span>${sc.met.length} af 9 kriterier opfyldt (tærskel ${sc.threshold})${sc.mandatory_basis.length ? " · art. 35(3): " + sc.mandatory.filter((m) => m.met).map((m) => `${m.title} (${m.reference})`).join("; ") : ""}${sc.national_basis.length ? " · Datatilsynets liste: " + sc.national_list.filter((x) => x.met).map((x) => `pkt. ${x.item}`).join(", ") : ""}${sc.policy_basis.length ? " · intern politik: " + sc.policy.filter((x) => x.met).map((x) => x.title).join("; ") : ""}${sc.assessment === "required" ? "" : ". Den dataansvarlige træffer og dokumenterer beslutningen efter DPO'ens rådgivning (GDPR-DPIA-SCREEN)."}</span>
-        ${sc.decisive_unknown.length ? html`<span class="small">Ubesvarede afgørende spørgsmål: ${sc.decisive_unknown.join(", ")}</span>` : ""}
+        <b>${sc.provisional ? "Påkrævet, indtil spørgsmål er besvaret – grundlaget hviler på antagelser" : ASSESSMENT[sc.assessment] || (sc.required ? "DPIA er påkrævet" : "DPIA er ikke påkrævet")}</b>
+        <span>${sc.met.length} af 9 kriterier opfyldt (tærskel ${sc.threshold})${sc.mandatory_basis.length ? " · art. 35(3): " + sc.mandatory.filter((m) => m.met).map((m) => `${m.title} (${m.reference})${sc.assumed_basis.includes(m.id) ? " – antaget" : ""}`).join("; ") : ""}${sc.national_basis.length ? " · Datatilsynets liste: " + sc.national_list.filter((x) => x.met).map((x) => `pkt. ${x.item}${sc.assumed_basis.includes(x.id) ? " (antaget)" : ""}`).join(", ") : ""}${sc.policy_basis.length ? " · intern politik: " + sc.policy.filter((x) => x.met).map((x) => x.title).join("; ") : ""}${sc.assessment === "required" ? "" : ". Den dataansvarlige træffer og dokumenterer beslutningen efter DPO'ens rådgivning (GDPR-DPIA-SCREEN)."}</span>
+        ${sc.assumed_answers.length ? html`<span class="small">Antagne grundlag afhænger af: ${sc.assumed_answers.map((q) => qById(q)?.text || q).join(" · ")}</span>` : ""}
+        ${sc.decisive_unknown.length ? html`<span class="small">Ubesvarede afgørende spørgsmål: ${sc.decisive_unknown.map((q) => qById(q)?.text || q).join(" · ")}</span>` : ""}
       </div>
       ${D.screening_changed ? html`<div class="banner banner-warn" style="margin:10px 0 0">Screeningen er ændret, siden DPIA'en blev oprettet – gennemgå beskrivelse og risici.</div>` : ""}
       <ul class="dpia-crit">${sc.criteria.map((c) => html`<li class="${c.met ? "met" : ""}"><span class="ck" aria-label="${c.met ? "Opfyldt" : "Ikke opfyldt"}">${c.met ? "✓" : "–"}</span>

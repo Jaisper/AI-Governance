@@ -9,6 +9,7 @@ STATUS_LABEL = {"complete": "fuldstændig", "pending_answers": "afventer svar",
                 "pending_legal_review": "afventer juridisk vurdering", "inconsistent": "modstridende svar – blokeret"}
 DPIA_STATUS_LABEL = {
     "not_relevant": "ikke relevant", "required": "påkrævet (art. 35(3) eller Datatilsynets liste)",
+    "required_pending_answers": "påkrævet, indtil ubesvarede spørgsmål er afklaret (grundlaget hviler på antagelser)",
     "decided_required": "påkrævet efter den dataansvarliges beslutning",
     "decided_not_required": "ikke påkrævet efter den dataansvarliges beslutning",
     "pending_controller_decision": "afventer den dataansvarliges beslutning",
