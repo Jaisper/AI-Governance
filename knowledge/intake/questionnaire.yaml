@@ -553,7 +553,7 @@ questions:
     section: anvendelse
     informs: [ai_act, gdpr]
     text: Foretager systemet profilering af personer (automatisk vurdering af personlige forhold, fx helbred, økonomi, adfærd)?
-    help: "Ja, hvis systemet automatisk vurderer fx helbred, økonomi, adfærd eller pålidelighed for den enkelte person."
+    help: "Ja, hvis systemet automatisk vurderer fx helbred, økonomi, adfærd eller pålidelighed for den enkelte person. Tegning, svindelopdagelse og hvidvaskovervågning er altid profilering – her tilsidesættes et nej."
     why: "Profilering udelukker undtagelsen fra højrisiko i art. 6(3), skal oplyses til de registrerede og tæller i DPIA-screeningen."
     reference: "GDPR art. 4(4); AI Act art. 6(3)"
     type: bool

@@ -1,6 +1,6 @@
 # Sporbarhedsmatrice
 
-Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `58501d3f8092`.
+Genereret af `scripts/build_traceability.py` – redigér ikke i hånden. Regelversion: `d006b9d5d4f8`.
 
 Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det udløses. Den er ikke en juridisk validering: krav markeret *ikke verificeret* eller *afventer juridisk vurdering* skal gennemgås af Legal.
 
@@ -123,7 +123,7 @@ Matricen viser, hvad hvert krav bygger på, hvornår det gælder, og hvordan det
 | Regel | Hjemmel | Antagelse | Betingelse |
 |---|---|---|---|
 | special_without_personal_data | GDPR art. 4(1), art. 9 | {'personal_data': True} | `(answers.personal_data eq False ∧ answers.special_categories eq True)` |
-| individual_use_without_persons | AI Act bilag III; GDPR art. 22 | {'affects_natural_persons': True} | `(answers.affects_natural_persons eq False ∧ answers.use_cases contains_any [underwriting_life_health, claims_disability, claims_health, recruitment_hr, employee_monitoring, pension_advice, fraud_detection, emotion_recognition, remote_biometric_id, biometric_categorisation])` |
+| individual_use_without_persons | AI Act bilag III; GDPR art. 22 | {'affects_natural_persons': True} | `(answers.affects_natural_persons eq False ∧ answers.use_cases contains_any [underwriting_life_health, claims_disability, claims_health, recruitment_hr, employee_monitoring, pension_advice, fraud_detection, aml_monitoring, emotion_recognition, remote_biometric_id, biometric_categorisation])` |
 | none_with_prohibited_practice | AI Act art. 5 | – | `(answers.prohibited_practices contains none ∧ answers.prohibited_practices contains_any [social_scoring, manipulation, exploit_vulnerability, emotion_workplace, biometric_categorisation, face_scraping, crime_prediction, ncii, csam])` |
 | no_decision_with_effect | GDPR art. 22 | {'decision_role': None} | `(answers.decision_role eq no_decision ∧ answers.legal_or_similar_effect eq True)` |
 | synthetic_media_without_content | AI Act art. 50(2), art. 5(1)(ba) | {'generates_content': True} | `(answers.generates_content eq False ∧ answers.synthetic_media contains_any [images, video, audio])` |

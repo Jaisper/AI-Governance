@@ -6,6 +6,13 @@ sandsynligvis indebærer en høj risiko for de registreredes rettigheder.
 ## Screeningen
 Screeningen har fire lag, og hvert lag vises for sig:
 
+Flere lag afhænger af, om systemet **profilerer** (GDPR art. 4(4): automatisk vurdering af fx helbred, økonomi,
+adfærd eller pålidelighed). Nogle anvendelser er altid profilering: **tegning** (risikovurdering og
+prisfastsættelse), **svindelopdagelse** og **hvidvaskovervågning**. Her tilsidesættes svaret "ingen profilering",
+og det står som et åbent punkt. **Markedsføring, skadesbehandling og HR** indebærer typisk profilering. Er
+spørgsmålet ikke besvaret, antages profilering. Svarer du nej, respekteres svaret, men der står et åbent punkt,
+så svaret kan kontrolleres.
+
 1. **Loven (art. 35(3))** – systematisk og omfattende vurdering med betydelige virkninger, følsomme oplysninger i
    stort omfang, eller systematisk overvågning af offentligt tilgængelige områder i stort omfang. Så er en DPIA
    **påkrævet**.

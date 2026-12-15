@@ -12,13 +12,26 @@
 Spørgsmålenes tekst hentes fra spørgeskemaet (`knowledge.questionnaire().by_id()`), så fejlbesked og flag er
 forståelige uden id'er. Hjælpefunktionen `dpia.unknown_labels` bruges både af service og klassifikation.
 
+## F4
+| Krav | Hvor |
+|---|---|
+| FR-6 | `knowledge/rules/classification.yaml`: `gdpr_profiling` (`inherent`, `presumed`, reference) |
+| FR-7–FR-9 | `classification._profiling` |
+| FR-10 | `consistency_checks.individual_use_without_persons` + `aml_monitoring` |
+| Tests | `tests/test_audit_phase0.py` |
+| Dok. | `docs/guide/05-dpia.md`, `data-model.md`, CHANGELOG, `docs/traceability.md` |
+
+Det eksisterende faktum `ai_act.profiling_effective` bruges fortsat både for AI Act og GDPR (art. 4(4) afhænger
+ikke af AI Act-scope). For et bilag III-system betyder det, at svindel- eller hvidvaskprofilering også udelukker
+art. 6(3)-undtagelsen. Det er i tråd med art. 6(3), sidste afsnit.
+
 ## Constitution Check
 | Princip | Vurdering |
 |---|---|
 | I. Deterministisk vurdering | Ja; samme input giver samme resultat. Golden master opdateres bevidst |
 | II. Sporbarhed | Flaget har reference (GDPR art. 35(1)) |
 | III. Konservativ | Styrket: ukendt kan ikke længere føre til fravalg af DPIA |
-| IV. Regulering som data | Listen over afgørende svar ligger fortsat i `dpia.yaml`; ingen nye regler i Python |
+| IV. Regulering som data | Listen over afgørende svar ligger fortsat i `dpia.yaml`; F4's anvendelseslister ligger i `classification.yaml`, ikke i Python |
 | V. Dataminimering | Uændret |
 | VI. Revisionsspor | Uændret; afviste beslutninger gemmes ikke |
 | VII. Sikker integration | Uændret |

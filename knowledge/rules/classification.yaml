@@ -13,6 +13,20 @@ inherent_profiling:
     Risikovurdering og prisfastsættelse af personer (5c) og vurdering af ansøgere og medarbejdere (4a/4b)
     er vurdering af personlige forhold og dermed profilering.
 
+# Profilering efter GDPR art. 4(4) ud fra anvendelsen – uafhængigt af AI Act-scope (specs/021 F4).
+# Gælder kun, når der behandles personoplysninger, og der ikke er svaret nej til, at output påvirker personer.
+# `inherent`: anvendelsen vurderer i sig selv den enkeltes forhold – svaret "ingen profilering" tilsidesættes.
+# `presumed`: anvendelsen indebærer typisk profilering – ubesvaret antages profilering; "nej" giver et åbent punkt.
+gdpr_profiling:
+  reference: "GDPR art. 4(4) og betragtning 71; Artikel 29-gruppens retningslinjer om profilering (WP251 rev.01)"
+  inherent:
+    use_cases: [underwriting_life_health, fraud_detection, aml_monitoring]
+    reason: >-
+      Risikovurdering og prisfastsættelse af enkeltpersoner, svindelscoring og hvidvaskovervågning vurderer automatisk
+      den enkeltes helbred, økonomiske situation, adfærd eller pålidelighed og er dermed profilering.
+  presumed:
+    use_cases: [marketing, claims_disability, claims_health, recruitment_hr, employee_monitoring]
+
 # Datoer for forbud, der er tilføjet senere (art. 113(3)(a)). Før datoen vurderes valget ikke som forbudt praksis.
 practice_applies_from:
   ncii: "2026-12-02"
@@ -126,7 +140,7 @@ consistency_checks:
     when:
       all:
         - {fact: answers.affects_natural_persons, eq: false}
-        - {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health, recruitment_hr, employee_monitoring, pension_advice, fraud_detection, emotion_recognition, remote_biometric_id, biometric_categorisation]}
+        - {fact: answers.use_cases, contains_any: [underwriting_life_health, claims_disability, claims_health, recruitment_hr, employee_monitoring, pension_advice, fraud_detection, aml_monitoring, emotion_recognition, remote_biometric_id, biometric_categorisation]}
     assume: {affects_natural_persons: true}
 
   - id: none_with_prohibited_practice

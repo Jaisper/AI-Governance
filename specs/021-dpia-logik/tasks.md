@@ -6,7 +6,7 @@
 - [X] T4 F8 FR-4 beslutningsdialogen
 - [X] T5 F8 tests, FR-5 vejledning, golden master (0 af 3012 tilfælde afviger: ingen tilfælde har en gældende
   "ingen høj risiko"-beslutning med ukendte afgørende svar, så `--update` er ikke nødvendig)
-- [ ] T6 F4 Profilering indbygget for svindel, AML, markedsføring og skade
+- [X] T6 F4 Profilering indbygget for svindel, AML, markedsføring og skade (golden master: 855 tilfælde opdateret, se spec)
 - [ ] T7 F3 Adskil art. 9- og art. 10-oplysninger
 - [ ] T8 F1 Antagelser i hårde krav
 - [ ] T9 F7 Genvurdering ved ændret risikokatalog

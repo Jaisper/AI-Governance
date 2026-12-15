@@ -170,3 +170,39 @@ def test_timeline_reflects_digital_omnibus_and_is_marked_for_verification():
     # specs/011 (R2-03): datoen er verificeret i den konsoliderede tekst (art. 113(3)(c)) og ikke længere markeret
     assert "2027-12-02" in ms and not ms["2027-12-02"].get("verify")
     assert not any("bilag III" in m["event"] and m["date"] == "2026-08-02" for m in ms.values())
+
+
+# ---- specs/021 F4: profilering efter GDPR art. 4(4) ud fra anvendelsen
+_FRAUD = dict(use_cases=["fraud_detection"], personal_data=True, affects_natural_persons=True,
+              legal_or_similar_effect=True, data_subject_count="large", decision_role="decision_support")
+
+
+def test_fraud_detection_is_profiling_even_when_answered_no():
+    cl = c(**_FRAUD, profiling=False)
+    assert cl.facts["gdpr.inherent_profiling"] is True
+    assert cl.facts["ai_act.profiling_effective"] is True
+    assert any("tilsidesat" in p and "svindel" in p for p in cl.open_points)
+    # Art. 35(3)(a) og Datatilsynets liste pkt. 6 kan ikke længere undgås ved at svare nej
+    assert "art35_3a" in cl.facts["gdpr.dpia_mandatory_basis"]
+    assert "dk6_large_scale_profiling" in cl.facts["gdpr.dpia_national_basis"]
+    assert cl.facts["gdpr.dpia_assessment"] == "required"
+
+
+def test_aml_monitoring_is_profiling_and_affects_persons():
+    cl = c(use_cases=["aml_monitoring"], personal_data=True, affects_natural_persons=False)
+    assert any(i.id == "individual_use_without_persons" for i in cl.issues)
+    assert cl.facts["ai_act.profiling_effective"] is True
+
+
+def test_presumed_profiling_when_unanswered_but_no_is_respected():
+    base = dict(use_cases=["marketing"], personal_data=True, affects_natural_persons=True)
+    assert c(**base, profiling=None).facts["ai_act.profiling_effective"] is True  # ubesvaret
+    cl = c(**base, profiling=False)
+    assert cl.facts["ai_act.profiling_effective"] is False
+    assert "gdpr.inherent_profiling" not in cl.facts
+    assert any("indebærer typisk profilering" in p for p in cl.open_points)
+
+
+def test_gdpr_profiling_needs_persons_and_personal_data():
+    assert c(use_cases=["marketing"], personal_data=True, affects_natural_persons=False).facts["ai_act.profiling_effective"] is False
+    assert c(use_cases=["fraud_detection"], personal_data=False).facts.get("gdpr.inherent_profiling") is None

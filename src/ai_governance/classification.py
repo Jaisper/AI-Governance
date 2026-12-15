@@ -333,10 +333,22 @@ def _annex_iii(s: _State) -> None:
         s.setf("ai_act.biometric_verification", True, "Biometrisk verifikation (1:1) er ikke omfattet af bilag III pkt. 1(a). Biometriske data er stadig følsomme (GDPR art. 9).", "AI Act bilag III pkt. 1(a)")
 
 
+def _use_case_names(ids: list[str]) -> str:
+    opts = knowledge.questionnaire().by_id()["use_cases"].options or {}
+    return ", ".join(opts.get(u, u).split(" (")[0].lower() for u in ids)
+
+
 def _profiling(s: _State) -> None:
-    """Effektiv profilering: svaret, indbygget profilering (rules: `inherent_profiling`), eller ukendt for et
-    bilag III-system (konservativt). Profilering udelukker art. 6(3)-undtagelsen (art. 6(3), sidste afsnit)."""
+    """Effektiv profilering: svaret, indbygget profilering (rules: `inherent_profiling` for AI Act-bilag III og
+    `gdpr_profiling.inherent` for GDPR art. 4(4)), eller ukendt for et bilag III-system eller en anvendelse, der
+    typisk er profilering (`gdpr_profiling.presumed`) – konservativt (specs/021 F4).
+    Profilering udelukker art. 6(3)-undtagelsen (art. 6(3), sidste afsnit)."""
     profiling = s.answers.get("profiling")
+    gp = s.rules["gdpr_profiling"]
+    persons = s.answers.get("personal_data") is not False and s.answers.get("affects_natural_persons") is not False
+    uc = set(_as_list(s.answers.get("use_cases"))) if persons else set()
+    gdpr_inherent = sorted(uc & set(gp["inherent"]["use_cases"]))
+    presumed = sorted(uc & set(gp["presumed"]["use_cases"]))
     ip = s.rules["inherent_profiling"]
     s.inherent = sorted(set(s.annex_direct) & set(ip["annex"]))
     if s.inherent:
@@ -346,9 +358,18 @@ def _profiling(s: _State) -> None:
                                  "profilering, så art. 6(3)-undtagelsen kan ikke anvendes.")
     elif profiling is None and s.annex:
         s.flag("Profilering er ikke oplyst – undtagelse efter art. 6(3) kan ikke vurderes.")
+    if gdpr_inherent:
+        s.setf("gdpr.inherent_profiling", True, f"Anvendelsen ({_use_case_names(gdpr_inherent)}): {gp['inherent']['reason']}",
+               gp["reference"])
+        if profiling is False and not s.inherent:
+            s.open_points.append(f"Svaret 'ingen profilering' er tilsidesat: anvendelsen ({_use_case_names(gdpr_inherent)}) er i sig "
+                                 "selv profilering efter GDPR art. 4(4).")
+    elif presumed and profiling is False and not s.inherent:
+        s.open_points.append(f"Der er svaret nej til profilering, men anvendelsen ({_use_case_names(presumed)}) indebærer typisk "
+                             "profilering (GDPR art. 4(4)). Kontrollér svaret – det afgør bl.a. DPIA-screeningen.")
     # GDPR-begrebet (art. 4(4)) afhænger ikke af AI Act-scope.
-    s.facts["ai_act.profiling_effective"] = (bool(s.inherent) or profiling is True
-                                             or (profiling is None and bool(s.annex) and s.in_scope))
+    s.facts["ai_act.profiling_effective"] = (bool(s.inherent) or bool(gdpr_inherent) or profiling is True
+                                             or (profiling is None and ((bool(s.annex) and s.in_scope) or bool(presumed))))
 
 
 _ART6_3_REASON = {

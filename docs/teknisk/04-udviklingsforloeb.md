@@ -24,7 +24,7 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 319 (371: 370 bestået, 1 sprunget over) |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 323 (375: 374 bestået, 1 sprunget over) |
 | Testfiler | 5 | 23 |
 | Krav i vidensbasen | – | 85 (56 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 79 |
@@ -164,7 +164,9 @@ Under arbejdet blev der fundet ét nyt sikkerhedsfund: CSV-eksporten mangler væ
 En kritisk gennemgang af DPIA-logikken sammenholdt koden med GDPR art. 35, Datatilsynets liste og WP248. Den
 fandt 8 svagheder i, hvordan ukendte og forkerte svar behandles (F1–F8). specs/021 retter dem én ad gangen.
 Først F8: den dataansvarlige kan ikke længere beslutte "ikke sandsynligvis høj risiko", mens afgørende svar er
-ukendte, og en ældre beslutning af den slags lægges ikke til grund.
+ukendte, og en ældre beslutning af den slags lægges ikke til grund. Dernæst F4: tegning, svindel og hvidvask er
+altid profilering efter GDPR art. 4(4), og ved markedsføring, skade og HR antages profilering, når svaret mangler
+(regelversion `d006b9d5d4f8`; golden master bevidst opdateret i 855 af 3012 tilfælde).
 
 ## 10. Review-rapporter
 Revisionen og reviewene er udført som selvstændige gennemgange af en navngiven commit, uden ændringer i repoet.
@@ -191,7 +193,8 @@ Regelversionen er et hash af vidensbasens normative indhold. Hver ændring står
 | `1366db5e1d07` | 13.12 | 013 (første version med normativ hashing og CHANGELOG) |
 | `092d68bb8fc7` | 13.12 | 014 |
 | `5fa795cffff2` | 14.12 | 015 |
-| `58501d3f8092` | 14.12 | 016 (aktuel) |
+| `d006b9d5d4f8` | 15.12 | 021 F4 (aktuel) |
+| `58501d3f8092` | 14.12 | 016 |
 
 ## 12. Hvad forløbet viser
 - **Funktionalitet først, derefter skærpelse.** Fase A byggede bredden på fire dage. Fase B–H brugte reviews til
