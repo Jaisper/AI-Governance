@@ -110,6 +110,7 @@ document.addEventListener("click", async (ev) => {
   if (a === "doc-md") return saveFile(await api(`/api/systems/${S.sid}/documents/${S.docType}/export.md`), `${S.doc.artefact.id}.md`, "text/markdown;charset=utf-8");
   if (a === "doc-csv") return saveFile(await api(`/api/systems/${S.sid}/documents/${S.docType}/export.csv`), `${S.doc.artefact.id}.csv`, "text/csv;charset=utf-8");
   if (a === "doc-csv-all") return saveFile(await api(`/api/documents/${S.docType}/export.csv`), `${S.docType}-alle.csv`, "text/csv;charset=utf-8");
+  if (a === "dpia-risk-catalogue") return patchDpia({ risks: [...S.dpia.dpia.risks, ...S.dpia.missing_risks] });  // specs/021 F7
   if (a === "dpia-risk-add" || a === "dpia-risk-del") {
     const risks = S.dpia.dpia.risks.map((r) => ({ ...r }));
     if (a === "dpia-risk-add") risks.push({ id: `custom-${Date.now().toString(36)}`, title: "Ny risiko", description: "", likelihood: null, severity: null, measures: "" });

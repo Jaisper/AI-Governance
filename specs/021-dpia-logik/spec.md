@@ -1,6 +1,6 @@
 # Spec 021 – Skærpet DPIA-logik
 
-**Status:** I gang (F8, F4, F3 og F1 implementeret) · **Kilde:** intern gennemgang af vurderingslogikken (15.12.2026), fund F1–F8
+**Status:** I gang (F8, F4, F3, F1 og F7 implementeret) · **Kilde:** intern gennemgang af vurderingslogikken (15.12.2026), fund F1–F8
 
 ## Baggrund
 En gennemgang af DPIA-screeningen fandt otte svagheder i, hvordan ukendte og forkerte svar behandles. Specen
@@ -12,7 +12,7 @@ samler rettelserne. De implementeres i rækkefølgen F8, F4, F3, F1, F7, F5/F6 o
 | F4 | Profilering er ikke indbygget for svindel, AML, markedsføring og skade | **Implementeret** |
 | F3 | Strafbare forhold (art. 10) behandles som art. 9-oplysninger | **Implementeret** |
 | F1 | Hårdt "påkrævet" på antagelser vises som konstateret lovkrav | **Implementeret** |
-| F7 | Godkendt DPIA genvurderes ikke, når svar bag risikokataloget ændres | Planlagt |
+| F7 | Godkendt DPIA genvurderes ikke, når svar bag risikokataloget ændres | **Implementeret** |
 | F5 | DPIA-visning og -dokument screener på rå svar | Planlagt |
 | F6 | Huller i listen over afgørende svar | Planlagt |
 | F2 | Generativ AI tæller altid som ny teknologi | Afventer DPO |
@@ -141,3 +141,27 @@ input ændrer 1174 tilfælde sig materielt:
 - Om en DPIA er påkrævet (`gdpr.dpia_required`), ændres i intet tilfælde.
 
 Regelversionen ændres fra `d59f0e7cbf71` til `c4d24ab1eaff` (CHANGELOG).
+
+## F7 – Risikokataloget i DPIA'ens grundlag
+
+### Problem
+En godkendt DPIA var bundet til screeningen og skabelonens forudfyldte svar. Svar, der kun styrer risikokataloget
+(fx `decision_role`), indgik ikke. Gik et system fra "ingen beslutning" til beslutningsstøtte efter godkendelsen,
+foreslog kataloget en ny risiko (automation bias), men DPIA'en blev ikke markeret til genvurdering. Risici blev
+desuden kun foreslået, når DPIA'en blev oprettet.
+
+### Krav
+- **FR-21** DPIA'ens godkendelsesgrundlag (`lifecycle.basis_values`) omfatter de risici, kataloget foreslår ud fra
+  registreringen nu (`catalogue`, `dpia.catalogue_ids`). Ændres de, er godkendelsen forældet (art. 35(11)).
+- **FR-22** En godkendelse fra før specs/021 har intet katalog. Den aktuelle værdi bliver udgangspunkt ved første
+  genberegning, uden at godkendelsen forældes (samme princip som specs/016 FR-2).
+- **FR-23** `GET /api/systems/{id}/dpia` returnerer `missing_risks`: katalogrisici, registreringen foreslår nu, men som
+  ikke er i DPIA'en. DPIA-siden viser dem med knappen "Tilføj foreslåede risici".
+- **FR-24** Teksten for en forældet DPIA-godkendelse nævner de foreslåede risici.
+
+### Afgrænsning
+Fjerner brugeren bevidst en foreslået risiko, foreslås den igen, så længe registreringen udløser den. Banneret beder
+om en begrundelse i afsnittet om foranstaltninger. Det blokerer ikke status-flowet.
+
+### Golden master og regelversion
+Klassifikationen er uændret (0 af 3012 afviger), og vidensbasen er uændret, så regelversionen er fortsat `c4d24ab1eaff`.

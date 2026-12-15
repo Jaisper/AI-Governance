@@ -12,6 +12,13 @@
 | `gdpr.dpia_status` | `_dpia` | Ny værdi `required_pending_answers`: alle hårde grundlag hviler på antagelser (F1) |
 | `ai_act.profiling_effective` | `_profiling` | Ændret: omfatter nu også `gdpr.inherent_profiling` og ubesvaret profilering ved `gdpr_profiling.presumed` (F4) |
 
+## Godkendelsesgrundlag og API
+
+| Felt | Betydning |
+|---|---|
+| `Dpia.approved_values["catalogue"]` | De katalogrisici, registreringen foreslog ved godkendelsen (F7) |
+| `GET /api/systems/{id}/dpia` → `missing_risks` | Katalogrisici, der foreslås nu, men ikke er i DPIA'en (F7) |
+
 ## Regler (`knowledge/rules/classification.yaml`)
 
 | Nøgle | Betydning |

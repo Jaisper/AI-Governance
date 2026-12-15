@@ -62,6 +62,10 @@ Klik **Opret DPIA** på vurderingen. Skabelonen følger art. 35(7): beskrivelse 
 proportionalitet, risikovurdering, foranstaltninger, DPO'ens rådgivning og de registreredes synspunkter. Felter,
 der kan udledes af registreringen, er forudfyldt.
 
+Ændres registreringen, så der foreslås nye risici, vises de over knappen **+ Tilføj risiko** med knappen
+**Tilføj foreslåede risici**. Tilføj og vurdér dem, eller begrund i afsnittet om foranstaltninger, hvorfor de ikke er
+relevante.
+
 De foreslåede risici er **ikke scoret**. Angiv sandsynlighed og konsekvens for hver risiko – før og efter
 foranstaltninger. Ved siden af står den typiske score som hjælp. Scoren (1-16) er virksomhedens interne metode;
 en høj restscore giver en advarsel, men afgør ikke selv, om restrisikoen er høj.
@@ -80,8 +84,9 @@ registreres. Er svarene i registreringen indbyrdes modstridende, kan DPIA'en ikk
 som markdown.
 
 ### Godkendelsen bortfalder, når grundlaget ændres
-En godkendelse er knyttet til det grundlag, den blev givet på (screeningen og de forudfyldte svar). Ændres
-svarene bagefter, markeres DPIA'en **Skal genbekræftes**, et åbent punkt oprettes, og vurderingen står som
+En godkendelse er knyttet til det grundlag, den blev givet på: screeningen, de forudfyldte svar og de risici,
+registreringen foreslår. Ændres svarene bagefter – også hvis det kun giver en ny foreslået risiko, fx når systemet
+går fra ingen beslutning til beslutningsstøtte – markeres DPIA'en **Skal genbekræftes**, et åbent punkt oprettes, og vurderingen står som
 *Afventer juridisk vurdering*, indtil DPIA'en er gennemgået og godkendt igen. Hændelsen logges som
 *approval.needs_review*.
 

@@ -307,6 +307,7 @@ class GovernanceApi:
             "prior_consultation_required": dpia_mod.requires_prior_consultation(d) if d else False,
             "score_warnings": dpia_mod.score_warnings(d) if d else [],
             "next": {t: dpia_mod.problems_for(d, t) for t in dpia_mod.TRANSITIONS[d.status]} if d else {},
+            "missing_risks": [r.model_dump() for r in dpia_mod.missing_catalogue_risks(s)] if d else [],
             "fria_required": "AIA-ART27" in {o.requirement_id for o in s.obligations},
             "archived": bool(s.archived),
         }

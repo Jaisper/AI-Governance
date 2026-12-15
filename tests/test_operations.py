@@ -320,3 +320,50 @@ def test_passed_planned_date_gives_specific_stale_reason(svc, make_system, load_
     assert not a["current"]
     assert any("2027-11-30" in r and "passeret" in r for r in a["reasons"])
     assert not any(r.startswith("Resultatet ændres") for r in a["reasons"])
+
+
+# ---------------------------------------------------------------- specs/021 F7 risikokataloget i DPIA-grundlaget
+from ai_governance import dpia as dpia_mod  # noqa: E402
+def test_changed_catalogue_makes_approved_dpia_stale(svc, make_system, load_example):
+    s = _approve_dpia(svc, make_system(load_example("tae-helbredsvurdering.yaml")).id)
+    assert s.dpia.needs_review is False
+    assert "catalogue" in s.dpia.approved_values
+    before = set(s.dpia.approved_values["catalogue"])
+    s, _ = svc.record_answers(s.id, {"techniques": ["machine_learning", "generative_llm"]}, source="user")
+    assert "hallucination" in set(dpia_mod.catalogue_ids(s)) - before
+    assert s.dpia.needs_review is True
+    assert any(i.id == "approval_stale.dpia" and "foreslåede risici" in i.message for i in s.classification.issues)
+
+
+def test_catalogue_change_alone_is_enough(svc, make_system, load_example):
+    """Kun kataloget ændres: screeningen og skabelonens svar er de samme (review-probe F7)."""
+    s = _approve_dpia(svc, make_system(load_example("tae-helbredsvurdering.yaml")).id)
+    s = svc.store.get(s.id)
+    old = dict(s.dpia.approved_values)
+    s.dpia.approved_values = {**old, "catalogue": [c for c in old["catalogue"] if c != old["catalogue"][0]]}
+    lifecycle.recompute(s)
+    assert s.dpia.needs_review is True
+
+
+def test_old_approval_adopts_catalogue_without_going_stale(svc, make_system, load_example):
+    """En godkendelse fra før specs/021 har intet katalog – det aktuelle bliver udgangspunkt."""
+    s = _approve_dpia(svc, make_system(load_example("tae-helbredsvurdering.yaml")).id)
+    s = svc.store.get(s.id)
+    s.dpia.approved_values = {k: v for k, v in s.dpia.approved_values.items() if k != "catalogue"}
+    lifecycle.recompute(s)
+    assert s.dpia.needs_review is False
+    assert s.dpia.approved_values["catalogue"] == dpia_mod.catalogue_ids(s)
+
+
+def test_existing_dpia_gets_missing_catalogue_risks(svc, make_system, load_example):
+    from ai_governance.web.api import GovernanceApi, dispatch
+    s = make_system(load_example("tae-helbredsvurdering.yaml"))
+    svc.create_dpia(s.id)
+    api = GovernanceApi(svc.store)
+    st, data = dispatch(api, "GET", f"/api/systems/{s.id}/dpia", None, "u1")
+    assert st == 200 and data["missing_risks"] == []
+    svc.record_answers(s.id, {"techniques": ["machine_learning", "generative_llm"]}, source="user")
+    st, data = dispatch(api, "GET", f"/api/systems/{s.id}/dpia", None, "u1")
+    assert [r["id"] for r in data["missing_risks"]] == ["hallucination"]
+    st, data = dispatch(api, "PATCH", f"/api/systems/{s.id}/dpia", {"risks": data["dpia"]["risks"] + data["missing_risks"]}, "u1")
+    assert st == 200 and data["missing_risks"] == []

@@ -75,7 +75,9 @@ def basis_values(system: AISystem, kind: str) -> dict[str, Any]:
     if kind == "dpia":
         _refs(knowledge.dpia_template()["sections"], refs)
         facts = system.classification.facts if system.classification else {}
-        base: dict[str, Any] = {"screening": facts.get("gdpr.dpia_basis")}
+        # specs/021 F7: også de risici, kataloget foreslår – en ændret behandling kan give nye risici uden at
+        # ændre screeningen (fx beslutningsstøtte → automation bias)
+        base: dict[str, Any] = {"screening": facts.get("gdpr.dpia_basis"), "catalogue": dpia_mod.catalogue_ids(system)}
     else:
         t = art_mod.get_type(kind)
         _refs(t, refs)
@@ -148,8 +150,10 @@ def check_approval(system: AISystem, kind: str, approved_basis: str | None,
         elif cur.get(top) != old:
             return True, None
     added = {(g, k) for g in _GROUPS for k in (cur.get(g) or {}) if k not in (approved_values.get(g) or {})}
+    # Nye grundlagsnøgler (fx `catalogue`, specs/021 F7) i en ældre godkendelse: den aktuelle værdi bliver udgangspunkt
+    new_top = {k: v for k, v in cur.items() if k not in _GROUPS and k not in approved_values}
     if not added:
-        return False, approved_values
+        return False, {**approved_values, **new_top} if new_top else approved_values
     return (False, cur) if _content_matches(system, kind, added) else (True, None)
 
 
@@ -182,8 +186,8 @@ def apply_approvals(system: AISystem) -> list[str]:
             newly.append("dpia")
         d.needs_review = stale
         if stale:
-            _stale_issue(system, "dpia", "DPIA'en er godkendt på et andet grundlag – svarene eller screeningen er ændret siden "
-                         "godkendelsen. Genåbn, gennemgå og godkend den igen (GDPR art. 35(11)).", "GDPR art. 35(11)")
+            _stale_issue(system, "dpia", "DPIA'en er godkendt på et andet grundlag – svarene, screeningen eller de foreslåede "
+                         "risici er ændret siden godkendelsen. Genåbn, gennemgå og godkend den igen (GDPR art. 35(11)).", "GDPR art. 35(11)")
             _reconfirm(system, {"GDPR-ART35"})
     elif d is not None:
         d.needs_review = False

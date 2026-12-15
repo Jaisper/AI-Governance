@@ -153,6 +153,17 @@ def proposed_risks(system: AISystem) -> list[DpiaRisk]:
             for r in knowledge.dpia_risks()["risks"] if evaluate(r["when"], ctx)]
 
 
+def catalogue_ids(system: AISystem) -> list[str]:
+    """Id'er på de risici, kataloget foreslår ud fra registreringen nu – en del af godkendelsens grundlag (specs/021 F7)."""
+    return sorted(r.id for r in proposed_risks(system))
+
+
+def missing_catalogue_risks(system: AISystem) -> list[DpiaRisk]:
+    """Katalogrisici, registreringen foreslår nu, men som ikke er i DPIA'en (specs/021 F7)."""
+    have = {r.id for r in system.dpia.risks} if system.dpia else set()
+    return [r for r in proposed_risks(system) if r.id not in have]
+
+
 def create(system: AISystem) -> Dpia:
     """Opret DPIA-dokumentet med forudfyldte afsnit, foreslåede risici og screeningen på oprettelsestidspunktet."""
     sections = {s["id"]: prefill_section(s, system) for s in knowledge.dpia_template()["sections"]}

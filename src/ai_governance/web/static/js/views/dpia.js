@@ -135,6 +135,8 @@ export function renderDpia() {
             <div class="tiny muted" style="margin-top:8px">Foranstaltninger</div>
             <textarea class="text" rows="2" data-dpia-risk="${i}" data-k="measures" ${ro ? raw("disabled") : ""} aria-label="Foranstaltninger">${r.measures}</textarea>
           </div>`)}
+        ${!ro && D.missing_risks?.length ? html`<div class="banner banner-warn small" style="margin:0 0 10px"><div>Registreringen foreslår nu også ${D.missing_risks.length === 1 ? "denne risiko" : "disse risici"}: <b>${D.missing_risks.map((r) => r.title).join(", ")}</b>. ${D.missing_risks.length === 1 ? "Tilføj og vurdér den, eller begrund i afsnittet om foranstaltninger, hvorfor den ikke er relevant." : "Tilføj og vurdér dem, eller begrund i afsnittet om foranstaltninger, hvorfor de ikke er relevante."}
+          <div style="margin-top:6px"><button class="btn btn-sm" data-action="dpia-risk-catalogue">Tilføj foreslåede risici</button></div></div></div>` : ""}
         ${ro ? "" : html`<button class="btn btn-sm" data-action="dpia-risk-add">+ Tilføj risiko</button>`}
       </section>
       ${tpl.slice(3).map(section)}

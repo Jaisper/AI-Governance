@@ -24,7 +24,7 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 331 (383: 382 bestået, 1 sprunget over) |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 335 (387: 386 bestået, 1 sprunget over) |
 | Testfiler | 5 | 23 |
 | Krav i vidensbasen | – | 86 (57 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 80 |
@@ -170,7 +170,8 @@ altid profilering efter GDPR art. 4(4), og ved markedsføring, skade og HR antag
 forhold (art. 10) adskilles fra følsomme oplysninger efter art. 9, med nyt hjemmelsspørgsmål og krav GDPR-ART10
 (regelversion `d59f0e7cbf71`). Til sidst F1: et hårdt DPIA-krav, der kun bygger på ubesvarede
 spørgsmål, vises som "påkrævet, indtil spørgsmål er besvaret", og begrundelsen markerer antagelserne
-(regelversion `c4d24ab1eaff`).
+(regelversion `c4d24ab1eaff`). F7: en godkendt DPIA genvurderes også, når de risici, registreringen
+foreslår, ændres, og nye katalogrisici foreslås på eksisterende DPIA'er.
 
 ## 10. Review-rapporter
 Revisionen og reviewene er udført som selvstændige gennemgange af en navngiven commit, uden ændringer i repoet.

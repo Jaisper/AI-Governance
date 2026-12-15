@@ -46,6 +46,15 @@ art. 6(3)-undtagelsen. Det er i tråd med art. 6(3), sidste afsnit.
 Screeningen køres op til én gang pr. relevant antagelse ekstra, men kun når et hårdt grundlag er opfyldt og der er
 ubesvarede spørgsmål. Golden master (3012 tilfælde) kører stadig på få sekunder.
 
+## F7
+| Krav | Hvor |
+|---|---|
+| FR-21 | `dpia.catalogue_ids`; `lifecycle.basis_values` (nøglen `catalogue`) |
+| FR-22 | `lifecycle.check_approval` (nye grundlagsnøgler bliver udgangspunkt) |
+| FR-23 | `dpia.missing_catalogue_risks`; `web/api.get_dpia`; `web/static/js/views/dpia.js` og `app.js` (`dpia-risk-catalogue`) |
+| FR-24 | `lifecycle.apply_approvals` |
+| Tests | `tests/test_operations.py` |
+
 ## Constitution Check
 | Princip | Vurdering |
 |---|---|
