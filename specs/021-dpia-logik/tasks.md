@@ -1,0 +1,14 @@
+# Tasks – 021 Skærpet DPIA-logik
+
+- [X] T1 Spec, plan, tasks
+- [X] T2 F8 FR-1/FR-2 afvisning i `service._record_decision`
+- [X] T3 F8 FR-3 klassifikationen ser bort fra "no_high_risk" med ukendte svar
+- [X] T4 F8 FR-4 beslutningsdialogen
+- [X] T5 F8 tests, FR-5 vejledning, golden master (0 af 3012 tilfælde afviger: ingen tilfælde har en gældende
+  "ingen høj risiko"-beslutning med ukendte afgørende svar, så `--update` er ikke nødvendig)
+- [ ] T6 F4 Profilering indbygget for svindel, AML, markedsføring og skade
+- [ ] T7 F3 Adskil art. 9- og art. 10-oplysninger
+- [ ] T8 F1 Antagelser i hårde krav
+- [ ] T9 F7 Genvurdering ved ændret risikokatalog
+- [ ] T10 F5/F6 Screening på justerede svar; komplette afgørende svar
+- [ ] T11 F2 Generativ AI og modenhed (efter DPO-beslutning)

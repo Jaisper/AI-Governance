@@ -70,6 +70,12 @@ def screen(facts: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
             "required": assessment in ("required", "presumed_required")}
 
 
+def unknown_labels(qids: list[str]) -> str:
+    """Afgørende svar, der er ukendte, som læsbar tekst (spørgsmålenes tekst; specs/021 F8)."""
+    qmap = knowledge.questionnaire().by_id()
+    return "; ".join(f"»{qmap[q].text}«" if q in qmap else q for q in qids)
+
+
 def screening_for(system: AISystem) -> dict[str, Any]:
     """DPIA-screeningen for et system (se `screen`)."""
     facts = system.classification.facts if system.classification else {}

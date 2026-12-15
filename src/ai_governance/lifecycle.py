@@ -237,6 +237,8 @@ def approval_basis(system: AISystem, kind: str) -> str:
 # ---------------------------------------------------------------------- nye spørgsmål (specs/014 FR-1)
 _STALE_DECISION = {"art6_3": "art6_3_decision_stale", "art111_2": "art111_2_decision_stale",
                    "dpia_screening": "dpia_decision_stale", "gdpr_art49": "gdpr_art49_decision_stale"}
+# En beslutning, der gælder, men ikke må lægges til grund (specs/021 F8), holder heller ikke foreløbigt
+_BLOCKED_DECISION = {"dpia_screening": "dpia_decision_unknown_answers"}
 _MAX_COMBINATIONS = 32
 
 
@@ -278,7 +280,7 @@ def provisional_decisions(values: dict[str, Any], decisions: dict, as_of, c) -> 
     held: set[str] = set()
     for alt in _alternatives(values):
         c2 = classify({**values, **alt}, decisions, as_of=as_of)
-        held |= {k for k in stale if not any(i.id == _STALE_DECISION[k] for i in c2.issues)}
+        held |= {k for k in stale if not any(i.id in (_STALE_DECISION[k], _BLOCKED_DECISION.get(k)) for i in c2.issues)}
         if held == stale:
             break
     return frozenset(held)

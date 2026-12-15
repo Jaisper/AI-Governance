@@ -18,12 +18,13 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 | H. Review efter TIA/TPA | 14.12 | Review (7 fund) → udrulningssikre godkendelser m.m. | 016 | `4c1c58e` |
 | I. Teknisk dokumentation og sikkerhed | 14.12 | Dokumentation til IT-sikkerhed og udvikling. Sikkerhedsfund fra dokumentationen rettet | 017, 018 | `94f7f8b` ff. |
 | J. Klar til formel kodegennemgang | 14.12 | Golden master, klassifikationen i trin, én rutetabel, webfladen i moduler, docstrings, lint og dækning i CI. Værn mod formelinjektion i CSV | 019, 020 | specs/019, 020 |
+| K. Review af vurderingslogikken | 15.12 | Review af DPIA-logikken (8 fund) → skærpet DPIA-logik; først: intet fravalg af DPIA på ukendte afgørende svar (F8) | 021 | specs/021 |
 
 **I tal**
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 317 (369: 368 bestået, 1 sprunget over) |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 319 (371: 370 bestået, 1 sprunget over) |
 | Testfiler | 5 | 23 |
 | Krav i vidensbasen | – | 85 (56 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 79 |
@@ -159,10 +160,16 @@ specs/019 forbereder koden til, at en udvikler kan gennemgå og godkende den for
 Under arbejdet blev der fundet ét nyt sikkerhedsfund: CSV-eksporten mangler værn mod formelinjektion
 ([kapitel 10](10-kendte-begraensninger.md), S11).
 
+## 9c. Fase K – review af vurderingslogikken (15.12)
+En kritisk gennemgang af DPIA-logikken sammenholdt koden med GDPR art. 35, Datatilsynets liste og WP248. Den
+fandt 8 svagheder i, hvordan ukendte og forkerte svar behandles (F1–F8). specs/021 retter dem én ad gangen.
+Først F8: den dataansvarlige kan ikke længere beslutte "ikke sandsynligvis høj risiko", mens afgørende svar er
+ukendte, og en ældre beslutning af den slags lægges ikke til grund.
+
 ## 10. Review-rapporter
 Revisionen og reviewene er udført som selvstændige gennemgange af en navngiven commit, uden ændringer i repoet.
 Efter hver gennemgang fulgte en afhjælpning på en separat gren med egen spec, egne tests og en
-afhjælpningsrapport. Rapporterne (10 i alt, 12.–14.12.2026) opbevares **uden for repoet**, fordi repoet er
+afhjælpningsrapport. Rapporterne (11 i alt, 12.–15.12.2026) opbevares **uden for repoet**, fordi repoet er
 offentligt. De kan udleveres til IT-sikkerhed og revision efter aftale.
 
 | Rapport | Grundlag (commit) | Fund | Afhjulpet i |
@@ -172,6 +179,7 @@ offentligt. De kan udleveres til IT-sikkerhed og revision efter aftale.
 | Review fase 3 | `5cf9ec6` | R3-01 – R3-10 | 012, 013 |
 | Review fase 5 | `1a26638` | R4-01 – R4-09 | 014 |
 | Review fase 6 | `a286a65` | R5-01 – R5-07 | 016 |
+| Review af vurderingslogikken (DPIA) | `64aa987` | F1 – F8 | 021 |
 
 Reviewene er udført af Claude (AI-model) og er **ikke** en juridisk validering. Rapporterne siger det selv.
 

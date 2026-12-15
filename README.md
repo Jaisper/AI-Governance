@@ -38,6 +38,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/018-sikkerhedsrettelser/`](specs/018-sikkerhedsrettelser/) – assistentsamtaler pr. bruger, kun mennesker bekræfter svar, CSRF-værn, sikkerhedsheadere, lukket OpenAPI, krav om SSO-bruger og forankring af revisionssporet
 - [`specs/019-kodegennemgang/`](specs/019-kodegennemgang/) – klar til formel kodegennemgang: golden master, klassifikationen i navngivne trin, én rutetabel, webfladen i ES-moduler, docstrings, lint og dækning i CI ([kapitel 11](docs/teknisk/11-kodegennemgang.md))
 - [`specs/020-csv-formelinjektion/`](specs/020-csv-formelinjektion/) – CSV-eksport og kopiering til regneark neutraliserer celler, der ligner formler (fund S11)
+- [`specs/021-dpia-logik/`](specs/021-dpia-logik/) – skærpet DPIA-logik efter review af vurderingerne; først: intet fravalg af DPIA, mens afgørende svar er ukendte (F8)
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 

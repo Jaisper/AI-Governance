@@ -37,14 +37,14 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_fasttrack.py` | 17 | Fasttrack: stopspørgsmål, faste svar, dækning via platformen |
 | `test_legal_remediation.py` | 45 | Adversarielle grænsetilfælde for R2-01 – R2-31 |
 | `test_lifecycle.py` | 30 | Godkendelser og vurderinger, der forældes, `reassess`, art. 111(2) |
-| `test_gdpr_completeness.py` | 18 | Børn, brud, normativ regelversion, CHANGELOG ajour |
+| `test_gdpr_completeness.py` | 20 | Børn, brud, normativ regelversion, CHANGELOG ajour, intet fravalg af DPIA på ukendte afgørende svar (specs/021) |
 | `test_operations.py` | 23 | Samtidighed på tværs af processer, hash-kæde, migrering, DPO-identitet, størrelsesgrænser |
 | `test_tia_tpa.py` | 10 | TIA og TPA kun når relevante |
 | `test_review_fixes.py` | 21 | R5-01 – R5-07, herunder udrulning mod gamle godkendelser |
 | `test_tech_docs.py` | 7 | Teknisk dokumentation: kapitler, links, ingen private data, søgning, API, demo, menupunkt |
 | `test_security.py` | 12 | Sikkerhedsrettelser (specs/018): sessioner pr. bruger, kun mennesker bekræfter, CSRF, headere, OpenAPI, SSO-krav, forankring af revisionssporet |
 | `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
-| **I alt** | **317** | 369 testtilfælde inkl. parametrisering |
+| **I alt** | **319** | 371 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:

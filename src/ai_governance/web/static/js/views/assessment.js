@@ -1,6 +1,6 @@
 // Skærm 3: vurdering – klassifikation, krav, hændelsespligter og styrede beslutninger (art. 6(3), art. 111(2), DPIA, art. 49).
 
-import { $, S, api, dpoInput, html, main, raw, toast } from "../core.js";
+import { $, S, api, dpoInput, html, main, qById, raw, toast } from "../core.js";
 import { AREA_DESC, AREA_ORDER, ASSESSMENT, CSTATUS, DPIA_ST, FACT_LABEL, RISK, ROLE, ROLES, SECTOR_FLAGS, SOURCE_TYPE, STATUS, areaChip, bar, destChip, factMissing, factShown, tierBadge } from "../labels.js";
 import { docsCard } from "./documents.js";
 import { coveredPill, coveredText, dpiaCard } from "./dpia.js";
@@ -207,6 +207,8 @@ export async function decide(kind) {
     : [["dpia_required", "Der skal udføres en DPIA"], ["no_high_risk", "Behandlingen indebærer sandsynligvis ikke høj risiko"]];
   // Formodning om DPIA (WP248: to eller flere kriterier): fravalg kræver begrundelse pr. kriterium (specs/013 FR-5)
   const presumed = kind === "dpia_screening" && f["gdpr.dpia_assessment"] === "presumed_required";
+  // Ukendte afgørende svar: "ingen høj risiko" kan ikke vælges (specs/021 F8)
+  const unknown = kind === "dpia_screening" ? (f["gdpr.dpia_basis"]?.unknown || []) : [];
   const crit = presumed ? (await api(`/api/systems/${S.sid}/dpia`)).screening.criteria.filter((c) => c.met) : [];
   const root = $("#modal-root");
   root.innerHTML = html`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
@@ -215,7 +217,8 @@ export async function decide(kind) {
         : g49 ? "Beslutningen bindes til placering, leverandør, formål og følsomme oplysninger. Ændres de, bortfalder den. Undtagelserne i art. 49 kan kun bruges lejlighedsvis (EDPB-retningslinjer 2/2018)."
         : t111 ? html`Ibrugtagning: <b>${f["ai_act.art111_2_basis"]?.placed_on_market_date}</b>. Beslutningen bindes til datoen og svaret om designændringer og bortfalder, hvis de ændres. Test under virkelige forhold er ikke ibrugtagning (art. 3(57)).`
         : html`Screeningen: <b>${ASSESSMENT[f["gdpr.dpia_assessment"]]}</b>. Beslutningen bindes til screeningen og bortfalder, hvis den ændres. DPO'ens rådgivning skal registreres (art. 35(2)).`}</p>
-      ${opts.map(([v, l], i) => html`<label class="row small" style="margin-top:6px"><input type="radio" name="m-out" value="${v}" ${i === 0 ? raw("checked") : ""}> ${l}</label>`)}
+      ${opts.map(([v, l], i) => html`<label class="row small" style="margin-top:6px"><input type="radio" name="m-out" value="${v}" ${i === 0 ? raw("checked") : ""} ${v === "no_high_risk" && unknown.length ? raw("disabled") : ""}> ${l}</label>`)}
+      ${unknown.length ? html`<div class="banner banner-warn small" style="margin-top:10px"><div>Besvar disse afgørende spørgsmål i registreringen, før det kan besluttes, at behandlingen ikke sandsynligvis indebærer høj risiko:<ul style="margin:6px 0 0 18px">${unknown.map((q) => html`<li>${qById(q)?.text || q}</li>`)}</ul></div></div>` : ""}
       <label class="m-label" for="m-rat">Begrundelse</label><textarea id="m-rat" rows="3"></textarea>
       ${presumed ? html`<div id="m-crit" hidden>
           <div class="banner banner-warn small" style="margin-top:10px">Screeningen formoder, at en DPIA er påkrævet (EDPB WP248: to eller flere kriterier). Fraviger du formodningen, skal du for hvert opfyldt kriterium begrunde, hvorfor det ikke medfører høj risiko.</div>

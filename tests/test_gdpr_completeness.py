@@ -203,3 +203,39 @@ def test_dpia_document_and_dossier_show_criteria_rationale(svc, make_system, lif
     s = svc.store.get(s.id)
     assert "Børn indgår kun som antal" in report.render(s)
     assert "Sårbare registrerede: Børn indgår kun som antal" in dpia_mod.render(s)
+
+
+# ---------------------------------------------------------------- specs/021 F8 ukendte afgørende svar
+def _without_breach(life):
+    return {k: v for k, v in life.items() if k != "breach_physical_harm"}
+
+
+def test_no_high_risk_refused_while_decisive_answers_unknown(svc, make_system, life):
+    s = make_system(_without_breach(life))
+    assert s.classification.facts["gdpr.dpia_basis"]["unknown"] == ["breach_physical_harm"]
+    with pytest.raises(ValueError, match="ikke besvaret") as exc:
+        svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Kun aggregerede tal – ingen enkeltpersoner", **DPO)
+    assert "fysiske helbred" in str(exc.value)  # spørgsmålets tekst, ikke kun id'et
+    assert "dpia_screening" not in svc.store.get(s.id).decisions
+    # Det forsigtige udfald kan stadig vælges
+    s = svc.record_decision(s.id, "dpia_screening", "dpia_required", "Forsigtighed – vi laver en fuld DPIA", **DPO)
+    assert s.classification.facts["gdpr.dpia_status"] == "decided_required"
+
+
+def test_stored_no_high_risk_with_unknown_answers_is_not_relied_on(life):
+    """En beslutning gemt før specs/021 – grundlaget passer, men et afgørende svar er ukendt."""
+    from ai_governance.models import Decision
+    answers = _without_breach(life)
+    basis = classify(answers).facts["gdpr.dpia_basis"]
+    dec = Decision(kind="dpia_screening", outcome="no_high_risk", rationale="Gammel beslutning", decided_by="x",
+                   basis=basis, dpo_advice="Enig", dpo_name="Dorte DPO")
+    c = classify(answers, {"dpia_screening": dec})
+    assert c.facts["gdpr.dpia_status"] == "pending_controller_decision"
+    issue = next(i for i in c.issues if i.id == "dpia_decision_unknown_answers")
+    assert "fysiske helbred" in issue.message and issue.kind == "legal_review"
+    assert c.status != "complete"
+    assert not any(i.id == "dpia_decision_stale" for i in c.issues)
+    # Besvares spørgsmålet, gælder en ny beslutning på det fulde grundlag
+    full = classify(life).facts["gdpr.dpia_basis"]
+    c = classify(life, {"dpia_screening": dec.model_copy(update={"basis": full})})
+    assert c.facts["gdpr.dpia_status"] == "decided_not_required"

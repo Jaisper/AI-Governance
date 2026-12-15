@@ -24,6 +24,7 @@ from . import knowledge
 from .conditions import evaluate
 from .dpia import context as answer_context
 from .dpia import screen as dpia_screen
+from .dpia import unknown_labels
 from .models import Classification, Decision, Issue, Rationale
 
 ANNEX_III = {
@@ -787,6 +788,12 @@ def _dpia(s: _State) -> None:
               "national": sc["national_basis"], "unknown": sc["decisive_unknown"]}
     f["gdpr.dpia_basis"] = dpia_b
     dec = s.decisions.get("dpia_screening")
+    dec_holds = s.pd and sc["assessment"] != "required" and s.holds("dpia_screening", dec, dpia_b)
+    # specs/021 F8: "ingen høj risiko" kan ikke lægges til grund, mens afgørende svar er ukendte. Undtagelse: en
+    # foreløbigt gældende beslutning (grundlaget er ændret af et nyt spørgsmål), hvor lifecycle har kontrolleret, at
+    # den holder under alle mulige svar (`lifecycle.provisional_decisions`).
+    dec_blocked = (dec_holds and dec.outcome == "no_high_risk" and bool(sc["decisive_unknown"])
+                   and dec.basis == dpia_b)
     if not s.pd:
         dpia_required, dpia_status = False, "not_relevant"
         reason = "Ingen personoplysninger – DPIA ikke relevant."
@@ -795,7 +802,7 @@ def _dpia(s: _State) -> None:
         parts = [f"{m['title']} ({m['reference']})" for m in sc["mandatory"] if m["met"]]
         parts += [f"Datatilsynets liste pkt. {n['item']}: {n['title'].lower()}" for n in sc["national_list"] if n["met"]]
         reason = "DPIA påkrævet – " + "; ".join(parts) + "."
-    elif s.holds("dpia_screening", dec, dpia_b):
+    elif dec_holds and not dec_blocked:
         dpia_required = dec.outcome == "dpia_required"
         dpia_status = "decided_required" if dpia_required else "decided_not_required"
         reason = (f"Den dataansvarlige ({dec.decided_by}, {dec.decided_at[:10]}) har efter DPO'ens rådgivning besluttet, at "
@@ -805,7 +812,12 @@ def _dpia(s: _State) -> None:
             reason += (" Beslutningen fraviger EDPB's formodning om, at en DPIA er påkrævet (WP248: to eller flere kriterier) – "
                        "begrundelsen for hvert opfyldt kriterium fremgår af beslutningen.")
     else:
-        if dec:
+        if dec_blocked:
+            s.flag("Den dataansvarliges beslutning om, at behandlingen ikke sandsynligvis indebærer høj risiko, kan ikke "
+                   "lægges til grund, fordi afgørende spørgsmål i DPIA-screeningen ikke er besvaret: "
+                   + unknown_labels(sc["decisive_unknown"]) + ".",
+                   "legal_review", "dpia_decision_unknown_answers", "GDPR art. 35(1)")
+        elif dec:
             s.flag("Den dataansvarliges DPIA-beslutning er bortfaldet, fordi screeningen er ændret – den skal træffes igen.",
                    "legal_review", "dpia_decision_stale", "GDPR art. 35(1)")
         dpia_required = sc["assessment"] == "presumed_required"

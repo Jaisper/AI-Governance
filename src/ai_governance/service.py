@@ -232,6 +232,11 @@ class GovernanceService:
             if is_dpo_actor(self.actor, dpo_user, dpo_name):
                 raise ValueError("DPO'en rådgiver, men træffer ikke beslutningen – den træffes af den dataansvarlige (art. 35(2), art. 39)")
             basis = facts["gdpr.dpia_basis"]
+            if outcome == "no_high_risk" and basis.get("unknown"):
+                # specs/021 F8: et ukendt afgørende svar kan alene gøre DPIA'en påkrævet – fravalg kræver svaret
+                raise ValueError("Afgørende spørgsmål i DPIA-screeningen er ikke besvaret: "
+                                 + dpia_mod.unknown_labels(basis["unknown"]) + ". Besvar dem, før det besluttes, at "
+                                 "behandlingen ikke sandsynligvis indebærer høj risiko – eller beslut, at der skal udføres en DPIA")
             if outcome == "no_high_risk" and facts.get("gdpr.dpia_assessment") == "presumed_required":
                 crit = {k: " ".join(str(v or "").split()) for k, v in (criteria_rationale or {}).items()}
                 missing = [c for c in basis["criteria"] if not crit.get(c)]
