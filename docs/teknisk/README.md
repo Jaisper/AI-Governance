@@ -7,8 +7,8 @@ Dokumentationen kan også læses i appen under **Teknisk dokumentation** i menue
 søgning som brugervejledningen. Det gælder også demoen. Mermaid-diagrammerne vises grafisk her på GitHub og som
 kilde i appen.
 
-Dokumentationen beskriver løsningen, som den er på `main` pr. 15.12.2026 efter specs/021 (F8, F4, F3, F1, F7, F5 og F6) (regelversion
-`b5a5460ccc33`). Alt, der står her, kan efterprøves i koden, testene, specs og git-historikken.
+Dokumentationen beskriver løsningen, som den er på `main` pr. 15.12.2026 efter specs/021 (F8, F4, F3, F1, F7, F5 og F6) og specs/022 (regelversion
+`df9110341bdc`). Alt, der står her, kan efterprøves i koden, testene, specs og git-historikken.
 
 ## Kapitler
 

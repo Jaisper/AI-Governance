@@ -43,8 +43,9 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_review_fixes.py` | 21 | R5-01 – R5-07, herunder udrulning mod gamle godkendelser |
 | `test_tech_docs.py` | 7 | Teknisk dokumentation: kapitler, links, ingen private data, søgning, API, demo, menupunkt |
 | `test_security.py` | 12 | Sikkerhedsrettelser (specs/018): sessioner pr. bruger, kun mennesker bekræfter, CSRF, headere, OpenAPI, SSO-krav, forankring af revisionssporet |
+| `test_question_language.py` | 4 | Spørgsmål og trinbeskrivelser i hverdagssprog: ingen lovhenvisninger eller fagudtryk i spørgsmålsteksten, højst 150 tegn, lovgrundlag bevaret (specs/022) |
 | `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
-| **I alt** | **340** | 392 testtilfælde inkl. parametrisering |
+| **I alt** | **344** | 396 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:

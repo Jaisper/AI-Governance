@@ -11,7 +11,8 @@
   skal dokumenteres i `specs/.../data-model.md`.
 - Hver klassifikationskonklusion skal have `reference` (testes).
 - Kun felter i `knowledge/mappings/data_ownership.yaml` må sendes til målsystemer.
-- Brugertekst på dansk, kode på engelsk.
+- Brugertekst på dansk, kode på engelsk. Spørgsmål skrives til forretningsfolk: hverdagssprog, ingen lovhenvisninger
+  eller fagudtryk i `text` – lovgrundlag i `reference`/`why`, forklaringer i `help` (specs/022, testes).
 - Kør `ruff check .` og `pytest` før commit. `tests/test_golden_master.py` fejler, hvis klassifikationen ændres:
   er ændringen bevidst, kør `python scripts/golden_master.py --update` og forklar antallet af ændrede tilfælde (specs/019).
 

@@ -92,7 +92,7 @@ Reguleringen ligger som **data** (constitution princip IV) og ejes af Compliance
 | Fil/mappe | Indhold |
 |---|---|
 | `regulations/*.yaml` | 86 krav (AI Act, DORA, GDPR, pension) med hjemmel, kildetype, verifikation, anvendelsesdato, kontrol, evidens og ejer-system. Desuden kilder og tidslinje |
-| `intake/questionnaire.yaml` | 80 spørgsmål med `when`-betingelser, hjælpetekst, "hvorfor", hjemmel og prefill |
+| `intake/questionnaire.yaml` | 74 spørgsmål med `when`-betingelser, hjælpetekst, "hvorfor", hjemmel og prefill |
 | `intake/fasttrack.yaml` | Fasttrack-profiler |
 | `rules/classification.yaml`, `rules/incidents.yaml` | Fortolkningsregler og hændelsesregler |
 | `gdpr/` | DPIA-screening, risikokatalog og skabelon |

@@ -22,7 +22,7 @@ def test_invalid_answer_rejected_and_not_saved(svc):
 def test_normalise_variants():
     q = knowledge.questionnaire().by_id()
     assert normalise(q["uses_gpai"], "Ja") is True
-    assert normalise(q["sourcing"], "SaaS/cloudtjeneste") == "saas"
+    assert normalise(q["sourcing"], "Købt som tjeneste i skyen (SaaS)") == "saas"
     assert normalise(q["use_cases"], "claims_disability, fraud_detection") == ["claims_disability", "fraud_detection"]
     with pytest.raises(ValidationError):
         normalise(q["prohibited_practices"], ["none", "social_scoring"])

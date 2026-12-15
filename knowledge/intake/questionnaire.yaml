@@ -14,27 +14,27 @@ version: 1
 sections:
   - id: basis
     title: Identifikation
-    description: Hvad er systemet, og hvem ejer det? Grundlaget for AI-inventaret og registreringen som IKT-aktiv.
+    description: Hvad er systemet, hvad skal det bruges til, og hvem ejer det?
     informs: [inventory]
   - id: teknologi
     title: Teknologi og leverandør
-    description: Afgør om løsningen er et AI-system efter AI Act, hvilken rolle virksomheden har (udbyder/idriftsætter), og om der er en IKT-tredjepartsleverandør efter DORA.
+    description: Hvilken teknologi bygger systemet på, og hvem leverer det? Svarene afgør, om det er et AI-system, og hvilke krav der gælder for os og leverandøren.
     informs: [ai_act, dora]
   - id: anvendelse
     title: Anvendelse og påvirkning
-    description: Afgør AI Act-risikoklassen (forbudt praksis, bilag III, gennemsigtighed), og om der træffes automatiske afgørelser om personer (GDPR art. 22).
+    description: Hvad bruges systemet til, og hvordan påvirker det kunder, medarbejdere og andre? Svarene afgør systemets risikoniveau.
     informs: [ai_act, gdpr, sector]
   - id: data
     title: Data og personoplysninger
-    description: Behandlingsgrundlag, DPIA og fortegnelse efter GDPR samt datastyring efter AI Act art. 10.
+    description: Hvilke oplysninger om personer bruger systemet, om hvem og i hvilket omfang? Svarene afgør bl.a., om der skal laves en konsekvensanalyse (DPIA).
     informs: [gdpr, ai_act]
   - id: drift
     title: Drift og kritikalitet
-    description: Kritisk eller vigtig funktion, afhængigheder og overvågning efter DORA. Danner CMDB-registreringen i ServiceNow.
+    description: Hvor vigtigt er systemet for driften, og hvordan holdes det kørende og overvåget? Svarene registreres også i ServiceNow.
     informs: [dora]
   - id: proces
     title: Proces og kontrol
-    description: Hvor systemet indgår i processerne, og hvordan menneskeligt tilsyn og manuel fallback sikres. Modelleres i ARIS.
+    description: Hvor i arbejdsgangene bruges systemet, hvem holder øje med det, og hvad gør I, hvis det fejler? Svarene registreres også i ARIS.
     informs: [ai_act, dora, gdpr]
 
 questions:
@@ -42,7 +42,7 @@ questions:
   - id: system_name
     section: basis
     informs: [inventory]
-    text: Hvad hedder AI-systemet/-løsningen?
+    text: "Hvad hedder systemet?"
     help: "Brug det navn, forretningen kender systemet under, fx 'Helbredsvurdering ved tegning'. Tilføj evt. version."
     why: "Navnet identificerer systemet i AI-inventaret og sendes til ServiceNow, Decision Focus og ARIS, så systemet kan genfindes på tværs."
     reference: "DORA art. 8(1)"
@@ -54,7 +54,7 @@ questions:
     section: basis
     informs: [inventory]
     text: Beskriv kort, hvad systemet gør, og hvilket output det giver.
-    help: "2-4 sætninger: hvilket input, hvad modellen gør, hvilket output, og hvem der bruger det. Undgå interne kodenavne."
+    help: "2-4 sætninger: hvad kommer ind, hvad gør systemet, hvad kommer ud, og hvem bruger det. Undgå interne kodenavne."
     why: "Beskrivelsen er grundlaget for vurderingen og genbruges i DPIA, FRIA og fortegnelsen – den skal kunne læses af en jurist og en revisor."
     reference: "GDPR art. 35(7)(a); AI Act art. 27(1)(a)"
     type: longtext
@@ -64,8 +64,8 @@ questions:
   - id: purpose
     section: basis
     informs: [ai_act]
-    text: Hvad er det forretningsmæssige formål (tilsigtet formål i AI Act-forstand)?
-    help: "Beskriv hvad systemet må bruges til – og evt. hvad det ikke må. Fx 'Foreslår risikoklassifikation ved tegning; træffer ikke selv afgørelse.'"
+    text: "Hvad skal systemet bruges til – og hvad må det ikke bruges til?"
+    help: "Beskriv opgaven i forretningens sprog, fx 'Foreslår risikoklassifikation ved tegning; træffer ikke selv afgørelse.' Det er systemets »tilsigtede formål«, som kravene vurderes ud fra."
     why: "AI Act-forpligtelserne vurderes ud fra det tilsigtede formål, og GDPR kræver et udtrykkeligt formål. Brug uden for formålet kan gøre jer til udbyder."
     reference: "AI Act art. 3(12), art. 25(1)(c); GDPR art. 5(1)(b)"
     type: longtext
@@ -85,8 +85,8 @@ questions:
   - id: system_owner
     section: basis
     informs: [inventory]
-    text: Hvem er systemejer (navn eller bruger-id)?
-    help: "Den person i 1. linje, der har ansvaret for anvendelsen og kontrollerne – ikke leverandøren eller IT-driften."
+    text: "Hvem er systemejer?"
+    help: "Navn eller bruger-id på den person i forretningen, der har ansvaret for brugen af systemet og kontrollerne – ikke leverandøren eller IT-driften."
     why: "Systemejeren ejer kravene og kontrollerne, får opgaverne ved revurdering og er kontaktperson for 2. linje og intern audit."
     reference: "AI Act art. 26(2); DORA art. 5"
     type: text
@@ -112,8 +112,8 @@ questions:
   - id: placed_on_market_date
     section: basis
     informs: [ai_act]
-    text: Hvornår blev systemet taget i brug (eller bragt i omsætning)? (ÅÅÅÅ-MM-DD)
-    help: "Datoen for første ibrugtagning af denne type og model af systemet – ikke en planlagt dato. Test under virkelige forhold er ikke ibrugtagning."
+    text: "Hvornår blev systemet første gang brugt i drift? (ÅÅÅÅ-MM-DD)"
+    help: "Datoen for første rigtige brug af denne type og model af systemet – ikke en planlagt dato. Test under virkelige forhold tæller ikke. Stiller I systemet til rådighed for andre, er det datoen, hvor det første gang blev gjort tilgængeligt."
     why: "Højrisikosystemer, der er taget i brug før 2.12.2027, er kun omfattet af AI Act's højrisikokrav, hvis designet ændres væsentligt fra denne dato (art. 111(2))."
     reference: "AI Act art. 111(2)"
     type: text
@@ -123,7 +123,7 @@ questions:
   - id: significant_change_after_cutoff
     section: basis
     informs: [ai_act]
-    text: Ændres systemets design væsentligt fra 2.12.2027 (fx ny model, nyt formål eller ny arkitektur)?
+    text: "Bliver systemet ændret væsentligt fra 2. december 2027 (fx ny model, nyt formål eller ny opbygning)?"
     help: "Almindelig vedligeholdelse er normalt ikke en væsentlig designændring. Planlagt retræning med ny metode eller nye datatyper kan være. 'Ved ikke' behandles som ja."
     why: "Ved væsentlig designændring gælder alle højrisikokrav, også for systemer, der var i brug før 2.12.2027."
     reference: "AI Act art. 111(2)"
@@ -154,8 +154,8 @@ questions:
   - id: techniques
     section: teknologi
     informs: [ai_act]
-    text: Hvilke teknikker anvender systemet?
-    help: "Vælg alle teknikker, der indgår – også i delkomponenter. Er I i tvivl, så vælg den mest avancerede."
+    text: "Hvilken slags teknologi bygger systemet på?"
+    help: "Vælg alle, der indgår – også i dele af løsningen. Spørg IT eller leverandøren, hvis I er i tvivl, og vælg ellers den mest avancerede."
     why: "Afgør om løsningen er et AI-system efter AI Act. Rene regelbaserede systemer er uden for, men stadig IKT-aktiver efter DORA. Klassisk statistik er et grænsetilfælde og vurderes konservativt."
     reference: "AI Act art. 3(1); Kommissionens retningslinjer om AI-systemdefinitionen"
     option_help:
@@ -165,17 +165,17 @@ questions:
     type: multichoice
     required: true
     options:
-      machine_learning: Maskinlæring (fx gradient boosting, random forest)
-      deep_learning: Deep learning / neurale netværk
-      generative_llm: Generativ AI / sprogmodel (LLM)
-      statistical: Klassisk statistisk model (fx logistisk regression)
-      rules_only: Udelukkende manuelt definerede regler
-      optimisation: Optimering/heuristik
+      machine_learning: "Maskinlæring – modellen lærer mønstre af data (fx gradient boosting, random forest)"
+      deep_learning: "Deep learning / neurale netværk (fx billed- eller talegenkendelse)"
+      generative_llm: "Generativ AI / sprogmodel (fx ChatGPT, Copilot, Claude)"
+      statistical: "Klassisk statistisk model (fx regression)"
+      rules_only: "Kun faste regler, som mennesker har skrevet"
+      optimisation: "Optimering (fx planlægning eller fordeling af opgaver)"
 
   - id: technology_maturity
     section: teknologi
     informs: [gdpr]
-    text: Hvor moden er teknologien og anvendelsen i virksomheden?
+    text: "Hvor kendt er teknologien og opgaven for virksomheden?"
     help: "Etableret: samme teknik har været brugt til samme type opgave i flere år med kendte effekter. Ny for os: kendt teknik, men nyt for virksomheden eller ny anvendelse. Ny teknologi: nyere teknik (fx generativ AI) eller ny måde at bruge data på."
     why: "Ny teknologi eller ny anvendelse er et af EDPB's DPIA-kriterier og et punkt på Datatilsynets liste. En moden model, der har været brugt længe til samme formål, tæller ikke automatisk. 'Ved ikke' behandles som ny."
     reference: "EDPB WP248 rev.01, kriterium 8; Datatilsynets liste pkt. 4"
@@ -192,7 +192,7 @@ questions:
   - id: sourcing
     section: teknologi
     informs: [ai_act, dora]
-    text: Hvordan er systemet anskaffet?
+    text: "Hvordan har I fået systemet?"
     help: "SaaS: I tilgår tjenesten hos leverandøren. Open source tilpasset internt: I henter en model og træner eller tilpasser den selv."
     why: "Afgør jeres rolle: udvikler I selv, er I udbyder med langt flere AI Act-krav. Køber I, er der en IKT-tredjepartsleverandør efter DORA og evt. outsourcing efter Solvens II."
     reference: "AI Act art. 3(3)-(4); DORA art. 28"
@@ -203,15 +203,15 @@ questions:
     type: choice
     required: true
     options:
-      in_house: Udviklet internt
-      purchased: Købt standardsystem (on-prem)
-      saas: SaaS/cloudtjeneste
-      open_source: Open source-model tilpasset internt
+      in_house: "Bygget af os selv"
+      purchased: "Købt standardsystem, som vi selv driver"
+      saas: "Købt som tjeneste i skyen (SaaS)"
+      open_source: "Gratis model (open source), som vi selv har tilpasset"
 
   - id: external_services
     section: teknologi
     informs: [dora, gdpr]
-    text: Kalder systemet eksterne tjenester eller AI-modeller hos en leverandør (fx en sprogmodel via API)?
+    text: "Sender systemet data til – eller henter svar fra – en tjeneste uden for virksomheden (fx en AI-model hos en leverandør)?"
     help: "Ja, hvis systemet – også et internt udviklet – sender data til eller henter svar fra en tjeneste uden for virksomheden, fx Azure OpenAI, Anthropic eller en anden cloud-API."
     why: "En ekstern tjeneste er en IKT-tredjepartsleverandør efter DORA (informationsregistret) og typisk databehandler efter GDPR – også når selve systemet er udviklet internt."
     reference: "DORA art. 28(3); GDPR art. 28"
@@ -235,7 +235,7 @@ questions:
   - id: modifies_purchased_system
     section: teknologi
     informs: [ai_act]
-    text: Ændrer I det købte system eller dets tilsigtede formål?
+    text: "Har I ændret det købte system, eller bruger I det til noget andet, end leverandøren har tænkt det til?"
     help: "Konfiguration og prompts inden for leverandørens formål er ikke en væsentlig ændring. Fine-tuning, videretræning på egne data eller ændringer i modellen kan være. Bruger I systemet til et andet formål end leverandørens – fx en generel chatbot til tegning – er formålet ændret."
     why: "En væsentlig ændring af et højrisikosystem eller en ændring af formålet, så systemet bliver højrisiko, gør jer til udbyder med udbyderens forpligtelser (art. 25(1)(b)-(c)). 'Ved ikke' behandles som udbyder, indtil det er afklaret."
     reference: "AI Act art. 25(1)"
@@ -256,7 +256,7 @@ questions:
   - id: markets_under_own_name
     section: teknologi
     informs: [ai_act]
-    text: Stilles systemet til rådighed for andre (kunder, koncernselskaber) under virksomhedens navn?
+    text: "Tilbyder I systemet til andre (fx kunder eller andre selskaber i koncernen) under jeres eget navn?"
     help: "Fx et værktøj, der tilbydes andre pensionskasser, eller som stilles til rådighed for koncernselskaber under jeres navn."
     why: "Den, der stiller et AI-system til rådighed under eget navn, er udbyder efter AI Act."
     reference: "AI Act art. 3(3), art. 25(1)(a)"
@@ -267,8 +267,8 @@ questions:
   - id: uses_gpai
     section: teknologi
     informs: [ai_act, dora]
-    text: Bygger systemet på en general-purpose AI-model (fx GPT, Claude, Llama, Mistral)?
-    help: "Ja, hvis løsningen bygger på en stor sprogmodel eller anden general-purpose model – også når den tilgås via leverandørens produkt eller et API."
+    text: "Bygger systemet på en stor, generel AI-model (fx GPT, Claude, Llama eller Mistral)?"
+    help: "Ja, hvis løsningen bygger på en stor sprogmodel eller en anden model, der kan bruges til mange formål – også når den tilgås via leverandørens produkt eller et API. AI-forordningen kalder det en »AI-model til almen brug« (GPAI)."
     why: "GPAI-baserede løsninger kræver opmærksomhed på gennemsigtighed, leverandørens dokumentation og dataoverførsel, og API-tjenesten er en IKT-tredjepartsydelse."
     reference: "AI Act art. 3(63), art. 53; DORA art. 28"
     guide: faq/vi-bruger-en-model-fra-en-leverandoer-fx-en-gpai-model-er-vi-saa-udbyder
@@ -278,8 +278,8 @@ questions:
   - id: develops_gpai
     section: teknologi
     informs: [ai_act]
-    text: Træner virksomheden selv en general-purpose AI-model, som stilles til rådighed for andre?
-    help: "Kun ja, hvis I selv træner en general-purpose model og stiller den til rådighed for andre. Fine-tuning til eget brug er normalt nej."
+    text: "Træner I selv en stor, generel AI-model, som andre kan bruge?"
+    help: "Kun ja, hvis I selv træner en model til mange formål og stiller den til rådighed for andre. Tilpasning (fine-tuning) til eget brug er normalt nej."
     why: "Udbydere af GPAI-modeller har egne forpligtelser: teknisk dokumentation, ophavsretspolitik og resumé af træningsdata."
     reference: "AI Act art. 53-55"
     type: bool
@@ -289,7 +289,7 @@ questions:
   - id: hosting
     section: teknologi
     informs: [dora, gdpr]
-    text: Hvor afvikles systemet og hvor behandles data?
+    text: "Hvor kører systemet, og hvor gemmes data?"
     help: "Hvor kører modellen, og hvor gemmes input, output og logs? Vælg 'Blandet/ukendt', hvis det ikke er afklaret."
     why: "Data uden for EU/EØS kræver et overførselsgrundlag efter GDPR, og lokationen skal i DORA-informationsregistret og CMDB'en."
     reference: "GDPR kapitel V; DORA art. 28(3); ITS 2024/2956"
@@ -306,7 +306,7 @@ questions:
   - id: prohibited_practices
     section: anvendelse
     informs: [ai_act]
-    text: Gør systemet noget af følgende? (vælg 'ingen' hvis ikke relevant)
+    text: "Gør systemet noget af følgende?"
     help: "Vælg 'Ingen af disse', hvis ingen passer. Ét enkelt ja betyder, at systemet ikke må anvendes."
     why: "Forbudte praksisser har gældt siden 2. februar 2025 og kan ikke afbødes med kontroller. Svaret skal være entydigt, før systemet kan vurderes."
     reference: "AI Act art. 5"
@@ -324,20 +324,20 @@ questions:
     required: true
     options:
       none: Ingen af disse
-      social_scoring: Social scoring af personer på tværs af sammenhænge
-      manipulation: Subliminal/manipulerende påvirkning, der forvrider adfærd skadeligt
-      exploit_vulnerability: Udnytter sårbarheder (alder, handicap, social/økonomisk situation)
-      emotion_workplace: Følelsesgenkendelse på arbejdsplads eller i uddannelse
-      biometric_categorisation: Biometrisk kategorisering efter race, politisk holdning, seksuel orientering mv.
-      face_scraping: Ikke-målrettet indsamling af ansigtsbilleder
-      crime_prediction: Forudsigelse af strafbare handlinger alene ud fra profilering
+      social_scoring: "Giver personer en samlet »social score« ud fra deres adfærd i mange sammenhænge"
+      manipulation: "Påvirker personer ubevidst eller manipulerende, så de træffer skadelige valg"
+      exploit_vulnerability: "Udnytter, at personer er sårbare (fx pga. alder, handicap eller økonomi)"
+      emotion_workplace: "Aflæser følelser hos medarbejdere eller studerende"
+      biometric_categorisation: "Inddeler personer efter fx race, politisk holdning eller seksualitet ud fra ansigt, stemme eller krop"
+      face_scraping: "Indsamler ansigtsbilleder bredt fra internettet eller overvågningskameraer"
+      crime_prediction: "Forudsiger, om en person vil begå kriminalitet, alene ud fra en profil af personen"
       ncii: Genererer intime billeder, video eller lyd af identificerbare personer uden samtykke
       csam: Genererer materiale med seksuelt misbrug af børn
 
   - id: use_cases
     section: anvendelse
     informs: [ai_act, gdpr, sector]
-    text: Hvilke anvendelsesområder dækker systemet?
+    text: "Hvad bruges systemet til?"
     help: "Vælg alle områder, systemet bruges i – også understøttende. 'Andet' kan kombineres med de øvrige."
     why: "Anvendelsen er det vigtigste for risikoklassen: tegning af liv- og sundhedsdækninger er højrisiko (bilag III 5(c)). Den udløser også sektorkrav som FAL § 3 a, IDD og hvidvask."
     reference: "AI Act art. 6(2), bilag III"
@@ -367,17 +367,17 @@ questions:
       document_processing: Dokumentbehandling/udtræk (fx lægeerklæringer, journaler)
       recruitment_hr: Rekruttering, forfremmelse eller opgavefordeling for medarbejdere
       employee_monitoring: Overvågning/evaluering af medarbejderes adfærd eller præstation
-      remote_biometric_id: Biometrisk fjernidentifikation
-      biometric_verification: Biometrisk verifikation (1:1, fx login eller adgangskontrol)
-      biometric_categorisation: Biometrisk kategorisering (fx alder eller køn ud fra ansigt)
-      emotion_recognition: Følelsesgenkendelse (uden for arbejdsplads)
+      remote_biometric_id: "Genkendelse af personer på afstand ud fra fx ansigt eller stemme (biometrisk fjernidentifikation)"
+      biometric_verification: "Bekræftelse af, at en person er den, vedkommende siger (fx login med ansigt eller fingeraftryk)"
+      biometric_categorisation: "Vurdering af fx alder eller køn ud fra ansigt eller stemme"
+      emotion_recognition: "Aflæsning af følelser (fx i kundeopkald)"
       internal_productivity: Intern produktivitet (kodning, tekst, søgning)
       other: Andet
 
   - id: feeds_annex_iii_decision
     section: anvendelse
     informs: [ai_act]
-    text: Leverer systemets output input til en af disse vurderinger af personer?
+    text: "Bruges systemets resultat, når personer vurderes i en af disse situationer?"
     help: "Fx et system, der udtrækker oplysninger fra lægeerklæringer, som en underwriter eller en anden model bruger ved tegning. Vælg 'Ingen af disse', hvis output ikke indgår i sådanne vurderinger."
     why: "Et system, der forbereder en bilag III-vurdering, er selv omfattet af bilag III, medmindre undtagelsen for forberedende opgaver (art. 6(3)(d)) godkendes."
     reference: "AI Act art. 6(2)-(3), bilag III"
@@ -397,7 +397,7 @@ questions:
   - id: emotion_medical_safety
     section: anvendelse
     informs: [ai_act]
-    text: Bruges følelsesgenkendelsen udelukkende af medicinske eller sikkerhedsmæssige grunde?
+    text: "Aflæses følelser kun af medicinske eller sikkerhedsmæssige grunde?"
     help: "Fx registrering af træthed hos en chauffør af sikkerhedshensyn. Svar nej, hvis formålet er kvalitet, salg, trivsel eller performance."
     why: "Følelsesgenkendelse over for medarbejdere og jobkandidater er forbudt, medmindre det sker af medicinske eller sikkerhedsmæssige grunde. Undtagelsen skal godkendes af Legal/Compliance."
     reference: "AI Act art. 5(1)(f)"
@@ -442,8 +442,8 @@ questions:
   - id: ibip
     section: anvendelse
     informs: [sector]
-    text: Rådgiver systemet om forsikringsbaserede investeringsprodukter (IBIP)?
-    help: "Fx livsforsikring med opsparing, hvor kunden bærer investeringsrisikoen (unit-link) uden for en anerkendt arbejdsmarkedspension. Pensionsprodukter med primært pensionsformål er normalt undtaget."
+    text: "Rådgiver systemet om livsforsikring med opsparing, hvor kunden selv bærer investeringsrisikoen (fx unit-link)?"
+    help: "Kaldes forsikringsbaserede investeringsprodukter (IBIP). Gælder fx livsforsikring med opsparing uden for en arbejdsmarkedspension. Pensionsprodukter, der primært er til pension, er normalt ikke omfattet."
     why: "Egnethedsvurderingen i IDD art. 30 gælder kun forsikringsbaserede investeringsprodukter. 'Ved ikke' behandles som ja, indtil Legal har vurderet produktet."
     reference: "IDD art. 2(1)(17), art. 30"
     type: choice
@@ -457,8 +457,8 @@ questions:
   - id: genetic_family_history
     section: anvendelse
     informs: [sector]
-    text: Kan systemet anmode om, modtage eller bruge oplysninger om arveanlæg, gentests eller slægtninges sygdomme – i inputdata, træningsdata eller fritekst?
-    help: "Tænk også på fritekst i helbreds- og lægeerklæringer, hvor slægtninges sygdomme ofte nævnes – og på træningsdata. Oplysninger om personens egen nuværende eller tidligere helbredstilstand er ikke omfattet."
+    text: "Kan systemet bruge oplysninger om arvelige sygdomme, gentests eller familiemedlemmers sygdomme?"
+    help: "Tænk også på fritekst i helbreds- og lægeerklæringer, hvor familiemedlemmers sygdomme ofte nævnes, og på træningsdata. Oplysninger om personens egen nuværende eller tidligere sygdom er ikke omfattet."
     why: "Forsikringsaftaleloven § 3 a forbyder selskabet at anmode om, indhente eller modtage og bruge oplysninger, der kan belyse en persons arveanlæg og risiko for sygdom – både ved tegning og efter aftaleindgåelse (fx skadesbehandling). Siden 2016 er undtagelsen begrænset til personens egen helbredstilstand. Uafklaret behandles som en kritisk risiko."
     reference: "Forsikringsaftaleloven § 3 a (LBK nr. 1237/2015, LOV nr. 638/2016)"
     type: bool
@@ -468,8 +468,8 @@ questions:
   - id: affects_provisions
     section: anvendelse
     informs: [sector]
-    text: Påvirker modellens output de forsikringsmæssige hensættelser eller solvenskapitalkravet?
-    help: "Fx levetids-, invaliditets- eller genkøbsantagelser, der bruges i hensættelser eller i beregningen af solvenskapitalkravet."
+    text: "Bruges modellens resultater til at beregne hensættelser eller solvenskapitalkrav?"
+    help: "Typisk aktuarmodeller, fx levetids-, invaliditets- eller genkøbsantagelser. Spørg aktuarfunktionen, hvis I er i tvivl."
     why: "Så er modellen underlagt aktuarfunktionen og datakvalitetskravene i Solvens II."
     reference: "Solvens II art. 48 og 82"
     type: bool
@@ -479,8 +479,8 @@ questions:
   - id: key_function
     section: anvendelse
     informs: [sector]
-    text: Hvilken Solvens II-nøglefunktion fører primært tilsyn med systemet?
-    help: "Aktuarfunktionen for modeller, der påvirker hensættelser; risikostyringsfunktionen for øvrige væsentlige modeller; compliance for kunderettede systemer."
+    text: "Hvilken kontrolfunktion fører primært tilsyn med systemet?"
+    help: "Aktuarfunktionen for modeller, der påvirker hensættelser; risikostyring for øvrige væsentlige modeller; compliance for kunderettede systemer. (Kaldes nøglefunktioner efter Solvens II.)"
     why: "Nøglefunktionen er 2. linje-ejer af kontrollerne og modtager systemet i Decision Focus."
     reference: "Solvens II art. 44-48"
     type: choice
@@ -496,7 +496,7 @@ questions:
   - id: affects_natural_persons
     section: anvendelse
     informs: [ai_act, gdpr]
-    text: Påvirker systemets output fysiske personer (kunder, medarbejdere, andre)?
+    text: "Påvirker systemets resultat mennesker – fx kunder, medarbejdere eller andre?"
     help: "Ja – også ved indirekte påvirkning, fx prioritering af sager, prisforslag eller rådgivningstekster."
     why: "Afgør om spørgsmålene om afgørelser, profilering og menneskeligt tilsyn er relevante, og indgår i vurderingen af grundlæggende rettigheder."
     reference: "GDPR art. 22; AI Act art. 14 og 27"
@@ -506,7 +506,7 @@ questions:
   - id: decision_role
     section: anvendelse
     informs: [gdpr]
-    text: Hvilken rolle spiller output i beslutninger om personer?
+    text: "Hvilken rolle spiller systemet, når der træffes beslutninger om personer?"
     help: "'Beslutningsstøtte' kræver, at et menneske reelt vurderer sagen og kan afvige fra forslaget – ikke blot godkender det."
     why: "Fuldt automatiserede afgørelser med betydelig virkning er som udgangspunkt forbudt og kræver særlige garantier og et særligt grundlag."
     reference: "GDPR art. 22; EDPB WP251"
@@ -517,14 +517,14 @@ questions:
     when: {fact: affects_natural_persons, eq: true}
     required: true
     options:
-      fully_automated: Træffer beslutningen automatisk uden menneskelig vurdering
-      decision_support: Beslutningsstøtte – et menneske træffer beslutningen
-      no_decision: Indgår ikke i beslutninger om personer
+      fully_automated: "Træffer selv beslutningen – uden at et menneske vurderer sagen"
+      decision_support: "Giver et forslag – et menneske træffer beslutningen"
+      no_decision: "Bruges ikke til beslutninger om personer"
 
   - id: output_determining
     section: anvendelse
     informs: [gdpr]
-    text: Følger sagsbehandleren i praksis næsten altid systemets forslag, eller er forslaget afgørende for udfaldet?
+    text: "Følger medarbejderne i praksis næsten altid systemets forslag, så forslaget reelt afgør sagen?"
     help: "Svar ja, hvis forslaget sjældent fraviges, hvis sagsbehandleren ikke har tid, kompetence eller information til en selvstændig vurdering, eller hvis en score i praksis afgør sagen."
     why: "Et automatisk resultat, som beslutningstageren i høj grad lægger til grund, kan selv være en automatisk afgørelse efter GDPR art. 22 (EU-Domstolen C-634/21, SCHUFA). 'Ved ikke' behandles som ja."
     reference: "GDPR art. 22(1); EU-Domstolen C-634/21"
@@ -541,8 +541,8 @@ questions:
   - id: legal_or_similar_effect
     section: anvendelse
     informs: [gdpr, ai_act]
-    text: Kan beslutningen have retsvirkning eller tilsvarende betydelig virkning for personen (fx afslag på dækning, pris, udbetaling, ansættelse)?
-    help: "Fx afslag på eller forbehold i dækning, præmietillæg, afslag på udbetaling eller ansættelse. Rene interne prioriteringer er normalt ikke omfattet."
+    text: "Kan beslutningen få alvorlige konsekvenser for personen (fx afslag på dækning, højere pris, afslag på udbetaling eller job)?"
+    help: "Fx afslag på eller forbehold i dækning, præmietillæg, afslag på udbetaling eller ansættelse. Rene interne prioriteringer er normalt ikke omfattet. Juridisk kaldes det »retsvirkning eller tilsvarende betydelig virkning«."
     why: "Sammen med automatiseringsgraden afgør svaret, om art. 22 gælder. Det er også et af EDPB's DPIA-kriterier."
     reference: "GDPR art. 22(1)"
     type: bool
@@ -552,8 +552,8 @@ questions:
   - id: profiling
     section: anvendelse
     informs: [ai_act, gdpr]
-    text: Foretager systemet profilering af personer (automatisk vurdering af personlige forhold, fx helbred, økonomi, adfærd)?
-    help: "Ja, hvis systemet automatisk vurderer fx helbred, økonomi, adfærd eller pålidelighed for den enkelte person. Tegning, svindelopdagelse og hvidvaskovervågning er altid profilering – her tilsidesættes et nej."
+    text: "Vurderer systemet automatisk den enkelte persons forhold (fx helbred, økonomi, adfærd eller pålidelighed)?"
+    help: "Det kaldes profilering. Tegning, svindelopdagelse og hvidvaskovervågning er altid profilering – her tilsidesættes et nej."
     why: "Profilering udelukker undtagelsen fra højrisiko i art. 6(3), skal oplyses til de registrerede og tæller i DPIA-screeningen."
     reference: "GDPR art. 4(4); AI Act art. 6(3)"
     type: bool
@@ -563,8 +563,8 @@ questions:
   - id: evaluation_systematic
     section: anvendelse
     informs: [gdpr]
-    text: Sker vurderingen af personerne systematisk og omfattende (fx for alle ansøgere, kunder eller sager)?
-    help: "Nej kun ved en enkeltstående, manuel vurdering i særlige sager."
+    text: "Vurderes personer løbende eller i stor skala (fx alle ansøgere, kunder eller sager)?"
+    help: "Svar kun nej, hvis der er tale om en enkeltstående, manuel vurdering i særlige sager."
     why: "En systematisk og omfattende vurdering af personlige forhold, som beslutninger med betydelig virkning bygger på, kræver altid en DPIA (art. 35(3)(a))."
     reference: "GDPR art. 35(3)(a)"
     type: bool
@@ -574,8 +574,8 @@ questions:
   - id: annex_iii_derogation
     section: anvendelse
     informs: [ai_act]
-    text: Gælder et af følgende for systemets rolle? (AI Act art. 6(3))
-    help: "Gælder ikke, hvis systemet profilerer. Vælg 'Ingen af disse', hvis I er i tvivl."
+    text: "Passer en af disse beskrivelser på systemets rolle?"
+    help: "Det kan betyde, at systemet ikke er højrisiko, og Legal vurderer svaret. Gælder ikke, hvis systemet vurderer personers forhold (profilering). Vælg 'Ingen af disse', hvis I er i tvivl."
     why: "Bruges kun til at vurdere, om et bilag III-system alligevel ikke er højrisiko. Betingelsen er nødvendig, men ikke tilstrækkelig: systemet må heller ikke udgøre en væsentlig risiko eller påvirke beslutningens udfald væsentligt. Undtagelsen skal godkendes af Legal/Compliance – indtil da behandles systemet som højrisiko."
     reference: "AI Act art. 6(3)-(4), art. 49(2)"
     guide: faq/hvorfor-er-mit-system-hoejrisiko
@@ -592,10 +592,10 @@ questions:
     required: true
     options:
       none: Ingen af disse
-      narrow_procedural: Udfører en snæver proceduremæssig opgave
-      improves_human_result: Forbedrer resultatet af en allerede afsluttet menneskelig aktivitet
-      detects_patterns: Opdager beslutningsmønstre/afvigelser uden at erstatte menneskelig vurdering
-      preparatory: Udfører en forberedende opgave til en vurdering
+      narrow_procedural: "Udfører en snæver, rutinepræget opgave (fx sortering eller omdannelse af dokumenter)"
+      improves_human_result: "Forbedrer resultatet af noget, et menneske allerede har lavet (fx sproglig korrektur)"
+      detects_patterns: "Finder mønstre eller afvigelser i tidligere beslutninger – uden at erstatte menneskets vurdering"
+      preparatory: "Forbereder en vurdering, som et menneske foretager (fx indsamler eller oversætter oplysninger)"
 
   - id: art6_3_material_influence
     section: anvendelse
@@ -615,7 +615,7 @@ questions:
   - id: art6_3_no_significant_risk
     section: anvendelse
     informs: [ai_act]
-    text: Begrund, hvorfor systemet ikke udgør en væsentlig risiko for personers sundhed, sikkerhed eller grundlæggende rettigheder.
+    text: "Forklar, hvorfor systemet ikke kan skade personers helbred, sikkerhed eller rettigheder væsentligt."
     help: "Beskriv systemets rolle, hvad et menneske gør før og efter, og hvad der sker, hvis output er forkert."
     why: "Begrundelsen er grundlaget for art. 6(4)-dokumentationen, som Legal/Compliance skal godkende."
     reference: "AI Act art. 6(3), 1. afsnit, art. 6(4)"
@@ -626,8 +626,8 @@ questions:
   - id: provider_art6_4_ref
     section: anvendelse
     informs: [ai_act]
-    text: Reference til leverandørens dokumenterede vurdering efter art. 6(4)
-    help: "Dokumentnavn eller -id fra leverandøren. Lad feltet stå tomt, hvis I ikke har den – så behandles systemet som højrisiko."
+    text: "Har leverandøren dokumenteret, at systemet ikke er højrisiko? Angiv dokumentets navn eller id."
+    help: "Leverandørens vurdering efter AI-forordningens art. 6(4). Lad feltet stå tomt, hvis I ikke har den – så behandles systemet som højrisiko."
     why: "Undtagelsen fra højrisiko er udbyderens vurdering. Som idriftsætter kan I kun støtte jer på leverandørens dokumenterede vurdering."
     reference: "AI Act art. 6(4)"
     type: text
@@ -640,7 +640,7 @@ questions:
   - id: provider_eu_db_ref
     section: anvendelse
     informs: [ai_act]
-    text: Leverandørens registreringsnummer i EU-databasen (art. 49(2))
+    text: "Hvad er leverandørens registreringsnummer i EU's database over AI-systemer?"
     help: "Lad feltet stå tomt, hvis det ikke foreligger – så behandles systemet som højrisiko."
     why: "En udbyder, der anvender undtagelsen, skal registrere systemet i EU-databasen."
     reference: "AI Act art. 49(2)"
@@ -654,7 +654,7 @@ questions:
   - id: interacts_with_persons
     section: anvendelse
     informs: [ai_act]
-    text: Interagerer systemet direkte med personer (fx chat, stemme)?
+    text: "Kommunikerer systemet direkte med mennesker (fx chat eller stemme)?"
     help: "Fx chatbot, stemmeassistent eller automatiske svar til kunder eller medarbejdere."
     why: "Personer skal oplyses om, at de interagerer med AI. Udløser kundetekster."
     reference: "AI Act art. 50(1)"
@@ -665,7 +665,7 @@ questions:
   - id: generates_content
     section: anvendelse
     informs: [ai_act]
-    text: Genererer eller redigerer systemet syntetisk tekst, billeder, lyd eller video?
+    text: "Skaber eller redigerer systemet tekst, billeder, lyd eller video?"
     help: "Fx AI-skrevne breve og svar, rådgivningstekster, billeder eller video – også til intern brug."
     why: "Udbydere skal mærke syntetisk indhold maskinlæsbart (art. 50(2)); idriftsættere skal oplyse om deepfakes og visse tekster (art. 50(4)). Billeder, video og lyd af personer skal også vurderes mod forbuddene i art. 5."
     reference: "AI Act art. 50(2) og (4)"
@@ -709,7 +709,7 @@ questions:
   - id: synthetic_media_safeguards
     section: anvendelse
     informs: [ai_act]
-    text: Hvilke dokumenterede foranstaltninger forhindrer, at systemet genererer intimt materiale uden samtykke eller materiale med børn?
+    text: "Hvad gør I – dokumenteret – for at forhindre, at systemet laver intimt materiale uden samtykke eller materiale med børn?"
     help: "Vælg kun foranstaltninger, I kan dokumentere og har testet."
     why: "Som udbyder er systemet forbudt, hvis sådan generering er forudsigelig, og der ikke er rimelige og tilstrækkelige foranstaltninger, der pålideligt forhindrer det og retter misbrug (art. 5(1a)(a)(ii))."
     reference: "AI Act art. 5(1a)(a)(ii); betragtning 12"
@@ -736,7 +736,7 @@ questions:
     section: anvendelse
     informs: [ai_act]
     text: Forbyder jeres brugspolitik at generere intimt materiale af personer uden samtykke og materiale med børn, og kan misbrug indberettes?
-    help: "Fx en acceptable use policy for medarbejdere med en indberetningskanal."
+    help: "Fx en politik for medarbejdernes brug af AI med en kanal, hvor misbrug kan indberettes."
     why: "Som idriftsætter er brugen forbudt, når systemet bruges med det formål (art. 5(1a)(b)). En brugspolitik dokumenterer, at det ikke er formålet."
     reference: "AI Act art. 5(1a)(b)"
     type: bool
@@ -747,8 +747,8 @@ questions:
   - id: personal_data
     section: data
     informs: [gdpr]
-    text: Behandler systemet personoplysninger (i træning eller drift)?
-    help: "Ja – også hvis data er pseudonymiseret (fx kundenummer) eller kun indgår i træning eller logs."
+    text: "Bruger systemet oplysninger om personer – i træning eller drift?"
+    help: "Ja – også kundenumre, CPR-numre, navne eller fritekst om personer, og også hvis oplysningerne er pseudonymiseret eller kun indgår i træning eller logs."
     why: "Afgør om GDPR gælder: fortegnelse, behandlingsgrundlag, DPIA-screening og databehandleraftale."
     reference: "GDPR art. 4(1)-(2)"
     guide: dpia/screeningen
@@ -760,7 +760,7 @@ questions:
   - id: third_country_access
     section: data
     informs: [gdpr]
-    text: Kan leverandøren eller dens underleverandører tilgå personoplysningerne fra lande uden for EU/EØS (fx support, drift eller modellens udbyder)?
+    text: "Kan leverandøren eller dens underleverandører se eller hente personoplysningerne fra lande uden for EU/EØS (fx ved support eller drift)?"
     help: "Også fjernadgang er en overførsel, selv om data ligger i EU. Se leverandørens databehandleraftale og liste over underdatabehandlere. Vælg 'Ved ikke', hvis det ikke er afklaret."
     why: "Overførsel til tredjelande kræver et grundlag efter GDPR kapitel V – og ved standardkontraktbestemmelser en vurdering af modtagerlandet (TIA)."
     reference: "GDPR art. 44-46; EDPB-retningslinjer 05/2021"
@@ -777,8 +777,8 @@ questions:
   - id: transfer_mechanism
     section: data
     informs: [gdpr]
-    text: Hvilket grundlag bruges til overførslen til tredjelandet?
-    help: "Se databehandleraftalen. Tilstrækkelighedsafgørelse omfatter fx en amerikansk modtager, der er certificeret under EU-US Data Privacy Framework."
+    text: "Hvilket juridisk grundlag bruges, når oplysningerne kan tilgås uden for EU/EØS?"
+    help: "Står i databehandleraftalen. Spørg Legal/DPO, hvis I er i tvivl. En amerikansk modtager, der er certificeret under EU-US Data Privacy Framework, er omfattet af en tilstrækkelighedsafgørelse."
     why: "Ved tilstrækkelighedsafgørelse (art. 45) kræves ingen TIA. Ved standardkontraktbestemmelser eller BCR (art. 46-47) skal modtagerlandets lovgivning og praksis vurderes (TIA, C-311/18 Schrems II)."
     reference: "GDPR art. 45-47 og 49; C-311/18"
     type: choice
@@ -795,8 +795,8 @@ questions:
   - id: special_categories
     section: data
     informs: [gdpr]
-    text: Behandles følsomme oplysninger (art. 9, fx helbred) eller oplysninger om strafbare forhold?
-    help: "Helbred omfatter fx diagnoser, sygemeldinger, medicin og lægeerklæringer – også oplysninger, som kan udledes af data."
+    text: "Bruger systemet følsomme oplysninger – fx om helbred – eller oplysninger om strafbare forhold?"
+    help: "Følsomme oplysninger er fx helbred (diagnoser, sygemeldinger, medicin, lægeerklæringer), genetiske og biometriske data, etnisk oprindelse, religion, fagforening og seksuel orientering – også oplysninger, der kan udledes af data. Strafbare forhold omfatter fx mistanke om svindel eller hvidvask."
     why: "Følsomme oplysninger kræver et grundlag i art. 9(2), skærpet sikkerhed og tæller i DPIA-screeningen."
     reference: "GDPR art. 9 og 10"
     guide: dpia/screeningen
@@ -819,12 +819,12 @@ questions:
       genetic: Genetiske data
       biometric: Biometriske data til entydig identifikation
       other_art9: Andre følsomme oplysninger (fx fagforening, religion, seksuel orientering)
-      criminal: Strafbare forhold (art. 10)
+      criminal: "Strafbare forhold (fx mistanke om svindel eller hvidvask)"
 
   - id: art9_basis
     section: data
     informs: [gdpr, sector]
-    text: Hvilket grundlag i art. 9(2) bygger behandlingen af de følsomme oplysninger på?
+    text: "Hvilket juridisk grundlag har I for at bruge de følsomme oplysninger?"
     help: "Angiv det grundlag, Legal/DPO har vurderet. Vælg 'Ved ikke', hvis det ikke er vurderet."
     why: "Behandling af følsomme oplysninger kræver et grundlag i art. 9(2) – der er ingen standard. Databeskyttelsesloven § 7 bestemmer, hvilke grundlag der kan bruges i Danmark, og art. 22(4) begrænser automatiske afgørelser til udtrykkeligt samtykke eller væsentlige samfundsinteresser."
     reference: "GDPR art. 9(2), art. 22(4); databeskyttelsesloven § 7"
@@ -848,7 +848,7 @@ questions:
   - id: art10_basis
     section: data
     informs: [gdpr]
-    text: Hvilket grundlag har behandlingen af oplysninger om strafbare forhold?
+    text: "Hvilket juridisk grundlag har I for at bruge oplysninger om strafbare forhold?"
     help: "Angiv det grundlag, Legal/DPO har vurderet. Vælg 'Ved ikke', hvis det ikke er vurderet."
     why: "Oplysninger om strafbare forhold (art. 10) må kun behandles med hjemmel i national ret. For private følger den af databeskyttelsesloven § 8, stk. 3, eller af en særlov, fx hvidvaskloven. Art. 9(2) gælder ikke for disse oplysninger."
     reference: "GDPR art. 10; databeskyttelsesloven § 8"
@@ -865,7 +865,7 @@ questions:
   - id: data_subjects
     section: data
     informs: [gdpr]
-    text: Hvilke grupper af registrerede berøres?
+    text: "Hvilke grupper af personer drejer oplysningerne sig om?"
     help: "Vælg alle grupper, hvis oplysninger indgår – også i træningsdata."
     why: "Bruges i fortegnelsen og DPIA'en. Medarbejdere, syge, ældre og børn er efter EDPB's retningslinjer sårbare registrerede."
     reference: "GDPR art. 30(1)(c); EDPB WP248 rev.01, kriterium 7"
@@ -899,7 +899,7 @@ questions:
   - id: data_subject_count
     section: data
     informs: [gdpr]
-    text: Hvor mange registrerede berøres omtrent?
+    text: "Hvor mange personer drejer det sig om – omtrent?"
     help: "Et skøn er nok – tæl personer, ikke poster."
     why: "Behandling i stort omfang er et af EDPB's kriterier for DPIA. 'Ved ikke' behandles som stort omfang."
     reference: "GDPR art. 35(3)(b); EDPB WP248"
@@ -918,7 +918,7 @@ questions:
   - id: share_of_customer_base
     section: data
     informs: [gdpr]
-    text: Hvor stor en del af den relevante gruppe (fx kunder, medlemmer eller medarbejdere) berøres?
+    text: "Hvor stor en del af gruppen (fx kunder, medlemmer eller medarbejdere) drejer det sig om?"
     help: "Fx 'Hele kundebestanden' for en model, der scorer alle kunder."
     why: "Stort omfang vurderes også ud fra andelen af den relevante population, ikke kun antallet."
     reference: "GDPR betragtning 91; EDPB WP248 rev.01"
@@ -934,7 +934,7 @@ questions:
   - id: processing_duration
     section: data
     informs: [gdpr]
-    text: Hvor længe og hvor ofte sker behandlingen?
+    text: "Hvor længe og hvor ofte bruger systemet oplysningerne?"
     help: "Vælg 'Løbende', hvis systemet er i drift og behandler data, når det bruges – fx en chat eller en model i et sagssystem."
     why: "Varighed og regelmæssighed indgår i vurderingen af, om behandlingen sker i stort omfang."
     reference: "EDPB WP248 rev.01, kriterium 5"
@@ -949,7 +949,7 @@ questions:
   - id: data_combination
     section: data
     informs: [gdpr]
-    text: Kombineres oplysninger fra forskellige kilder eller formål (fx kundedata med eksterne helbreds- eller registeroplysninger)?
+    text: "Sammenkøres oplysninger fra forskellige kilder eller formål (fx kundedata med oplysninger fra læger eller offentlige registre)?"
     help: "Fx kundedata sammen med oplysninger fra læger, offentlige registre, arbejdsgivere eller data indsamlet til andre formål."
     why: "Sammenstilling af datasæt er et EDPB-kriterium for DPIA og kan kræve en vurdering af, om viderebehandlingen er forenelig med det oprindelige formål."
     reference: "GDPR art. 6(4); EDPB WP248"
@@ -960,7 +960,7 @@ questions:
   - id: location_data
     section: data
     informs: [gdpr]
-    text: Behandles lokationsdata (fx GPS-positioner eller adgangslog med placering)?
+    text: "Bruger systemet oplysninger om, hvor personer befinder sig (fx GPS eller adgangskort)?"
     help: "Adresser i et kundestamregister tæller normalt ikke. Positioner fra telefoner, biler, adgangskort eller IP-baseret geolokation gør."
     why: "Lokationsdata kombineret med et andet kriterium er et punkt på Datatilsynets liste over behandlinger, der kræver DPIA."
     reference: "Datatilsynets liste efter art. 35(4), pkt. 3"
@@ -971,7 +971,7 @@ questions:
   - id: breach_physical_harm
     section: data
     informs: [gdpr]
-    text: Kan et brud på sikkerheden direkte påvirke en persons fysiske helbred eller sikkerhed?
+    text: "Kan et sikkerhedsbrud – fx at data lækker, går tabt eller bliver ændret – direkte skade en persons helbred eller sikkerhed?"
     help: "Fx hvis forkerte eller manglende data kan forsinke en behandling eller afsløre en beskyttet adresse."
     why: "Det er et punkt på Datatilsynets liste over behandlinger, der kræver DPIA."
     reference: "Datatilsynets liste efter art. 35(4), pkt. 8"
@@ -982,7 +982,7 @@ questions:
   - id: bias_special_categories
     section: data
     informs: [ai_act, gdpr]
-    text: Behandles følsomme oplysninger for at opdage eller rette bias i systemet?
+    text: "Bruges følsomme oplysninger til at teste, om systemet behandler grupper forskelligt (bias)?"
     help: "Fx helbredsoplysninger eller etnicitet, der bruges til at teste, om modellen behandler grupper forskelligt."
     why: "AI Act art. 4a giver adgang til det under strenge betingelser – fx at andre data ikke er tilstrækkelige, pseudonymisering og sletning, når bias er rettet."
     reference: "AI Act art. 4a"
@@ -993,7 +993,7 @@ questions:
   - id: training_data_sources
     section: data
     informs: [ai_act, gdpr]
-    text: Hvilke datakilder anvendes til træning/kalibrering, og hvem ejer dem?
+    text: "Hvilke data er systemet trænet eller kalibreret på, og hvem ejer dem?"
     help: "Fx 'Historiske tegningssager 2015-2024 (egne data)', 'Leverandørens foruddannede model' eller 'Offentlig dødelighedstabel'. Angiv om data er anonymiseret."
     why: "Datastyring, repræsentativitet og bias-test afhænger af træningsdata, og træning på personoplysninger kræver sit eget behandlingsgrundlag."
     reference: "AI Act art. 10; GDPR art. 5-6"
@@ -1003,7 +1003,7 @@ questions:
   - id: ropa_reference
     section: data
     informs: [gdpr]
-    text: Reference til behandlingsaktivitet i fortegnelsen (hvis kendt).
+    text: "Er behandlingen registreret i jeres fortegnelse over behandlinger af personoplysninger? Angiv i så fald linjens id."
     help: "Linjens id i jeres fortegnelse (Excel). Lad feltet stå tomt, hvis behandlingen ikke er registreret – så kan I lave et art. 30-input under Vurdering."
     why: "Kobler AI-systemet til behandlingsaktiviteten, så fortegnelsen og AI-inventaret kan afstemmes."
     reference: "GDPR art. 30"
@@ -1018,8 +1018,8 @@ questions:
   - id: servicenow_ci
     section: drift
     informs: [dora]
-    text: Findes systemet allerede som CI i ServiceNow CMDB? Angiv navn eller sys_id.
-    help: "CI-navn eller sys_id. Brug 'Hent fra ServiceNow' for at finde det og hente oplysninger automatisk."
+    text: "Er systemet allerede registreret i ServiceNow? Angiv navn eller id."
+    help: "Systemets registrering (CI) i ServiceNow CMDB – navn eller sys_id. Brug 'Hent fra ServiceNow' for at finde det og hente oplysninger automatisk."
     why: "Undgår dubletter i CMDB'en og kobler AI-oplysningerne til hændelser, ændringer og afhængigheder."
     reference: "DORA art. 8(1)"
     guide: integration/hvad-sendes-hvorhen
@@ -1031,8 +1031,8 @@ questions:
   - id: business_service
     section: drift
     informs: [dora]
-    text: Hvilken forretningsservice i CMDB'en hører systemet under?
-    help: "Den service, virksomheden leverer til kunder eller internt, som systemet er en del af – typisk én, fx 'Tegning af forsikringsdækninger' eller 'Udbetaling af pensioner'. Det er det overordnede niveau. De konkrete procestrin, hvor systemets output bruges, angives under Proces og kontrol."
+    text: "Hvilken forretningsservice hører systemet under?"
+    help: "Den service i ServiceNow CMDB, som virksomheden leverer til kunder eller internt, og som systemet er en del af – typisk én, fx 'Tegning af forsikringsdækninger' eller 'Udbetaling af pensioner'. Det er det overordnede niveau. De konkrete procestrin, hvor systemets resultat bruges, angives under Proces og kontrol."
     why: "Forbinder systemet med de forretningsfunktioner, DORA kræver kortlagt, og bruges i informationsregistret."
     reference: "DORA art. 8(1)-(2)"
     type: text
@@ -1043,8 +1043,8 @@ questions:
   - id: supports_critical_function
     section: drift
     informs: [dora, sector]
-    text: Understøtter systemet en kritisk eller vigtig funktion (DORA)?
-    help: "I et pensionsselskab typisk udbetaling af pensioner, præmieopkrævning, skadesbehandling, investering og kundernes depotoversigt."
+    text: "Understøtter systemet en forretningskritisk funktion?"
+    help: "En funktion er kritisk eller vigtig, hvis en forstyrrelse vil skade selskabets drift, økonomi eller ydelser til kunderne væsentligt (DORA). I et pensionsselskab typisk udbetaling af pensioner, præmieopkrævning, skadesbehandling, investering og kundernes depotoversigt."
     why: "Kritiske eller vigtige funktioner udløser skærpede DORA-krav (test, kontraktvilkår, exitstrategi) og outsourcingregler efter Solvens II. 'Ved ikke' behandles som ja."
     reference: "DORA art. 3(22); Solvens II art. 49"
     guide: vurdering/governance-niveau
@@ -1062,8 +1062,8 @@ questions:
   - id: ict_contract_reference
     section: drift
     informs: [dora]
-    text: Reference til leverandøraftalen (kontrakt-id i informationsregistret).
-    help: "Kontrakt-id fra informationsregistret eller kontraktsystemet."
+    text: "Hvad er kontraktnummeret på aftalen med leverandøren?"
+    help: "Kontrakt-id fra kontraktsystemet eller DORA-informationsregistret."
     why: "Kobler systemet til aftalen, så kontraktvilkår og exit kan kontrolleres."
     reference: "DORA art. 28(3), art. 30"
     type: text
@@ -1074,7 +1074,7 @@ questions:
   - id: sii_outsourcing
     section: drift
     informs: [sector]
-    text: Udfører leverandøren en funktion eller aktivitet, som selskabet ellers selv ville udføre (outsourcing efter Solvens II)?
+    text: "Udfører leverandøren en opgave, som I ellers selv ville udføre (outsourcing)?"
     help: "Ja, fx hvis leverandøren behandler skader, udfører underwriting eller driver en funktion for jer. Nej, hvis I kun køber software eller hosting, som jeres egne medarbejdere bruger."
     why: "Outsourcing efter Solvens II er et andet begreb end en IKT-tjeneste efter DORA og vurderes særskilt. 'Ved ikke' behandles som ja."
     reference: "Solvens II art. 13(28) og 49"
@@ -1089,7 +1089,7 @@ questions:
   - id: sii_critical_function
     section: drift
     informs: [sector]
-    text: Er den outsourcede funktion eller aktivitet kritisk eller vigtig efter Solvens II?
+    text: "Er den opgave, leverandøren udfører, kritisk eller vigtig for selskabet?"
     help: "Fx en funktion, uden hvilken selskabet ikke kan levere sine ydelser til forsikringstagerne, eller en nøglefunktion."
     why: "Outsourcing af kritiske eller vigtige operationelle funktioner kræver skærpet aftale og forudgående underretning af Finanstilsynet. 'Ved ikke' behandles som ja."
     reference: "Solvens II art. 49; Delegeret forordning (EU) 2015/35 art. 274"
@@ -1104,7 +1104,7 @@ questions:
   - id: monitoring
     section: drift
     informs: [dora, ai_act]
-    text: Hvordan overvåges systemets performance og drift (metrikker, tærskler, alarmering)?
+    text: "Hvordan holder I øje med, at systemet virker som forventet (målinger, grænser og alarmer)?"
     help: "Fx træfsikkerhed, andel tilsidesatte forslag, ændringer i inputdata, svartider og alarmer – og hvem der reagerer."
     why: "Højrisiko-AI skal overvåges i drift, og IKT-hændelser skal opdages og klassificeres."
     reference: "AI Act art. 26(5), art. 72; DORA art. 10"
@@ -1115,7 +1115,7 @@ questions:
   - id: aris_processes
     section: proces
     informs: [ai_act, dora]
-    text: I hvilke procestrin i ARIS bruges systemets output? (proces-id eller navn)
+    text: "I hvilke procestrin bruges systemets resultat? (proces-id eller navn i ARIS)"
     help: "De konkrete processer i ARIS-procesmodellen, hvor systemet bruges, fx 'P-TEG-020 Helbredsvurdering'. Adskil flere med komma. En forretningsservice (under Drift og kritikalitet) består typisk af flere processer – her angives de processer, hvor kontrolpunkterne for menneskeligt tilsyn skal ligge."
     why: "Placerer systemet i procesmodellen, så kontrolpunkterne for menneskeligt tilsyn kan modelleres og testes."
     reference: "Solvens II art. 41; AI Act art. 26(1)"
@@ -1128,7 +1128,7 @@ questions:
   - id: human_oversight
     section: proces
     informs: [ai_act, gdpr]
-    text: Beskriv det menneskelige tilsyn – hvem kan gribe ind, hvornår, og hvordan tilsidesættes output?
+    text: "Hvordan holder mennesker øje med systemet – hvem kan gribe ind, hvornår, og hvordan?"
     help: "Hvem ser output, hvilke kompetencer har de, hvornår skal de gribe ind, og hvordan tilsidesættes eller stoppes systemet?"
     why: "Menneskeligt tilsyn er et kernekrav for højrisiko-AI og en garanti ved automatiske afgørelser. Teksten genbruges i DPIA og FRIA og sendes til ARIS."
     reference: "AI Act art. 14 og 26(2); GDPR art. 22(3)"
@@ -1140,7 +1140,7 @@ questions:
   - id: fallback_procedure
     section: proces
     informs: [dora]
-    text: Hvad er den manuelle fallback, hvis systemet ikke er tilgængeligt eller skal stoppes?
+    text: "Hvordan løses opgaven manuelt, hvis systemet er nede eller skal stoppes?"
     help: "Hvordan løses opgaven manuelt, hvem gør det, og hvor længe kan det holdes kørende?"
     why: "Indgår i forretningskontinuitet og exitstrategi efter DORA og i FRIA'ens foranstaltninger."
     reference: "DORA art. 11, art. 28(8)"

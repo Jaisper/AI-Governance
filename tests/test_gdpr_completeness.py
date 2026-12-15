@@ -215,7 +215,7 @@ def test_no_high_risk_refused_while_decisive_answers_unknown(svc, make_system, l
     assert s.classification.facts["gdpr.dpia_basis"]["unknown"] == ["breach_physical_harm"]
     with pytest.raises(ValueError, match="ikke besvaret") as exc:
         svc.record_decision(s.id, "dpia_screening", "no_high_risk", "Kun aggregerede tal – ingen enkeltpersoner", **DPO)
-    assert "fysiske helbred" in str(exc.value)  # spørgsmålets tekst, ikke kun id'et
+    assert "helbred eller sikkerhed" in str(exc.value)  # spørgsmålets tekst, ikke kun id'et
     assert "dpia_screening" not in svc.store.get(s.id).decisions
     # Det forsigtige udfald kan stadig vælges
     s = svc.record_decision(s.id, "dpia_screening", "dpia_required", "Forsigtighed – vi laver en fuld DPIA", **DPO)
@@ -232,7 +232,7 @@ def test_stored_no_high_risk_with_unknown_answers_is_not_relied_on(life):
     c = classify(answers, {"dpia_screening": dec})
     assert c.facts["gdpr.dpia_status"] == "pending_controller_decision"
     issue = next(i for i in c.issues if i.id == "dpia_decision_unknown_answers")
-    assert "fysiske helbred" in issue.message and issue.kind == "legal_review"
+    assert "helbred eller sikkerhed" in issue.message and issue.kind == "legal_review"
     assert c.status != "complete"
     assert not any(i.id == "dpia_decision_stale" for i in c.issues)
     # Besvares spørgsmålet, gælder en ny beslutning på det fulde grundlag
@@ -304,7 +304,7 @@ def test_unanswered_registration_is_required_pending_answers():
     assert set(f["gdpr.dpia_assumed_basis"]) == set(f["gdpr.dpia_mandatory_basis"]) | set(f["gdpr.dpia_national_basis"])
     reason = next(r.reason for r in c.rationale if r.fact == "gdpr.dpia_required")
     assert reason.startswith("DPIA påkrævet, indtil spørgsmålene er besvaret") and "antaget" in reason
-    assert "Hvor mange registrerede" in reason           # det spørgsmål, der alene kan fjerne et grundlag
+    assert "Hvor mange personer drejer det sig om" in reason           # det spørgsmål, der alene kan fjerne et grundlag
     issue = next(i for i in c.issues if i.id == "dpia_required_assumed")
     assert issue.kind == "missing_answer" and c.status == "pending_answers"
 

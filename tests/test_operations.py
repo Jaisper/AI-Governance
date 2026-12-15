@@ -257,7 +257,7 @@ def _edit(path, old, new):
 
 
 @pytest.mark.parametrize("file,old,new", [
-    ("intake/questionnaire.yaml", "Behandles følsomme oplysninger (art. 9, fx helbred) eller oplysninger om strafbare forhold?",
+    ("intake/questionnaire.yaml", "Bruger systemet følsomme oplysninger – fx om helbred – eller oplysninger om strafbare forhold?",
      "Behandles helbredsoplysninger?"),
     ("intake/fasttrack.yaml", "Bruges agenten af flere afdelinger eller hele virksomheden?", "Bruges agenten af hele virksomheden?"),
     ("gdpr/dpia_template.yaml", "prefill: [purpose, use_cases, ropa_reference]", "prefill: [purpose, use_cases]"),

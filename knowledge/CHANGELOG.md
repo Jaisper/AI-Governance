@@ -10,6 +10,7 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `df9110341bdc` | 2026-12-15 | specs/022: spørgsmål, hjælpetekster og svarmuligheder omskrevet til hverdagssprog for forretningen; lovhenvisninger flyttet til reference og »Hvorfor spørger vi?«. Klassifikationen er materielt uændret (0 af 3012 på samme input). |
 | `b5a5460ccc33` | 2026-12-15 | Spørgsmålene `business_service` og `aris_processes` omformuleret, så forskellen er tydelig: forretningsservicen er det overordnede niveau i CMDB'en, ARIS-processerne er de konkrete procestrin, hvor systemets output bruges. Ingen ændring i regler eller klassifikation (golden master 0 af 3012). |
 | `f6760a3699b4` | 2026-12-15 | specs/021 F5/F6: `decisive_answers` i dpia.yaml udvidet med special_data_types, data_subjects, processing_duration, decision_role, output_determining og evaluation_systematic; ny `not_decisive` med begrundelse for use_cases og techniques. DPIA-screening, -dokument og risikoforslag bruger de samme justerede svar som klassifikationen. |
 | `c4d24ab1eaff` | 2026-12-15 | specs/021 F1: `assumptions` i dpia.yaml. Et hårdt DPIA-grundlag, der kun er opfyldt på grund af ubesvarede spørgsmål, markeres som antaget; hviler hele grundlaget på antagelser, er DPIA'en påkrævet, indtil spørgsmålene er besvaret. |

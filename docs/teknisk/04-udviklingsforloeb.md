@@ -18,16 +18,16 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 | H. Review efter TIA/TPA | 14.12 | Review (7 fund) → udrulningssikre godkendelser m.m. | 016 | `4c1c58e` |
 | I. Teknisk dokumentation og sikkerhed | 14.12 | Dokumentation til IT-sikkerhed og udvikling. Sikkerhedsfund fra dokumentationen rettet | 017, 018 | `94f7f8b` ff. |
 | J. Klar til formel kodegennemgang | 14.12 | Golden master, klassifikationen i trin, én rutetabel, webfladen i moduler, docstrings, lint og dækning i CI. Værn mod formelinjektion i CSV | 019, 020 | specs/019, 020 |
-| K. Review af vurderingslogikken | 15.12 | Review af DPIA-logikken (8 fund) → skærpet DPIA-logik; først: intet fravalg af DPIA på ukendte afgørende svar (F8) | 021 | specs/021 |
+| K. Review af vurderingslogikken | 15.12 | Review af DPIA-logikken (8 fund) → skærpet DPIA-logik; først: intet fravalg af DPIA på ukendte afgørende svar (F8). Spørgsmål i hverdagssprog til forretningen | 021, 022 | specs/021, 022 |
 
 **I tal**
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 340 (392: 391 bestået, 1 sprunget over) |
-| Testfiler | 5 | 23 |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 344 (396: 395 bestået, 1 sprunget over) |
+| Testfiler | 5 | 24 |
 | Krav i vidensbasen | – | 86 (57 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
-| Spørgsmål | – | 80 |
+| Spørgsmål | – | 74 |
 | Dokumenttyper | 0 | 9 + DPIA |
 | API-ruter | – | 41 |
 | Review-fund behandlet | – | 87 (30 + 31 + 10 + 9 + 7) |
@@ -173,7 +173,9 @@ spørgsmål, vises som "påkrævet, indtil spørgsmål er besvaret", og begrunde
 (regelversion `c4d24ab1eaff`). F7: en godkendt DPIA genvurderes også, når de risici, registreringen
 foreslår, ændres, og nye katalogrisici foreslås på eksisterende DPIA'er. F5/F6: DPIA-siden, -dokumentet og
 risikoforslagene screener på de samme justerede svar som vurderingen, og listen over afgørende svar er udvidet med
-seks svar (regelversion `f6760a3699b4`).
+seks svar (regelversion `f6760a3699b4`). Til sidst specs/022: alle spørgsmål er skrevet om til hverdagssprog,
+fordi det er forretningen, der svarer – Legal og DPO hjælper. Lovhenvisningerne står i »Hvorfor spørger vi?«, og en
+test holder princippet fremover (regelversion `df9110341bdc`; klassifikationen er materielt uændret).
 
 ## 10. Review-rapporter
 Revisionen og reviewene er udført som selvstændige gennemgange af en navngiven commit, uden ændringer i repoet.
@@ -200,7 +202,8 @@ Regelversionen er et hash af vidensbasens normative indhold. Hver ændring står
 | `1366db5e1d07` | 13.12 | 013 (første version med normativ hashing og CHANGELOG) |
 | `092d68bb8fc7` | 13.12 | 014 |
 | `5fa795cffff2` | 14.12 | 015 |
-| `b5a5460ccc33` | 15.12 | Forretningsservice og ARIS-processer omformuleret (aktuel) |
+| `df9110341bdc` | 15.12 | 022 Spørgsmål i hverdagssprog (aktuel) |
+| `b5a5460ccc33` | 15.12 | Forretningsservice og ARIS-processer omformuleret |
 | `f6760a3699b4` | 15.12 | 021 F5/F6 |
 | `c4d24ab1eaff` | 15.12 | 021 F1 |
 | `d59f0e7cbf71` | 15.12 | 021 F3 |

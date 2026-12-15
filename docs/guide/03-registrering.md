@@ -76,6 +76,10 @@ fasttrack-agenter dem automatisk ved næste genberegning. Det står i revisionss
 | **Proces og kontrol** | ARIS-processer (de konkrete procestrin under forretningsservicen), menneskeligt tilsyn, nødprocedure | Kontrolpunkter i ARIS, AI Act art. 14 og 26 |
 
 ## Hjælpetekster og "Hvorfor spørger vi?"
+Spørgsmålene er skrevet til dig i forretningen – du skal ikke kunne lovgivningen for at svare. Lovhenvisningerne
+står under **Hvorfor spørger vi?**, og fagudtryk forklares i hjælpeteksten. Er du i tvivl, så svar »Ved ikke« og
+spørg Legal eller DPO – det behandles forsigtigt.
+
 Under hvert felt står en kort hjælpetekst. **Hvorfor spørger vi?** folder formål og lovhenvisning ud og viser,
 hvilke reguleringer svaret påvirker, og hvilke målsystemer det sendes til. Ved valgmuligheder står en kort
 forklaring under hvert valg.
