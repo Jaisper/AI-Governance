@@ -10,8 +10,10 @@ export function viewRegistration(sectionId) {
   const st = S.state;
   const sections = S.meta.sections;
   const sec = sections.find((s) => s.id === sectionId) || sections.find((s) => !st.sections.find((x) => x.id === s.id).complete) || sections[0];
+  const changed = S.section !== sec.id;
   S.section = sec.id;
   renderRegistration();
+  if (changed) window.scrollTo(0, 0);   // nyt trin: start fra toppen af siden
 }
 
 export function renderRegistration() {
