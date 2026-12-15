@@ -110,9 +110,26 @@ sections:
   - id: retention
     title: Slettefrister
     reference: Art. 30(1)(f)
-    kind: line
+    kind: text
     required: review
-    guidance: Slettefrister for input-, output- og træningsdata.
+    guidance: >-
+      Én frist pr. datakategori: hvor længe, og fra hvilken hændelse (fx sagens afslutning eller kundeforholdets
+      ophør), med henvisning til slettepolitikken. Udfyld hvert [angiv …], og slet linjer, der ikke passer.
+      Dokumentet kan ikke sendes til gennemgang, før alle [angiv …] er udfyldt.
+    value_mode: all
+    value:
+      - text: "Input (oplysninger, systemet bruger): [angiv frist og fra hvornår, jf. slettepolitikken]"
+      - text: "Output (systemets forslag og svar): [angiv frist – typisk som den sag eller kundeakt, output gemmes i]"
+      - when: {fact: req.AIA-ART26-6-D, eq: true}
+        text: "Logs: [angiv frist] – mindst 6 måneder (AI Act art. 26(6)) og som del af dokumentationen efter finansiel regulering"
+      - when: {not: {fact: req.AIA-ART26-6-D, eq: true}}
+        text: "Logs: [angiv frist]"
+      - when:
+          any:
+            - {fact: ai_act.is_provider, eq: true}
+            - {fact: answers.sourcing, in: [in_house, open_source]}
+            - {fact: answers.modifies_purchased_system, eq: substantial}
+        text: "Trænings- og kalibreringsdata: [angiv frist, fx til modellen udfases]; den trænede model: [angiv, om den kan indeholde personoplysninger, og hvornår den slettes]"
   - id: security
     title: Sikkerhedsforanstaltninger
     guidance: "Generel beskrivelse af tekniske og organisatoriske sikkerhedsforanstaltninger – en henvisning er tilstrækkelig."

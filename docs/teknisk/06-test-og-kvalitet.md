@@ -31,7 +31,7 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_demo.py` | 6 | Transportuafhængig API og Pyodide-demo (kørt med CPython), persistens, **alle frontend-ruter findes i `_ROUTES`** |
 | `test_archive.py` | 3 | Arkivering og gendannelse med bevaret historik |
 | `test_dpia.py` | 17 | DPIA-screening i fire lag, udkast, statusforløb |
-| `test_artefacts.py` | 18 | Dokumentmotor: udløsere, forudfyldning, godkendelse, eksport (inkl. værn mod formelinjektion, specs/020) |
+| `test_artefacts.py` | 21 | Dokumentmotor: udløsere, forudfyldning, godkendelse, eksport (inkl. værn mod formelinjektion, specs/020), slettefrister og ufyldte felter (specs/023) |
 | `test_guide.py` | 13 | Vejledning: links, søgning, **AI-svar sender aldrig systemdata**, assets er versionerede |
 | `test_audit_phase0.py` | 21 | Revisionsfund fase 0: ingen falske grønne klassifikationer; profilering ud fra anvendelsen (specs/021 F4) |
 | `test_fasttrack.py` | 17 | Fasttrack: stopspørgsmål, faste svar, dækning via platformen |
@@ -45,7 +45,7 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_security.py` | 12 | Sikkerhedsrettelser (specs/018): sessioner pr. bruger, kun mennesker bekræfter, CSRF, headere, OpenAPI, SSO-krav, forankring af revisionssporet |
 | `test_question_language.py` | 4 | Spørgsmål og trinbeskrivelser i hverdagssprog: ingen lovhenvisninger eller fagudtryk i spørgsmålsteksten, højst 150 tegn, lovgrundlag bevaret (specs/022) |
 | `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
-| **I alt** | **344** | 396 testtilfælde inkl. parametrisering |
+| **I alt** | **347** | 399 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:

@@ -25,7 +25,8 @@ def fill_required(svc, s, type_id, level=("review", True, "approve")):
     t = A.get_type(type_id)
     a = s.artefacts[type_id]
     patch = {sec["id"]: "Udfyldt" for sec in A.visible_sections(t, s)
-             if sec.get("required") in level and not a.sections.get(sec["id"], "").strip()}
+             if (sec.get("required") in level and not a.sections.get(sec["id"], "").strip())
+             or A.has_todo(a.sections.get(sec["id"]))}
     return svc.update_artefact(s.id, type_id, {"sections": patch}) if patch else s
 
 
@@ -126,7 +127,7 @@ def test_ropa_row_prefill(svc, make_system, load_example):
     assert sec["recipients"].startswith("Databehandler:")
     assert sec["transfers"].startswith("Nej")
     assert sec["dpia"] == "Påkrævet – ikke udarbejdet"
-    assert sec["retention"] == ""                                  # skal udfyldes af DPO
+    assert sec["retention"].startswith("Input (") and "[angiv" in sec["retention"]   # skabelon (specs/023)
     header, values = A.row(s, "ropa")
     assert header[0] == "Behandlingsaktivitet" and len(header) == len(values)
 
@@ -205,6 +206,46 @@ def test_register_has_no_review_step(svc, make_system, load_example):
     s = approve(svc, s, "ropa")
     assert A.status_labels(A.get_type("ropa"))[s.artefacts["ropa"].status] == "Overført til fortegnelsen"
     assert obligation(s, "GDPR-ART30").status == "implemented"
+
+
+# ---------------------------------------------------------------- specs/023 slettefrister
+def _retention(s):
+    return A.suggest(next(x for x in A.get_type("ropa")["sections"] if x["id"] == "retention"), s)
+
+
+def test_retention_template_follows_the_system(make_system, load_example):
+    high = make_system(load_example("tae-helbredsvurdering.yaml"))
+    assert high.classification.facts["ai_act.risk_class"] == "high"
+    text = _retention(high)
+    parts = [p.split(":")[0] for p in text.split("; ")]
+    assert parts[:3] == ["Input (oplysninger, systemet bruger)", "Output (systemets forslag og svar)", "Logs"]
+    assert "mindst 6 måneder (AI Act art. 26(6))" in text
+    chat = make_system(load_example("pensionsraadgiver-chat.yaml"))
+    assert chat.classification.facts["ai_act.risk_class"] != "high"
+    assert "Logs: [angiv frist]" in _retention(chat) and "26(6)" not in _retention(chat)
+    assert "Trænings- og kalibreringsdata" not in _retention(chat)       # købt tjeneste, ikke tilpasset
+    own = make_system(load_example("levetidsmodel.yaml"))
+    assert "Trænings- og kalibreringsdata" in _retention(own)            # egenudviklet model
+
+
+def test_unfilled_template_blocks_approval(svc, make_system, load_example):
+    s = make_system(load_example("levetidsmodel.yaml"))
+    s = svc.create_artefact(s.id, "ropa")
+    s = svc.update_artefact(s.id, "ropa", {"sections": {"ropa_ref": "R-17"}})
+    probs = A.problems_for(s, s.artefacts["ropa"], "approved")
+    assert "'Slettefrister': 5 felter med [angiv …] er ikke udfyldt" in probs
+    with pytest.raises(ValueError):
+        svc.set_artefact_status(s.id, "ropa", "approved")
+    filled = "Input: 10 år efter sagens afslutning; Output: som sagen; Logs: 1 år; Træningsdata: til modellen udfases"
+    s = svc.update_artefact(s.id, "ropa", {"sections": {"retention": filled}})
+    assert not any("Slettefrister" in p for p in A.problems_for(s, s.artefacts["ropa"], "approved"))
+
+
+def test_first_match_is_still_default():
+    """Uden `value_mode: all` bruges stadig kun den første matchende variant."""
+    sec = {"value": [{"text": "A"}, {"text": "B"}]}
+    assert A.suggest(sec, None, ctx={}) == "A"
+    assert A.suggest({**sec, "value_mode": "all"}, None, ctx={}) == "A; B"
 
 
 # ---------------------------------------------------------------- eksport og integration

@@ -24,6 +24,12 @@ Selve fortegnelsen ligger i selskabets **Excel-fortegnelse**. Løsningen laver e
 - **⧉ Kopiér linje** (eller **Kopiér med overskrifter**) – indsæt direkte i Excel (tabulatorsepareret).
 - **⬇ CSV** – linjen som fil, eller **alle linjer** for hele inventaret (semikolon-separeret, åbner korrekt i dansk Excel).
 
+**Slettefrister** er forudfyldt med én linje pr. type oplysninger: input, output, logs og – hvis I selv træner
+modellen – træningsdata og den trænede model. Fristerne skal du hente i selskabets slettepolitik og skrive ind,
+hvor der står *[angiv …]*: hvor længe, og fra hvornår (fx »5 år efter sagens afslutning«). Er systemet højrisiko,
+står det i linjen om logs, at de skal gemmes i mindst 6 måneder. Slet linjer, der ikke passer. Linjen kan ikke
+markeres som overført, før alle *[angiv …]* er udfyldt.
+
 Når linjen er overført, markeres dokumentet **Overført til fortegnelsen**.
 
 ## DORA-informationsregistret

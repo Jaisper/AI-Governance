@@ -124,6 +124,8 @@ def _content_matches(system: AISystem, kind: str, keys: set[tuple[str, str]] | N
         if keys is not None and not (_section_keys(sec) & keys):
             continue
         proposal = norm(suggest(sec, system))
+        if art_mod.has_todo(proposal):   # en skabelon, brugeren skal udfylde – ikke indhold fra registreringen (specs/023)
+            continue
         if proposal and proposal != norm(obj.sections.get(sec["id"])):
             return False
     return True

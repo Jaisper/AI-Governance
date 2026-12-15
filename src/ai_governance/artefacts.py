@@ -147,6 +147,15 @@ def _resolve(kind: str, arg: str | None, system: AISystem) -> str:
     raise ValueError(f"Ukendt pladsholder: {{{kind}{':' + arg if arg else ''}}}")
 
 
+# Et ikke-udfyldt felt i et forslag, fx »[angiv frist]« (specs/023)
+_TODO = re.compile(r"\[angiv[^\]]*\]")
+
+
+def has_todo(text: str | None) -> bool:
+    """Indeholder teksten et felt, brugeren skal udfylde (`[angiv …]`)?"""
+    return bool(_TODO.search(text or ""))
+
+
 def render_template(text: str, system: AISystem) -> str:
     """Udfyld pladsholdere ({a:svar}, {f:faktum}) i en forudfyldningstekst. Et segment i [[…]] udelades, hvis én af
     dets pladsholdere er tom.
@@ -170,10 +179,11 @@ def suggest(section: dict[str, Any], system: AISystem, ctx: dict[str, Any] | Non
         text = render_template(value, system)
     elif isinstance(value, list):
         ctx = ctx if ctx is not None else context(system)
-        for v in value:
-            if evaluate(v.get("when"), ctx):
-                text = render_template(v.get("text", ""), system)
-                break
+        hits = [render_template(v.get("text", ""), system) for v in value if evaluate(v.get("when"), ctx)]
+        if section.get("value_mode") == "all":     # alle matchende varianter, adskilt af semikolon (specs/023)
+            text = "; ".join(h for h in hits if h)
+        else:                                       # første match
+            text = hits[0] if hits else ""
     if not text and section.get("prefill"):
         text = dpia_mod.prefill_section(section, system)
     return text
@@ -201,6 +211,10 @@ def problems_for(system: AISystem, a: Artefact, target: str) -> list[str]:
     levels = {"review", True} | ({"approve"} if target == "approved" else set())
     out = [f"'{s['title']}' er ikke udfyldt" for s in visible_sections(t, system)
            if s.get("required") in levels and not (a.sections.get(s["id"]) or "").strip()]
+    for s in visible_sections(t, system):
+        n = len(_TODO.findall(a.sections.get(s["id"]) or ""))
+        if n:
+            out.append(f"'{s['title']}': {n} {'felt' if n == 1 else 'felter'} med [angiv …] er ikke udfyldt")
     if target == "approved" and t.get("outcome") and a.outcome not in (t["outcome"].get("options") or {}):
         out.append(f"Vælg '{t['outcome'].get('label', 'Konklusion')}'")
     return out

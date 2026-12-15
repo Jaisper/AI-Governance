@@ -13,9 +13,11 @@
 - `outcome` – valgfri struktureret konklusion (`label`, `options` med `label`, `satisfies` og ved afvisning `issue` og
   `reference`). Konklusionen skal vælges før godkendelse; kun udfald med `satisfies: true` opfylder kravet (specs/016)
 - `sections` – `id`, `title`, `reference`, `kind` (`text`/`line`), `required` (`review`/`approve`/false),
-  `when`, `guidance`, `value` (skabelon eller liste af `{when, text}`; første match bruges) og `prefill`
+  `when`, `guidance`, `value` (skabelon eller liste af `{when, text}`; første match bruges – med `value_mode: all` alle matchende, adskilt af
+  semikolon) og `prefill`
   (spørgsmål, der indsættes som "spørgsmål → svar", hvis `value` er tom)
 
 Pladsholdere: `{a:<spørgsmål>}`, `{f:<fakta>}`, `{sys:id}`, `{sys:name}`, `{org}`, `{today}`, `{dpia:id}`,
 `{dpia:status}`, `{dpia:<afsnit>}`, `{dpia:risks}`, `{doc:<type>:id}`, `{doc:<type>:status}`.
-`[[ ... ]]` udelades, hvis en pladsholder i segmentet er tom.
+`[[ ... ]]` udelades, hvis en pladsholder i segmentet er tom. Tekst som `[angiv frist]` markerer et felt, brugeren
+skal udfylde: dokumentet kan ikke sendes til gennemgang eller godkendes, før alle `[angiv …]` er erstattet (specs/023).

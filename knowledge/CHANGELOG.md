@@ -10,6 +10,7 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `ab06fe01099a` | 2026-12-15 | specs/023: slettefristerne i art. 30-inputtet forudfyldes pr. datakategori (input, output, logs – med AI Act art. 26(6) ved højrisiko – og træningsdata, når modellen trænes internt); `value_mode: all` i dokumenttyperne. Klassifikationen er uændret. |
 | `df9110341bdc` | 2026-12-15 | specs/022: spørgsmål, hjælpetekster og svarmuligheder omskrevet til hverdagssprog for forretningen; lovhenvisninger flyttet til reference og »Hvorfor spørger vi?«. Klassifikationen er materielt uændret (0 af 3012 på samme input). |
 | `b5a5460ccc33` | 2026-12-15 | Spørgsmålene `business_service` og `aris_processes` omformuleret, så forskellen er tydelig: forretningsservicen er det overordnede niveau i CMDB'en, ARIS-processerne er de konkrete procestrin, hvor systemets output bruges. Ingen ændring i regler eller klassifikation (golden master 0 af 3012). |
 | `f6760a3699b4` | 2026-12-15 | specs/021 F5/F6: `decisive_answers` i dpia.yaml udvidet med special_data_types, data_subjects, processing_duration, decision_role, output_determining og evaluation_systematic; ny `not_decisive` med begrundelse for use_cases og techniques. DPIA-screening, -dokument og risikoforslag bruger de samme justerede svar som klassifikationen. |
