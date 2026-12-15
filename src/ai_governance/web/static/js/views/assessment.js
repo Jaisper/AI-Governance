@@ -75,11 +75,10 @@ export function viewAssessment() {
           <span><b>${factShown(r.fact, f, st)}</b> – ${r.reason}</span><span class="ref">${r.reference || ""}</span></li>`)}</ul>`}
     </div>
 
-    <div class="section-title"><h2>Krav ${gq("vurdering/regulatorisk-billede-og-krav", "Krav og kravstatus")}</h2><span class="muted small">${list.length} krav</span><span class="spacer"></span>
-      <span class="small muted">Ejes i:</span>
-      <button class="togglechip" aria-pressed="${!S.ownerFilter}" data-action="owner" data-v="">Alle</button>
-      ${owners.map((t) => html`<button class="togglechip" aria-pressed="${S.ownerFilter === t}" data-action="owner" data-v="${t}">${S.meta.targets[t].label}</button>`)}
+    <div class="section-title"><h2>Krav ${gq("vurdering/saadan-implementeres-krav", "Sådan implementeres krav")}</h2><span class="muted small">${list.length} krav</span><span class="spacer"></span>
+      <button class="linkbtn small" data-action="obligations-csv">⬇ Åbne krav i hele inventaret (CSV)</button>
     </div>
+    ${taskCards(st, owners)}
     <div class="card">
       ${list.length ? (area === "all" ? AREA_ORDER : [area]).map((ar) => {
         const group = list.filter((o) => o.area === ar);
@@ -112,6 +111,76 @@ function incidentCard(st) {
   </div>`;
 }
 
+// Opgaver pr. system (specs/024): åbne og igangværende krav, der gælder nu – klik for at filtrere
+function taskCards(st, owners) {
+  const tasks = Object.fromEntries((st.tasks || []).map((t) => [t.system, t]));
+  return html`<div class="tasks" role="group" aria-label="Krav pr. system">
+    <button class="card taskcard ${!S.ownerFilter ? "sel" : ""}" data-action="owner" data-v="" aria-pressed="${!S.ownerFilter}">
+      <div class="l">Alle systemer</div><div class="tiny muted">${(st.tasks || []).reduce((n, t) => n + t.open + t.in_progress, 0)} åbne eller i gang</div></button>
+    ${owners.map((k) => { const t = tasks[k]; if (!t) return "";
+      return html`<button class="card taskcard ${S.ownerFilter === k ? "sel" : ""}" data-action="owner" data-v="${k}" aria-pressed="${S.ownerFilter === k}">
+        <div class="row"><span class="l">${t.title}</span><span class="spacer"></span><span class="n">${t.open + t.in_progress}</span></div>
+        <div class="tiny muted">${t.open} åbne · ${t.in_progress} i gang · ${t.total} i alt</div>
+        <div class="tiny" style="margin-top:4px">${t.who}</div></button>`; })}
+  </div>`;
+}
+
+// Sådan implementeres kravet (specs/024): hvor, hvem, trin og evidens – fra knowledge/mappings/implementation.yaml
+function obHowTo(o) {
+  const i = o.implementation;
+  if (!i) return "";
+  return html`<details class="howto"><summary>Sådan implementeres kravet i ${i.system_title}</summary>
+    <p class="small">${i.where}</p>
+    <p class="tiny muted"><b>Hvem:</b> ${i.who}</p>
+    ${i.documents.length ? html`<p class="tiny"><b>Opfyldes automatisk, når dette er godkendt her:</b> ${i.documents.join(", ")}</p>` : ""}
+    <ol class="small">${i.steps.map((s) => html`<li>${s}</li>`)}</ol>
+    <p class="tiny muted"><b>Evidens ved Implementeret:</b> ${i.evidence_label}</p></details>`;
+}
+
+function obStatusInfo(o) {
+  if (!o.evidence_ref && !o.status_note) return "";
+  return html`<div class="ev">${o.evidence_ref ? html`<span class="muted">Henvisning:</span><span class="mono small">${o.evidence_ref}</span>` : ""}
+    ${o.status_note ? html`<span class="muted">Note:</span><span class="small">${o.status_note}</span>` : ""}</div>`;
+}
+
+// Statusskift (specs/024): Implementeret kræver en henvisning til evidensen, Ikke relevant en begrundelse
+export async function setObligationStatus(req, status) {
+  const o = S.state.obligations.find((x) => x.requirement_id === req);
+  const needsRef = status === "implemented", needsNote = status === "not_applicable";
+  const send = async (body) => {
+    S.state = await api(`/api/systems/${S.sid}/obligations/${req}`, { method: "PATCH", body: { status, ...body } });
+    toast(`${req}: ${STATUS[status]}`);
+  };
+  if (!needsRef && !needsNote) {
+    try { await send({ evidence_ref: o.evidence_ref || "" }); } catch (e) { toast(e.message, true); }
+    return viewAssessment();
+  }
+  const i = o.implementation;
+  const root = $("#modal-root");
+  root.innerHTML = html`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t">
+    <div class="mb"><h2 id="m-t">${req}: ${STATUS[status]}</h2>
+      <p class="small muted">${o.title}</p>
+      ${needsRef ? html`<p class="small">${i.where}</p>
+        <label class="m-label" for="m-ref">Hvor ligger evidensen? – ${i.evidence_label}</label>
+        <input id="m-ref" class="text" value="${o.evidence_ref || ""}">
+        <p class="tiny muted">Forventet evidens: ${o.evidence.join(", ")}</p>` : ""}
+      <label class="m-label" for="m-note">${needsNote ? "Hvorfor er kravet ikke relevant for systemet?" : "Bemærkning (valgfri)"}</label>
+      <textarea id="m-note" rows="3">${o.status_note || ""}</textarea>
+      <div class="m-err" role="alert"></div></div>
+    <div class="mf"><button class="btn" data-m="no">Annullér</button><button class="btn btn-primary" data-m="yes">Gem status</button></div></div></div>`.s;
+  const close = () => { root.innerHTML = ""; viewAssessment(); };
+  root.querySelector('[data-m="no"]').onclick = close;
+  root.querySelector('[data-m="yes"]').onclick = async () => {
+    const ref = $("#m-ref")?.value.trim() || "", note = $("#m-note").value.trim();
+    const err = root.querySelector(".m-err");
+    if (needsRef && !ref) { err.textContent = `Angiv, hvor evidensen ligger (${i.evidence_label}).`; return $("#m-ref").focus(); }
+    if (needsNote && !note) { err.textContent = "Skriv en begrundelse."; return $("#m-note").focus(); }
+    try { await send({ evidence_ref: ref, note }); root.innerHTML = ""; viewAssessment(); }
+    catch (e) { err.textContent = e.message; }
+  };
+  ($("#m-ref") || $("#m-note")).focus();
+}
+
 function obCoverage(o) {
   const cv = (S.state?.system.fasttrack?.coverage || []).find((c) => c.requirement === o.requirement_id);
   return cv ? html`<div class="ev">${coveredPill(cv)}<span>${coveredText(cv)}</span></div>` : "";
@@ -132,6 +201,8 @@ const renderObligation = (o) => html`
             ${o.applicability !== "current" && o.preparation ? html`<p class="tiny muted"><b>Forberedelse:</b> ${o.preparation}</p>` : ""}
             <div class="ev"><span class="muted">Evidens:</span>${o.evidence.map((e) => html`<span class="pill">${e}</span>`)}</div>
             ${obCoverage(o)}
+            ${obStatusInfo(o)}
+            ${obHowTo(o)}
           </div>
           <div class="side">
             <select class="status s-${o.status}" data-action-change="status" data-req="${o.requirement_id}" aria-label="Status for ${o.requirement_id}">

@@ -20,6 +20,7 @@ from .. import artefacts as art_mod
 from .. import dpia as dpia_mod
 from .. import fasttrack as ft_mod
 from .. import guide, incidents, knowledge, views
+from .. import implementation as impl_mod
 from ..connectors.base import ConnectorError
 from ..connectors.registry import get_connector
 from ..mapping import TARGETS
@@ -231,9 +232,12 @@ class GovernanceApi:
         if status not in STATUSES:
             raise ApiError(400, f"Ugyldig status. Gyldige: {sorted(STATUSES)}")
         try:
-            s = self.svc(actor).set_obligation_status(system_id, requirement_id, status, body.get("note") or "")
+            s = self.svc(actor).set_obligation_status(system_id, requirement_id, status, str(body.get("note") or ""),
+                                                      str(body.get("evidence_ref") or ""))
         except KeyError as exc:
             raise ApiError(404, str(exc))
+        except ValueError as exc:   # specs/024: henvisning eller begrundelse mangler
+            raise ApiError(400, str(exc))
         return views.state(self.store, s)
 
     def decision(self, system_id: str, kind: str, body: dict[str, Any], actor: str) -> dict[str, Any]:
@@ -409,6 +413,12 @@ class GovernanceApi:
             raise ApiError(404, str(exc).strip("'\""))
         return f"{t['id_prefix'].lower()}-alle.csv", art_mod.export_all(self.store.list(), type_id)
 
+    def export_obligations(self, query: dict[str, list[str]]) -> tuple[str, str]:
+        """Kravene for hele inventaret som CSV (specs/024 FR-5); `?aabne=1` giver kun åbne og igangværende."""
+        only_open = (query.get("aabne") or ["0"])[0] == "1"
+        rows = impl_mod.export_rows(self.store.list(), only_open)
+        return ("krav-aabne.csv" if only_open else "krav-alle.csv"), art_mod.to_csv(impl_mod.EXPORT_HEADER, rows)
+
     # ------------------------------------------------------------------ dossier & revisionsspor
     def audit(self, system_id: str) -> dict[str, Any]:
         self.load(system_id)
@@ -538,6 +548,8 @@ _route("GET", "/api/systems/{system_id}/documents/{type_id}/export.md", _MD)(
 _route("GET", "/api/systems/{system_id}/documents/{type_id}/export.csv", _CSV)(
     lambda api, system_id, type_id, **_: api.document_export(system_id, type_id, "csv"))
 _route("GET", "/api/documents/{type_id}/export.csv", _CSV)(lambda api, type_id, **_: api.export_register(type_id))
+# Krav for hele inventaret (specs/024)
+_route("GET", "/api/obligations/export.csv", _CSV)(lambda api, query, **_: api.export_obligations(query))
 # Dossier og revisionsspor
 _route("GET", "/api/systems/{system_id}/audit")(lambda api, system_id, **_: api.audit(system_id))
 _route("GET", "/api/systems/{system_id}/report.md", _MD)(

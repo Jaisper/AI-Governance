@@ -41,6 +41,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/021-dpia-logik/`](specs/021-dpia-logik/) – skærpet DPIA-logik efter review af vurderingerne (F1–F8; F2 afventer DPO)
 - [`specs/022-forstaaelige-spoergsmaal/`](specs/022-forstaaelige-spoergsmaal/) – spørgsmål i hverdagssprog til forretningen; lovhenvisninger i »Hvorfor spørger vi?«
 - [`specs/023-slettefrister/`](specs/023-slettefrister/) – forudfyldt skabelon til slettefrister pr. datakategori i art. 30-inputtet
+- [`specs/024-kravimplementering/`](specs/024-kravimplementering/) – vejledning i at implementere hvert krav i det system, der ejer det; evidens ved Implementeret, begrundelse ved Ikke relevant, opgaver pr. system og CSV-eksport
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 

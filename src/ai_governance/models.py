@@ -178,6 +178,8 @@ class Obligation(BaseModel):
     definition_hash: str | None = None       # hash af kravets definition i vidensbasen
     status_hash: str | None = None           # definitionens hash, da status sidst blev sat
     reconfirm: bool = False                  # definitionen er ændret, siden status blev sat (specs/011 FR-3)
+    evidence_ref: str | None = None          # hvor evidensen ligger (kontrol-id, sagsnummer, dokument-id) – specs/024
+    status_note: str | None = None           # begrundelse/bemærkning til status (påkrævet ved Ikke relevant) – specs/024
 
 
 DpiaStatus = Literal["draft", "dpo_review", "approved"]

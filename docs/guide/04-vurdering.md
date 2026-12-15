@@ -80,6 +80,31 @@ Hvert krav viser også:
   skal vurderes af Legal.
 - **Skal genbekræftes** – kravets tekst er ændret, siden status blev sat.
 
+## Sådan implementeres krav
+AI Governance er stedet, hvor kravstatus vedligeholdes. Status sendes videre til Decision Focus ved
+synkronisering; selve arbejdet udføres der, hvor kravet hører hjemme.
+
+**Overblik pr. system.** Øverst i kravlisten står et kort for hvert system – Decision Focus, ServiceNow, ARIS og
+AI Governance – med antal åbne og igangværende krav, der gælder nu, og hvem der typisk løser dem. Klik på et kort
+for kun at se de krav, der ejes dér. **⬇ Åbne krav i hele inventaret (CSV)** giver en liste over alle åbne og
+igangværende krav på tværs af AI-systemerne – fx til at fordele opgaver eller følge op i et ugemøde.
+
+**Vejledning pr. krav.** Under hvert krav kan **Sådan implementeres kravet i …** foldes ud. Den viser:
+- hvor kravet løses (fx som kontrol i Decision Focus eller som sag i ServiceNow),
+- hvem der typisk gør det,
+- trinene, og om kravet opfyldes automatisk, når et dokument godkendes her (fx DPIA eller fortegnelse),
+- hvilken henvisning der skal angives som evidens.
+
+**Implementeret kræver evidens.** Når status sættes til **Implementeret**, beder dialogen om en henvisning til,
+hvor evidensen ligger – fx kontrol-id i Decision Focus, sagsnummer i ServiceNow, model-id i ARIS eller et
+dokument-id her. Uden henvisning kan status ikke gemmes. Godkendes et dokument her, sættes kravet automatisk til
+Implementeret med dokumentets id som henvisning.
+
+**Ikke relevant kræver en begrundelse.** Skriv kort, hvorfor kravet ikke gælder for systemet. Begrundelsen
+gemmes i revisionssporet og sendes med til Decision Focus, så 2. linje kan efterprøve den.
+
+Henvisning og begrundelse vises under kravet og bevares, når vurderingen genberegnes.
+
 ## Overførsel efter art. 49
 Bygger en overførsel til et tredjeland på en undtagelse i GDPR art. 49 (fx samtykke), vises kortet **Overførsel efter
 en undtagelse**. Undtagelserne kan kun bruges lejlighedsvis, så Legal træffer en beslutning med begrundelse

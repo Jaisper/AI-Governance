@@ -1,0 +1,102 @@
+# Sådan implementeres krav i de enkelte systemer (specs/024).
+#
+# Status på krav vedligeholdes i AI Governance og sendes til Decision Focus (model a). Filen giver brugeren
+# vejledning: hvor kravet gennemføres, hvem der typisk gør det, trinene og hvilken henvisning der tæller som evidens.
+#
+# Felter (alle redaktionelle – de ændrer ikke regelversionen, se EDITORIAL_KEYS):
+#   title        – systemets navn
+#   description  – hvor i systemet kravet gennemføres
+#   summary      – hvem der typisk gør det
+#   guidance     – trinene
+#   label        – hvad der skal angives som evidens, når kravet sættes til Implementeret
+# Under `requirements` kan et enkelt krav få sin egen description, summary og guidance (erstatter systemets).
+#
+# Teksten skrives i hverdagssprog til forretningen (specs/022).
+
+systems:
+  decision_focus:
+    title: Decision Focus (GRC)
+    description: Kravet følges op som en kontrol på systemets aktiv i Decision Focus. Kravvurderingen sendes herfra, når du synkroniserer.
+    summary: Systemejeren (1. linje) gennemfører kontrollen – compliance (2. linje) følger op.
+    guidance:
+      - Læs kontrollen og den forventede evidens ved kravet.
+      - Gennemfør kontrollen, og gem evidensen i Decision Focus på systemets aktiv.
+      - Sæt kravet til Implementeret her med kontrollens id i Decision Focus som henvisning.
+      - Synkronisér til Decision Focus, så status og henvisning kommer med.
+    label: Kontrol- eller vurderings-id i Decision Focus
+
+  servicenow:
+    title: ServiceNow
+    description: Kravet gennemføres i driften – på systemets registrering (CI) i ServiceNow eller i de processer, der hænger på den (hændelser, ændringer, overvågning, backup).
+    summary: IT-drift sammen med systemejeren.
+    guidance:
+      - Kontrollér, at systemet er synkroniseret til ServiceNow, så registreringen (CI) findes med risikoklasse og kritikalitet.
+      - Gennemfør kontrollen i ServiceNow, fx via en ændringssag eller opsætning på CI'en.
+      - Sæt kravet til Implementeret her med sagsnummer eller CI-id som henvisning.
+    label: Sagsnummer eller CI-id i ServiceNow (fx CHG…, INC… eller CI-navn)
+
+  aris:
+    title: ARIS
+    description: Kravet gennemføres i arbejdsgangen – som et trin eller kontrolpunkt i den proces i ARIS, hvor systemets resultat bruges.
+    summary: Procesejeren sammen med systemejeren.
+    guidance:
+      - Find de processer i ARIS, som systemet er knyttet til (svaret om procestrin i registreringen).
+      - Modellér trinnet eller kontrolpunktet, kravet beskriver, og knyt det til systemet.
+      - Sæt kravet til Implementeret her med model- eller proces-id i ARIS som henvisning.
+    label: Model- eller proces-id i ARIS
+
+  governance_store:
+    title: AI Governance
+    description: Kravet gennemføres her i løsningen – typisk ved at udarbejde og godkende et dokument eller træffe en beslutning.
+    summary: Systemejeren udarbejder; dokumentet godkendes af den rolle, det kræver (fx den dataansvarlige for DPIA'en).
+    guidance:
+      - Udarbejd dokumentet eller træf beslutningen under Vurdering.
+      - Når dokumentet er godkendt, sættes kravet automatisk til Implementeret med dokumentets id som henvisning.
+      - Gennemføres kravet på anden vis, så sæt det selv til Implementeret og angiv, hvor evidensen ligger.
+    label: Dokument-id her (fx DPIA-… eller ROPA-…) eller hvor evidensen ligger
+
+requirements:
+  # ARIS – kontrolpunkter i arbejdsgangen
+  GDPR-ART22:
+    description: Modellér, hvordan en person kan få en afgørelse vurderet af et menneske, i den proces, hvor afgørelsen træffes.
+    guidance:
+      - Modellér et kontrolpunkt, hvor en medarbejder kan vurdere sagen på ny, hvis kunden beder om det.
+      - Beskriv i processen, hvordan kunden kan udtrykke sit synspunkt og bestride afgørelsen.
+      - Er afgørelsen fuldt automatisk, så få Legal til at bekræfte, hvilken undtagelse den bygger på.
+  GDPR-ART13-14:
+    description: Indsæt oplysning om, at AI indgår, i de breve, skærme eller privatlivstekster, kunden møder i processen.
+    summary: Procesejeren – DPO gennemgår teksten.
+  AIA-ART26-1-2-D:
+    description: Modellér det menneskelige tilsyn i processen – hvem ser resultatet, hvornår gribes ind, og hvordan tilsidesættes det.
+    guidance:
+      - Brug svaret om menneskeligt tilsyn fra registreringen som udgangspunkt.
+      - Modellér kontrolpunktet i ARIS, og angiv hvem der har kompetencen til at tilsidesætte systemet.
+      - Sørg for, at de medarbejdere, der fører tilsyn, er oplært i systemets begrænsninger.
+  AIA-ART26-11-D:
+    description: Tilføj et trin, hvor de berørte personer får at vide, at AI indgår i beslutningen om dem.
+  AIA-ART86-D:
+    description: Tilføj en procedure for at give en klar forklaring på AI'ens rolle, når en person beder om det.
+  PEN-FAL3B:
+    description: Sørg for, at et afslag eller en opsigelse altid får en begrundelse, som sagsbehandleren kan give uden alene at henvise til systemet.
+  DORA-ART11:
+    description: Modellér den manuelle nødprocedure i ARIS, og knyt genopretningsplanen til systemets registrering i ServiceNow.
+    summary: Procesejeren og IT-drift.
+
+  # ServiceNow – driften
+  GDPR-ART33-34:
+    description: Sørg for, at hændelser på systemet vurderes som mulige brud på persondatasikkerheden (anmeldelse inden 72 timer).
+  AIA-ART26-6-D:
+    description: Opsæt opbevaring af systemets logs i mindst 6 måneder, og registrér opsætningen på systemets CI.
+  AIA-ART12-P:
+    description: Sørg for, at systemet logger hændelser automatisk, og registrér logopsætningen og opbevaringsperioden på CI'en.
+  AIA-ART26-5-D:
+    description: Knyt systemet til hændelsesprocessen, så alvorlige AI-hændelser og risici meldes til leverandøren og eskaleres.
+  AIA-ART73-P:
+    description: Knyt systemet til hændelsesprocessen med fristerne for at indberette alvorlige hændelser til myndigheden.
+  DORA-ART8:
+    description: Systemets CI skal findes i CMDB'en med kritikalitet og relation til forretningsservicen – det sker, når du synkroniserer.
+  DORA-CIF-ASSESS:
+    description: Afklar, om systemet understøtter en kritisk eller vigtig funktion, og registrér det på CI'en.
+    summary: IT-risiko sammen med systemejeren.
+  DORA-ART17-19:
+    description: Knyt systemet til IKT-hændelsesprocessen, så hændelser klassificeres og større hændelser indberettes.

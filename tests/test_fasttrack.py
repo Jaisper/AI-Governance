@@ -203,7 +203,7 @@ def test_referred_agent_gets_no_coverage(svc, refs):
 def test_manual_status_is_not_reverted_by_coverage(svc, refs):
     refs.clear()
     s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
-    s = svc.set_obligation_status(s.id, "GDPR-ART30", "implemented")   # sat af en person
+    s = svc.set_obligation_status(s.id, "GDPR-ART30", "implemented", evidence_ref="ROPA-17")   # sat af en person
     s, _ = svc.record_answers(s.id, {"special_categories": True})
     assert _ob(s, "GDPR-ART30").status == "implemented"
 

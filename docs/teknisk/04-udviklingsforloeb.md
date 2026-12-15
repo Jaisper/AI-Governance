@@ -18,14 +18,14 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 | H. Review efter TIA/TPA | 14.12 | Review (7 fund) → udrulningssikre godkendelser m.m. | 016 | `4c1c58e` |
 | I. Teknisk dokumentation og sikkerhed | 14.12 | Dokumentation til IT-sikkerhed og udvikling. Sikkerhedsfund fra dokumentationen rettet | 017, 018 | `94f7f8b` ff. |
 | J. Klar til formel kodegennemgang | 14.12 | Golden master, klassifikationen i trin, én rutetabel, webfladen i moduler, docstrings, lint og dækning i CI. Værn mod formelinjektion i CSV | 019, 020 | specs/019, 020 |
-| K. Review af vurderingslogikken | 15.12 | Review af DPIA-logikken (8 fund) → skærpet DPIA-logik; først: intet fravalg af DPIA på ukendte afgørende svar (F8). Spørgsmål i hverdagssprog til forretningen. Forudfyldte slettefrister i art. 30-inputtet | 021–023 | specs/021–023 |
+| K. Review af vurderingslogikken | 15.12 | Review af DPIA-logikken (8 fund) → skærpet DPIA-logik; først: intet fravalg af DPIA på ukendte afgørende svar (F8). Spørgsmål i hverdagssprog til forretningen. Forudfyldte slettefrister i art. 30-inputtet. Vejledning i at implementere krav i det system, der ejer dem, med krav om evidens og begrundelse | 021–024 | specs/021–024 |
 
 **I tal**
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 347 (399: 398 bestået, 1 sprunget over) |
-| Testfiler | 5 | 24 |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 354 (406: 405 bestået, 1 sprunget over) |
+| Testfiler | 5 | 25 |
 | Krav i vidensbasen | – | 86 (57 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 74 |
 | Dokumenttyper | 0 | 9 + DPIA |
@@ -177,7 +177,10 @@ seks svar (regelversion `f6760a3699b4`). Til sidst specs/022: alle spørgsmål e
 fordi det er forretningen, der svarer – Legal og DPO hjælper. Lovhenvisningerne står i »Hvorfor spørger vi?«, og en
 test holder princippet fremover (regelversion `df9110341bdc`; klassifikationen er materielt uændret). specs/023:
 slettefristerne i art. 30-inputtet forudfyldes pr. datakategori, og ufyldte `[angiv …]` blokerer godkendelsen
-(regelversion `ab06fe01099a`).
+(regelversion `ab06fe01099a`). specs/024: hvert krav viser, hvordan det implementeres i det system, der ejer det;
+Implementeret kræver en henvisning til evidensen og Ikke relevant en begrundelse, og begge sendes til Decision Focus.
+Status vedligeholdes fortsat her (model a). Opgaveoverblik pr. system og CSV-eksport på tværs af inventaret
+(regelversion `682838f10137`; klassifikationen er uændret).
 
 ## 10. Review-rapporter
 Revisionen og reviewene er udført som selvstændige gennemgange af en navngiven commit, uden ændringer i repoet.
@@ -204,7 +207,8 @@ Regelversionen er et hash af vidensbasens normative indhold. Hver ændring står
 | `1366db5e1d07` | 13.12 | 013 (første version med normativ hashing og CHANGELOG) |
 | `092d68bb8fc7` | 13.12 | 014 |
 | `5fa795cffff2` | 14.12 | 015 |
-| `ab06fe01099a` | 15.12 | 023 Slettefrister (aktuel) |
+| `682838f10137` | 15.12 | 024 Kravimplementering (aktuel) |
+| `ab06fe01099a` | 15.12 | 023 Slettefrister |
 | `df9110341bdc` | 15.12 | 022 Spørgsmål i hverdagssprog |
 | `b5a5460ccc33` | 15.12 | Forretningsservice og ARIS-processer omformuleret |
 | `f6760a3699b4` | 15.12 | 021 F5/F6 |

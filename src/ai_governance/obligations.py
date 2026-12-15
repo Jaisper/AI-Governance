@@ -63,6 +63,8 @@ def derive(classification: Classification, previous: list[Obligation] | None = N
                 definition_hash=h,
                 status_hash=status_hash if status != "open" else None,
                 reconfirm=reconfirm,
+                evidence_ref=old.evidence_ref if old else None,
+                status_note=old.status_note if old else None,
             )
         )
     order = {"critical": 0, "high": 1, "normal": 2}

@@ -618,3 +618,14 @@ table.lib .bar { flex: 1; min-width: 40px; }
 .topbar .btn-primary:hover { background: #ff7d00; border-color: #ff7d00; color: var(--brand); }
 .inc-track + .inc-track { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .inc-track ul { margin: 6px 0 0 18px; display: grid; gap: 4px; }
+
+/* Kravimplementering (specs/024): opgaver pr. system og vejledning pr. krav */
+.tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.taskcard { display: flex; flex-direction: column; justify-content: flex-start; text-align: left; cursor: pointer; padding: 10px 12px; font: inherit; color: inherit; }
+.taskcard .l { font-weight: 600; font-size: 13.5px; }
+.taskcard .n { font-weight: 700; font-size: 18px; }
+.taskcard.sel { outline: 2px solid var(--accent, #2b59c3); }
+.obl .howto { margin-top: 8px; }
+.obl .howto summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.obl .howto ol { margin: 6px 0 6px 20px; }
+.modal input.text { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); }

@@ -7,6 +7,7 @@ from typing import Any
 from . import artefacts as art_mod
 from . import dpia as dpia_mod
 from . import fasttrack as ft_mod
+from . import implementation as impl_mod
 from . import config
 from . import knowledge
 from . import lifecycle
@@ -173,17 +174,32 @@ class GovernanceService:
         removed = self._recompute(system)
         return self.store.save(system, self.actor, "classification.recomputed", {"excluded_not_applicable": removed})
 
-    def _set_obligation_status(self, system_id: str, requirement_id: str, status: str, note: str = "") -> AISystem:
+    def _set_obligation_status(self, system_id: str, requirement_id: str, status: str, note: str = "",
+                               evidence_ref: str = "") -> AISystem:
         """Sæt status på et krav. Status bekræftes mod kravets aktuelle tekst (`status_hash`), så en senere ændring af
         kravet kan markeres til genbekræftelse.
+
+        specs/024: *Implementeret* kræver en henvisning til evidensen (fx kontrol-id i Decision Focus, sagsnummer i
+        ServiceNow, model-id i ARIS eller dokument-id her), og *Ikke relevant* kræver en begrundelse. Begge gemmes på
+        kravet og i revisionssporet og sendes med til Decision Focus.
         """
+        note, evidence_ref = (note or "").strip(), (evidence_ref or "").strip()
         system = _writable(self.store.get(system_id))
         for ob in system.obligations:
             if ob.requirement_id == requirement_id:
+                if status == impl_mod.NEEDS_EVIDENCE and not evidence_ref:
+                    raise ValueError(f"Angiv, hvor evidensen ligger ({impl_mod.for_obligation(ob)['evidence_label']}), "
+                                     "før kravet sættes til Implementeret")
+                if status == impl_mod.NEEDS_NOTE and not note:
+                    raise ValueError("Begrund, hvorfor kravet ikke er relevant for systemet")
                 old = ob.status
                 ob.status = status  # type: ignore[assignment]
                 ob.status_hash, ob.reconfirm = ob.definition_hash, False  # status bekræftet mod kravets aktuelle tekst
-                return self.store.save(system, self.actor, "obligation.status", {"requirement": requirement_id, "old": old, "new": status, "note": note})
+                ob.evidence_ref = evidence_ref or (ob.evidence_ref if status == "in_progress" else None)
+                ob.status_note = note or None
+                return self.store.save(system, self.actor, "obligation.status",
+                                       {"requirement": requirement_id, "old": old, "new": status, "note": note,
+                                        "evidence_ref": ob.evidence_ref or ""})
         raise KeyError(f"Kravet {requirement_id} gælder ikke for {system_id}")
 
     def _record_decision(self, system_id: str, kind: str, outcome: str, rationale: str,
@@ -269,6 +285,7 @@ class GovernanceService:
                 if ob.requirement_id == "GDPR-DPIA-SCREEN" and ob.status != "implemented":
                     detail["obligation"] = {"requirement": ob.requirement_id, "old": ob.status, "new": "implemented"}
                     ob.status, ob.status_hash, ob.reconfirm = "implemented", ob.definition_hash, False
+                    ob.evidence_ref, ob.status_note = "DPIA-beslutning under Vurdering", None   # specs/024
         return self.store.save(system, self.actor, "decision.recorded", detail)
 
     def _archive(self, system_id: str, reason: str) -> AISystem:
@@ -441,6 +458,7 @@ class GovernanceService:
                 if ob.requirement_id == "GDPR-ART35" and ob.status != "implemented":
                     detail["obligation"] = {"requirement": "GDPR-ART35", "old": ob.status, "new": "implemented"}
                     ob.status, ob.status_hash, ob.reconfirm = "implemented", ob.definition_hash, False
+                    ob.evidence_ref, ob.status_note = d.id, None   # specs/024
         elif old == "approved":
             d.approved_by = d.approved_at = d.review_due = d.approved_basis = d.approved_values = None
             d.needs_review = False
@@ -527,6 +545,7 @@ class GovernanceService:
                 if ob.requirement_id in done and ob.status != "implemented":
                     changes.append({"requirement": ob.requirement_id, "old": ob.status, "new": "implemented"})
                     ob.status, ob.status_hash, ob.reconfirm = "implemented", ob.definition_hash, False
+                    ob.evidence_ref, ob.status_note = a.id, None   # specs/024
             if changes:
                 detail["obligations"] = changes
         elif old == "approved":

@@ -3,9 +3,8 @@
 // fælles hjælpere i js/core.js og etiketter i js/labels.js. Al tekst escapes via html`` (js/core.js).
 
 import { $, $$, S, api, copyText, html, main, qById, saveFile, toast } from "./js/core.js";
-import { STATUS } from "./js/labels.js";
 import { archiveSystem, newSystem } from "./js/views/actions.js";
-import { decide, viewAssessment } from "./js/views/assessment.js";
+import { decide, setObligationStatus, viewAssessment } from "./js/views/assessment.js";
 import { closeDrawer, openDrawer, sendChat } from "./js/views/assistant.js";
 import { docStatus, patchDoc, renderDoc, viewDoc } from "./js/views/documents.js";
 import { viewDossier } from "./js/views/dossier.js";
@@ -109,6 +108,7 @@ document.addEventListener("click", async (ev) => {
   }
   if (a === "doc-md") return saveFile(await api(`/api/systems/${S.sid}/documents/${S.docType}/export.md`), `${S.doc.artefact.id}.md`, "text/markdown;charset=utf-8");
   if (a === "doc-csv") return saveFile(await api(`/api/systems/${S.sid}/documents/${S.docType}/export.csv`), `${S.doc.artefact.id}.csv`, "text/csv;charset=utf-8");
+  if (a === "obligations-csv") return saveFile(await api("/api/obligations/export.csv?aabne=1"), "krav-aabne.csv", "text/csv;charset=utf-8");
   if (a === "doc-csv-all") return saveFile(await api(`/api/documents/${S.docType}/export.csv`), `${S.docType}-alle.csv`, "text/csv;charset=utf-8");
   if (a === "dpia-risk-catalogue") return patchDpia({ risks: [...S.dpia.dpia.risks, ...S.dpia.missing_risks] });  // specs/021 F7
   if (a === "dpia-risk-add" || a === "dpia-risk-del") {
@@ -185,13 +185,7 @@ document.addEventListener("change", async (ev) => {
       ? (el.value === "" ? null : Number(el.value)) : el.value;
     return patchDpia({ risks });
   }
-  if (el.dataset.actionChange === "status") {
-    try {
-      S.state = await api(`/api/systems/${S.sid}/obligations/${el.dataset.req}`, { method: "PATCH", body: { status: el.value } });
-      toast(`${el.dataset.req}: ${STATUS[el.value]}`);
-    } catch (e) { toast(e.message, true); }
-    return viewAssessment();
-  }
+  if (el.dataset.actionChange === "status") return setObligationStatus(el.dataset.req, el.value);   // specs/024
   if (el.dataset.input === "pf-incomplete") { S.pf.incomplete = el.checked; renderPortfolio(); }
   if (el.dataset.input === "pf-archived") { S.pf.archived = el.checked; renderPortfolio(); }
 });

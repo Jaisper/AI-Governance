@@ -72,9 +72,10 @@ def seed(store: Store) -> None:
         "markets_under_own_name": False, "uses_gpai": False, "hosting": "on_prem",
     }, source="import")
     # Lidt fremdrift, så vurdering og integration ikke er tomme
-    for req, status in [("PEN-SII-GOV", "implemented"), ("AIA-ART4", "implemented"), ("GDPR-ART30", "implemented"),
-                        ("AIA-ART9", "in_progress"), ("PEN-FAL3A-CHECK", "in_progress")]:
-        svc.set_obligation_status(ids["tae-helbredsvurdering"], req, status, "Demo-data")
+    for req, status, ref in [("PEN-SII-GOV", "implemented", "DF-CTRL-1042"), ("AIA-ART4", "implemented", "DF-CTRL-0007"),
+                             ("GDPR-ART30", "implemented", "DF-CTRL-0311"), ("AIA-ART9", "in_progress", ""),
+                             ("PEN-FAL3A-CHECK", "in_progress", "")]:
+        svc.set_obligation_status(ids["tae-helbredsvurdering"], req, status, "Demo-data", ref)
     # Udløste dokumenter (specs/007-dokumenter): DPIA + FRIA-udkast og en art. 30-linje
     svc.create_dpia(ids["tae-helbredsvurdering"])
     svc.create_artefact(ids["tae-helbredsvurdering"], "fria")

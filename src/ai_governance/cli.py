@@ -119,7 +119,7 @@ def cmd_reassess(args) -> int:
 
 
 def cmd_status(args) -> int:
-    _svc(args).set_obligation_status(args.id, args.requirement, args.status, args.note or "")
+    _svc(args).set_obligation_status(args.id, args.requirement, args.status, args.note or "", args.evidence or "")
     print(f"{args.requirement}: {args.status}")
     return 0
 
@@ -302,7 +302,8 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("id")
     x.add_argument("requirement")
     x.add_argument("status", choices=["open", "in_progress", "implemented", "not_applicable"])
-    x.add_argument("--note")
+    x.add_argument("--note", help="Begrundelse – påkrævet ved not_applicable")
+    x.add_argument("--evidence", help="Hvor evidensen ligger (fx kontrol-id eller sagsnummer) – påkrævet ved implemented")
     x.set_defaults(fn=cmd_status)
     x = sub.add_parser("plan", help="Vis payloads til målsystemer")
     x.add_argument("id")

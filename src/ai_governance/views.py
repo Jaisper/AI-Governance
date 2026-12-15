@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import config, incidents, knowledge, lifecycle
+from . import implementation as impl_mod
 from .artefacts import overview
 from .fasttrack import status as ft_status
 from .intake.engine import applicable_questions, missing_required
@@ -134,7 +135,9 @@ def state(store: Store, system: AISystem) -> dict[str, Any]:
         "classification": c.model_dump() if c else None,
         "assessment": lifecycle.assessment(system),   # specs/012 FR-2: er vurderingen aktuel?
         "incidents": incidents.overview(system.classification),   # specs/014 FR-6
-        "obligations": [{**o.model_dump(), "area": REGULATION_AREA.get(o.regulation, "sector")} for o in system.obligations],
+        "obligations": [{**o.model_dump(), "area": REGULATION_AREA.get(o.regulation, "sector"),
+                         "implementation": impl_mod.for_obligation(o)} for o in system.obligations],   # specs/024
+        "tasks": impl_mod.tasks(system),
         "sync": sync_status(store, system),
         "documents": docs,
         "next_step": "registrering" if missing or any(s["unconfirmed"] for s in sections) else "vurdering",

@@ -10,6 +10,7 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `682838f10137` | 2026-12-15 | specs/024: ny vejledning `mappings/implementation.yaml` – hvor, hvem, trin og evidens for at implementere hvert krav i det system, der ejer det. Klassifikation og krav er uændrede; versionen skifter kun, fordi filen og dens krav-id'er er nye. |
 | `ab06fe01099a` | 2026-12-15 | specs/023: slettefristerne i art. 30-inputtet forudfyldes pr. datakategori (input, output, logs – med AI Act art. 26(6) ved højrisiko – og træningsdata, når modellen trænes internt); `value_mode: all` i dokumenttyperne. Klassifikationen er uændret. |
 | `df9110341bdc` | 2026-12-15 | specs/022: spørgsmål, hjælpetekster og svarmuligheder omskrevet til hverdagssprog for forretningen; lovhenvisninger flyttet til reference og »Hvorfor spørger vi?«. Klassifikationen er materielt uændret (0 af 3012 på samme input). |
 | `b5a5460ccc33` | 2026-12-15 | Spørgsmålene `business_service` og `aris_processes` omformuleret, så forskellen er tydelig: forretningsservicen er det overordnede niveau i CMDB'en, ARIS-processerne er de konkrete procestrin, hvor systemets output bruges. Ingen ændring i regler eller klassifikation (golden master 0 af 3012). |

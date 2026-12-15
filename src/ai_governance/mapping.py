@@ -100,6 +100,8 @@ def build_payload(system: AISystem, target: str) -> dict[str, Any]:
                 "source_type": o.source_type,
                 "severity": o.severity,
                 "control_owner_system": o.system_of_record,
+                "evidence_ref": o.evidence_ref or "",     # hvor evidensen ligger (specs/024)
+                "status_note": o.status_note or "",
             }
             for o in system.obligations
         ]
