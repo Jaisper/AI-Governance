@@ -1,0 +1,63 @@
+id: scope
+order: 5
+title: Er det et AI-system? – afklaring efter AI Act art. 3(1)
+short: AI-afklaring
+reference: AI Act art. 3(1); Kommissionens retningslinjer om definitionen af et AI-system
+id_prefix: SCOPE
+description: >-
+  Når teknikken ikke entydigt er AI (fx klassisk statistik, regelmotorer eller simple prognosemodeller), dokumenteres
+  det, om systemet opfylder definitionen af et AI-system. Konklusionen afgør, om AI Act gælder for systemet.
+trigger: {fact: req.AIA-SCOPE-REVIEW, eq: true}
+trigger_text: Teknikken er ikke entydig, så det skal afklares, om systemet er et AI-system
+satisfies: [AIA-SCOPE-REVIEW]
+format: document
+workflow:
+  review: Compliance / Legal
+outcome:
+  label: Konklusion
+  options:
+    ai_system:
+      label: Systemet er et AI-system – AI Act gælder
+      satisfies: true
+    not_ai_system:
+      label: Systemet er ikke et AI-system – AI Act gælder ikke
+      satisfies: true
+sections:
+  - id: technique
+    title: 1. Systemet og teknikken
+    reference: Art. 3(1)
+    kind: text
+    required: review
+    guidance: Beskriv, hvad systemet gør, og hvilken teknik det bygger på (fx regression, beslutningstræ, regelsæt, neuralt netværk).
+    prefill: [description, techniques, purpose]
+  - id: inference
+    title: 2. Udleder systemet selv, hvordan output skabes?
+    reference: Art. 3(1); retningslinjerne, afsnit om evnen til at udlede
+    kind: text
+    required: review
+    guidance: >-
+      Det afgørende kendetegn: Lærer eller udleder systemet ud fra data, hvordan det skaber forudsigelser, anbefalinger
+      eller beslutninger – eller følger det alene regler, som mennesker har skrevet? Systemer, der kun følger
+      menneskeskabte regler, er som udgangspunkt ikke AI-systemer.
+  - id: autonomy
+    title: 3. Grad af selvstændighed og output
+    reference: Art. 3(1)
+    kind: text
+    required: review
+    guidance: Kører systemet med en vis selvstændighed, og påvirker dets output (forudsigelser, indhold, anbefalinger, beslutninger) fysiske eller virtuelle omgivelser?
+    prefill: [decision_role, output_determining]
+  - id: exclusions
+    title: 4. Undtagelser i retningslinjerne
+    reference: Retningslinjerne, afsnit om systemer uden for definitionen
+    kind: text
+    required: review
+    guidance: >-
+      Tag stilling til, om systemet falder ind under de eksempler, retningslinjerne nævner som uden for definitionen:
+      simpel databehandling, systemer baseret på klassiske heuristikker, simple prognosesystemer (fx gennemsnit) og
+      matematisk optimering, der alene forbedrer kendte metoder.
+  - id: rationale
+    title: 5. Begrundelse for konklusionen
+    reference: Art. 3(1)
+    kind: text
+    required: approve
+    guidance: Sammenfat, hvorfor systemet er eller ikke er et AI-system. Revurdér, hvis teknikken ændres (fx når en regelmotor suppleres med maskinlæring).

@@ -38,7 +38,7 @@ export function renderIntegration() {
   };
   main().innerHTML = systemShell("integration", html`
     <div class="flowline">
-      <span class="chip t-governance_store">Governance-store</span> er system of record. Hvert målsystem får <b>kun</b> de felter, det skal bruge – styret af datamappingen.
+      <span class="chip t-governance_store">AI Governance</span> (denne løsning) er system of record. Hvert målsystem får <b>kun</b> de felter, det skal bruge – styret af datamappingen.
       ${gq("integration/synkronisering", "Forhåndsvisning og synkronisering")}
     </div>
     ${st.next_step === "registrering" ? html`<div class="banner banner-warn">Registreringen er ikke færdig – der kan først synkroniseres, når alle påkrævede svar er givet og bekræftet. Forhåndsvisningen nedenfor viser, hvad der vil blive sendt. <a href="#/system/${st.system.id}/registrering">Færdiggør registreringen</a></div>` : ""}

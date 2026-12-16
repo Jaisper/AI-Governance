@@ -1,0 +1,118 @@
+id: annex_iv
+order: 80
+title: Teknisk dokumentation (bilag IV) for højrisiko-AI, som virksomheden selv udvikler
+short: Bilag IV
+reference: AI Act art. 11 og bilag IV; art. 10, 13 og 14
+id_prefix: TD
+description: >-
+  Når virksomheden selv udvikler (eller væsentligt ændrer) et højrisikosystem, er den udbyder og skal have teknisk
+  dokumentation efter bilag IV, før systemet tages i brug, og holde den ajour. Dokumentet samler også datastyringen
+  (art. 10), brugsanvisningen til dem, der bruger systemet (art. 13), og designet for menneskeligt tilsyn (art. 14).
+  Krav, der ejes af andre systemer (risikostyring art. 9, logning art. 12, nøjagtighed art. 15, overvågning efter
+  markedsføring art. 72), henvises der til.
+trigger:
+  any:
+    - {fact: req.AIA-ART10, eq: true}
+    - {fact: req.AIA-ART11, eq: true}
+    - {fact: req.AIA-ART13, eq: true}
+    - {fact: req.AIA-ART14-P, eq: true}
+trigger_text: Højrisiko-AI, som virksomheden selv udvikler eller væsentligt ændrer (udbyder)
+satisfies: [AIA-ART10, AIA-ART11, AIA-ART13, AIA-ART14-P]
+format: document
+workflow:
+  review: Compliance / modelrisiko
+sections:
+  # ---------------------------------------------------------------- bilag IV pkt. 1
+  - id: general
+    title: 1. Generel beskrivelse
+    reference: Bilag IV pkt. 1(a)-(h)
+    kind: text
+    required: review
+    guidance: >-
+      Formål, udbyder, version og sammenhæng med tidligere versioner; hvordan systemet samspiller med anden hard- og
+      software; hvilke former det stilles til rådighed i; den hardware, det kører på; og brugergrænsefladen.
+    prefill: [description, purpose, techniques, hosting, lifecycle_stage, use_cases]
+  # ---------------------------------------------------------------- bilag IV pkt. 2
+  - id: development
+    title: 2. Udvikling, design og arkitektur
+    reference: Bilag IV pkt. 2(a)-(c)
+    kind: text
+    required: review
+    guidance: >-
+      Metoder og trin i udviklingen (herunder brug af forudtrænede modeller eller værktøjer fra tredjepart),
+      designspecifikationer og centrale designvalg med begrundelse, systemarkitektur og beregningsressourcer.
+    prefill: [techniques, uses_gpai, vendor, external_services]
+  - id: data_governance
+    title: 3. Data og datastyring
+    reference: Art. 10(2)-(4); bilag IV pkt. 2(d)
+    kind: text
+    required: review
+    guidance: >-
+      For trænings-, validerings- og testdata: oprindelse og indsamling (for personoplysninger også det oprindelige
+      formål), forberedelse (annotering, mærkning, rensning, berigelse), antagelser, vurdering af mængde og egnethed,
+      undersøgelse af mulig bias og tiltag mod den, og identificerede datahuller. Er data relevante, tilstrækkeligt
+      repræsentative, så vidt muligt fejlfri og fuldstændige for formålet og de personer, systemet bruges på?
+    prefill: [training_data_sources, data_subjects, special_data_types, bias_special_categories]
+  - id: oversight_design
+    title: 4. Menneskeligt tilsyn i designet
+    reference: Art. 14(3)-(4); bilag IV pkt. 2(e)
+    kind: text
+    required: review
+    guidance: >-
+      Hvilke funktioner gør det muligt for den, der fører tilsyn, at: forstå systemets evner og begrænsninger og opdage
+      fejl; være opmærksom på tendensen til at stole for meget på output (automation bias); fortolke output korrekt;
+      vælge ikke at bruge, se bort fra eller tilsidesætte output; og gribe ind eller stoppe systemet sikkert.
+    prefill: [human_oversight, decision_role, output_determining, fallback_procedure]
+  - id: changes_validation
+    title: 5. Forudbestemte ændringer, validering og test
+    reference: Bilag IV pkt. 2(f)-(h)
+    kind: text
+    required: review
+    guidance: >-
+      Ændringer, der er planlagt på forhånd (fx genoptræning), og hvordan de holdes inden for overensstemmelsen;
+      validerings- og testprocedurer, metrikker (nøjagtighed, robusthed, bias) og testlogs med dato og ansvarlig;
+      cybersikkerhedsforanstaltninger.
+    prefill: [monitoring]
+  # ---------------------------------------------------------------- bilag IV pkt. 3-4
+  - id: performance
+    title: 6. Evner, begrænsninger og ydeevne
+    reference: Bilag IV pkt. 3-4; art. 15
+    kind: text
+    required: review
+    guidance: >-
+      Evner og begrænsninger, nøjagtighed for de grupper af personer, systemet bruges på, forudsigelige utilsigtede
+      resultater og risici, specifikationer for inputdata, og hvorfor de valgte metrikker er passende. Henvis til
+      nøjagtigheds- og robusthedskontrollen (art. 15) i Decision Focus.
+  # ---------------------------------------------------------------- bilag IV pkt. 5-9
+  - id: references
+    title: 7. Risikostyring, ændringer, standarder og overvågning
+    reference: Bilag IV pkt. 5-7 og 9; art. 9 og 72
+    kind: text
+    required: review
+    guidance: >-
+      Henvis til risikostyringssystemet (art. 9) og planen for overvågning efter markedsføring (art. 72) – begge følges
+      op i Decision Focus. Beskriv relevante ændringer over levetiden og de harmoniserede standarder eller fælles
+      specifikationer, der er anvendt (eller hvilke andre løsninger, der er brugt).
+    value: "Risikostyring (art. 9): [angiv kontrol-id i Decision Focus]; overvågningsplan (art. 72): [angiv kontrol-id i Decision Focus]"
+  - id: declaration
+    title: 8. EU-overensstemmelseserklæring
+    reference: Bilag IV pkt. 8; art. 47
+    kind: line
+    required: approve
+    guidance: Henvisning til EU-overensstemmelseserklæringen (dokumentet »Overensstemmelse og registrering«).
+    value:
+      - when: {fact: doc.conformity.exists, eq: true}
+        text: "{doc:conformity:id} ({doc:conformity:status})"
+      - text: "[angiv henvisning til overensstemmelseserklæringen]"
+  # ---------------------------------------------------------------- brugsanvisning (art. 13)
+  - id: instructions
+    title: 9. Brugsanvisning til dem, der bruger systemet
+    reference: Art. 13(2)-(3)
+    kind: text
+    required: review
+    guidance: >-
+      Brugsanvisningen skal gøre det muligt at fortolke output og bruge systemet korrekt: udbyderens kontaktoplysninger;
+      formål, nøjagtighed og kendte begrænsninger; forhold, der kan føre til risici; ydeevne for bestemte grupper;
+      krav til inputdata; forudbestemte ændringer; tilsynsforanstaltningerne (afsnit 4); forventet levetid og
+      vedligehold; og hvordan logs indsamles. Angiv, hvor brugsanvisningen ligger, og hvilken version der gælder.
+    value: "Brugsanvisning [angiv dokument og version] – stillet til rådighed for [angiv brugergrupper]"

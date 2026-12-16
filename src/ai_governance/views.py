@@ -25,7 +25,7 @@ TARGET_INFO = {
     "servicenow": {"label": "ServiceNow", "role": "ITSM · CMDB, change og hændelser"},
     "decision_focus": {"label": "Decision Focus", "role": "GRC · risici, kontroller og vurderinger"},
     "aris": {"label": "ARIS", "role": "Processer · placering og kontrolpunkter"},
-    "governance_store": {"label": "Governance-store", "role": "System of record · dossier og revisionsspor"},
+    "governance_store": {"label": "AI Governance", "role": "System of record · dossier og revisionsspor"},
 }
 
 # Regulering (fra vidensbasen) -> område

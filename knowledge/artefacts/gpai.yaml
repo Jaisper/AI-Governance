@@ -1,0 +1,61 @@
+id: gpai
+order: 90
+title: Dokumentation for en generel AI-model (GPAI), som virksomheden udvikler
+short: GPAI
+reference: AI Act art. 53-55; bilag XI og XII
+id_prefix: GPAI
+description: >-
+  Udvikler virksomheden selv en stor, generel AI-model, som andre kan bruge (fx andre selskaber i koncernen), er den
+  udbyder af en GPAI-model og skal have teknisk dokumentation, information til dem, der bygger videre på modellen,
+  en ophavsretspolitik og et offentligt resumé af træningsdata.
+trigger: {fact: req.AIA-GPAI-PROVIDER, eq: true}
+trigger_text: Virksomheden udvikler selv en generel AI-model, som andre kan bruge
+satisfies: [AIA-GPAI-PROVIDER]
+format: document
+workflow:
+  review: Compliance / Legal
+sections:
+  - id: technical
+    title: 1. Teknisk dokumentation af modellen
+    reference: Art. 53(1)(a); bilag XI, afsnit 1
+    kind: text
+    required: review
+    guidance: >-
+      Opgaver modellen er beregnet til, arkitektur og antal parametre, modaliteter og format for input og output,
+      licens, træningsproces og -metoder, data (type, oprindelse, kuratering), beregningsressourcer og energiforbrug.
+      Dokumentationen holdes ajour og udleveres til AI-kontoret og de nationale myndigheder på anmodning.
+    prefill: [description, techniques, training_data_sources]
+  - id: downstream
+    title: 2. Information til dem, der bygger systemer på modellen
+    reference: Art. 53(1)(b); bilag XII
+    kind: text
+    required: review
+    guidance: >-
+      Det, andre udbydere skal vide for at forstå modellens evner og begrænsninger og opfylde deres egne pligter:
+      tilsigtede opgaver, politik for acceptabel brug, hvordan modellen integreres, format for input og output, og
+      hvilke data der er brugt til træning, test og validering.
+    value: "Informationspakke [angiv dokument og version] – stillet til rådighed for [angiv modtagere]"
+  - id: copyright
+    title: 3. Ophavsretspolitik
+    reference: Art. 53(1)(c); direktiv (EU) 2019/790 art. 4(3)
+    kind: line
+    required: approve
+    guidance: Henvisning til politikken for overholdelse af EU's ophavsret, herunder hvordan rettighedshaveres forbehold mod tekst- og datamining identificeres og respekteres.
+    value: "[angiv henvisning til ophavsretspolitikken]"
+  - id: training_summary
+    title: 4. Offentligt resumé af træningsdata
+    reference: Art. 53(1)(d); AI-kontorets skabelon
+    kind: line
+    required: approve
+    guidance: Henvisning til det offentliggjorte resumé af indholdet, der er brugt til træning, udarbejdet efter AI-kontorets skabelon.
+    value: "[angiv hvor resuméet er offentliggjort]"
+  - id: systemic
+    title: 5. Systemisk risiko
+    reference: Art. 51 og 55
+    kind: text
+    required: review
+    guidance: >-
+      Har modellen kapaciteter med stor virkning (formodes ved mere end 10^25 FLOP til træning) eller er den udpeget af
+      Kommissionen? I så fald: underretning af Kommissionen, modelevaluering og adversarial test, vurdering og
+      afbødning af systemiske risici, indberetning af alvorlige hændelser og cybersikkerhed (art. 55). Ellers: skriv
+      kort, hvorfor modellen ikke har systemisk risiko.

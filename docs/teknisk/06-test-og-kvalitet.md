@@ -45,8 +45,9 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_security.py` | 12 | Sikkerhedsrettelser (specs/018): sessioner pr. bruger, kun mennesker bekræfter, CSRF, headere, OpenAPI, SSO-krav, forankring af revisionssporet |
 | `test_question_language.py` | 4 | Spørgsmål og trinbeskrivelser i hverdagssprog: ingen lovhenvisninger eller fagudtryk i spørgsmålsteksten, højst 150 tegn, lovgrundlag bevaret (specs/022) |
 | `test_implementation.py` | 7 | Kravimplementering (specs/024): vejledning for alle ejersystemer, evidens ved Implementeret og begrundelse ved Ikke relevant, bevaret ved genberegning og sendt til Decision Focus, opgaver pr. system, CSV-eksport |
+| `test_document_templates.py` | 11 | Dokumentskabeloner (specs/025): alle krav, der ejes af AI Governance, har en skabelon; udløsning, relevante afsnit, godkendelse og udbyderens dokumentation |
 | `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
-| **I alt** | **354** | 406 testtilfælde inkl. parametrisering |
+| **I alt** | **365** | 417 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:

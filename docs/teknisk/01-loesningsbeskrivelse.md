@@ -96,7 +96,7 @@ Reguleringen ligger som **data** (constitution princip IV) og ejes af Compliance
 | `intake/fasttrack.yaml` | Fasttrack-profiler |
 | `rules/classification.yaml`, `rules/incidents.yaml` | Fortolkningsregler og hændelsesregler |
 | `gdpr/` | DPIA-screening, risikokatalog og skabelon |
-| `artefacts/` | 9 dokumenttyper (se [README](../../knowledge/artefacts/README.md)) |
+| `artefacts/` | 17 dokumenttyper (se [README](../../knowledge/artefacts/README.md)) |
 | `mappings/data_ownership.yaml` | **Den eneste** liste over felter, der må sendes til målsystemer |
 | `CHANGELOG.md` | Én linje pr. regelversion (testet) |
 

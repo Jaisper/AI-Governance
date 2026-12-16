@@ -1,0 +1,102 @@
+id: legal_basis
+order: 15
+title: Grundlag for behandlingen af personoplysninger
+short: Grundlagsnotat
+reference: GDPR art. 5, 6, 9, 10 og 22(4); databeskyttelsesloven §§ 7-8; forsikringsaftaleloven § 3 a; AI Act art. 4a
+id_prefix: GRUND
+description: >-
+  Ét notat om, hvorfor systemet lovligt må bruge personoplysningerne – til drift og til træning. Notatet viser kun de
+  afsnit, der er relevante for systemet: følsomme oplysninger, strafbare forhold, automatiske afgørelser, arveanlæg og
+  brug af følsomme oplysninger til at teste for bias.
+trigger:
+  any:
+    - {fact: req.GDPR-ART5-6, eq: true}
+    - {fact: req.GDPR-ART10, eq: true}
+    - {fact: req.GDPR-ART22-4, eq: true}
+    - {fact: req.PEN-HEALTH-DATA, eq: true}
+    - {fact: req.PEN-FAL3A, eq: true}
+    - {fact: req.AIA-ART4A, eq: true}
+trigger_text: Systemet bruger personoplysninger
+satisfies: [GDPR-ART5-6, GDPR-ART10, GDPR-ART22-4, PEN-HEALTH-DATA, PEN-FAL3A, AIA-ART4A]
+format: document
+workflow:
+  review: DPO / Legal
+sections:
+  - id: purpose
+    title: 1. Formål og oplysninger
+    reference: GDPR art. 5(1)(b)-(c)
+    kind: text
+    required: review
+    guidance: Hvilke oplysninger om hvem bruges til hvilket formål? Er alle oplysninger nødvendige for formålet (dataminimering)?
+    prefill: [purpose, data_subjects, data_subject_count, special_data_types]
+  - id: basis_operation
+    title: 2. Behandlingsgrundlag i drift
+    reference: GDPR art. 6(1)
+    kind: text
+    required: review
+    guidance: "Angiv grundlaget i art. 6(1) for brugen af systemet i drift (fx (b) aftale, (c) retlig forpligtelse, (f) legitim interesse med afvejning)."
+    value: "Art. 6(1)([angiv litra]) – [angiv begrundelse]"
+  - id: basis_training
+    title: 3. Behandlingsgrundlag for træning og videreudvikling
+    reference: GDPR art. 5(1)(b) og 6(4)
+    kind: text
+    required: review
+    guidance: >-
+      Bruges oplysningerne også til at træne, kalibrere eller teste modellen? Angiv grundlaget, og vurdér om formålet er
+      foreneligt med det oprindelige (art. 6(4)). Bruges oplysningerne ikke til træning, så skriv det.
+    prefill: [training_data_sources]
+  - id: art9
+    title: 4. Følsomme oplysninger (fx helbred)
+    reference: GDPR art. 9(2); databeskyttelsesloven § 7
+    when: {fact: gdpr.art9_data, eq: true}
+    kind: text
+    required: review
+    guidance: >-
+      Grundlaget i art. 9(2) for både drift og træning. Ved tegning og skadesbehandling: hvem har adgang til de lægelige
+      oplysninger (adgangsrettighedsoversigt)? Art. 9(2)(g) kræver for private Datatilsynets tilladelse (§ 7, stk. 4).
+    prefill: [special_data_types, art9_basis, insurance_lines]
+  - id: art10
+    title: 5. Oplysninger om strafbare forhold
+    reference: GDPR art. 10; databeskyttelsesloven § 8, stk. 3-5
+    when: {fact: gdpr.criminal_data, eq: true}
+    kind: text
+    required: review
+    guidance: Hjemmel efter databeskyttelsesloven § 8 (udtrykkeligt samtykke, klart overvejende berettiget interesse) eller særlov – og hvordan videregivelse begrænses (§ 8, stk. 4).
+    prefill: [art10_basis]
+  - id: art22_4
+    title: 6. Automatiske afgørelser på grundlag af følsomme oplysninger
+    reference: GDPR art. 22(4); art. 9(2)(a) og (g); databeskyttelsesloven § 7, stk. 4
+    when: {fact: req.GDPR-ART22-4, eq: true}
+    kind: text
+    required: review
+    guidance: >-
+      Afgørelsen må kun træffes automatisk med udtrykkeligt samtykke (art. 9(2)(a)) eller Datatilsynets tilladelse efter
+      art. 9(2)(g). Angiv hvilket – og hvor samtykket eller tilladelsen er dokumenteret. Uden det skal et menneske træffe afgørelsen.
+    prefill: [decision_role, art9_basis]
+  - id: fal3a
+    title: 7. Arveanlæg og slægtninges sygdomme
+    reference: Forsikringsaftaleloven § 3 a
+    when: {fact: dk.fal3a_risk, eq: true}
+    kind: text
+    required: approve
+    guidance: >-
+      Oplysninger om arveanlæg og slægtninges sygdomme må ikke bruges – hverken ved tegning eller senere. Beskriv, hvordan
+      oplysningerne er fjernet fra data og model (og om modellen er trænet om), med henvisning til ændringsloggen.
+    prefill: [genetic_family_history, training_data_sources]
+  - id: art4a
+    title: 8. Følsomme oplysninger til at teste for bias
+    reference: AI Act art. 4a(1)(a)-(f)
+    when: {fact: ai_act.bias_special_categories, eq: true}
+    kind: text
+    required: review
+    guidance: >-
+      Gennemgå betingelserne: (a) andre data (fx syntetiske eller anonymiserede) er ikke tilstrækkelige; (b) tekniske
+      begrænsninger og pseudonymisering; (c) adgangskontrol og dokumentation; (d) ingen videregivelse; (e) sletning, når
+      bias er rettet; (f) begrundelse i fortegnelsen for, hvorfor behandlingen var strengt nødvendig.
+    prefill: [bias_special_categories]
+  - id: conclusion
+    title: Konklusion
+    reference: GDPR art. 5(2)
+    kind: text
+    required: approve
+    guidance: Har systemet et lovligt grundlag for alle de beskrevne behandlinger? Angiv forbehold og opfølgning.

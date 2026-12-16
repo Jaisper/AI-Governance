@@ -10,6 +10,7 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `2bd061a49784` | 2026-12-15 | specs/025: otte nye dokumenttyper, så alle krav, der ejes af AI Governance, kan opfyldes her – AI-afklaring (art. 3(1)), grundlagsnotat (GDPR art. 5-6, 9, 10, 22(4), FAL § 3 a, AI Act art. 4a), inputdata (art. 26(4) og 26(9)), medarbejderinformation (art. 26(7), HR) samt udbyderens bilag IV-dossier (art. 10, 11, 13, 14), overensstemmelse og registrering (art. 43, 47-49), GPAI-dokumentation (art. 53-55) og misbrugsværn (art. 5(1a)). Fasttrack-agenter dækker behandlingsgrundlaget via platformen. Klassifikationen er uændret (0 af 3012). |
 | `682838f10137` | 2026-12-15 | specs/024: ny vejledning `mappings/implementation.yaml` – hvor, hvem, trin og evidens for at implementere hvert krav i det system, der ejer det. Klassifikation og krav er uændrede; versionen skifter kun, fordi filen og dens krav-id'er er nye. |
 | `ab06fe01099a` | 2026-12-15 | specs/023: slettefristerne i art. 30-inputtet forudfyldes pr. datakategori (input, output, logs – med AI Act art. 26(6) ved højrisiko – og træningsdata, når modellen trænes internt); `value_mode: all` i dokumenttyperne. Klassifikationen er uændret. |
 | `df9110341bdc` | 2026-12-15 | specs/022: spørgsmål, hjælpetekster og svarmuligheder omskrevet til hverdagssprog for forretningen; lovhenvisninger flyttet til reference og »Hvorfor spørger vi?«. Klassifikationen er materielt uændret (0 af 3012 på samme input). |

@@ -1,0 +1,48 @@
+id: employee_info
+order: 55
+title: Information til medarbejdere og samarbejdsudvalg
+short: Medarbejderinformation
+reference: AI Act art. 26(7); samarbejdsaftalen for forsikringsområdet
+id_prefix: MED
+description: >-
+  Før et AI-system tages i brug på arbejdspladsen – som højrisikosystem eller i HR og medarbejderovervågning – skal
+  medarbejderrepræsentanterne og de berørte medarbejdere informeres. Dokumentet samler, hvad der er informeret om,
+  hvornår og til hvem.
+trigger:
+  any:
+    - {fact: req.AIA-ART26-7-D, eq: true}
+    - {fact: req.PEN-HR, eq: true}
+trigger_text: Systemet bruges på arbejdspladsen eller i HR
+satisfies: [AIA-ART26-7-D, PEN-HR]
+format: document
+workflow:
+  review: HR
+sections:
+  - id: what
+    title: 1. Hvad medarbejderne informeres om
+    reference: Art. 26(7)
+    kind: text
+    required: review
+    guidance: Hvad systemet gør, hvilke medarbejdere det berører, hvilke oplysninger om dem det bruger, og hvordan mennesker holder øje med det.
+    prefill: [description, purpose, data_subjects, human_oversight]
+  - id: proportionality
+    title: 2. Saglighed og proportionalitet
+    reference: Samarbejdsaftalen; persondataretlige principper for kontrolforanstaltninger
+    when: {fact: req.PEN-HR, eq: true}
+    kind: text
+    required: review
+    guidance: Er der et sagligt formål, og står indgrebet i rimeligt forhold til det? Kan formålet nås med mindre indgribende midler?
+  - id: su
+    title: 3. Samarbejdsudvalget
+    reference: Samarbejdsaftalen; art. 26(7)
+    kind: line
+    required: approve
+    guidance: Dato og henvisning til SU-referatet, hvor systemet er forelagt.
+    value: "SU-møde [angiv dato] – referat [angiv henvisning]"
+  - id: employees
+    title: 4. Information til de berørte medarbejdere
+    reference: Art. 26(7)
+    kind: line
+    required: approve
+    guidance: Hvordan og hvornår de berørte medarbejdere er informeret (fx intranet, teammøde, e-mail).
+    value: "[angiv kanal og dato]"

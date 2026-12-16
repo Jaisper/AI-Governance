@@ -1,0 +1,61 @@
+id: misuse_safeguards
+order: 95
+title: Foranstaltninger mod generering af intimt materiale og overgrebsmateriale
+short: Misbrugsværn
+reference: AI Act art. 5(1)(ba)/(bb) og art. 5(1a)(a)
+id_prefix: MIS
+description: >-
+  Kan et system, som virksomheden udvikler, generere eller redigere realistiske billeder, video eller lyd af personer,
+  er det forbudt at bringe det i omsætning eller tage det i brug, medmindre det har rimelige og tilstrækkelige
+  tekniske foranstaltninger, der pålideligt forhindrer intimt materiale uden samtykke og overgrebsmateriale – og
+  retter observeret eller indberettet misbrug. Dokumentet skal være godkendt, før systemet tages i brug.
+trigger: {fact: req.AIA-ART5-SYNTH-P, eq: true}
+trigger_text: Systemet kan generere realistiske billeder, video eller lyd af personer, og virksomheden er udbyder
+satisfies: [AIA-ART5-SYNTH-P]
+format: document
+workflow:
+  review: Compliance / IT-sikkerhed
+outcome:
+  label: Konklusion
+  options:
+    sufficient:
+      label: Foranstaltningerne forhindrer pålideligt misbrug – systemet kan tages i brug
+      satisfies: true
+    insufficient:
+      label: Foranstaltningerne er ikke tilstrækkelige – systemet må ikke tages i brug
+      satisfies: false
+      issue: >-
+        Foranstaltningerne mod intimt materiale og overgrebsmateriale er vurderet utilstrækkelige. Systemet må ikke
+        bringes i omsætning eller tages i brug, før de er forbedret og testet igen.
+      reference: AI Act art. 5(1a)(a)(ii)
+sections:
+  - id: capability
+    title: 1. Hvad systemet kan generere
+    reference: Art. 5(1)(ba)/(bb); betragtning 12
+    kind: text
+    required: review
+    guidance: Hvilke typer indhold (billeder, video, lyd) og redigeringer systemet kan lave af personer, og hvem der kan bruge det.
+    prefill: [description, generates_content, synthetic_media, synthetic_media_intimate_purpose]
+  - id: measures
+    title: 2. Tekniske foranstaltninger
+    reference: Art. 5(1a)(a)(ii)
+    kind: text
+    required: review
+    guidance: >-
+      Fx rensning af træningsdata, træning i at afvise anmodninger, filtre og klassifikatorer på input og output,
+      begrænsninger i brugen, detektion af misbrug. Beskriv, hvordan hver foranstaltning virker, og hvad den dækker.
+    prefill: [synthetic_media_safeguards, synthetic_media_aup]
+  - id: testing
+    title: 3. Test før release og ved ændringer
+    reference: Art. 5(1a)(a)(ii)
+    kind: text
+    required: review
+    guidance: Red teaming og andre test af, om foranstaltningerne pålideligt forhindrer misbrug. Angiv testrapport, dato og resultat.
+    value: "Testrapport [angiv henvisning] – testet [angiv dato]"
+  - id: notice_action
+    title: 4. Indberetning og afhjælpning af misbrug
+    reference: Art. 5(1a)(a)(ii)
+    kind: text
+    required: approve
+    guidance: Hvordan observeret eller indberettet misbrug opdages, registreres (misbrugslog) og rettes – og hvor hurtigt.
+    value: "Procedure [angiv henvisning]; misbrugslog [angiv hvor]"

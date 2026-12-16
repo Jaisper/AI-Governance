@@ -7,6 +7,9 @@ en vejledning.
 ## Dokumenttyper
 | Dokument | Udløses når | Grundlag |
 |---|---|---|
+| **Er det et AI-system?** | Det er uklart, om teknikken er AI (fx klassisk statistik eller regelmotor) | AI Act art. 3(1) og Kommissionens retningslinjer |
+| **Inputdata og udbyderens oplysninger** | Højrisiko-AI, som virksomheden bruger (idriftsætter) | AI Act art. 26(4) og 26(9) |
+| **Grundlagsnotat** – grundlag for behandlingen | Systemet bruger personoplysninger | GDPR art. 5-6, 9, 10 og 22(4); databeskyttelsesloven §§ 7-8; FAL § 3 a; AI Act art. 4a |
 | **FRIA** – konsekvensanalyse for grundlæggende rettigheder | Højrisiko-AI efter bilag III pkt. 5 c (liv/sundhed) | AI Act art. 27 |
 | **Input til fortegnelsen (art. 30)** | Systemet behandler personoplysninger | GDPR art. 30 |
 | **Linje i DORA-informationsregistret** | Ekstern IKT-leverandør indgår | DORA art. 28(3), ITS om informationsregistret |
@@ -15,9 +18,46 @@ en vejledning.
 | **Exitstrategi for IKT-tjeneste** | Ekstern leverandør og kritisk/vigtig funktion | DORA art. 28(8) |
 | **Tekster til kunder og andre berørte** | Gennemsigtighedspligt, art. 22-afgørelser, forklaringsret | AI Act art. 50 og 86, GDPR art. 13-14 og 22 |
 | **Outsourcingvurdering** | Leverandøren udfører en kritisk/vigtig funktion for selskabet (outsourcing efter Solvens II – ikke det samme som en IKT-tjeneste) | Solvens II art. 49, FIL |
+| **Medarbejderinformation** | Højrisiko-AI på arbejdspladsen, eller AI i HR og medarbejderovervågning | AI Act art. 26(7); samarbejdsaftalen |
+| **Teknisk dokumentation (bilag IV)** | Højrisiko-AI, som virksomheden selv udvikler (udbyder) | AI Act art. 10, 11, 13 og 14; bilag IV |
+| **Overensstemmelse og registrering** | Højrisiko-AI, som virksomheden selv udvikler (udbyder) | AI Act art. 43 og 47-49; bilag VI |
+| **GPAI-dokumentation** | Virksomheden udvikler selv en generel AI-model, som andre kan bruge | AI Act art. 53-55 |
+| **Misbrugsværn** | Virksomheden udvikler et system, der kan lave realistiske billeder, video eller lyd af personer | AI Act art. 5(1)(ba)/(bb) og 5(1a) |
 | **Dokumentation af undtagelse fra højrisiko** | Bilag III-system, hvor art. 6(3)-undtagelsen er gjort gældende (systemet behandles som højrisiko, indtil Legal/Compliance har godkendt) | AI Act art. 6(4) |
 
-Teknisk dokumentation (bilag IV) håndteres separat og er ikke en del af løsningen.
+
+## Dokumenter, der opfylder krav her i løsningen
+Krav, der ejes af **AI Governance**, opfyldes ved at udarbejde og godkende et dokument her. Når dokumentet er
+godkendt, sættes kravene automatisk til **Implementeret** med dokumentets id som henvisning (se
+*Sådan implementeres krav* under Vurderingen).
+
+- **Er det et AI-system?** Udløses, når registreringen ikke entydigt viser, om teknikken er AI. Notatet gennemgår
+  definitionen: udleder systemet selv, hvordan det skaber output, eller følger det kun regler, som mennesker har
+  skrevet? Vælg konklusionen – AI-system eller ikke – før godkendelse. Revurdér, hvis teknikken ændres.
+- **Grundlagsnotat.** Ét notat om, hvorfor systemet lovligt må bruge personoplysningerne, i drift og til træning.
+  Notatet viser kun de afsnit, der er relevante: følsomme oplysninger (fx helbred), strafbare forhold, automatiske
+  afgørelser på grundlag af følsomme oplysninger, arveanlæg og slægtninges sygdomme, og brug af følsomme
+  oplysninger til at teste for bias. Ét godkendt notat opfylder alle de tilhørende krav. For fasttrack-agenter
+  dækker platformens behandlingsgrundlag.
+- **Inputdata og udbyderens oplysninger.** Når virksomheden bruger et højrisikosystem, som andre har udviklet:
+  hvilke data sender I ind, er de relevante og repræsentative for formålet, og hvilke af udbyderens oplysninger er
+  brugt i DPIA'en.
+- **Medarbejderinformation.** Hvad medarbejderne og samarbejdsudvalget er informeret om, hvornår og hvordan. Ved AI
+  i HR også saglighed og proportionalitet.
+
+**Når virksomheden selv udvikler systemet (udbyder).** Udvikler I selv et højrisikosystem – fx en model til
+helbredsvurdering ved tegning – er I udbyder, og der udløses fire dokumenter mere:
+
+- **Teknisk dokumentation (bilag IV)** samler beskrivelsen af systemet, udvikling og arkitektur, data og
+  datastyring, menneskeligt tilsyn i designet, test, ydeevne og brugsanvisningen til dem, der bruger systemet. Krav,
+  der følges op i Decision Focus (risikostyring, nøjagtighed, overvågning efter markedsføring), henvises der til.
+- **Overensstemmelse og registrering**: intern kontrol efter bilag VI, EU-overensstemmelseserklæringen,
+  CE-mærkning og registreringsnummeret i EU-databasen. Dokumentet henviser automatisk til den tekniske dokumentation.
+- **GPAI-dokumentation**, hvis I udvikler en generel AI-model, som andre bygger videre på.
+- **Misbrugsværn**, hvis systemet kan lave realistiske billeder, video eller lyd af personer. Konklusionen
+  »ikke tilstrækkelige« opfylder ikke kravet, og systemet må ikke tages i brug.
+
+Felter med *[angiv …]* skal udfyldes, før dokumentet kan sendes til gennemgang eller godkendes.
 
 ## Fortegnelsen over behandlinger (art. 30)
 Selve fortegnelsen ligger i selskabets **Excel-fortegnelse**. Løsningen laver en færdig **linje** hertil:

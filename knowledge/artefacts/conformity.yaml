@@ -1,0 +1,71 @@
+id: conformity
+order: 85
+title: Overensstemmelsesvurdering, EU-erklæring, CE-mærkning og registrering
+short: Overensstemmelse
+reference: AI Act art. 16, 17, 43 og 47-49; bilag V, VI og VIII
+id_prefix: CE
+description: >-
+  Før et højrisikosystem, som virksomheden selv udvikler, tages i brug, skal udbyderen gennemføre
+  overensstemmelsesvurderingen, udstede en EU-overensstemmelseserklæring, CE-mærke systemet og registrere det i
+  EU-databasen. For systemer efter bilag III pkt. 2-8 – herunder tegning i liv- og sundhedsforsikring – sker
+  vurderingen ved intern kontrol (bilag VI).
+trigger: {fact: req.AIA-ART43-49, eq: true}
+trigger_text: Højrisiko-AI, som virksomheden selv udvikler eller væsentligt ændrer (udbyder)
+satisfies: [AIA-ART43-49]
+format: document
+workflow:
+  review: Legal / Compliance
+sections:
+  - id: procedure
+    title: 1. Procedure for overensstemmelsesvurdering
+    reference: Art. 43(2); bilag VI
+    kind: text
+    required: review
+    guidance: >-
+      Intern kontrol efter bilag VI: kontrollér, at kvalitetsstyringssystemet opfylder art. 17, at den tekniske
+      dokumentation viser, at kravene i kapitel III, afdeling 2, er opfyldt, og at design, udvikling og overvågning
+      efter markedsføring stemmer med dokumentationen. Angiv, hvem der har gennemført vurderingen, og hvornår.
+    value: "[[Bilag III pkt. {f:ai_act.annex_iii}: ]]intern kontrol efter bilag VI. Gennemført af [angiv navn] den [angiv dato]"
+  - id: technical_doc
+    title: 2. Teknisk dokumentation
+    reference: Art. 11; bilag IV
+    kind: line
+    required: review
+    guidance: Henvisning til den godkendte tekniske dokumentation (bilag IV), som vurderingen bygger på.
+    value:
+      - when: {fact: doc.annex_iv.exists, eq: true}
+        text: "{doc:annex_iv:id} ({doc:annex_iv:status})"
+      - text: "[angiv henvisning til den tekniske dokumentation]"
+  - id: qms
+    title: 3. Kvalitetsstyringssystem
+    reference: Art. 17
+    kind: line
+    required: review
+    guidance: >-
+      Henvisning til kvalitetsstyringssystemet. Finansielle virksomheder kan opfylde det meste af art. 17 gennem
+      reglerne om intern ledelse (art. 17(4)) – angiv, hvilke politikker og processer der dækker.
+    value: "[angiv henvisning til kvalitetsstyringssystem eller governance-politikker]"
+  - id: declaration
+    title: 4. EU-overensstemmelseserklæring
+    reference: Art. 47; bilag V
+    kind: text
+    required: approve
+    guidance: >-
+      Erklæringen indeholder bl.a. systemets navn og version, udbyderens navn og adresse, at erklæringen udstedes på
+      udbyderens ansvar, at systemet overholder forordningen, eventuelle standarder, sted, dato og underskrift.
+      Angiv dato og henvisning til den underskrevne erklæring.
+    value: "{sys:name} – erklæring underskrevet [angiv dato] af [angiv navn og stilling]; ligger i [angiv henvisning]"
+  - id: ce
+    title: 5. CE-mærkning
+    reference: Art. 48
+    kind: line
+    required: approve
+    guidance: Hvordan systemet er CE-mærket (for digitale systemer digitalt, fx i brugerfladen eller dokumentationen).
+    value: "[angiv hvor CE-mærkningen fremgår]"
+  - id: registration
+    title: 6. Registrering i EU-databasen
+    reference: Art. 49(1); bilag VIII, afsnit A
+    kind: line
+    required: approve
+    guidance: Registreringsnummer i EU-databasen og dato. Registreringen skal ske, før systemet tages i brug.
+    value: "Registreringsnummer [angiv nummer] – registreret [angiv dato]"

@@ -21,6 +21,7 @@ fasttrack:
     tia: "EKSEMPEL TIA-2026-003 Microsoft (SCC, USA)"
     transfer_basis: "EKSEMPEL Microsoft Products and Services DPA, bilag om SCC"
     tpa: "EKSEMPEL TPA-2026-011 Microsoft Corporation"
+    legal_basis: "EKSEMPEL Behandlingsgrundlag for Microsoft 365/Copilot (DPO-12)"
 
 # Roller (specs/014 FR-4): DPO'en rådgiver, men godkender ikke DPIA'en og træffer ikke DPIA-beslutningen.
 # Bruger-id (som i X-Remote-User) → visningsnavn. Når listen er udfyldt, vælges DPO'en fra den, og en bruger på

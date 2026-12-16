@@ -18,7 +18,7 @@ APPLICABILITY_LABEL = {"current": "gælder nu", "future": "gælder fra", "not_ap
 SOURCE_LABEL = {"binding_eu": "EU-ret", "binding_dk": "dansk ret", "supervisory": "tilsynspraksis",
                 "supervisory_by_analogy": "tilsynspraksis (analogt)", "internal_policy": "intern politik",
                 "internal_interpretation": "intern fortolkning"}
-SYSTEM_LABEL = {"servicenow": "ServiceNow", "decision_focus": "Decision Focus", "aris": "ARIS", "governance_store": "Governance-store"}
+SYSTEM_LABEL = {"servicenow": "ServiceNow", "decision_focus": "Decision Focus", "aris": "ARIS", "governance_store": "AI Governance"}
 
 
 def render(system: AISystem) -> str:

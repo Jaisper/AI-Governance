@@ -1,0 +1,55 @@
+id: deployer_input
+order: 12
+title: Inputdata og udbyderens oplysninger (idriftsætter af højrisiko-AI)
+short: Inputdata
+reference: AI Act art. 26(4) og 26(9); art. 13
+id_prefix: INPUT
+description: >-
+  Når virksomheden bruger et højrisikosystem, som andre har udviklet, skal de data, virksomheden selv sender ind i
+  systemet, være relevante og tilstrækkeligt repræsentative for formålet (art. 26(4)). Udbyderens brugsanvisning og
+  oplysninger (art. 13) bruges i DPIA'en (art. 26(9)).
+trigger:
+  any:
+    - {fact: req.AIA-ART26-4-D, eq: true}
+    - {fact: req.AIA-ART26-9-D, eq: true}
+trigger_text: Højrisiko-AI, som virksomheden bruger (idriftsætter)
+satisfies: [AIA-ART26-4-D, AIA-ART26-9-D]
+format: document
+workflow:
+  review: Compliance
+sections:
+  - id: instructions
+    title: 1. Udbyderens brugsanvisning
+    reference: Art. 13; art. 26(1)
+    kind: line
+    required: review
+    guidance: Henvisning til den version af brugsanvisningen og de art. 13-oplysninger, som systemet bruges efter.
+    value: "[angiv dokument og version]"
+    prefill: [vendor]
+  - id: input_sources
+    title: 2. Inputdata, virksomheden har kontrol over
+    reference: Art. 26(4)
+    kind: text
+    required: review
+    guidance: Hvilke data sender virksomheden ind i systemet, fra hvilke kilder? Angiv, hvilke data udbyderen eller andre har kontrol over (dem gælder pligten ikke for).
+    prefill: [description, data_subjects, special_data_types]
+  - id: representativeness
+    title: 3. Relevans og repræsentativitet
+    reference: Art. 26(4)
+    kind: text
+    required: review
+    guidance: >-
+      Passer inputdata til det formål og de personer, udbyderen har designet systemet til? Fx: dækker data alle
+      relevante kundegrupper og produkter, er de aktuelle, og er der kendte skævheder? Hvordan kontrolleres det løbende?
+    prefill: [purpose, insurance_lines, monitoring]
+  - id: dpia_use
+    title: 4. Udbyderens oplysninger i DPIA'en
+    reference: Art. 26(9); GDPR art. 35
+    when: {fact: req.AIA-ART26-9-D, eq: true}
+    kind: text
+    required: review
+    guidance: Hvilke af udbyderens oplysninger (formål, nøjagtighed, kendte risici, krav til menneskeligt tilsyn) er brugt i DPIA'en, og hvor?
+    value:
+      - when: {fact: dpia.exists, eq: true}
+        text: "Indgår i {dpia:id} ({dpia:status}): [angiv afsnit og oplysninger]"
+      - text: "Ingen DPIA oprettet – [angiv hvor oplysningerne er vurderet]"

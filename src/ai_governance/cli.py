@@ -326,7 +326,7 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(fn=cmd_dpia)
     x = sub.add_parser("doc", help="Udløste dokumenter: oversigt, opret (--create) og eksportér (Markdown eller --csv)")
     x.add_argument("id")
-    x.add_argument("type", nargs="?", help="fx fria, ropa, dora_roi, dora_exit, customer_texts, sii_outsourcing, art6_4")
+    x.add_argument("type", nargs="?", help="fx scope, legal_basis, deployer_input, employee_info, annex_iv, conformity, gpai, misuse_safeguards, fria, ropa, dora_roi, dora_exit, customer_texts, sii_outsourcing, art6_4")
     x.add_argument("--create", action="store_true")
     x.add_argument("--csv", action="store_true", help="registerlinje som CSV (til Excel)")
     x.add_argument("--out")
