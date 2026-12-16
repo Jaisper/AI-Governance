@@ -129,7 +129,11 @@ def test_audit_trail_records_checks(svc):
 REFS = {"dpia": "DPIA-2026-014", "ropa": "BA-112", "dora_roi": "C-0042", "dora_contract": "C-0042-DORA",
         "ai_notice": "Skabelon v1",
         "privacy_notice": "PN-3", "privacy_by_design": "IT-SEC-112", "security": "M365-BL", "incident_process": "DPO-07",
-        "tia": "TIA-3", "transfer_basis": "MS-DPA", "tpa": "TPA-11", "legal_basis": "DPO-12"}
+        "tia": "TIA-3", "transfer_basis": "MS-DPA", "tpa": "TPA-11", "legal_basis": "DPO-12",
+        # specs/027
+        "dpa": "MS-PSDPA", "ict_framework": "IKT-RAMME", "ict_protection": "IT-SEC-115", "ict_detection": "IT-SEC-120",
+        "backup": "BACKUP-PP", "ict_incidents": "IT-OPS-03", "resilience_testing": "TEST-2026", "ai_governance": "AI-POL-2",
+        "ai_literacy": "COPILOT-KURSUS", "gpai": "MS-MODELDOK"}
 
 
 @pytest.fixture
@@ -155,9 +159,11 @@ def test_typical_agent_dpia_and_art30_are_covered_by_platform(svc, refs):
     assert sorted(f["gdpr.dpia_criteria"]) == ["innovative_technology", "vulnerable_subjects"]
     assert _ob(s, "GDPR-ART35").status == "implemented"
     assert _ob(s, "GDPR-ART30").status == "implemented"
-    assert s.fasttrack.covered == ["AIA-ART50-VERIFY-D", "DORA-ART28", "DORA-ART28-4", "DORA-ART30-2", "GDPR-ART13-14",
-                                   "GDPR-ART25", "GDPR-ART30", "GDPR-ART32", "GDPR-ART33-34", "GDPR-ART35",
-                                   "GDPR-ART44-46", "GDPR-ART5-6", "GDPR-TIA"]
+    assert s.fasttrack.covered == ["AIA-ART4", "AIA-ART50-VERIFY-D", "AIA-GPAI-DEPLOY", "DORA-ART10", "DORA-ART12",
+                                   "DORA-ART17-19", "DORA-ART24", "DORA-ART28", "DORA-ART28-4", "DORA-ART30-2",
+                                   "DORA-ART5-6", "DORA-ART9", "GDPR-ART13-14", "GDPR-ART25", "GDPR-ART28", "GDPR-ART30",
+                                   "GDPR-ART32", "GDPR-ART33-34", "GDPR-ART35", "GDPR-ART44-46", "GDPR-ART5-6", "GDPR-TIA",
+                                   "PEN-SII-GOV"]
     assert s.answers["ropa_reference"].value == "BA-112" and s.answers["ropa_reference"].source == "fasttrack"
     payload = audit(svc.store, s.id)[-1]["payload"]
     assert payload["platform_coverage"] == {"GDPR-ART35": "DPIA-2026-014", "GDPR-ART30": "BA-112",
@@ -165,7 +171,28 @@ def test_typical_agent_dpia_and_art30_are_covered_by_platform(svc, refs):
                                             "AIA-ART50-VERIFY-D": "Skabelon v1", "GDPR-ART13-14": "PN-3",
                                             "GDPR-ART25": "IT-SEC-112", "GDPR-ART32": "M365-BL", "GDPR-ART33-34": "DPO-07",
                                             "GDPR-TIA": "TIA-3", "GDPR-ART44-46": "MS-DPA", "DORA-ART28-4": "TPA-11",
-                                            "GDPR-ART5-6": "DPO-12"}
+                                            "GDPR-ART5-6": "DPO-12", "GDPR-ART28": "MS-PSDPA",
+                                            "DORA-ART5-6": "IKT-RAMME", "DORA-ART9": "IT-SEC-115",
+                                            "DORA-ART10": "IT-SEC-120", "DORA-ART12": "BACKUP-PP",
+                                            "DORA-ART17-19": "IT-OPS-03", "DORA-ART24": "TEST-2026",
+                                            "PEN-SII-GOV": "AI-POL-2", "AIA-ART4": "COPILOT-KURSUS",
+                                            "AIA-GPAI-DEPLOY": "MS-MODELDOK"}
+
+
+def test_only_cmdb_registration_is_left_for_the_agent(svc, refs):
+    """specs/027: med »nej« til alle stopspørgsmål er alle krav platformens eller virksomhedens – undtagen
+    registreringen som IKT-aktiv (DORA art. 8), som er agentens egen."""
+    s = svc.start_fasttrack("copilot_studio", BASIS, ALL_NO)
+    assert [o.requirement_id for o in s.obligations if o.status == "open"] == ["DORA-ART8"]
+
+
+def test_platform_coverage_settings_example_is_complete():
+    """Eksempelkonfigurationen har en reference for hver platformsdækning, så nye nøgler ikke glemmes."""
+    import yaml
+    from pathlib import Path
+    cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "settings.example.yaml").read_text("utf-8"))
+    keys = {c["key"] for c in PROFILE["platform_coverage"]}
+    assert keys == set(cfg["fasttrack"]["copilot_studio"]), keys ^ set(cfg["fasttrack"]["copilot_studio"])
 
 
 def test_documents_are_marked_covered_not_to_be_created(svc, refs):

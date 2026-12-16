@@ -10,6 +10,7 @@ version står her.
 
 | Version | Dato | Ændring |
 |---|---|---|
+| `15f69c69b119` | 2026-12-16 | specs/027: fasttrack dækker også GDPR-ART28, DORA-ART5-6, -ART9, -ART10, -ART12, -ART17-19, -ART24, PEN-SII-GOV, AIA-ART4 og AIA-GPAI-DEPLOY via platformen eller virksomheden. Kun DORA-ART8 (registrering som IKT-aktiv) er tilbage pr. agent. Klassifikationen er uændret. |
 | `2bd061a49784` | 2026-12-15 | specs/025: otte nye dokumenttyper, så alle krav, der ejes af AI Governance, kan opfyldes her – AI-afklaring (art. 3(1)), grundlagsnotat (GDPR art. 5-6, 9, 10, 22(4), FAL § 3 a, AI Act art. 4a), inputdata (art. 26(4) og 26(9)), medarbejderinformation (art. 26(7), HR) samt udbyderens bilag IV-dossier (art. 10, 11, 13, 14), overensstemmelse og registrering (art. 43, 47-49), GPAI-dokumentation (art. 53-55) og misbrugsværn (art. 5(1a)). Fasttrack-agenter dækker behandlingsgrundlaget via platformen. Klassifikationen er uændret (0 af 3012). |
 | `682838f10137` | 2026-12-15 | specs/024: ny vejledning `mappings/implementation.yaml` – hvor, hvem, trin og evidens for at implementere hvert krav i det system, der ejer det. Klassifikation og krav er uændrede; versionen skifter kun, fordi filen og dens krav-id'er er nye. |
 | `ab06fe01099a` | 2026-12-15 | specs/023: slettefristerne i art. 30-inputtet forudfyldes pr. datakategori (input, output, logs – med AI Act art. 26(6) ved højrisiko – og træningsdata, når modellen trænes internt); `value_mode: all` i dokumenttyperne. Klassifikationen er uændret. |

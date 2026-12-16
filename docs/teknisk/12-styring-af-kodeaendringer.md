@@ -44,7 +44,7 @@ flowchart LR
 | Værn | Hvad det fanger | Hvor |
 |---|---|---|
 | **Golden master** | Enhver ændring i en vurdering. 3.012 kombinationer af svar klassificeres og sammenlignes med et gemt facit. Ændres én vurdering, fejler testen, og ændringen skal begrundes | `tests/test_golden_master.py` |
-| **Regressionstests** (422 tests) | At kendte fejl og grænsetilfælde opfører sig rigtigt – fx at en DPIA aldrig fravælges på et ubesvaret afgørende spørgsmål | `tests/` |
+| **Regressionstests** (424 tests) | At kendte fejl og grænsetilfælde opfører sig rigtigt – fx at en DPIA aldrig fravælges på et ubesvaret afgørende spørgsmål | `tests/` |
 | **Invarianttests** | Glemte trin: sporbarhedsmatricen er ajour, en ny regelversion er forklaret i CHANGELOG, alle krav har et sted at blive opfyldt, spørgsmål er i hverdagssprog, nye API-ruter findes i både app og demo | `tests/` |
 | **Kodedækning** | Kode, der ikke testes. Mindst 80 % – klassifikationen ligger på 99 % | CI |
 | **Lint** (ruff) | Fejltyper og ubrugt kode | CI |

@@ -10,6 +10,14 @@ grupperet efter gennemgangspakkerne P1–P10 ([kap. 11](docs/teknisk/11-kodegenn
 **Versionering:** MINOR hæves ved ny funktionalitet (typisk én eller flere specs), PATCH ved rettelser uden ny
 funktionalitet. MAJOR forbeholdes produktionssættelse (1.0.0) og brud på datamodel eller API.
 
+## 0.27.0 – 2026-12-16
+Fasttrack uden støj ([specs/027](specs/027-platformsdaekning/spec.md)).
+
+- **Ændret:** En Copilot Studio-agent med »nej« til alle stopspørgsmål fik 11 åbne krav (DORA, GDPR art. 28,
+  AI-politik, AI-færdigheder og sprogmodeller), som ingen kunne løse for den enkelte agent. De dækkes nu af platformen
+  eller virksomheden med henvisning, ligesom DPIA og fortegnelse. Kun registreringen i CMDB (DORA art. 8) står åben.
+- Klassifikationen er uændret (golden master 0 af 3.012). Ny regelversion `15f69c69b119`.
+
 ## 0.26.0 – 2026-12-16
 Styring og kontrol af kodeændringer ([specs/026](specs/026-aendringskontrol/spec.md)).
 

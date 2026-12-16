@@ -159,6 +159,66 @@ profiles:
         basis: >-
           DORA art. 28(4): leverandøren vurderes før indgåelse af aftalen om IKT-tjenesten. Agenten bruger den
           eksisterende Microsoft-aftale og kræver ingen ny leverandørvurdering.
+      # specs/027: krav, der er ens for alle agenter – platformens eller virksomhedens, ikke agentens
+      - key: dpa
+        requirement: GDPR-ART28
+        label: Microsofts databehandleraftale
+        basis: >-
+          GDPR art. 28(3): databehandleraftalen indgås med leverandøren for platformens behandling. Agenten bruger den
+          eksisterende Microsoft-aftale og behandler ikke andre oplysninger end platformens (stopspørgsmål 4 og 5).
+      - key: ict_framework
+        requirement: DORA-ART5-6
+        label: IKT-risikostyringsrammen omfatter Microsoft 365-tenanten
+        basis: >-
+          DORA art. 5-6: rammen godkendes af ledelsen på virksomhedsniveau og omfatter tenanten. Agenten er en
+          konfiguration i tenanten, ikke en selvstændig infrastruktur.
+      - key: ict_protection
+        requirement: DORA-ART9
+        label: Platformens adgangsstyring og regler for publicering af agenter
+        basis: >-
+          DORA art. 9: adgangsstyring, sikker konfiguration og ændringsstyring fastlægges for Copilot Studio-miljøerne
+          (fx miljøer, datapolitikker og regler for publicering). Agenten kan kun læse – ingen handlinger (stopspørgsmål 6).
+      - key: ict_detection
+        requirement: DORA-ART10
+        label: Platformens logning og overvågning
+        basis: >-
+          DORA art. 10: overvågning og alarmering sker for tenanten (revisionslog og sikkerhedsovervågning), ikke pr. agent.
+      - key: backup
+        requirement: DORA-ART12
+        label: Backup og gendannelse af Copilot Studio-miljøerne
+        basis: >-
+          DORA art. 12: backup-politikken dækker platformens miljøer. Agenten understøtter ikke en kritisk eller
+          vigtig funktion (stopspørgsmål 7), så kravet er efter kritikalitet opfyldt af platformens backup.
+      - key: ict_incidents
+        requirement: DORA-ART17-19
+        label: Virksomhedens proces for IKT-hændelser
+        basis: >-
+          DORA art. 17-19: hændelser med agenten registreres og klassificeres i den fælles IKT-hændelsesproces.
+          Der skal ikke etableres en proces pr. agent.
+      - key: resilience_testing
+        requirement: DORA-ART24
+        label: Microsoft 365 i programmet for test af modstandsdygtighed
+        basis: >-
+          DORA art. 24(1)-(5): testprogrammet er risikobaseret. Platformen indgår i programmet; en agent, der ikke
+          understøtter en kritisk eller vigtig funktion (stopspørgsmål 7), testes ikke for sig.
+      - key: ai_governance
+        requirement: PEN-SII-GOV
+        label: AI-politikken omfatter Copilot-agenter
+        basis: >-
+          Solvens II art. 41: governance-systemet og AI-politikken fastlægges på virksomhedsniveau. Ejeren af agenten
+          er udpeget i registreringen.
+      - key: ai_literacy
+        requirement: AIA-ART4
+        label: Krav om Copilot-uddannelse før adgang til Copilot Studio
+        basis: >-
+          AI Act art. 4: AI-færdigheder sikres for de medarbejdere, der bygger og bruger agenter – én gang for
+          platformen, fx som krav før adgang.
+      - key: gpai
+        requirement: AIA-GPAI-DEPLOY
+        label: Vurdering af Microsofts dokumentation for sprogmodellerne
+        basis: >-
+          AI Act art. 53(1)(b): leverandørens dokumentation for modellerne bag Copilot indhentes og vurderes én gang for
+          platformen. Agenten tilføjer ikke en egen model.
     ask: [system_name, description, purpose, business_unit, system_owner, lifecycle_stage]
     checks:
       - id: external_users

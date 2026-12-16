@@ -56,6 +56,15 @@ behandler personoplysninger, så art. 30 gælder. Men det er platformens behandl
   (art. 32) og brudproces (art. 33-34) dokumenteres én gang for platformen.
 - **TIA og leverandørvurdering (TPA):** overførslen til tredjelande og vurderingen af Microsoft som leverandør er
   lavet én gang for Microsoft-aftalen.
+- **Databehandleraftale (GDPR art. 28):** Microsofts databehandleraftale gælder alle agenter.
+- **DORA for platformen:** IKT-risikostyringsrammen, adgangsstyring og publiceringsregler, overvågning, backup,
+  hændelsesproces og testprogram (art. 5-6, 9, 10, 12, 17-19 og 24) gælder Microsoft 365-tenanten, ikke den enkelte
+  agent.
+- **AI for virksomheden:** AI-politikken (Solvens II), AI-færdigheder (AI Act art. 4) og vurderingen af Microsofts
+  dokumentation for sprogmodellerne sikres én gang.
+
+**Det eneste krav, der er din agents eget,** er registreringen som IT-aktiv i CMDB (DORA art. 8). Agenten skal kunne
+findes og kobles til den forretningsfunktion, den understøtter.
 
 Referencerne angives af Compliance/DPO i `config/settings.yaml` (`fasttrack.copilot_studio`). Er de angivet,
 står kravene som implementeret med henvisning (**Dækket af platformen**). Mangler de, står kravene som

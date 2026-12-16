@@ -34,7 +34,7 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_artefacts.py` | 21 | Dokumentmotor: udløsere, forudfyldning, godkendelse, eksport (inkl. værn mod formelinjektion, specs/020), slettefrister og ufyldte felter (specs/023) |
 | `test_guide.py` | 13 | Vejledning: links, søgning, **AI-svar sender aldrig systemdata**, assets er versionerede |
 | `test_audit_phase0.py` | 21 | Revisionsfund fase 0: ingen falske grønne klassifikationer; profilering ud fra anvendelsen (specs/021 F4) |
-| `test_fasttrack.py` | 17 | Fasttrack: stopspørgsmål, faste svar, dækning via platformen |
+| `test_fasttrack.py` | 19 | Fasttrack: stopspørgsmål, faste svar, dækning via platformen (med »nej« til alt står kun DORA art. 8 åben, specs/027) |
 | `test_legal_remediation.py` | 45 | Adversarielle grænsetilfælde for R2-01 – R2-31 |
 | `test_lifecycle.py` | 30 | Godkendelser og vurderinger, der forældes, `reassess`, art. 111(2) |
 | `test_gdpr_completeness.py` | 33 | Børn, brud, normativ regelversion, CHANGELOG ajour, intet fravalg af DPIA på ukendte afgørende svar, art. 9 og art. 10 adskilt, antagelser i hårde DPIA-grundlag, screening på justerede svar og komplette afgørende svar (specs/021) |
@@ -48,7 +48,7 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_document_templates.py` | 11 | Dokumentskabeloner (specs/025): alle krav, der ejes af AI Governance, har en skabelon; udløsning, relevante afsnit, godkendelse og udbyderens dokumentation |
 | `test_release.py` | 5 | Releases (specs/026): samme version i `pyproject.toml`, pakken og `CHANGELOG.md`; alle kildefiler hører til en gennemgangspakke; release notes og ændringslog |
 | `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
-| **I alt** | **370** | 422 testtilfælde inkl. parametrisering |
+| **I alt** | **372** | 424 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:

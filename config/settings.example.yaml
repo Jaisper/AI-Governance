@@ -22,6 +22,16 @@ fasttrack:
     transfer_basis: "EKSEMPEL Microsoft Products and Services DPA, bilag om SCC"
     tpa: "EKSEMPEL TPA-2026-011 Microsoft Corporation"
     legal_basis: "EKSEMPEL Behandlingsgrundlag for Microsoft 365/Copilot (DPO-12)"
+    dpa: "EKSEMPEL Microsoft Products and Services DPA"
+    ict_framework: "EKSEMPEL IKT-risikostyringsramme 2026, bilag om Microsoft 365"
+    ict_protection: "EKSEMPEL Copilot Studio-styring (IT-SEC-115)"
+    ict_detection: "EKSEMPEL Overvågning af Microsoft 365 (IT-SEC-120)"
+    backup: "EKSEMPEL Backup-politik, afsnit om Power Platform"
+    ict_incidents: "EKSEMPEL IKT-hændelsesproces (IT-OPS-03)"
+    resilience_testing: "EKSEMPEL Testprogram 2026, Microsoft 365"
+    ai_governance: "EKSEMPEL AI-politik v2, afsnit om Copilot"
+    ai_literacy: "EKSEMPEL Copilot-uddannelse (krav før adgang)"
+    gpai: "EKSEMPEL Vurdering af Microsofts modeldokumentation 2026"
 
 # Roller (specs/014 FR-4): DPO'en rådgiver, men godkender ikke DPIA'en og træffer ikke DPIA-beslutningen.
 # Bruger-id (som i X-Remote-User) → visningsnavn. Når listen er udfyldt, vælges DPO'en fra den, og en bruger på
