@@ -24,7 +24,7 @@ organiseret og styret, herunder brugen af Claude Code, står i [kapitel 05](05-u
 
 | Mål | Ved første commit | Nu |
 |---|---|---|
-| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 365 (417: 416 bestået, 1 sprunget over) |
+| Testfunktioner (testtilfælde inkl. parametrisering) | 33 | 370 (422: 421 bestået, 1 sprunget over) |
 | Testfiler | 5 | 26 |
 | Krav i vidensbasen | – | 86 (57 verificeret i primærkilde, 21 ikke verificeret, 8 afventer juridisk vurdering) |
 | Spørgsmål | – | 74 |

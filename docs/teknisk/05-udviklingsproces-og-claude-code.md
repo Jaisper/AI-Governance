@@ -12,9 +12,10 @@ udviklingsværktøj. Det beskriver også, hvordan udviklingsorganisationen kan a
 | Reviewer | Claude i separate review-runder | Uafhængig gennemgang af en navngiven commit uden ændringer i repoet |
 | Compliance/Legal/DPO | *Ikke inddraget endnu* | Skal verificere vidensbasen og fortolkningerne før produktion |
 
-Alle 36 commits er skrevet af Claude Code. Hver commit har trailerne `Co-Authored-By: Claude …` og
+Alle commits (58 pr. 16.12.2026) er skrevet af Claude Code. Hver commit har trailerne `Co-Authored-By: Claude …` og
 `Claude-Session: <link>`, så den kan spores til den session, der lavede den. Ingen commit eller merge er
-sket uden opdragsgiverens udtrykkelige godkendelse i sessionen.
+sket uden opdragsgiverens udtrykkelige godkendelse i sessionen. En samlet, ikke-teknisk oversigt over styringen
+står i [kap. 12](12-styring-af-kodeaendringer.md).
 
 ## 2. Spec-driven udvikling
 Projektet følger GitHub Spec Kit-strukturen.
@@ -41,9 +42,10 @@ struktur. Den er bevidst kort og henviser til constitution og specs. Ændres pro
 - [ ] Nye fakta i `classification.py` er beskrevet i en `data-model.md`.
 - [ ] Nye API-ruter er tilføjet i `_ROUTES` (FastAPI og demoen bygges derfra). Det testes.
 - [ ] `docs/guide/` er opdateret, hvis brugerflowet er ændret.
-- [ ] UI-ændringer er afprøvet i en rigtig browser (Playwright) mod den byggede Pages-demo uden konsolfejl.
+- [ ] UI-ændringer er afprøvet i en rigtig browser (Playwright) uden konsolfejl. Røgtesten `scripts/smoke_ui.cjs`
+      kører desuden i CI (specs/026).
 - [ ] Opdragsgiveren har godkendt commit og merge.
-- [ ] CI og Pages-udrulning er grønne efter merge.
+- [ ] CI (tests, browser-røgtest, afhængighedsscanning) og CodeQL er grønne, og Pages-udrulningen er gennemført.
 
 ## 3. Arbejdsgang pr. ændring
 ```mermaid
@@ -108,7 +110,7 @@ juridisk validering eller en uafhængig sikkerhedsgennemgang.
     `service.py`, `lifecycle.py`, connectors og `intake/agent.py`
   - en sikkerhedstest (se [kap. 10](10-kendte-begraensninger.md)).
 - **Kodestil:** lille kodebase (cirka 8.100 linjer Python og JS), få afhængigheder, ingen build-trin, dansk
-  brugertekst og engelske identifikatorer. Der er ingen linter eller formatter i CI endnu.
+  brugertekst og engelske identifikatorer. `ruff check` kører i CI (specs/019); en formatter mangler.
 - **Ophavsret og licens:** Repoet har ingen `LICENSE`-fil. Det afklares med Legal, før koden deles eller
   genbruges.
 

@@ -61,8 +61,19 @@ beskrevet i [kap. 05](05-udviklingsproces-og-claude-code.md). Den detaljerede ve
 
 **Regelversion vs. kodeversion:** Regelversionen (`knowledge.rule_version()`) er et hash af vidensbasens
 normative indhold. Den gemmes på hver vurdering og gør gamle vurderinger *forældede*. Kodeversionen i
-`pyproject.toml` er endnu ikke brugt aktivt (0.1.0). Anbefaling: semantisk versionering med git-tags og
-regelversionen i release-noten (kap. 07 §3).
+`pyproject.toml` og `ai_governance.__version__` følger semantisk versionering (specs/026): MINOR ved ny
+funktionalitet, PATCH ved rettelser. Hver release har en sektion i `CHANGELOG.md` i roden.
+
+**Release:** (1) Hæv versionen i `pyproject.toml` og `src/ai_governance/__init__.py`. (2) Tilføj sektionen
+`## X.Y.Z – dato` øverst i `CHANGELOG.md` med en sammenfatning på hverdagsdansk (testes). (3) Merge til `main`, og
+push tagget `vX.Y.Z`. Workflowet `release.yml` kører testene og tjekker, at tagget svarer til versionen. Derefter
+opretter det en GitHub-release med release notes fra `scripts/release_notes.py`. Noterne viser:
+- specs i releasen;
+- regelversion før og efter;
+- antal ændrede vurderinger i golden master;
+- berørte filer pr. gennemgangspakke P1–P10 (kap. 11), så en reviewer kan se, hvilke risikoområder der er rørt.
+
+Kør scriptet lokalt for at se noterne før tagget: `python scripts/release_notes.py --from v0.25.0 --to HEAD --version X.Y.Z`.
 
 ## 4. Faldgruber, en ny vedligeholder skal kende
 - **Redaktionelt vs. normativt:** Hjælpetekster, titler og vejledning ændrer ikke regelversionen. Betingelser,

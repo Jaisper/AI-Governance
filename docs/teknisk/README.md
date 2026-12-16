@@ -7,7 +7,7 @@ Dokumentationen kan også læses i appen under **Teknisk dokumentation** i menue
 søgning som brugervejledningen. Det gælder også demoen. Mermaid-diagrammerne vises grafisk her på GitHub og som
 kilde i appen.
 
-Dokumentationen beskriver løsningen, som den er på `main` pr. 15.12.2026 efter specs/021 (F8, F4, F3, F1, F7, F5 og F6) og specs/022–025 (regelversion
+Dokumentationen beskriver løsningen, som den er på `main` pr. 15.12.2026 efter specs/021 (F8, F4, F3, F1, F7, F5 og F6) og specs/022–026 (regelversion
 `2bd061a49784`). Alt, der står her, kan efterprøves i koden, testene, specs og git-historikken.
 
 ## Kapitler
@@ -25,11 +25,13 @@ Dokumentationen beskriver løsningen, som den er på `main` pr. 15.12.2026 efter
 | 09 | [Vedligehold fremadrettet](09-vedligehold.md) | Roller, kadence, ændringstyper og procedurer |
 | 10 | [Kendte begrænsninger og anbefalinger](10-kendte-begraensninger.md) | Samlet liste før produktion, prioriteret |
 | 11 | [Formel kodegennemgang](11-kodegennemgang.md) | Værktøjer, gennemgangspakker i risikorækkefølge, invarianter, tjekliste og godkendelseslog |
+| 12 | [Styring af kodeændringer](12-styring-af-kodeaendringer.md) | Kort, ikke-teknisk svar på, hvordan AI-skrevne ændringer styres, testes og godkendes – og hvad der mangler |
 
 ## Læsevejledning
 
 | Målgruppe | Start med | Derefter |
 |---|---|---|
+| Kolleger, der vil vide, om AI-ændringer er under kontrol | 12 | 05, 06 |
 | IT-sikkerhed | 02, 10 | 03, 08, 07 |
 | Udviklingsorganisation / arkitekter | 01, 04, 05 | 06, 07, 09 |
 | Udvikler, der gennemgår koden formelt | 11 | 01, 06, 02 |

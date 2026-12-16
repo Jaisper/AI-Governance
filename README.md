@@ -43,6 +43,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/023-slettefrister/`](specs/023-slettefrister/) – forudfyldt skabelon til slettefrister pr. datakategori i art. 30-inputtet
 - [`specs/024-kravimplementering/`](specs/024-kravimplementering/) – vejledning i at implementere hvert krav i det system, der ejer det; evidens ved Implementeret, begrundelse ved Ikke relevant, opgaver pr. system og CSV-eksport
 - [`specs/025-dokumentskabeloner/`](specs/025-dokumentskabeloner/) – skabeloner for krav, der opfyldes i løsningen: AI-afklaring, grundlagsnotat, inputdata, medarbejderinformation og udbyderens dokumentation (bilag IV, overensstemmelse, GPAI, misbrugsværn)
+- [`specs/026-aendringskontrol/`](specs/026-aendringskontrol/) – styring af AI-skrevne kodeændringer: browser-røgtest og sikkerhedsscanning i CI, rettelse af hurtige skift i webfladen og en redegørelse til kolleger ([kap. 12](docs/teknisk/12-styring-af-kodeaendringer.md))
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 

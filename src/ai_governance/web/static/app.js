@@ -17,35 +17,49 @@ import { renderPortfolio, viewPortfolio } from "./js/views/portfolio.js";
 import { renderRegistration, rerenderKeepingFocus, saveAnswers, viewRegistration } from "./js/views/registration.js";
 
 // ------------------------------------------------------------------ router
+// Hver navigation får et løbenummer. Skifter brugeren skærm, mens en tidligere skærm stadig henter data, må den
+// tidligere hverken vise en fejl eller skrive over den nye; bliver den færdig sidst, vises den nyeste igen (specs/026).
+let routeGen = 0, routeDone = 0;
 async function route() {
+  const gen = ++routeGen;
+  try {
+    await show(gen);
+  } catch (e) {
+    if (gen === routeGen) main().innerHTML = html`<div class="card empty"><h2>Noget gik galt</h2><p class="muted">${e.message}</p><p style="margin-top:14px"><a class="btn" href="#/">Til inventaret</a></p></div>`.s;
+  }
+  if (gen === routeGen) routeDone = gen;
+  else if (routeDone === routeGen) route();
+}
+
+async function show(gen) {
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   S.book = parts[0] === "guide" || parts[0] === "teknisk" ? parts[0] : null;
   $$(".mainnav a").forEach((a) => a.classList.toggle("active",
     (parts[0] === "krav" && a.dataset.nav === "krav") || (parts[0] === "guide" && a.dataset.nav === "guide") ||
     (parts[0] === "teknisk" && a.dataset.nav === "teknisk") ||
     ((!parts[0] || parts[0] === "system") && a.dataset.nav === "inventar")));
-  try {
-    if (!parts.length) return await viewPortfolio();
-    if (parts[0] === "krav") return await viewLibrary();
-    if (parts[0] === "guide" || parts[0] === "teknisk") return await viewGuide(parts[1], parts[2], parts[0]);
-    if (parts[0] === "fasttrack" && parts[1]) return await viewFastTrack(decodeURIComponent(parts[1]));
-    if (parts[0] === "system" && parts[1]) {
-      const sid = decodeURIComponent(parts[1]);
-      if (S.sid !== sid) { S.sid = sid; S.state = null; S.prev = null; S.chat = []; S.errors = {}; closeDrawer(); }
-      if (!S.state) S.state = await api(`/api/systems/${sid}`);
-      const tab = parts[2] || S.state.next_step;
-      if (tab === "registrering") return viewRegistration(parts[3]);
-      if (tab === "vurdering") return viewAssessment();
-      if (tab === "integration") return await viewIntegration();
-      if (tab === "dossier") return await viewDossier();
-      if (tab === "dpia") return await viewDpia();
-      if (tab === "dok" && parts[3]) return await viewDoc(decodeURIComponent(parts[3]));
-      if (tab === "gentjek") return await viewFastTrack(S.state.system.fasttrack?.profile, S.state);
+  if (!parts.length) return await viewPortfolio();
+  if (parts[0] === "krav") return await viewLibrary();
+  if (parts[0] === "guide" || parts[0] === "teknisk") return await viewGuide(parts[1], parts[2], parts[0]);
+  if (parts[0] === "fasttrack" && parts[1]) return await viewFastTrack(decodeURIComponent(parts[1]));
+  if (parts[0] === "system" && parts[1]) {
+    const sid = decodeURIComponent(parts[1]);
+    if (S.sid !== sid) { S.sid = sid; S.state = null; S.prev = null; S.chat = []; S.errors = {}; closeDrawer(); }
+    if (!S.state) {
+      const st = await api(`/api/systems/${sid}`);
+      if (gen !== routeGen) return;   // en nyere navigation har overtaget
+      S.state = st;
     }
-    location.hash = "#/";
-  } catch (e) {
-    main().innerHTML = html`<div class="card empty"><h2>Noget gik galt</h2><p class="muted">${e.message}</p><p style="margin-top:14px"><a class="btn" href="#/">Til inventaret</a></p></div>`.s;
+    const tab = parts[2] || S.state.next_step;
+    if (tab === "registrering") return viewRegistration(parts[3]);
+    if (tab === "vurdering") return viewAssessment();
+    if (tab === "integration") return await viewIntegration();
+    if (tab === "dossier") return await viewDossier();
+    if (tab === "dpia") return await viewDpia();
+    if (tab === "dok" && parts[3]) return await viewDoc(decodeURIComponent(parts[3]));
+    if (tab === "gentjek") return await viewFastTrack(S.state.system.fasttrack?.profile, S.state);
   }
+  location.hash = "#/";
 }
 
 document.addEventListener("click", async (ev) => {

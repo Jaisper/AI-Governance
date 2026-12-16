@@ -46,8 +46,9 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_question_language.py` | 4 | Spørgsmål og trinbeskrivelser i hverdagssprog: ingen lovhenvisninger eller fagudtryk i spørgsmålsteksten, højst 150 tegn, lovgrundlag bevaret (specs/022) |
 | `test_implementation.py` | 7 | Kravimplementering (specs/024): vejledning for alle ejersystemer, evidens ved Implementeret og begrundelse ved Ikke relevant, bevaret ved genberegning og sendt til Decision Focus, opgaver pr. system, CSV-eksport |
 | `test_document_templates.py` | 11 | Dokumentskabeloner (specs/025): alle krav, der ejes af AI Governance, har en skabelon; udløsning, relevante afsnit, godkendelse og udbyderens dokumentation |
+| `test_release.py` | 5 | Releases (specs/026): samme version i `pyproject.toml`, pakken og `CHANGELOG.md`; alle kildefiler hører til en gennemgangspakke; release notes og ændringslog |
 | `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
-| **I alt** | **365** | 417 testtilfælde inkl. parametrisering |
+| **I alt** | **370** | 422 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:
@@ -82,8 +83,8 @@ Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:
 |---|---|
 | ~~Ingen måling af kodedækning~~ **Lukket i specs/019:** `pytest --cov` i CI, minimum 80 % grendækning | – |
 | ~~Ingen linter~~ **Lukket i specs/019:** `ruff check` i CI. Formatter og typetjek mangler stadig | `ruff format` ved en passende lejlighed; eventuelt `mypy` på `src/` |
-| Browser-tests køres kun manuelt | Playwright-røgtest i CI mod den byggede demo |
-| Ingen sikkerhedsscanning | `pip-audit`, Dependabot og CodeQL (gratis for offentlige repos) |
+| ~~Browser-tests køres kun manuelt~~ **Lukket i specs/026:** `scripts/smoke_ui.cjs` gennemgår alle skærme for referencescenarierne i Chromium i CI, herunder hurtige skift og statusdialogen. Den kører mod serveren, ikke Pages-demoen (Pyodide) | Eventuelt også røgtest af den byggede demo |
+| ~~Ingen sikkerhedsscanning~~ **Lukket i specs/026:** `pip-audit` i CI, Dependabot (pip og Actions, ugentligt) og CodeQL (Python og JavaScript) | Secret scanning med push protection slås til under repoets indstillinger |
 | Ingen test mod rigtige ServiceNow-, Decision Focus- eller ARIS-instanser | Integrationstest i et testmiljø før produktion |
 | Ingen evaluering af assistentens samtaler | Et lille evalueringssæt over referencescenarierne |
 | Ingen belastningstest | Test med det forventede antal samtidige brugere. SQLite er dimensioneret til et lille antal |

@@ -112,7 +112,7 @@ godkende dokumenter, træffe beslutninger, synkronisere og arkivere. Det kan lø
 ## 9. Forsyningskæde
 - **Runtime-afhængigheder:** pydantic, PyYAML, requests, samt valgfrit fastapi, uvicorn og anthropic. Alle er
   angivet med `>=` og **ikke låst**. Anbefaling: lås versioner med hashes (fx `pip-compile --generate-hashes`) i
-  produktionsbygget, og slå Dependabot/`pip-audit` til.
+  produktionsbygget. Dependabot, `pip-audit` og CodeQL er slået til (specs/026).
 - **Frontend:** ingen tredjepartsbiblioteker og intet build-trin.
 - **Demo:** Pyodide hentes fra jsDelivr **ved build** og verificeres mod SHA-256 i `pyodide-lock.json` for
   pakkerne. Kernefilerne verificeres ikke særskilt. Ved runtime hentes intet fra CDN.

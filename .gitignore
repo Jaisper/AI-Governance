@@ -9,3 +9,4 @@ config/settings.yaml
 .pytest_cache/
 _site/
 .coverage
+node_modules/

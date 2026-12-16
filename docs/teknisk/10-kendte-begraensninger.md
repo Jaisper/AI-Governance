@@ -12,7 +12,7 @@ Samlet og prioriteret liste. Punkter, der er rettet, står overstreget med henvi
 | S4 | ~~P2~~ | ~~Hash-kæden er ikke forankret eksternt~~ **Rettet i specs/018** | – | 02 §6 |
 | S5 | ~~P2~~ | ~~CSRF på kald uden krop. Ingen sikkerhedsheadere~~ **Rettet i specs/018** | – | 02 §3 |
 | S6 | ~~P2~~ | ~~`/api/docs` er åben~~ **Rettet i specs/018** | – | 02 §11 |
-| S7 | P2 | Afhængigheder er ikke låst. Actions er pinnet på tag. Ingen scanning | Låsefil med hashes, SHA-pinning, Dependabot, `pip-audit`, CodeQL, secret scanning | 02 §9, 07 §3 |
+| S7 | P2 | Afhængigheder er ikke låst. Actions er pinnet på tag. *Delvist afhjulpet (specs/026): Dependabot, `pip-audit` og CodeQL* | Låsefil med hashes, SHA-pinning, secret scanning | 02 §9, 07 §3 |
 | S8 | ~~P2~~ | ~~`confirm_answers` kan kaldes af modellen uden en brugerhandling~~ **Rettet i specs/018** | – | 03 §5 |
 | S9 | P2 | Ingen rate limiting | I proxyen | 02 §3 |
 | S10 | P3 | Ingen struktureret applikationslog | JSON-log af fejl og adgang uden personoplysninger | 08 §8 |
@@ -34,9 +34,9 @@ Samlet og prioriteret liste. Punkter, der er rettet, står overstreget med henvi
 | Q1 | P1 | Koden er AI-genereret og ikke kodereviewet linje for linje af et menneske | Menneskelig gennemgang af de sikkerhedskritiske moduler + penetrationstest | 05 §5.3 |
 | Q2 | P1 | Integrationerne er ikke testet mod rigtige instanser | Integrationstest i testmiljøer for ServiceNow, Decision Focus og ARIS | 06 §5 |
 | Q3 | P2 | Ingen branch protection eller CODEOWNERS. Godkendelse sikres kun af processen | Kræv PR + review. `knowledge/` → Compliance | 07 §3 |
-| Q4 | P2 | Ingen automatiserede browsertests i CI. *Delvist afhjulpet (specs/019): dækningsmåling (min. 80 %), `ruff` og syntakstjek af JS i CI* | Playwright-røgtest af demoen | 06 §5 |
+| Q4 | ~~P2~~ | ~~Ingen automatiserede browsertests i CI~~ **Rettet i specs/026:** browser-røgtest i CI (specs/019: dækning, `ruff`, JS-syntakstjek) | – | 06 §5 |
 | Q5 | P2 | Ingen licens. Repoet er offentligt | Afklar licens og synlighed med Legal | 05 §5.3, 07 §3 |
-| Q6 | P3 | Kodeversionen bruges ikke | Semantisk versionering + release-noter med regelversion | 09 §3 |
+| Q6 | ~~P3~~ | ~~Kodeversionen bruges ikke~~ **Rettet i specs/026:** semantisk versionering, `CHANGELOG.md` og release notes med regelversion og gennemgangspakker | – | 09 §3 |
 | Q7 | P3 | Ingen evaluering af assistentens samtaler | Lille evalueringssæt over referencescenarierne | 03 §5 |
 
 ## Drift og skalering

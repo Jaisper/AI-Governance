@@ -11,8 +11,8 @@
 
 ### Mappestruktur
 ```
-.github/workflows/   ci.yml, pages.yml
-.github/             pull_request_template.md (tjekliste), CODEOWNERS.example (forslag)
+.github/workflows/   ci.yml, codeql.yml, pages.yml
+.github/             pull_request_template.md (tjekliste), CODEOWNERS.example (forslag), dependabot.yml
 .specify/memory/     constitution.md
 CLAUDE.md            arbejdsinstruks for Claude Code
 config/              settings.example.yaml (settings.yaml er gitignored)
@@ -34,7 +34,25 @@ tests/               pytest
 - **Kører** på `ubuntu-latest` med Python 3.12: `pip install -e ".[dev]"`, derefter `ruff check .`,
   `pytest -q --cov=src/ai_governance` (fejler under 80 % grendækning; omfatter golden master for klassifikationen) og et
   syntakstjek af webfladens ES-moduler med `node --check` (specs/019).
-- **Rettigheder:** standard (læsning). Der bruges ingen hemmeligheder.
+- **Job `ui-smoke`** (specs/026): importerer referencescenarierne, starter serveren og kører
+  `scripts/smoke_ui.cjs` i Chromium (Playwright). Fejler ved JavaScript-fejl, serverfejl eller fejlsider.
+- **Job `dependency-audit`** (specs/026): `pip-audit` over de installerede afhængigheder.
+- **Rettigheder:** `contents: read`. Der bruges ingen hemmeligheder.
+
+### `codeql.yml` – statisk sikkerhedsanalyse
+- **Udløses** ved push til `main`, ved pull requests og hver mandag.
+- **Analyserer** Python og JavaScript med CodeQL. Fund vises under Security → Code scanning.
+- **Rettigheder:** `contents: read`, `security-events: write`.
+
+### `dependabot.yml`
+Ugentlige pull requests med opdateringer af Python-afhængigheder og GitHub Actions.
+
+### `release.yml` – release (specs/026)
+- **Udløses**, når et tag `vX.Y.Z` pushes.
+- **Kører** testene og tjekker, at tagget svarer til `__version__` og til en sektion i `CHANGELOG.md`.
+- **Opretter** en GitHub-release. Release notes laves af `scripts/release_notes.py` ud fra forskellen til forrige
+  tag: specs, regelversion, golden master og berørte filer pr. gennemgangspakke P1–P10 (kap. 09 §3).
+- **Rettigheder:** `contents: write` – kun til at oprette releasen.
 
 ### `pages.yml` – demo
 - **Udløses** ved push til `main` og manuelt (`workflow_dispatch`).
@@ -57,10 +75,10 @@ Der er ingen hemmeligheder i GitHub-miljøet. Demoen har ingen backend og intet 
 | Branch protection på `main` | Kræv PR, grøn CI og mindst én menneskelig godkendelse. Forbyd force-push | I dag håndhæves godkendelsen kun af processen (kap. 05) |
 | CODEOWNERS | Forslag i `.github/CODEOWNERS.example` (pakkerne i [kap. 11](11-kodegennemgang.md)): `knowledge/` og klassifikationen → Compliance; lagring, HTTP-lag, Claude, integration og `.github/` → IT-sikkerhed | Constitution IV: ændringer i vidensbasen kræver Compliance-review |
 | Actions | Pin på commit-SHA. Begræns `GITHUB_TOKEN` til `contents: read` som standard | Forsyningskæde |
-| Dependabot | `pip` + `github-actions`, ugentligt | Sårbarheder i afhængigheder |
-| Code scanning | CodeQL (Python + JavaScript) og secret scanning med push protection | Statisk analyse og forebyggelse af lækkede nøgler |
-| CI-udvidelser | `pip-audit`, Playwright-røgtest af demoen (`ruff` og `pytest-cov` er indført i specs/019) | Se kap. 06 §5 |
-| Releases | Tag versioner (`vX.Y.Z`) og angiv regelversionen i release-noten | Sporbarhed mellem kode, vidensbase og drift |
+| ~~Dependabot~~ | **Indført i specs/026** | – |
+| Code scanning | **CodeQL indført i specs/026.** Slå secret scanning med push protection til under indstillingerne | Forebyggelse af lækkede nøgler |
+| ~~CI-udvidelser~~ | **Indført:** `ruff` og `pytest-cov` (specs/019), `pip-audit` og browser-røgtest (specs/026) | – |
+| ~~Releases~~ | **Indført i specs/026:** tags `vX.Y.Z`, `CHANGELOG.md` og automatiske release notes med regelversion og gennemgangspakker | – |
 | Produktionsbuild | Separat workflow, der bygger en wheel eller et container-image med låste afhængigheder og signerer det | Pages-workflowet er kun til demoen |
 
 ## 4. Fra commit til demo
