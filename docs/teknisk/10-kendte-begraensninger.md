@@ -15,7 +15,7 @@ Samlet og prioriteret liste. Punkter, der er rettet, står overstreget med henvi
 | S7 | P2 | Afhængigheder er ikke låst. Actions er pinnet på tag. *Delvist afhjulpet (specs/026): Dependabot, `pip-audit` og CodeQL* | Låsefil med hashes, SHA-pinning, secret scanning | 02 §9, 07 §3 |
 | S8 | ~~P2~~ | ~~`confirm_answers` kan kaldes af modellen uden en brugerhandling~~ **Rettet i specs/018** | – | 03 §5 |
 | S9 | P2 | Ingen rate limiting | I proxyen | 02 §3 |
-| S10 | P3 | Ingen struktureret applikationslog | JSON-log af fejl og adgang uden personoplysninger | 08 §8 |
+| S10 | ~~P3~~ | ~~Ingen struktureret applikationslog~~ **Rettet i specs/028:** JSON-driftslog uden personoplysninger og udtræk i revisionssporet. Kobling til SIEM og proxyens adgangslog er en driftsopgave | – | 08 §8 |
 | S11 | ~~P2~~ | ~~CSV-eksporten (udløste dokumenter og samlet register, fx art. 30) beskytter ikke mod formelinjektion~~ **Rettet i specs/020:** celler, der begynder med `=`, `+`, `-`, `@`, tabulator eller vognretur, får et foranstillet `'` i CSV og ved kopiering til regneark | – | 11 §3 |
 
 ## Data og compliance

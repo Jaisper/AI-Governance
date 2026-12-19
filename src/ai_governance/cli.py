@@ -28,6 +28,11 @@ def _svc(args) -> GovernanceService:
     return GovernanceService(Store(args.db), actor=args.actor or getpass.getuser())
 
 
+def _log_export(svc: GovernanceService, system_id: str | None, command: str, out: str | None, **detail) -> None:
+    """Udtræk via kommandolinjen logges i revisionssporet som i webfladen (specs/028)."""
+    svc.store.log(system_id, svc.actor, "data.exported", {"command": command, "file": out or "stdout", **detail})
+
+
 def cmd_new(args) -> int:
     s = _svc(args).create()
     print(s.id)
@@ -151,7 +156,8 @@ def cmd_sync(args) -> int:
 
 
 def cmd_export(args) -> int:
-    s = _svc(args).store.get(args.id)
+    svc = _svc(args)
+    s = svc.store.get(args.id)
     out = Path(args.out)
     conn = get_connector(args.target)
     payload = mapping.build_payload(s, args.target)
@@ -163,6 +169,7 @@ def cmd_export(args) -> int:
         write_json(files[0], payload)
     for f in files:
         print(f)
+    _log_export(svc, s.id, "export", str(out), target=args.target)
     return 0
 
 
@@ -183,6 +190,7 @@ def cmd_doc(args) -> int:
         text = art.to_csv(header, [values])
     else:
         text = art.render(s, args.type)
+    _log_export(svc, s.id, "doc", args.out, document_type=args.type, format="csv" if args.csv else "markdown")
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(text, encoding="utf-8")
@@ -194,7 +202,9 @@ def cmd_doc(args) -> int:
 
 def cmd_register(args) -> int:
     from .artefacts import export_all
-    text = export_all(_svc(args).store.list(), args.type)
+    svc = _svc(args)
+    text = export_all(svc.store.list(), args.type)
+    _log_export(svc, None, "register", args.out, document_type=args.type)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(text, encoding="utf-8")
     print(args.out)
@@ -213,6 +223,7 @@ def cmd_dpia(args) -> int:
               f"obligatorisk: {', '.join(sc['mandatory_basis']) or 'nej'}. Opret med --create.")
         return 0
     md = render_dpia(s)
+    _log_export(svc, s.id, "dpia", args.out)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(md, encoding="utf-8")
@@ -223,7 +234,10 @@ def cmd_dpia(args) -> int:
 
 
 def cmd_report(args) -> int:
-    md = render(_svc(args).store.get(args.id))
+    svc = _svc(args)
+    s = svc.store.get(args.id)
+    md = render(s)
+    _log_export(svc, s.id, "report", args.out)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(md, encoding="utf-8")
@@ -260,7 +274,9 @@ def cmd_serve(args) -> int:
         print("Webfladen kræver: pip install 'ai-governance[web]'", file=sys.stderr)
         return 1
     print(f"AI Governance kører på http://{args.host}:{args.port}")
-    uvicorn.run(create_app(args.db), host=args.host, port=args.port, log_level="warning")
+    from . import oplog
+    oplog.configure()   # specs/028: JSON-driftslog til stderr; uvicorns egen adgangslog er slået fra
+    uvicorn.run(create_app(args.db), host=args.host, port=args.port, log_level="warning", access_log=False)
     return 0
 
 

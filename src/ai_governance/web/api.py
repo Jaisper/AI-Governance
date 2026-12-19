@@ -110,6 +110,16 @@ class GovernanceApi:
         return s
 
     # ------------------------------------------------------------------ meta & portefølje
+    def log_export(self, route: Route, actor: str, params: dict[str, str], query: dict[str, Any], filename: str) -> None:
+        """Udtræk af data (download af dossier, DPIA, dokumenter og CSV) logges i revisionssporet (specs/028)."""
+        payload: dict[str, Any] = {"route": route.pattern, "file": filename,
+                                   "format": "csv" if "csv" in (route.download or "") else "markdown"}
+        if params.get("type_id"):
+            payload["document_type"] = params["type_id"]
+        if "aabne" in query:
+            payload["only_open"] = str(query["aabne"]) in ("1", "['1']")
+        self.store.log(params.get("system_id"), actor, "data.exported", payload)
+
     def meta(self) -> dict[str, Any]:
         return views.meta()
 
@@ -567,7 +577,10 @@ def call_route(route: Route, api: GovernanceApi, *, body: Any, actor: str, query
     """Kald en rute med størrelseskontrol af alle input. Fejl kastes som `ApiError` (bruges af FastAPI og demoen)."""
     for value in (body, query, params):
         check_size(value)
-    return route.fn(api, body=body if isinstance(body, dict) else {}, actor=actor, query=query, **params)
+    out = route.fn(api, body=body if isinstance(body, dict) else {}, actor=actor, query=query, **params)
+    if route.download:
+        api.log_export(route, actor, params, query, out[0])
+    return out
 
 
 def dispatch(api: GovernanceApi, method: str, url: str, body: Any = None, actor: str = "web") -> tuple[int, Any]:

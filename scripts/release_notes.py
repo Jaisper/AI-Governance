@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AREAS: list[tuple[str, str, list[str]]] = [
     ("P1", "Revisionsspor og lagring (kritisk)", ["src/ai_governance/store.py"]),
     ("P2", "HTTP-laget og sikkerhed (kritisk)", ["src/ai_governance/web/app.py", "src/ai_governance/web/api.py",
-                                                  "src/ai_governance/config.py"]),
+                                                  "src/ai_governance/config.py", "src/ai_governance/oplog.py"]),
     ("P3", "Klassifikationen (høj)", ["src/ai_governance/classification.py", "src/ai_governance/conditions.py",
                                       "src/ai_governance/knowledge.py", "src/ai_governance/intake/engine.py",
                                       "knowledge/rules/classification.yaml"]),

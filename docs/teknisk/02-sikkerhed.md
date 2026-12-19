@@ -28,7 +28,8 @@ lige så tydeligt som styrkerne. De er samlet og prioriteret i [kapitel 10](10-k
 | Beslutninger og godkendelser | Begrundelser, beslutningstager, DPO-rådgivning | Fortrolig (kan være juridisk rådgivning) | `ai_systems` |
 | Brugeridentiteter | Login fra `X-Remote-User`, DPO-navne i `roles.dpo` | **Personoplysninger** (medarbejdere) | `audit_events.actor`, beslutninger, settings |
 | Fritekst | Noter, begrundelser, dokumentafsnit | Kan utilsigtet indeholde personoplysninger | `ai_systems`, `audit_events.payload` |
-| Revisionsspor | Før/efter-værdier for hver ændring | Som de underliggende data | `audit_events` |
+| Revisionsspor | Før/efter-værdier for hver ændring og udtræk af data | Som de underliggende data | `audit_events` |
+| Driftslog | Rute, status, varighed, fejltype – uden bruger og indhold | Intern | stderr → SIEM |
 | Hemmeligheder | ServiceNow-, Decision Focus-, ARIS- og Claude-nøgler | Hemmelig | Kun miljøvariabler |
 
 Løsningen behandler **ikke** kunders personoplysninger. Den beskriver AI-systemer, der gør. Fritekstfelter kan
@@ -84,6 +85,26 @@ godkende dokumenter, træffe beslutninger, synkronisere og arkivere. Det kan lø
   er ændret eller væk. Det er testet med en fuldt genberegnet kæde.
 - Agentens værktøjskald logges som `agent.tool.<navn>` med argumenterne og den bruger, der har samtalen.
   Selve samtaleteksten logges ikke.
+- **Udtræk (specs/028):** Download af dossier, DPIA, dokumenter og CSV-eksport logges som `data.exported` med
+  bruger, rute, filnavn og format – i webfladen, demoen og kommandolinjen (`report`, `dpia`, `doc`, `register`,
+  `export`). Visning af skærmbilleder logges ikke.
+
+## 6a. Driftslog (specs/028)
+Revisionssporet dækker governance-data. Hvordan appen kører, logges i en separat **driftslog** (`oplog.py`):
+én JSON-linje pr. hændelse på stderr, klar til SIEM.
+
+| Hændelse | Niveau | Felter |
+|---|---|---|
+| `app.started` | info | version, regelversion |
+| `http.request` | info (2xx/3xx), warning (4xx), error (5xx) | metode, ruteskabelon, status, varighed i ms, forespørgsels-id |
+| `http.rejected` | warning | status og årsag: `csrf`, `origin` eller `sso_missing` |
+| `http.error` | error | fejltype (fx `RuntimeError`) – ikke fejlbeskeden |
+
+- **Ingen personoplysninger:** loggen indeholder ikke bruger, IP-adresse, konkret sti, query-parametre, indhold
+  eller fejlbeskeder. Ruten logges som skabelon, fx `/api/systems/{system_id}`. Det er testet.
+- **Kobling til adgangsloggen:** forespørgsels-id'et sendes i svaret som `X-Request-ID`, så SSO-proxyen kan logge
+  det sammen med brugeren. Hvem der gjorde hvad, findes dermed ved at koble de to logge – ikke i appens egen log.
+- Kun API-kald logges, ikke statiske filer. Uvicorns egen adgangslog er slået fra. Niveau: `AIGOV_LOG_LEVEL`.
 
 ## 7. Hemmeligheder og konfiguration
 - `config/settings.yaml` er gitignored og indeholder kun **navne** på miljøvariabler (`base_url_env`,

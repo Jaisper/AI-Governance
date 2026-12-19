@@ -49,7 +49,8 @@ def test_archive_api_flow(tmp_path, load_example):
     assert c.patch(f"/api/systems/{sid}/obligations/AIA-ART4", json={"status": "implemented"}).status_code == 409
     assert c.post(f"/api/systems/{sid}/sync/aris", json={"confirm": True}).status_code == 409
     assert c.get(f"/api/systems/{sid}/report.md").status_code == 200       # dossier kan stadig læses
-    assert c.get(f"/api/systems/{sid}/audit").json()["events"][-1]["action"] == "system.archived"
+    events = c.get(f"/api/systems/{sid}/audit").json()["events"]
+    assert [e["action"] for e in events[-2:]] == ["system.archived", "data.exported"]   # udtræk logges (specs/028)
     assert c.post(f"/api/systems/{sid}/restore", json={}).status_code == 200
     assert c.post(f"/api/systems/{sid}/restore", json={}).status_code == 409
     assert c.get("/api/systems").json()["kpi"]["total"] == 1

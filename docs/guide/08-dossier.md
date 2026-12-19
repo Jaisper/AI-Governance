@@ -21,6 +21,10 @@ fra en udvidet fasttrack-profil som *fasttrack.migrated*. Sporet holder også, n
 skriver samtidig: gemmer to samme system på én gang, afvises den sidste, som skal genindlæse og prøve igen. Sporet kan ikke
 ændres eller slettes. **Verificér revisionsspor** kontrollerer, at kæden er intakt.
 
+**Udtræk logges også.** Når nogen downloader et dossier, en DPIA, et dokument eller en CSV-eksport – i webfladen eller
+via kommandolinjen – skrives det som *data.exported* med bruger, tidspunkt og hvad der blev hentet. Almindelig
+visning af skærmbilleder logges ikke; den fremgår af adgangsloggen hos SSO-proxyen.
+
 ## Periodisk gennemgang
 Governance-niveauet bestemmer, hvor ofte systemet skal gennemgås (12, 24 eller 36 måneder). Dokumenter har også
 en gennemgangsdato.

@@ -38,4 +38,6 @@
 - `examples/` – referencescenarier, som tests bygger på
 - `scripts/build_pages.py` – bygger GitHub Pages-demoen (nye API-ruter tilføjes kun i `_ROUTES` i `web/api.py` – testes)
 - `classification.py` er delt i navngivne trin, der deler `_State`; nye mellemresultater erklæres i `_State` (specs/019)
+- `oplog.py` – driftslog (JSON til stderr/SIEM) uden personoplysninger: ingen bruger, sti, query, indhold eller
+  fejlbeskeder. Ændringer og udtræk af data hører i revisionssporet, ikke i driftsloggen (specs/028)
 - `docs/teknisk/11-kodegennemgang.md` – gennemgangspakker, invarianter og godkendelseslog til den formelle kodegennemgang

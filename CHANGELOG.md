@@ -10,6 +10,16 @@ grupperet efter gennemgangspakkerne P1–P10 ([kap. 11](docs/teknisk/11-kodegenn
 **Versionering:** MINOR hæves ved ny funktionalitet (typisk én eller flere specs), PATCH ved rettelser uden ny
 funktionalitet. MAJOR forbeholdes produktionssættelse (1.0.0) og brud på datamodel eller API.
 
+## 0.28.0 – 2026-12-19
+Logning ([specs/028](specs/028-logning/spec.md)).
+
+- **Tilføjet:** Driftslog som JSON-linjer til SIEM: API-kald, afviste kald og fejl med rute, status og varighed –
+  uden bruger, indhold eller fejlbeskeder. Hvert svar har et `X-Request-ID`, så loggen kan kobles til SSO-proxyens
+  adgangslog.
+- **Tilføjet:** Download af dossier, DPIA, dokumenter og CSV-eksport logges i revisionssporet som `data.exported`
+  – i webfladen og via kommandolinjen.
+- Regler og vurderinger er uændrede (golden master 0 af 3.012).
+
 ## 0.27.0 – 2026-12-16
 Fasttrack uden støj ([specs/027](specs/027-platformsdaekning/spec.md)).
 

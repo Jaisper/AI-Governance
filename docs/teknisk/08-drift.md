@@ -115,8 +115,16 @@ standardværdier.
 ## 8. Overvågning
 - **Sundhed:** `GET /api/meta` returnerer 200, når appen kører.
 - **Integritet:** `GET /api/audit/verify[?anchor=SEQ:HASH]` eller CLI'en.
-- **Logs:** uvicorn kører med `log_level="warning"`. Appen har ingen struktureret applikationslog ud over
-  revisionssporet. Proxyens adgangslog bruges til adgang og fejl.
+- **Logs (specs/028):** tre lag, der supplerer hinanden:
+  1. **Revisionssporet** – ændringer i governance-data og udtræk af data, med bruger. Hash-kædet; forankres dagligt
+     (§5).
+  2. **Driftsloggen** – JSON-linjer på stderr om API-kald, afvisninger og fejl, uden personoplysninger (kap. 02
+     §6a). Send stderr til SIEM, og alarmér på `level=error` og på mange `http.rejected`.
+  3. **SSO-proxyens adgangslog** – hvem der har tilgået hvad. Log headeren `X-Request-ID` fra svaret, så en linje
+     i driftsloggen kan kobles til brugeren.
+
+  DPO'en fastlægger opbevaringstiden for revisionssporet og adgangsloggen, fordi de indeholder medarbejderes
+  bruger-id (kap. 10, D4). Driftsloggen kan opbevares efter IT's almindelige politik.
 - **Kapacitet:** SQLite med busy-timeout på 30 s er dimensioneret til et lille antal samtidige brugere
   (governance-team og systemejere). Ved større belastning: skift til virksomhedens database (kræver arbejde i
   `store.py`).

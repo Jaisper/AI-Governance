@@ -48,7 +48,8 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_document_templates.py` | 11 | Dokumentskabeloner (specs/025): alle krav, der ejes af AI Governance, har en skabelon; udløsning, relevante afsnit, godkendelse og udbyderens dokumentation |
 | `test_release.py` | 5 | Releases (specs/026): samme version i `pyproject.toml`, pakken og `CHANGELOG.md`; alle kildefiler hører til en gennemgangspakke; release notes og ændringslog |
 | `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
-| **I alt** | **372** | 424 testtilfælde inkl. parametrisering |
+| `test_logging.py` | 5 | Driftslog og udtræk (specs/028): JSON-linjer uden bruger, sti, query eller indhold; afvisninger og fejl med niveau; download i web og CLI logges i revisionssporet |
+| **I alt** | **377** | 429 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:
