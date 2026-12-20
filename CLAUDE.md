@@ -16,8 +16,8 @@
 - Kør `ruff check .` og `pytest` før commit. `tests/test_golden_master.py` fejler, hvis klassifikationen ændres:
   er ændringen bevidst, kør `python scripts/golden_master.py --update` og forklar antallet af ændrede tilfælde (specs/019).
 - Release (specs/026): hæv versionen i `pyproject.toml` og `src/ai_governance/__init__.py`, tilføj en sektion øverst i
-  `CHANGELOG.md` (testes), og tag `vX.Y.Z` på `main` – `release.yml` laver release notes. Nye kildefiler skal høre til
-  en gennemgangspakke i `scripts/release_notes.py` (testes). Hellere flere små commits pr. spec end én stor.
+  `CHANGELOG.md` (testes). Ved merge til `main` opretter `release.yml` selv tag `vX.Y.Z` og release notes (specs/029) –
+  tag ikke manuelt. Nye kildefiler skal høre til en gennemgangspakke i `scripts/release_notes.py` (testes). Hellere flere små commits pr. spec end én stor.
 
 ## Struktur
 - `src/ai_governance/` – `classification.py` (regler), `obligations.py`, `store.py` (audit), `service.py`,

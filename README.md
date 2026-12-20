@@ -46,6 +46,7 @@ Projektet følger [GitHub Spec Kit](https://github.com/github/spec-kit)-struktur
 - [`specs/026-aendringskontrol/`](specs/026-aendringskontrol/) – styring af AI-skrevne kodeændringer: browser-røgtest og sikkerhedsscanning i CI, rettelse af hurtige skift i webfladen og en redegørelse til kolleger ([kap. 12](docs/teknisk/12-styring-af-kodeaendringer.md))
 - [`specs/027-platformsdaekning/`](specs/027-platformsdaekning/) – fasttrack-agenter får kun ét krav, der er deres eget (registrering i CMDB). Øvrige DORA-, GDPR- og AI-krav dækkes af platformen eller virksomheden
 - [`specs/028-logning/`](specs/028-logning/) – driftslog til SIEM uden personoplysninger, og udtræk af data i revisionssporet
+- [`specs/029-automatiske-releases/`](specs/029-automatiske-releases/) – tag og GitHub-release oprettes automatisk, når en ny version når `main`
 
 Ny funktionalitet starter med en ny `specs/NNN-…/spec.md` – se [CLAUDE.md](CLAUDE.md).
 

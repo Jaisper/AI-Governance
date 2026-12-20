@@ -46,10 +46,10 @@ Testen, der springes over, kræver pakken `anthropic` (`test_guide.py`) og køre
 | `test_question_language.py` | 4 | Spørgsmål og trinbeskrivelser i hverdagssprog: ingen lovhenvisninger eller fagudtryk i spørgsmålsteksten, højst 150 tegn, lovgrundlag bevaret (specs/022) |
 | `test_implementation.py` | 7 | Kravimplementering (specs/024): vejledning for alle ejersystemer, evidens ved Implementeret og begrundelse ved Ikke relevant, bevaret ved genberegning og sendt til Decision Focus, opgaver pr. system, CSV-eksport |
 | `test_document_templates.py` | 11 | Dokumentskabeloner (specs/025): alle krav, der ejes af AI Governance, har en skabelon; udløsning, relevante afsnit, godkendelse og udbyderens dokumentation |
-| `test_release.py` | 5 | Releases (specs/026): samme version i `pyproject.toml`, pakken og `CHANGELOG.md`; alle kildefiler hører til en gennemgangspakke; release notes og ændringslog |
+| `test_release.py` | 6 | Releases (specs/026, 029): samme version i `pyproject.toml`, pakken og `CHANGELOG.md`; alle kildefiler hører til en gennemgangspakke; release notes og ændringslog; versioner uden tag og deres commit |
 | `test_golden_master.py` | 1 | **Golden master** (specs/019): 3.012 svarkombinationer klassificeres og sammenlignes med `tests/golden/classification.json` |
 | `test_logging.py` | 5 | Driftslog og udtræk (specs/028): JSON-linjer uden bruger, sti, query eller indhold; afvisninger og fejl med niveau; download i web og CLI logges i revisionssporet |
-| **I alt** | **377** | 429 testtilfælde inkl. parametrisering |
+| **I alt** | **378** | 430 testtilfælde inkl. parametrisering |
 
 ## 3. Invarianttests (fanger glemte trin)
 Nogle tests tjekker ikke en enkelt funktion, men at processen er overholdt:

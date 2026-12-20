@@ -1,12 +1,17 @@
 name: Release
-# Laver en GitHub-release, når et versionstag (vX.Y.Z) pushes til main (specs/026).
-# Release notes genereres af scripts/release_notes.py: specs, regelversion, golden master og berørte filer pr.
-# gennemgangspakke (P1–P10), plus sammenfatningen fra CHANGELOG.md.
+# Opretter tag vX.Y.Z og GitHub-release automatisk, når en ny version når main (specs/026, specs/029).
+# scripts/release_tags.py finder versionerne i CHANGELOG.md uden tag og den commit, der satte versionen i
+# pyproject.toml. Release notes genereres af scripts/release_notes.py: specs, regelversion, golden master og berørte
+# filer pr. gennemgangspakke (P1–P10), plus sammenfatningen fra CHANGELOG.md.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -17,19 +22,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev]"
+      - name: Versioner uden tag
+        id: plan
+        run: |
+          python scripts/release_tags.py > plan.txt
+          cat plan.txt
+          test -s plan.txt && echo "todo=true" >> "$GITHUB_OUTPUT" || echo "Alle versioner har tag"
+      - if: steps.plan.outputs.todo == 'true'
+        run: pip install -e ".[dev]"
       - name: Tests
+        if: steps.plan.outputs.todo == 'true'
         run: pytest -q
-      - name: Tagget skal svare til versionen i koden og ændringsloggen
-        run: |
-          v="${GITHUB_REF_NAME#v}"
-          test "$v" = "$(python -c 'import ai_governance; print(ai_governance.__version__)')"
-          grep -q "^## $v " CHANGELOG.md
-      - name: Release notes
-        run: |
-          prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || git rev-list --max-parents=0 HEAD)
-          python scripts/release_notes.py --from "$prev" --to "$GITHUB_REF_NAME" --version "${GITHUB_REF_NAME#v}" > notes.md
-      - name: Opret release
+      - name: Opret tag og release pr. version
+        if: steps.plan.outputs.todo == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "AI Governance ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        run: |
+          while read -r v sha prev; do
+            python scripts/release_notes.py --from "$prev" --to "$sha" --version "$v" > notes.md
+            gh release create "v$v" --target "$sha" --title "AI Governance $v" --notes-file notes.md
+          done < plan.txt

@@ -47,11 +47,13 @@ tests/               pytest
 ### `dependabot.yml`
 Ugentlige pull requests med opdateringer af Python-afhængigheder og GitHub Actions.
 
-### `release.yml` – release (specs/026)
-- **Udløses**, når et tag `vX.Y.Z` pushes.
-- **Kører** testene og tjekker, at tagget svarer til `__version__` og til en sektion i `CHANGELOG.md`.
-- **Opretter** en GitHub-release. Release notes laves af `scripts/release_notes.py` ud fra forskellen til forrige
-  tag: specs, regelversion, golden master og berørte filer pr. gennemgangspakke P1–P10 (kap. 09 §3).
+### `release.yml` – release (specs/026, 029)
+- **Udløses** ved push til `main` og manuelt (`workflow_dispatch`).
+- **Finder** versionerne i `CHANGELOG.md` uden tag med `scripts/release_tags.py`. Hver version tagges på den commit,
+  der første gang satte versionen i `pyproject.toml`. Har alle versioner tag, stopper jobbet her.
+- **Kører** testene og opretter derefter tag `vX.Y.Z` og GitHub-release for hver manglende version, ældste først.
+  Ingen skal tagge manuelt. Release notes laves af `scripts/release_notes.py` ud fra forskellen til forrige
+  version: specs, regelversion, golden master og berørte filer pr. gennemgangspakke P1–P10 (kap. 09 §3).
 - **Rettigheder:** `contents: write` – kun til at oprette releasen.
 
 ### `pages.yml` – demo

@@ -1,14 +1,21 @@
 # Ændringslog – AI Governance
 
-Én sektion pr. release. Versionen står i `pyproject.toml` og `src/ai_governance/__init__.py` og tagges som
-`vX.Y.Z` på `main`. Når tagget pushes, laver GitHub en release med automatiske release notes
-(`scripts/release_notes.py`). De viser specs, regelversion, ændrede vurderinger i golden master og berørte filer
+Én sektion pr. release. Versionen står i `pyproject.toml` og `src/ai_governance/__init__.py`. Når en ny version
+når `main`, opretter GitHub selv tagget `vX.Y.Z` og en release med automatiske release notes (`scripts/release_tags.py`
+og `scripts/release_notes.py`). De viser specs, regelversion, ændrede vurderinger i golden master og berørte filer
 grupperet efter gennemgangspakkerne P1–P10 ([kap. 11](docs/teknisk/11-kodegennemgang.md)).
 
 Ændringer i regler og krav står desuden pr. regelversion i [`knowledge/CHANGELOG.md`](knowledge/CHANGELOG.md).
 
 **Versionering:** MINOR hæves ved ny funktionalitet (typisk én eller flere specs), PATCH ved rettelser uden ny
 funktionalitet. MAJOR forbeholdes produktionssættelse (1.0.0) og brud på datamodel eller API.
+
+## 0.28.1 – 2026-12-20
+Automatiske releases ([specs/029](specs/029-automatiske-releases/spec.md)).
+
+- **Ændret:** Tag og GitHub-release oprettes automatisk, når en ny version når `main`. Ingen skal længere tagge
+  manuelt. Versioner uden tag oprettes bagud på den commit, der satte versionen – første gang 0.25.0–0.28.0.
+- Regler og vurderinger er uændrede (golden master 0 af 3.012).
 
 ## 0.28.0 – 2026-12-19
 Logning ([specs/028](specs/028-logning/spec.md)).

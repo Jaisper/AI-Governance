@@ -1,3 +1,3 @@
 """AI Governance – inventar, klassifikation og regulatorisk styring af AI-systemer."""
 
-__version__ = "0.28.0"
+__version__ = "0.28.1"

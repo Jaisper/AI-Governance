@@ -55,3 +55,35 @@ def test_changelog_section():
     assert rn.changelog_section(text, "1.2.0") == "Nyt.\n\n- a"
     assert rn.changelog_section(text, "1.1.0") == "Gammelt."
     assert rn.changelog_section(text, "3.0.0") == ""
+
+
+def _load(name):
+    s = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+def test_release_tags_finds_untagged_versions_and_their_commits(tmp_path):
+    """specs/029: versioner uden tag tagges på versionsbumpet; en version uden bump på commitet før næste bump."""
+    rt = _load("release_tags")
+
+    def commit(version, changelog, msg):
+        (tmp_path / "pyproject.toml").write_text(f'[project]\nversion = "{version}"\n', encoding="utf-8")
+        (tmp_path / "CHANGELOG.md").write_text("# Log\n\n" + "".join(f"## {v} – 2026-01-01\nx\n\n" for v in changelog),
+                                               encoding="utf-8")
+        (tmp_path / "msg.txt").write_text(msg, encoding="utf-8")
+        rt.git(tmp_path, "add", "-A")
+        rt.git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg)
+        return rt.git(tmp_path, "rev-parse", "HEAD")
+
+    rt.git(tmp_path, "init", "-q")
+    c0 = commit("0.0.0", [], "start")
+    c1 = commit("0.0.0", ["0.1.0"], "0.1.0 uden bump")
+    c2 = commit("0.2.0", ["0.2.0", "0.1.0"], "bump 0.2.0")
+    commit("0.2.0", ["0.2.0", "0.1.0"], "andet")
+    c4 = commit("0.3.0", ["0.3.0", "0.2.0", "0.1.0"], "bump 0.3.0")
+    assert rt.plan(tmp_path) == [("0.1.0", c1, c0), ("0.2.0", c2, c1), ("0.3.0", c4, c2)]
+    rt.git(tmp_path, "tag", "v0.1.0", c1)
+    rt.git(tmp_path, "tag", "v0.2.0", c2)
+    assert rt.plan(tmp_path) == [("0.3.0", c4, c2)]
