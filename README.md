@@ -2,8 +2,8 @@
 
 > **Arkiveret version 0.28.1 (20. december 2026).** Dette repo bevarer den version, der blev demonstreret og
 > gennemgået før jul, så kommentarer fra gennemgangen kan holdes op mod præcis den version. Demo:
-> **https://jaisper.github.io/AI-Governance-OLD/**. Videreudviklingen sker i
-> [AI-Governance](https://github.com/Jaisper/AI-Governance).
+> **https://jaisper.github.io/AI-Governance/**. Videreudviklingen sker i
+> [AI-Governance-NEW](https://github.com/Jaisper/AI-Governance-NEW) (demo: https://jaisper.github.io/AI-Governance-NEW/).
 
 AI-governance til et **dansk pensionsselskab**: ét samlet AI-inventar, der klassificerer hvert
 AI-system efter **EU AI Act, DORA, GDPR** og pensions-/forsikringsregulering (Solvens II, EIOPA's
@@ -94,7 +94,7 @@ Profilerne ligger i `knowledge/intake/fasttrack.yaml`.
 | ![](docs/skaermbilleder/3-vurdering.png) | ![](docs/skaermbilleder/4-integration.png) |
 
 ### Demo i browseren (GitHub Pages)
-**https://jaisper.github.io/AI-Governance-OLD/** – virker også på iPad. Den samme Python-kode (regler, vidensbase,
+**https://jaisper.github.io/AI-Governance/** – virker også på iPad. Den samme Python-kode (regler, vidensbase,
 revisionsspor) kører i browseren via [Pyodide](https://pyodide.org); data gemmes kun lokalt i browseren.
 Integrationerne er simulerede (intet sendes), og Claude-assistenten er slået fra. Udrulles automatisk af
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) ved push til `main`. Lokalt:
