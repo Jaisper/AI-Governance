@@ -2,7 +2,8 @@
 // Kører den samme Python-kode som serveren i Pyodide og gemmer data i browserens IndexedDB.
 // Indlæses som klassisk script FØR app.js; app.js bruger window.AIGOV_TRANSPORT i stedet for HTTP.
 (() => {
-  const DB = "/data/aigov.db";
+  // Egen database (ikke /data), så den arkiverede demo ikke læser den nyere versions data på samme domæne
+  const DB = "/aigov-old/aigov.db";
   let pyodide, demo, saving = Promise.resolve();
 
   const persist = () => {
@@ -23,8 +24,8 @@
     progress("Indlæser vidensbase og regler…");
     const zip = await (await fetch("app.zip", { cache: "no-cache" })).arrayBuffer();
     pyodide.unpackArchive(zip, "zip", { extractDir: "/app" });
-    pyodide.FS.mkdirTree("/data");
-    pyodide.FS.mount(pyodide.FS.filesystems.IDBFS, {}, "/data");
+    pyodide.FS.mkdirTree("/aigov-old");
+    pyodide.FS.mount(pyodide.FS.filesystems.IDBFS, {}, "/aigov-old");
     await new Promise((ok) => pyodide.FS.syncfs(true, () => ok()));
     pyodide.runPython(`
 import sys
